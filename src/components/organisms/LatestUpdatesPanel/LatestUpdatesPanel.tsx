@@ -73,6 +73,7 @@ export const LatestUpdatesPanel: React.FC<LatestUpdatesPanelProps> = ({
             key={item.id}
             date={item.date}
             title={item.title}
+            summary={item.summary}
             isLast={index === items.length - 1}
             onClick={() => onSelect(item, index)}
             onHover={onHover}

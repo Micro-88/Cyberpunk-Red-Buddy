@@ -3,6 +3,7 @@ import React, { useState } from 'react';
 interface UpdateItemProps {
   date: string;
   title: string;
+  summary?: string;
   onClick: () => void;
   onHover?: () => void;
   isLast?: boolean;
@@ -11,6 +12,7 @@ interface UpdateItemProps {
 export const UpdateItem: React.FC<UpdateItemProps> = ({
   date,
   title,
+  summary,
   onClick,
   onHover,
   isLast = false
@@ -68,6 +70,18 @@ export const UpdateItem: React.FC<UpdateItemProps> = ({
           &gt;
         </span>
       </div>
+
+      {summary && (
+        <p style={{
+          margin: '6px 0 0 0',
+          fontSize: '14.5px',
+          color: '#b5b5c8',
+          lineHeight: 1.5,
+          fontFamily: 'var(--font-body)'
+        }}>
+          {summary}
+        </p>
+      )}
     </div>
   );
 };

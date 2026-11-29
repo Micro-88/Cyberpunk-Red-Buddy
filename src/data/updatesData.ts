@@ -2,28 +2,9 @@ import { UpdateItemData } from '../types/cyberpunk';
 
 export const updatesItems: UpdateItemData[] = [
   {
-    id: 'update-1',
-    date: '2025-11-12',
-    title: 'Updated: Cyberware Reference & New Options'
-  },
-  {
-    id: 'update-2',
-    date: '2025-11-05',
-    title: 'Night City Map v2.0 Released'
-  },
-  {
-    id: 'update-3',
-    date: '2025-10-28',
-    title: 'New Faction: The Blackhand'
-  },
-  {
-    id: 'update-4',
-    date: '2025-10-20',
-    title: 'Combat Rules Errata'
-  },
-  {
-    id: 'update-5',
-    date: '2025-10-12',
-    title: 'GM Tips: Running a Heist'
+    id: 'patch-v1.5',
+    date: '2026-11-29',
+    title: 'Post-Launch System Overhaul: Supabase Auth, Factions, Inventory & High-Res UI',
+    summary: 'Comprehensive deployment including Supabase player account management, dedicated Factions & Gang intel dossiers, full Inventory & Weapon Stash workstations, Marketplace shop, FNFF combat systems, and fluid 15-20px typography across all screens.'
   }
 ];

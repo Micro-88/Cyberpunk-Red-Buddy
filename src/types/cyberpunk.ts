@@ -38,6 +38,7 @@ export interface UpdateItemData {
   id: string;
   date: string;
   title: string;
+  summary?: string;
 }
 
 export interface FeatureCardData {

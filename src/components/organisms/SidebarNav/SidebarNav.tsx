@@ -1,6 +1,7 @@
 import React from 'react';
 import { NavItem } from '../../molecules/NavItem/NavItem';
 import { NavItemData } from '../../../types/cyberpunk';
+import { getAssetUrl } from '../../../utils/assets';
 
 interface SidebarNavProps {
   items: NavItemData[];
@@ -46,7 +47,7 @@ export const SidebarNav: React.FC<SidebarNavProps> = ({
         }}
       >
         <img
-          src="/images/skyline.jpg"
+          src={getAssetUrl('/images/skyline.jpg')}
           alt="Night City Skyline"
           style={{
             width: '100%',

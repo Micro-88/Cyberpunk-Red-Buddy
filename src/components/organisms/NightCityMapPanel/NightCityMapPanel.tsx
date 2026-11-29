@@ -3,6 +3,7 @@ import { CyberIcon } from '../../atoms/CyberIcon/CyberIcon';
 import { DistrictHotspot } from '../../molecules/DistrictHotspot/DistrictHotspot';
 import { CoordinatesBar } from '../../molecules/CoordinatesBar/CoordinatesBar';
 import { DistrictData } from '../../../types/cyberpunk';
+import { getAssetUrl } from '../../../utils/assets';
 
 interface NightCityMapPanelProps {
   districts: DistrictData[];
@@ -86,7 +87,7 @@ export const NightCityMapPanel: React.FC<NightCityMapPanelProps> = ({
           }}
         >
           <img
-            src="/images/map.jpg"
+            src={getAssetUrl('/images/map.jpg')}
             alt="Night City Map"
             style={{
               width: '100%',

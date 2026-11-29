@@ -15,6 +15,7 @@ import { navigationItems } from '../../data/navigationData';
 import { DEFAULT_CHARACTER, CYBERPUNK_ROLES } from '../../data/characterRulesData';
 import { CompleteCharacter, StatKey } from '../../types/character';
 import { useCyberAudio } from '../../hooks/useCyberAudio';
+import { getAssetUrl } from '../../utils/assets';
 
 interface CharacterCreatorPageProps {
   onNavigateHome: () => void;
@@ -214,7 +215,7 @@ export const CharacterCreatorPage: React.FC<CharacterCreatorPageProps> = ({
               style={{ display: 'flex', alignItems: 'center', cursor: 'pointer', marginBottom: '4px' }}
             >
               <img
-                src="/images/logo.png"
+                src={getAssetUrl('/images/logo.png')}
                 alt="CYBERPUNK RED"
                 style={{
                   height: '56px',
@@ -253,7 +254,7 @@ export const CharacterCreatorPage: React.FC<CharacterCreatorPageProps> = ({
               }}
             >
               <img
-                src="/images/skyline.jpg"
+                src={getAssetUrl('/images/skyline.jpg')}
                 alt="Night City Skyline"
                 style={{
                   width: '100%',

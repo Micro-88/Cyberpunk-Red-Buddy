@@ -1,4 +1,5 @@
 import { MapMarker, DistrictZone } from '../types/map';
+import { getAssetUrl } from '../utils/assets';
 
 export const MAP_CONFIG = {
   center: [0.723034, -0.759817] as [number, number],
@@ -12,9 +13,9 @@ export const MAP_CONFIG = {
     satellite: 'https://tiles.mapgenie.io/games/cyberpunk-2077/new/sat-v1/{z}/{y}/{x}.jpg'
   },
   localAssets: {
-    fullMap: '/images/map-full.png',
-    overviewMap: '/images/map-overview.png',
-    thumbnailMap: '/images/map.jpg'
+    fullMap: getAssetUrl('/images/map-full.png'),
+    overviewMap: getAssetUrl('/images/map-overview.png'),
+    thumbnailMap: getAssetUrl('/images/map.jpg')
   }
 };
 

@@ -2,6 +2,7 @@ import React from 'react';
 import { HazardStripes } from '../../atoms/HazardStripes/HazardStripes';
 import { AudioToggle } from '../../molecules/AudioToggle/AudioToggle';
 import { UserCrewBadge } from '../../molecules/UserCrewBadge/UserCrewBadge';
+import { getAssetUrl } from '../../../utils/assets';
 
 interface HeaderBarProps {
   onLogoClick: () => void;
@@ -36,7 +37,7 @@ export const HeaderBar: React.FC<HeaderBarProps> = ({
         style={{ display: 'flex', alignItems: 'center', cursor: 'pointer' }}
       >
         <img
-          src="/images/logo.png"
+          src={getAssetUrl('/images/logo.png')}
           alt="CYBERPUNK RED"
           style={{
             height: '58px',

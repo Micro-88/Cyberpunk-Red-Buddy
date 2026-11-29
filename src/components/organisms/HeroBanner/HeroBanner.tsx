@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { HeroOverlay } from '../../molecules/HeroOverlay/HeroOverlay';
+import { getAssetUrl } from '../../../utils/assets';
 
 interface HeroBannerProps {
   onClick: () => void;
@@ -29,7 +30,7 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({ onClick, onHover }) => {
       }}
     >
       <img
-        src="/images/hero.jpg"
+        src={getAssetUrl('/images/hero.jpg')}
         alt="Night City"
         style={{
           width: '100%',

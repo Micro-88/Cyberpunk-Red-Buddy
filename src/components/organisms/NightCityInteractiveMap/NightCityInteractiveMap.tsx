@@ -5,6 +5,7 @@ import './NightCityInteractiveMap.css';
 
 import { MAP_CONFIG, NIGHT_CITY_DISTRICTS, NIGHT_CITY_MARKERS } from '../../../data/nightCityMapData';
 import { MapLayerType, POICategory, MapMarker, DistrictZone } from '../../../types/map';
+import { getAssetUrl } from '../../../utils/assets';
 
 interface NightCityInteractiveMapProps {
   onHover?: () => void;
@@ -533,19 +534,19 @@ export const NightCityInteractiveMap: React.FC<NightCityInteractiveMapProps> = (
                 {[
                   {
                     title: 'FULL HIGH-RES MAP',
-                    path: '/images/map-full.png',
+                    path: getAssetUrl('/images/map-full.png'),
                     size: '471 KB',
                     desc: 'Full Night City cartographic atlas render with high contrast district zones.'
                   },
                   {
                     title: 'TACTICAL OVERVIEW',
-                    path: '/images/map-overview.png',
+                    path: getAssetUrl('/images/map-overview.png'),
                     size: '358 KB',
                     desc: 'Clean overview map extracted directly from the cybernetic interface guide.'
                   },
                   {
                     title: 'HOMEPAGE SECTOR CROP',
-                    path: '/images/map.jpg',
+                    path: getAssetUrl('/images/map.jpg'),
                     size: '51 KB',
                     desc: 'Optimized compressed asset displayed in the dashboard thumbnail widget.'
                   }

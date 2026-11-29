@@ -1,6 +1,7 @@
 import React from 'react';
 import { NavItem } from '../NavItem/NavItem';
 import { navigationItems } from '../../../data/navigationData';
+import { getAssetUrl } from '../../../utils/assets';
 
 interface CyberSidebarProps {
   activeId: string;
@@ -22,7 +23,7 @@ export const CyberSidebar: React.FC<CyberSidebarProps> = ({
         style={{ display: 'flex', alignItems: 'center', cursor: 'pointer', marginBottom: '4px' }}
       >
         <img
-          src="/images/logo.png"
+          src={getAssetUrl('/images/logo.png')}
           alt="CYBERPUNK RED"
           style={{
             height: '48px',
@@ -64,7 +65,7 @@ export const CyberSidebar: React.FC<CyberSidebarProps> = ({
         }}
       >
         <img
-          src="/images/skyline.jpg"
+          src={getAssetUrl('/images/skyline.jpg')}
           alt="Night City Skyline"
           style={{
             width: '100%',

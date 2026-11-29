@@ -5,6 +5,7 @@ import { NightCityInteractiveMap } from '../../components/organisms/NightCityInt
 
 import { navigationItems } from '../../data/navigationData';
 import { useCyberAudio } from '../../hooks/useCyberAudio';
+import { getAssetUrl } from '../../utils/assets';
 
 interface NightCityMapPageProps {
   onNavigateHome: () => void;
@@ -141,7 +142,7 @@ export const NightCityMapPage: React.FC<NightCityMapPageProps> = ({
               style={{ display: 'flex', alignItems: 'center', cursor: 'pointer', marginBottom: '4px' }}
             >
               <img
-                src="/images/logo.png"
+                src={getAssetUrl('/images/logo.png')}
                 alt="CYBERPUNK RED"
                 style={{
                   height: '48px',
@@ -180,7 +181,7 @@ export const NightCityMapPage: React.FC<NightCityMapPageProps> = ({
               }}
             >
               <img
-                src="/images/skyline.jpg"
+                src={getAssetUrl('/images/skyline.jpg')}
                 alt="Night City Skyline"
                 style={{
                   width: '100%',

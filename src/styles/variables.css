@@ -1,0 +1,16 @@
+:root {
+  --bg-dark: #050508;
+  --bg-panel: #0a0a0f;
+  --bg-card: rgba(12, 12, 17, 0.85);
+  --red-neon: #ff003c;
+  --red-bright: #ff1f44;
+  --red-dark: #8b001d;
+  --red-border: #d81124;
+  --red-glow: rgba(255, 0, 60, 0.4);
+  --text-white: #f8f8fc;
+  --text-muted: #b8b8cb;
+  --font-display: 'Orbitron', sans-serif;
+  --font-body: 'Rajdhani', sans-serif;
+  --font-mono: 'Share Tech Mono', monospace;
+  --font-tech: 'Chakra Petch', sans-serif;
+}

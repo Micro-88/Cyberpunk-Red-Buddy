@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
@@ -1205,43 +1205,14 @@
 
               <div class="updates-list">
                 <div class="update-item" onclick="openUpdateModal(0)">
-                  <span class="update-date">2025-11-12</span>
+                  <span class="update-date">2026-11-29</span>
                   <div class="update-title-row">
-                    <span class="update-title">Updated: Cyberware Reference &amp; New Options</span>
+                    <span class="update-title">Post-Launch System Overhaul: Supabase Auth, Factions, Inventory &amp; High-Res UI</span>
                     <span class="update-chevron">&gt;</span>
                   </div>
-                </div>
-
-                <div class="update-item" onclick="openUpdateModal(1)">
-                  <span class="update-date">2025-11-05</span>
-                  <div class="update-title-row">
-                    <span class="update-title">Night City Map v2.0 Released</span>
-                    <span class="update-chevron">&gt;</span>
-                  </div>
-                </div>
-
-                <div class="update-item" onclick="openUpdateModal(2)">
-                  <span class="update-date">2025-10-28</span>
-                  <div class="update-title-row">
-                    <span class="update-title">New Faction: The Blackhand</span>
-                    <span class="update-chevron">&gt;</span>
-                  </div>
-                </div>
-
-                <div class="update-item" onclick="openUpdateModal(3)">
-                  <span class="update-date">2025-10-20</span>
-                  <div class="update-title-row">
-                    <span class="update-title">Combat Rules Errata</span>
-                    <span class="update-chevron">&gt;</span>
-                  </div>
-                </div>
-
-                <div class="update-item" onclick="openUpdateModal(4)">
-                  <span class="update-date">2025-10-12</span>
-                  <div class="update-title-row">
-                    <span class="update-title">GM Tips: Running a Heist</span>
-                    <span class="update-chevron">&gt;</span>
-                  </div>
+                  <p style="margin: 6px 0 0 0; font-size: 14.5px; color: #b5b5c8; line-height: 1.5; font-family: var(--font-body);">
+                    Comprehensive deployment including Supabase player account management, dedicated Factions &amp; Gang intel dossiers, full Inventory &amp; Weapon Stash workstations, Marketplace shop, FNFF combat systems, and fluid 15-20px typography across all screens.
+                  </p>
                 </div>
               </div>
             </div>
@@ -1474,24 +1445,41 @@
 
     const UPDATES_DATA = [
       {
-        title: 'UPDATE: 2025-11-12',
-        content: '<p>Updated: Cyberware Reference &amp; New Options. Added Sandevistan neural speedware tuning, Gorillaware hydraulic knuckles, and Mantis blades damage profiles.</p>'
-      },
-      {
-        title: 'UPDATE: 2025-11-05',
-        content: '<p>Night City Map v2.0 Released. High-resolution vector district boundaries, gang territory heatmaps, and combat zone safety vectors now live.</p>'
-      },
-      {
-        title: 'UPDATE: 2025-10-28',
-        content: '<p>New Faction: The Blackhand. Morgan Blackhand operative network dossier decrypted. Includes high-risk solo contracts and covert Militech liaisons.</p>'
-      },
-      {
-        title: 'UPDATE: 2025-10-20',
-        content: '<p>Combat Rules Errata: Autofire multipliers re-indexed, suppressive fire cover penalties calibrated, shotgun slug vs scatter table revised.</p>'
-      },
-      {
-        title: 'UPDATE: 2025-10-12',
-        content: '<p>GM Tips: Running a Heist. Blueprint infiltration, Net architecture intrusion routes, ICE countermeasures, and getaway timing wheels.</p>'
+        title: 'SYSTEM CHANGELOG // 2026-11-29',
+        content: `
+          <div style="display: flex; flex-direction: column; gap: 14px; font-family: var(--font-body); color: #eaeaf5;">
+            <div style="background: linear-gradient(90deg, rgba(255, 0, 60, 0.18) 0%, rgba(12, 12, 20, 0.95) 100%); border-left: 5px solid var(--red-neon); padding: 14px 18px;">
+              <span style="font-family: var(--font-mono); font-size: 13px; color: #00f0ff; letter-spacing: 1.5px; text-transform: uppercase;">DEPLOYMENT SUMMARY // POST-GITHUB LAUNCH</span>
+              <h3 style="font-family: var(--font-display); font-size: 20px; margin: 4px 0 0 0; color: #ffffff;">Post-Launch System Overhaul: Supabase Auth, Factions, Inventory &amp; High-Res UI</h3>
+            </div>
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px;">
+              <div style="background: rgba(12, 12, 20, 0.9); border: 1px solid rgba(0, 240, 255, 0.35); padding: 12px; border-left: 3px solid #00f0ff;">
+                <strong style="color: #00f0ff; font-size: 15px;">🔐 SUPABASE AUTH &amp; BACKEND</strong>
+                <p style="margin: 4px 0 0 0; font-size: 14px; color: #c5c5dc;">Integrated cloud authentication with Supabase GoTrue engine. Operative registration, secure password hashing, and session persistence.</p>
+              </div>
+              <div style="background: rgba(12, 12, 20, 0.9); border: 1px solid rgba(255, 0, 60, 0.35); padding: 12px; border-left: 3px solid var(--red-neon);">
+                <strong style="color: var(--red-bright); font-size: 15px;">🏢 FACTIONS &amp; MEGACORP DOSSIERS</strong>
+                <p style="margin: 4px 0 0 0; font-size: 14px; color: #c5c5dc;">Dedicated intel workstation with archives for 8 Megacorporations and 10 Street Gangs, including threat levels and territories.</p>
+              </div>
+              <div style="background: rgba(12, 12, 20, 0.9); border: 1px solid rgba(255, 183, 0, 0.35); padding: 12px; border-left: 3px solid #ffb700;">
+                <strong style="color: #ffb700; font-size: 15px;">🎒 INVENTORY &amp; WEAPONS STASH</strong>
+                <p style="margin: 4px 0 0 0; font-size: 14px; color: #c5c5dc;">Armor slots, carried gear encumbrance, weapon rate-of-fire (ROF), damage dice, attachment slots, and ammo counters.</p>
+              </div>
+              <div style="background: rgba(12, 12, 20, 0.9); border: 1px solid rgba(0, 240, 255, 0.35); padding: 12px; border-left: 3px solid #00f0ff;">
+                <strong style="color: #00f0ff; font-size: 15px;">🛒 NIGHT CITY MARKETPLACE</strong>
+                <p style="margin: 4px 0 0 0; font-size: 14px; color: #c5c5dc;">Street merchant catalog in the sidebar. Search and purchase weapons, armor, cyberware, and survival gear priced in Eurodollars (eb).</p>
+              </div>
+              <div style="background: rgba(12, 12, 20, 0.9); border: 1px solid rgba(255, 0, 60, 0.35); padding: 12px; border-left: 3px solid var(--red-neon);">
+                <strong style="color: var(--red-bright); font-size: 15px;">⚔️ FNFF COMBAT &amp; RULES</strong>
+                <p style="margin: 4px 0 0 0; font-size: 14px; color: #c5c5dc;">Interactive Friday Night Firefight mechanics: Range DVs, Action economy, Armor ablation rules, Critical injuries, and D10 lifepath rollers.</p>
+              </div>
+              <div style="background: rgba(12, 12, 20, 0.9); border: 1px solid rgba(255, 183, 0, 0.35); padding: 12px; border-left: 3px solid #ffb700;">
+                <strong style="color: #ffb700; font-size: 15px;">🖥️ RESPONSIVE 15-20PX FONTS</strong>
+                <p style="margin: 4px 0 0 0; font-size: 14px; color: #c5c5dc;">Upgraded baseline typography to 15px-20px and adaptive multi-monitor grids spanning 4K, 1440p, 1080p, and laptops.</p>
+              </div>
+            </div>
+          </div>
+        `
       }
     ];
 

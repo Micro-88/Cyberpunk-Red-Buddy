@@ -25,7 +25,7 @@ export const SkillRow: React.FC<SkillRowProps> = ({
         alignItems: 'center',
         padding: '5px 8px',
         borderBottom: '1px solid rgba(255, 0, 60, 0.12)',
-        fontSize: '13px',
+        fontSize: '15px',
         transition: 'background 0.15s ease'
       }}
       onMouseOver={(e) => {

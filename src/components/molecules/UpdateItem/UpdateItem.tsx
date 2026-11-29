@@ -38,7 +38,7 @@ export const UpdateItem: React.FC<UpdateItemProps> = ({
     >
       <span style={{
         fontFamily: 'var(--font-mono)',
-        fontSize: '12px',
+        fontSize: '14px',
         fontWeight: 800,
         color: '#ff3366',
         letterSpacing: '1.2px'
@@ -48,10 +48,10 @@ export const UpdateItem: React.FC<UpdateItemProps> = ({
 
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
         <span style={{
-          fontSize: '14.5px',
+          fontSize: '16.5px',
           fontWeight: 700,
           color: isHovered ? '#ffffff' : '#eaeaf5',
-          lineHeight: 1.4,
+          lineHeight: 1.45,
           fontFamily: 'var(--font-body)',
           transition: 'color 0.2s ease',
           textShadow: isHovered ? '0 0 8px rgba(255, 0, 60, 0.6)' : 'none'
@@ -60,7 +60,7 @@ export const UpdateItem: React.FC<UpdateItemProps> = ({
         </span>
         <span style={{
           fontFamily: 'var(--font-mono)',
-          fontSize: '14px',
+          fontSize: '15px',
           fontWeight: 'bold',
           color: 'var(--red-neon)',
           marginLeft: '8px'

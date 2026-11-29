@@ -86,7 +86,7 @@ export const FactionsPage: React.FC<FactionsPageProps> = ({ onNavigate }) => {
         />
 
         {/* Main 2-Column Grid: Left Navigation + Center Content */}
-        <main style={{ display: 'grid', gridTemplateColumns: '310px 1fr', gap: '20px' }}>
+        <main className="cyber-page-layout">
           {/* Left Sidebar */}
           <CyberSidebar
             activeId="factions"
@@ -204,7 +204,7 @@ export const FactionsPage: React.FC<FactionsPageProps> = ({ onNavigate }) => {
             </div>
 
             {/* Split View: Faction Cards Grid (Left) + Tactical Dossier (Right) */}
-            <div style={{ display: 'grid', gridTemplateColumns: '1.15fr 1.35fr', gap: '16px' }}>
+            <div className="factions-workstation-grid">
               {/* Left Column: Faction Cards List */}
               <div
                 style={{

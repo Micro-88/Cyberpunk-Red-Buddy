@@ -140,7 +140,7 @@ export const SkillsPanel: React.FC<SkillsPanelProps> = ({
                 <span
                   style={{
                     fontFamily: 'var(--font-display)',
-                    fontSize: '11px',
+                    fontSize: '13.5px',
                     fontWeight: 700,
                     letterSpacing: '1px',
                     color: '#ffffff',
@@ -149,13 +149,13 @@ export const SkillsPanel: React.FC<SkillsPanelProps> = ({
                 >
                   {cat}
                 </span>
-                <span style={{ fontFamily: 'var(--font-mono)', fontSize: '10px', color: 'var(--red-bright)', textAlign: 'center' }}>
+                <span style={{ fontFamily: 'var(--font-mono)', fontSize: '12px', color: 'var(--red-bright)', textAlign: 'center' }}>
                   LVL
                 </span>
-                <span style={{ fontFamily: 'var(--font-mono)', fontSize: '10px', color: 'var(--red-bright)', textAlign: 'center' }}>
+                <span style={{ fontFamily: 'var(--font-mono)', fontSize: '12px', color: 'var(--red-bright)', textAlign: 'center' }}>
                   STAT
                 </span>
-                <span style={{ fontFamily: 'var(--font-mono)', fontSize: '10px', color: 'var(--red-bright)', textAlign: 'center' }}>
+                <span style={{ fontFamily: 'var(--font-mono)', fontSize: '12px', color: 'var(--red-bright)', textAlign: 'center' }}>
                   BASE
                 </span>
               </div>

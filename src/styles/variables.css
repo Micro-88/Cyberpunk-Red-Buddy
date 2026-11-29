@@ -13,4 +13,13 @@
   --font-body: 'Rajdhani', sans-serif;
   --font-mono: 'Share Tech Mono', monospace;
   --font-tech: 'Chakra Petch', sans-serif;
+
+  /* Enhanced Readable Typography Scale (15px-20px baseline) */
+  --text-xs: clamp(12px, 0.8vw + 2px, 14px);
+  --text-sm: clamp(14px, 0.9vw + 2px, 15px);
+  --text-base: clamp(15px, 1vw + 2px, 17px);
+  --text-md: clamp(16px, 1.1vw + 2px, 18px);
+  --text-lg: clamp(18px, 1.25vw + 2px, 20px);
+  --text-xl: clamp(20px, 1.4vw + 2px, 24px);
+  --text-2xl: clamp(24px, 1.8vw + 2px, 30px);
 }

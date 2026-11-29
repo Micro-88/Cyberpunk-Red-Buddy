@@ -48,7 +48,7 @@ export const NightCityMapPanel: React.FC<NightCityMapPanelProps> = ({
             <h2
               style={{
                 fontFamily: 'var(--font-display)',
-                fontSize: '17px',
+                fontSize: '20px',
                 fontWeight: 800,
                 letterSpacing: '1.8px',
                 color: '#ffffff',
@@ -61,11 +61,11 @@ export const NightCityMapPanel: React.FC<NightCityMapPanelProps> = ({
             <span
               style={{
                 fontFamily: 'var(--font-mono)',
-                fontSize: '11px',
+                fontSize: '13px',
                 color: 'var(--red-bright)',
                 letterSpacing: '1.4px',
                 textTransform: 'uppercase',
-                marginTop: '2px'
+                marginTop: '3px'
               }}
             >
               SECTOR CARTOGRAPHY & TELEMETRY
@@ -79,7 +79,7 @@ export const NightCityMapPanel: React.FC<NightCityMapPanelProps> = ({
             position: 'relative',
             width: '100%',
             flex: 1,
-            minHeight: '560px',
+            minHeight: 'clamp(360px, 48vh, 620px)',
             border: '1px solid rgba(216, 17, 36, 0.45)',
             background: '#040406',
             overflow: 'hidden',

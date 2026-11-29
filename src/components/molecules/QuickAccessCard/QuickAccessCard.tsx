@@ -50,7 +50,7 @@ export const QuickAccessCard: React.FC<QuickAccessCardProps> = ({
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
         <span style={{
           fontFamily: 'var(--font-body)',
-          fontSize: '15.5px',
+          fontSize: '17px',
           fontWeight: 800,
           letterSpacing: '1.2px',
           color: '#ffffff',
@@ -61,7 +61,7 @@ export const QuickAccessCard: React.FC<QuickAccessCardProps> = ({
         <span style={{
           fontFamily: 'var(--font-mono)',
           color: 'var(--red-neon)',
-          fontSize: '15px',
+          fontSize: '16px',
           fontWeight: 'bold',
           transition: 'transform 0.2s ease',
           transform: isHovered ? 'translateX(4px)' : 'none'
@@ -71,9 +71,9 @@ export const QuickAccessCard: React.FC<QuickAccessCardProps> = ({
       </div>
 
       <p style={{
-        fontSize: '13px',
-        color: '#c2c2d6',
-        lineHeight: 1.45,
+        fontSize: '15px',
+        color: '#d0d0e4',
+        lineHeight: 1.5,
         fontFamily: 'var(--font-body)',
         margin: 0
       }}>

@@ -36,7 +36,7 @@ export const DerivedStatBox: React.FC<DerivedStatBoxProps> = ({
         <span
           style={{
             fontFamily: 'var(--font-display)',
-            fontSize: '11px',
+            fontSize: '14px',
             fontWeight: 700,
             letterSpacing: '1px',
             color: 'var(--red-bright)',
@@ -49,8 +49,8 @@ export const DerivedStatBox: React.FC<DerivedStatBoxProps> = ({
           <span
             style={{
               fontFamily: 'var(--font-mono)',
-              fontSize: '9px',
-              padding: '1px 5px',
+              fontSize: '11.5px',
+              padding: '2px 6px',
               background: 'rgba(255, 0, 60, 0.2)',
               border: '1px solid var(--red-neon)',
               color: '#ffffff',
@@ -91,7 +91,7 @@ export const DerivedStatBox: React.FC<DerivedStatBoxProps> = ({
         <span
           style={{
             fontFamily: 'var(--font-mono)',
-            fontSize: '9.5px',
+            fontSize: '12.5px',
             color: 'var(--red-neon)',
             letterSpacing: '0.5px'
           }}

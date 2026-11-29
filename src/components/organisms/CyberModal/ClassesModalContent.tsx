@@ -36,9 +36,9 @@ export const ClassesModalContent: React.FC<ClassesModalContentProps> = ({ onSele
                 border: '1.5px solid ' + (isSelected ? '#ffffff' : 'rgba(216, 17, 36, 0.45)'),
                 color: isSelected ? '#ffffff' : 'rgba(255, 255, 255, 0.85)',
                 fontFamily: 'var(--font-mono)',
-                fontSize: '13px',
+                fontSize: '15px',
                 fontWeight: 800,
-                padding: '8px 16px',
+                padding: '10px 18px',
                 cursor: 'pointer',
                 whiteSpace: 'nowrap',
                 transition: 'all 0.18s ease',
@@ -98,10 +98,10 @@ export const ClassesModalContent: React.FC<ClassesModalContentProps> = ({ onSele
 
       {/* General Description */}
       <div style={{ background: 'rgba(10, 10, 18, 0.85)', border: '1px solid rgba(255, 0, 60, 0.25)', padding: '18px' }}>
-        <h4 style={{ fontFamily: 'var(--font-display)', fontSize: '15px', color: 'var(--red-bright)', letterSpacing: '1.2px', margin: '0 0 10px 0', fontWeight: 800 }}>
+        <h4 style={{ fontFamily: 'var(--font-display)', fontSize: '17px', color: 'var(--red-bright)', letterSpacing: '1.2px', margin: '0 0 10px 0', fontWeight: 800 }}>
           OVERVIEW & PHILOSOPHY
         </h4>
-        <p style={{ margin: 0, fontSize: '15px', lineHeight: '1.65', color: '#f0f0fa' }}>
+        <p style={{ margin: 0, fontSize: '16.5px', lineHeight: '1.65', color: '#f0f0fa' }}>
           {currentRole.generalDescription}
         </p>
       </div>
@@ -116,16 +116,16 @@ export const ClassesModalContent: React.FC<ClassesModalContentProps> = ({ onSele
         }}
       >
         <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '10px' }}>
-          <span style={{ fontFamily: 'var(--font-mono)', fontSize: '12px', color: '#00f0ff', letterSpacing: '1.5px', fontWeight: 'bold' }}>
+          <span style={{ fontFamily: 'var(--font-mono)', fontSize: '13px', color: '#00f0ff', letterSpacing: '1.5px', fontWeight: 'bold' }}>
             SPECIAL ROLE ABILITY
           </span>
           <span style={{ color: 'rgba(255,255,255,0.4)' }}>//</span>
-          <h3 style={{ fontFamily: 'var(--font-display)', fontSize: '20px', color: '#ffffff', margin: 0, letterSpacing: '1.5px', fontWeight: 800 }}>
+          <h3 style={{ fontFamily: 'var(--font-display)', fontSize: '22px', color: '#ffffff', margin: 0, letterSpacing: '1.5px', fontWeight: 800 }}>
             {currentRole.roleAbilityName.toUpperCase()}
           </h3>
         </div>
 
-        <p style={{ fontSize: '14.5px', color: 'rgba(255, 255, 255, 0.9)', margin: '0 0 16px 0', lineHeight: '1.6' }}>
+        <p style={{ fontSize: '16px', color: 'rgba(255, 255, 255, 0.9)', margin: '0 0 16px 0', lineHeight: '1.6' }}>
           {currentRole.roleAbilityDescription}
         </p>
 
@@ -141,10 +141,10 @@ export const ClassesModalContent: React.FC<ClassesModalContentProps> = ({ onSele
                 borderRadius: '2px'
               }}
             >
-              <strong style={{ fontFamily: 'var(--font-mono)', fontSize: '13.5px', color: '#00f0ff', display: 'block', marginBottom: '6px' }}>
+              <strong style={{ fontFamily: 'var(--font-mono)', fontSize: '15px', color: '#00f0ff', display: 'block', marginBottom: '6px' }}>
                 {mech.title}
               </strong>
-              <p style={{ margin: 0, fontSize: '13px', color: '#d0d0e2', lineHeight: '1.5' }}>
+              <p style={{ margin: 0, fontSize: '14.5px', color: '#d0d0e2', lineHeight: '1.55' }}>
                 {mech.details}
               </p>
             </div>

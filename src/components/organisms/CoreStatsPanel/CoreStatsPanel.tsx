@@ -162,7 +162,7 @@ export const CoreStatsPanel: React.FC<CoreStatsPanelProps> = ({
       {/* Secondary Status Dropdowns */}
       <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px' }}>
         <div>
-          <label style={{ fontFamily: 'var(--font-mono)', fontSize: '10px', color: 'rgba(255, 255, 255, 0.5)', display: 'block', marginBottom: '2px' }}>
+          <label style={{ fontFamily: 'var(--font-mono)', fontSize: '13px', color: 'rgba(255, 255, 255, 0.7)', display: 'block', marginBottom: '4px' }}>
             Critical Injuries
           </label>
           <select
@@ -174,8 +174,8 @@ export const CoreStatsPanel: React.FC<CoreStatsPanelProps> = ({
               border: '1px solid rgba(255, 0, 60, 0.4)',
               color: '#ffffff',
               fontFamily: 'var(--font-mono)',
-              fontSize: '11px',
-              padding: '4px 6px',
+              fontSize: '13.5px',
+              padding: '6px 8px',
               borderRadius: '2px',
               outline: 'none'
             }}
@@ -191,7 +191,7 @@ export const CoreStatsPanel: React.FC<CoreStatsPanelProps> = ({
         </div>
 
         <div>
-          <label style={{ fontFamily: 'var(--font-mono)', fontSize: '10px', color: 'rgba(255, 255, 255, 0.5)', display: 'block', marginBottom: '2px' }}>
+          <label style={{ fontFamily: 'var(--font-mono)', fontSize: '13px', color: 'rgba(255, 255, 255, 0.7)', display: 'block', marginBottom: '4px' }}>
             Addictions
           </label>
           <select
@@ -203,8 +203,8 @@ export const CoreStatsPanel: React.FC<CoreStatsPanelProps> = ({
               border: '1px solid rgba(255, 0, 60, 0.4)',
               color: '#ffffff',
               fontFamily: 'var(--font-mono)',
-              fontSize: '11px',
-              padding: '4px 6px',
+              fontSize: '13.5px',
+              padding: '6px 8px',
               borderRadius: '2px',
               outline: 'none'
             }}

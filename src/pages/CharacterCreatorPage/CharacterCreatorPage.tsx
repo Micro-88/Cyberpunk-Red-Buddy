@@ -205,7 +205,7 @@ export const CharacterCreatorPage: React.FC<CharacterCreatorPageProps> = ({
         />
 
         {/* Main 2-Column Creator Layout: Left Sidebar Nav + Right Character Dashboard */}
-        <main style={{ display: 'grid', gridTemplateColumns: '310px 1fr', gap: '22px' }}>
+        <main className="cyber-page-layout">
           {/* Left Sidebar */}
           <aside style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
             {/* Logo */}
@@ -376,7 +376,7 @@ export const CharacterCreatorPage: React.FC<CharacterCreatorPageProps> = ({
             {activeTab === 'overview' && (
               <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
                 {/* Top Row: Character Profile + Core Stats */}
-                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1.35fr', gap: '16px' }}>
+                <div className="character-creator-grid">
                   <CharacterProfilePanel
                     profile={character.profile}
                     onChange={(up) => setCharacter(prev => ({ ...prev, profile: { ...prev.profile, ...up } }))}

@@ -1,4 +1,5 @@
 @import './variables.css';
+@import './responsive.css';
 
 * {
   box-sizing: border-box;
@@ -7,10 +8,16 @@
   user-select: none;
 }
 
+html {
+  font-size: 16px;
+}
+
 body {
   background-color: var(--bg-dark);
   color: var(--text-white);
   font-family: var(--font-body);
+  font-size: 16px;
+  line-height: 1.55;
   min-height: 100vh;
   overflow-x: hidden;
   position: relative;

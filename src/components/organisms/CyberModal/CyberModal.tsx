@@ -56,9 +56,8 @@ export const CyberModal: React.FC<CyberModalProps> = ({
     >
       <div
         style={{
-          width: maxWidth || '68vw',
-          maxWidth: '1280px',
-          minWidth: 'min(94vw, 680px)',
+          width: maxWidth || 'min(94vw, 1350px)',
+          maxWidth: '1350px',
           background: '#09090f',
           border: '2px solid var(--red-neon)',
           boxShadow: '0 0 45px rgba(255, 0, 60, 0.55), inset 0 0 30px rgba(255, 0, 60, 0.12)',
@@ -81,7 +80,7 @@ export const CyberModal: React.FC<CyberModalProps> = ({
           <h3
             style={{
               fontFamily: 'var(--font-display)',
-              fontSize: '20px',
+              fontSize: '22px',
               fontWeight: 800,
               letterSpacing: '2px',
               color: 'var(--text-white)',
@@ -91,7 +90,7 @@ export const CyberModal: React.FC<CyberModalProps> = ({
               gap: '12px'
             }}
           >
-            <CyberIcon name="diamond" size={22} color="var(--red-neon)" />
+            <CyberIcon name="diamond" size={24} color="var(--red-neon)" />
             <span>{title}</span>
           </h3>
           <CyberButton onClick={onClose} onMouseEnter={onHover} variant="chamfer">
@@ -101,9 +100,9 @@ export const CyberModal: React.FC<CyberModalProps> = ({
 
         <div
           style={{
-            fontSize: '15px',
+            fontSize: '17px',
             lineHeight: 1.65,
-            color: '#d4d4e6',
+            color: '#e4e4f6',
             maxHeight: '78vh',
             overflowY: 'auto',
             paddingRight: '12px'

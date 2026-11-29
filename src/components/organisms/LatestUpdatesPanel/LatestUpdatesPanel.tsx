@@ -55,7 +55,7 @@ export const LatestUpdatesPanel: React.FC<LatestUpdatesPanelProps> = ({
         <h2
           style={{
             fontFamily: 'var(--font-display)',
-            fontSize: '17px',
+            fontSize: '20px',
             fontWeight: 800,
             letterSpacing: '1.8px',
             color: '#ffffff',

@@ -11,7 +11,7 @@ export const BottomBar: React.FC = () => {
         marginTop: '14px',
         borderTop: '1px solid var(--red-border)',
         fontFamily: 'var(--font-mono)',
-        fontSize: '12px',
+        fontSize: '14px',
         letterSpacing: '2px',
         color: 'var(--red-bright)'
       }}

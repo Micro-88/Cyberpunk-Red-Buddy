@@ -132,7 +132,7 @@ export const NightCityMapPage: React.FC<NightCityMapPageProps> = ({
         </header>
 
         {/* 2-Column Layout */}
-        <main style={{ display: 'grid', gridTemplateColumns: '310px 1fr', gap: '20px' }}>
+        <main className="cyber-page-layout">
           {/* Left Sidebar */}
           <aside style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
             {/* Logo */}

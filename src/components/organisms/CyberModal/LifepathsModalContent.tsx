@@ -41,9 +41,9 @@ export const LifepathsModalContent: React.FC = () => {
                 border: '1.5px solid ' + (isSelected ? '#ffffff' : 'rgba(216, 17, 36, 0.45)'),
                 color: isSelected ? '#ffffff' : 'rgba(255, 255, 255, 0.85)',
                 fontFamily: 'var(--font-mono)',
-                fontSize: '13px',
+                fontSize: '15px',
                 fontWeight: 800,
-                padding: '8px 16px',
+                padding: '10px 18px',
                 cursor: 'pointer',
                 whiteSpace: 'nowrap',
                 transition: 'all 0.18s ease',
@@ -74,13 +74,13 @@ export const LifepathsModalContent: React.FC = () => {
         }}
       >
         <div>
-          <span style={{ fontFamily: 'var(--font-mono)', fontSize: '12px', color: '#00f0ff', letterSpacing: '2px', textTransform: 'uppercase', fontWeight: 'bold' }}>
+          <span style={{ fontFamily: 'var(--font-mono)', fontSize: '13.5px', color: '#00f0ff', letterSpacing: '2px', textTransform: 'uppercase', fontWeight: 'bold' }}>
             TABLETOP LIFEPATH TABLE // {currentCategory.rollDice}
           </span>
-          <h2 style={{ fontFamily: 'var(--font-display)', fontSize: '24px', color: '#ffffff', margin: '4px 0 0 0', letterSpacing: '2px', fontWeight: 900 }}>
+          <h2 style={{ fontFamily: 'var(--font-display)', fontSize: '26px', color: '#ffffff', margin: '6px 0 0 0', letterSpacing: '2px', fontWeight: 900 }}>
             {currentCategory.title.toUpperCase()}
           </h2>
-          <p style={{ margin: '6px 0 0 0', fontSize: '14px', color: '#cccccc', lineHeight: '1.5' }}>
+          <p style={{ margin: '8px 0 0 0', fontSize: '16px', color: '#cccccc', lineHeight: '1.5' }}>
             {currentCategory.description}
           </p>
         </div>
@@ -94,9 +94,9 @@ export const LifepathsModalContent: React.FC = () => {
             border: '1.5px solid #00f0ff',
             color: '#00f0ff',
             fontFamily: 'var(--font-mono)',
-            fontSize: '13.5px',
+            fontSize: '15px',
             fontWeight: 800,
-            padding: '10px 20px',
+            padding: '12px 24px',
             cursor: 'pointer',
             display: 'flex',
             alignItems: 'center',
@@ -105,17 +105,17 @@ export const LifepathsModalContent: React.FC = () => {
             boxShadow: '0 0 18px rgba(0, 240, 255, 0.35)'
           }}
         >
-          <span style={{ fontSize: '18px' }}>🎲</span>
+          <span style={{ fontSize: '20px' }}>🎲</span>
           <span>ROLL {currentCategory.rollDice}</span>
           {rolledNumber !== null && (
             <span
               style={{
                 background: 'var(--red-neon)',
                 color: '#ffffff',
-                padding: '3px 8px',
+                padding: '4px 10px',
                 borderRadius: '2px',
                 fontWeight: 900,
-                fontSize: '14px'
+                fontSize: '15px'
               }}
             >
               #{rolledNumber}
@@ -134,32 +134,32 @@ export const LifepathsModalContent: React.FC = () => {
               style={{
                 background: isHighlighted ? 'rgba(255, 0, 60, 0.22)' : 'rgba(10, 10, 18, 0.85)',
                 border: '1.5px solid ' + (isHighlighted ? 'var(--red-neon)' : 'rgba(255, 0, 60, 0.25)'),
-                padding: '14px 16px',
+                padding: '16px 18px',
                 borderRadius: '2px',
                 transition: 'all 0.2s ease',
                 boxShadow: isHighlighted ? '0 0 18px rgba(255, 0, 60, 0.5)' : 'none',
                 position: 'relative'
               }}
             >
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', marginBottom: '6px' }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', marginBottom: '8px' }}>
                 <span
                   style={{
                     fontFamily: 'var(--font-mono)',
-                    fontSize: '12px',
+                    fontSize: '13.5px',
                     fontWeight: 900,
                     color: isHighlighted ? '#ffffff' : 'var(--red-bright)',
-                    padding: '2px 8px',
+                    padding: '3px 9px',
                     background: isHighlighted ? 'var(--red-neon)' : 'rgba(255, 0, 60, 0.12)',
                     border: '1px solid rgba(255, 0, 60, 0.4)'
                   }}
                 >
                   [{entry.roll}]
                 </span>
-                <strong style={{ fontFamily: 'var(--font-mono)', fontSize: '15px', color: isHighlighted ? '#ffffff' : '#f0f0fa' }}>
+                <strong style={{ fontFamily: 'var(--font-mono)', fontSize: '16.5px', color: isHighlighted ? '#ffffff' : '#f0f0fa' }}>
                   {entry.name}
                 </strong>
               </div>
-              <p style={{ margin: 0, fontSize: '13.5px', color: '#c5c5d8', lineHeight: '1.55' }}>
+              <p style={{ margin: 0, fontSize: '15px', color: '#c5c5d8', lineHeight: '1.55' }}>
                 {entry.description}
               </p>
             </div>
@@ -179,7 +179,7 @@ export const LifepathsModalContent: React.FC = () => {
           gap: '12px'
         }}
       >
-        <span style={{ fontFamily: 'var(--font-mono)', fontSize: '12.5px', color: '#bbbbcc' }}>
+        <span style={{ fontFamily: 'var(--font-mono)', fontSize: '14.5px', color: '#bbbbcc' }}>
           Roll and customize your complete interactive lifepath in the full Character Sheet.
         </span>
         <button
@@ -192,10 +192,10 @@ export const LifepathsModalContent: React.FC = () => {
             border: '1.5px solid #ff3366',
             color: '#ffffff',
             fontFamily: 'var(--font-display)',
-            fontSize: '13px',
+            fontSize: '15px',
             fontWeight: 800,
             letterSpacing: '1.5px',
-            padding: '10px 20px',
+            padding: '12px 24px',
             cursor: 'pointer',
             clipPath: 'polygon(0 0, calc(100% - 8px) 0, 100% 8px, 100% 100%, 0 100%)',
             boxShadow: '0 0 18px rgba(255, 0, 60, 0.5)'

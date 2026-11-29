@@ -1,8 +1,8 @@
 .dashboard-outer-container {
   width: 100%;
   min-height: 100vh;
-  margin: 0;
-  padding: 12px 18px;
+  margin: 0 auto;
+  padding: clamp(8px, 1.2vw, 18px);
   box-sizing: border-box;
   position: relative;
   display: flex;
@@ -11,12 +11,14 @@
 
 .dashboard-cyber-frame {
   width: 100%;
+  max-width: 2200px;
+  margin: 0 auto;
   box-sizing: border-box;
   border: 1.5px solid var(--red-border);
   position: relative;
   background: rgba(8, 8, 12, 0.96);
   box-shadow: 0 0 30px rgba(255, 0, 60, 0.18), inset 0 0 35px rgba(255, 0, 60, 0.04);
-  padding: 16px 22px 14px 22px;
+  padding: clamp(14px, 1.4vw, 22px);
   flex: 1;
   display: flex;
   flex-direction: column;
@@ -24,15 +26,15 @@
 
 .dashboard-main-grid {
   display: grid;
-  grid-template-columns: 310px 1fr 440px;
-  gap: 22px;
+  grid-template-columns: clamp(240px, 18vw, 300px) 1fr minmax(320px, clamp(340px, 24vw, 420px));
+  gap: clamp(14px, 1.4vw, 22px);
   flex: 1;
   align-items: stretch;
 }
 
 .dashboard-main-grid.two-column {
-  grid-template-columns: 320px 1fr;
-  gap: 24px;
+  grid-template-columns: clamp(240px, 18vw, 300px) 1fr;
+  gap: clamp(16px, 1.5vw, 24px);
 }
 
 .dashboard-sidebar-left {
@@ -55,31 +57,30 @@
 
 .dashboard-middle-grid {
   display: grid;
-  grid-template-columns: 1.4fr 1fr;
-  gap: 18px;
+  grid-template-columns: 1.35fr 1fr;
+  gap: clamp(14px, 1.2vw, 18px);
 }
 
-@media (max-width: 1500px) {
+@media (max-width: 1440px) {
   .dashboard-main-grid {
-    grid-template-columns: 290px 1fr 390px;
-    gap: 18px;
-  }
-  .dashboard-middle-grid {
-    grid-template-columns: 1.3fr 1fr;
+    grid-template-columns: clamp(220px, 18vw, 260px) 1fr clamp(300px, 25vw, 360px);
     gap: 16px;
   }
 }
 
-@media (max-width: 1240px) {
+@media (max-width: 1180px) {
   .dashboard-main-grid {
-    grid-template-columns: 270px 1fr;
+    grid-template-columns: 240px 1fr;
   }
   .dashboard-sidebar-right {
     grid-column: span 2;
   }
+  .dashboard-middle-grid {
+    grid-template-columns: 1fr;
+  }
 }
 
-@media (max-width: 900px) {
+@media (max-width: 860px) {
   .dashboard-main-grid {
     grid-template-columns: 1fr;
   }

@@ -167,7 +167,7 @@ export const CharacterProfilePanel: React.FC<CharacterProfilePanelProps> = ({
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px' }}>
             {/* Handle */}
             <div>
-              <label style={{ display: 'block', fontFamily: 'var(--font-mono)', fontSize: '12px', color: 'var(--red-bright)', marginBottom: '4px' }}>
+              <label style={{ display: 'block', fontFamily: 'var(--font-mono)', fontSize: '14.5px', color: 'var(--red-bright)', marginBottom: '4px' }}>
                 Handle
               </label>
               <input
@@ -181,8 +181,8 @@ export const CharacterProfilePanel: React.FC<CharacterProfilePanelProps> = ({
                   border: '1px solid rgba(255, 0, 60, 0.4)',
                   color: '#ffffff',
                   fontFamily: 'var(--font-mono)',
-                  fontSize: '13px',
-                  padding: '6px 8px',
+                  fontSize: '15px',
+                  padding: '7px 10px',
                   borderRadius: '2px',
                   outline: 'none'
                 }}
@@ -191,7 +191,7 @@ export const CharacterProfilePanel: React.FC<CharacterProfilePanelProps> = ({
 
             {/* Role Dropdown */}
             <div>
-              <label style={{ display: 'block', fontFamily: 'var(--font-mono)', fontSize: '12px', color: 'var(--red-bright)', marginBottom: '4px' }}>
+              <label style={{ display: 'block', fontFamily: 'var(--font-mono)', fontSize: '14.5px', color: 'var(--red-bright)', marginBottom: '4px' }}>
                 Role
               </label>
               <select
@@ -203,8 +203,8 @@ export const CharacterProfilePanel: React.FC<CharacterProfilePanelProps> = ({
                   border: '1px solid rgba(255, 0, 60, 0.4)',
                   color: '#ffffff',
                   fontFamily: 'var(--font-mono)',
-                  fontSize: '13px',
-                  padding: '6px 8px',
+                  fontSize: '15px',
+                  padding: '7px 10px',
                   borderRadius: '2px',
                   outline: 'none',
                   cursor: 'pointer'
@@ -223,7 +223,7 @@ export const CharacterProfilePanel: React.FC<CharacterProfilePanelProps> = ({
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 75px', gap: '10px' }}>
             {/* Role Ability */}
             <div>
-              <label style={{ display: 'block', fontFamily: 'var(--font-mono)', fontSize: '12px', color: 'var(--red-bright)', marginBottom: '4px' }}>
+              <label style={{ display: 'block', fontFamily: 'var(--font-mono)', fontSize: '14.5px', color: 'var(--red-bright)', marginBottom: '4px' }}>
                 Role Ability
               </label>
               <input
@@ -237,8 +237,8 @@ export const CharacterProfilePanel: React.FC<CharacterProfilePanelProps> = ({
                   border: '1px solid rgba(255, 0, 60, 0.4)',
                   color: '#ffffff',
                   fontFamily: 'var(--font-mono)',
-                  fontSize: '13px',
-                  padding: '6px 8px',
+                  fontSize: '15px',
+                  padding: '7px 10px',
                   borderRadius: '2px',
                   outline: 'none'
                 }}
@@ -247,7 +247,7 @@ export const CharacterProfilePanel: React.FC<CharacterProfilePanelProps> = ({
 
             {/* Ability Rank */}
             <div>
-              <label style={{ display: 'block', fontFamily: 'var(--font-mono)', fontSize: '12px', color: 'var(--red-bright)', marginBottom: '4px' }}>
+              <label style={{ display: 'block', fontFamily: 'var(--font-mono)', fontSize: '14.5px', color: 'var(--red-bright)', marginBottom: '4px' }}>
                 Rank
               </label>
               <input
@@ -262,10 +262,10 @@ export const CharacterProfilePanel: React.FC<CharacterProfilePanelProps> = ({
                   border: '1px solid rgba(255, 0, 60, 0.4)',
                   color: '#ffffff',
                   fontFamily: 'var(--font-mono)',
-                  fontSize: '13px',
+                  fontSize: '15px',
                   fontWeight: 700,
                   textAlign: 'center',
-                  padding: '6px 4px',
+                  padding: '7px 6px',
                   borderRadius: '2px',
                   outline: 'none'
                 }}
@@ -276,10 +276,10 @@ export const CharacterProfilePanel: React.FC<CharacterProfilePanelProps> = ({
           {/* Notes */}
           <div>
             <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '4px' }}>
-              <label style={{ fontFamily: 'var(--font-mono)', fontSize: '12px', color: 'var(--red-bright)' }}>
+              <label style={{ fontFamily: 'var(--font-mono)', fontSize: '14.5px', color: 'var(--red-bright)' }}>
                 Notes
               </label>
-              <span style={{ fontFamily: 'var(--font-mono)', fontSize: '10.5px', color: 'rgba(255, 255, 255, 0.5)' }}>
+              <span style={{ fontFamily: 'var(--font-mono)', fontSize: '12px', color: 'rgba(255, 255, 255, 0.6)' }}>
                 {profile.notes.length}/500
               </span>
             </div>

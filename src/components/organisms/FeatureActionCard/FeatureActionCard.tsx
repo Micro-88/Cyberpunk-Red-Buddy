@@ -68,7 +68,7 @@ export const FeatureActionCard: React.FC<FeatureActionCardProps> = ({
           <h3
             style={{
               fontFamily: 'var(--font-body)',
-              fontSize: '16px',
+              fontSize: '18px',
               fontWeight: 800,
               letterSpacing: '1.2px',
               color: '#ffffff',
@@ -79,7 +79,7 @@ export const FeatureActionCard: React.FC<FeatureActionCardProps> = ({
             {card.title}
           </h3>
         </div>
-        <p style={{ fontSize: '13px', color: '#c5c5d8', lineHeight: 1.45, margin: 0 }}>
+        <p style={{ fontSize: '15.5px', color: '#d5d5e8', lineHeight: 1.5, margin: 0 }}>
           {card.description}
         </p>
       </div>

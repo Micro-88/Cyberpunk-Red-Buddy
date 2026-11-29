@@ -149,7 +149,7 @@ export const WeaponStashPage: React.FC<WeaponStashPageProps> = ({ onNavigate }) 
         />
 
         {/* 2-Column Grid: Left Sidebar + Center Workstation */}
-        <main style={{ display: 'grid', gridTemplateColumns: '310px 1fr', gap: '20px' }}>
+        <main className="cyber-page-layout">
           {/* Left Sidebar */}
           <CyberSidebar
             activeId="weapons"
@@ -213,7 +213,7 @@ export const WeaponStashPage: React.FC<WeaponStashPageProps> = ({ onNavigate }) 
             </nav>
 
             {/* Stash Content Area: 2 Columns (Table on Left, Edit Weapon Studio on Right) */}
-            <div style={{ display: 'grid', gridTemplateColumns: '1.3fr 1.25fr', gap: '16px' }}>
+            <div className="weapons-workstation-grid">
               {/* Left Column: Table & Filters */}
               <div
                 style={{

@@ -32,7 +32,7 @@ export const NavItem: React.FC<NavItemProps> = ({
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'space-between',
-        padding: '10px 14px',
+        padding: '11px 16px',
         background: isActive 
           ? 'var(--red-neon)' 
           : isHovered 
@@ -42,7 +42,7 @@ export const NavItem: React.FC<NavItemProps> = ({
         color: isActive || isHovered ? '#ffffff' : 'var(--red-bright)',
         fontFamily: 'var(--font-body)',
         fontWeight: 700,
-        fontSize: '15px',
+        fontSize: '16.5px',
         letterSpacing: '1.2px',
         textTransform: 'uppercase',
         cursor: 'pointer',

@@ -109,7 +109,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onAuthenticated }) => 
           top: 0,
           left: 0,
           right: 0,
-          height: '36px',
+          height: '40px',
           background: 'rgba(10, 10, 15, 0.95)',
           borderBottom: '1px solid rgba(255, 0, 60, 0.4)',
           display: 'flex',
@@ -117,8 +117,8 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onAuthenticated }) => 
           justifyContent: 'space-between',
           padding: '0 20px',
           fontFamily: 'var(--font-mono)',
-          fontSize: '11px',
-          color: '#8b8b9a',
+          fontSize: '13px',
+          color: '#a0a0b8',
           zIndex: 10
         }}
       >
@@ -156,9 +156,8 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onAuthenticated }) => 
       {/* Main Terminal Frame */}
       <div
         style={{
-          width: '100%',
-          maxWidth: '520px',
-          marginTop: '40px',
+          width: 'min(94vw, 580px)',
+          marginTop: '48px',
           background: 'rgba(12, 12, 18, 0.94)',
           border: '1.5px solid var(--red-border)',
           boxShadow: '0 0 35px rgba(255, 0, 60, 0.25), inset 0 0 25px rgba(0, 0, 0, 0.9)',
@@ -175,26 +174,26 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onAuthenticated }) => 
         {/* Hazard header accent */}
         <HazardStripes count={8} />
 
-        <div style={{ padding: '28px 24px 26px 24px' }}>
+        <div style={{ padding: '32px 28px 28px 28px' }}>
           {/* Logo & Terminal Brand */}
-          <div style={{ textAlign: 'center', marginBottom: '22px' }}>
+          <div style={{ textAlign: 'center', marginBottom: '24px' }}>
             <img
               src={getAssetUrl('/images/logo.png')}
               alt="CYBERPUNK RED"
               style={{
-                height: '58px',
+                height: '64px',
                 objectFit: 'contain',
                 filter: 'drop-shadow(0 0 12px rgba(255, 0, 60, 0.75))',
-                marginBottom: '10px'
+                marginBottom: '12px'
               }}
             />
             <h2
               style={{
                 fontFamily: 'var(--font-display)',
-                fontSize: '18px',
+                fontSize: '22px',
                 letterSpacing: '3px',
                 color: '#ffffff',
-                margin: '0 0 4px 0',
+                margin: '0 0 6px 0',
                 textTransform: 'uppercase'
               }}
             >
@@ -203,8 +202,8 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onAuthenticated }) => 
             <p
               style={{
                 fontFamily: 'var(--font-mono)',
-                fontSize: '12px',
-                color: '#a0a0b2',
+                fontSize: '14.5px',
+                color: '#b0b0c6',
                 margin: 0,
                 letterSpacing: '1px'
               }}
@@ -218,10 +217,10 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onAuthenticated }) => 
             style={{
               display: 'grid',
               gridTemplateColumns: '1fr 1fr',
-              gap: '8px',
-              marginBottom: '22px',
-              borderBottom: '1px solid rgba(255, 0, 60, 0.35)',
-              paddingBottom: '10px'
+              gap: '10px',
+              marginBottom: '24px',
+              borderBottom: '1.5px solid rgba(255, 0, 60, 0.35)',
+              paddingBottom: '12px'
             }}
           >
             <button
@@ -237,9 +236,9 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onAuthenticated }) => 
                 border: '1.5px solid ' + (mode === 'signin' ? '#ff3366' : 'rgba(216, 17, 36, 0.4)'),
                 color: '#ffffff',
                 fontFamily: 'var(--font-display)',
-                fontSize: '13px',
+                fontSize: '15px',
                 fontWeight: 800,
-                padding: '10px',
+                padding: '12px',
                 cursor: 'pointer',
                 letterSpacing: '1.5px',
                 transition: 'all 0.2s ease',
@@ -261,9 +260,9 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onAuthenticated }) => 
                 border: '1.5px solid ' + (mode === 'signup' ? '#ff3366' : 'rgba(216, 17, 36, 0.4)'),
                 color: '#ffffff',
                 fontFamily: 'var(--font-display)',
-                fontSize: '13px',
+                fontSize: '15px',
                 fontWeight: 800,
-                padding: '10px',
+                padding: '12px',
                 cursor: 'pointer',
                 letterSpacing: '1.5px',
                 transition: 'all 0.2s ease',
@@ -280,18 +279,18 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onAuthenticated }) => 
               style={{
                 background: 'rgba(255, 0, 60, 0.15)',
                 border: '1.5px solid #ff003c',
-                padding: '10px 14px',
-                marginBottom: '18px',
+                padding: '12px 16px',
+                marginBottom: '20px',
                 color: '#ff6685',
                 fontFamily: 'var(--font-mono)',
-                fontSize: '12px',
+                fontSize: '15px',
                 display: 'flex',
                 alignItems: 'center',
                 gap: '10px',
                 boxShadow: '0 0 12px rgba(255, 0, 60, 0.3)'
               }}
             >
-              <span style={{ fontSize: '16px' }}>⚠</span>
+              <span style={{ fontSize: '18px' }}>⚠</span>
               <span>{errorMessage}</span>
             </div>
           )}
@@ -301,33 +300,33 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onAuthenticated }) => 
               style={{
                 background: 'rgba(0, 240, 255, 0.12)',
                 border: '1.5px solid #00f0ff',
-                padding: '10px 14px',
-                marginBottom: '18px',
+                padding: '12px 16px',
+                marginBottom: '20px',
                 color: '#00f0ff',
                 fontFamily: 'var(--font-mono)',
-                fontSize: '12px',
+                fontSize: '15px',
                 display: 'flex',
                 alignItems: 'center',
                 gap: '10px',
                 boxShadow: '0 0 12px rgba(0, 240, 255, 0.25)'
               }}
             >
-              <span style={{ fontSize: '16px' }}>ℹ</span>
+              <span style={{ fontSize: '18px' }}>ℹ</span>
               <span>{infoMessage}</span>
             </div>
           )}
 
           {/* Form Fields */}
-          <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
+          <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '18px' }}>
             {/* Username / Handle */}
             <div>
               <label
                 style={{
                   display: 'block',
                   fontFamily: 'var(--font-mono)',
-                  fontSize: '12px',
+                  fontSize: '15px',
                   color: 'var(--red-bright)',
-                  marginBottom: '6px',
+                  marginBottom: '8px',
                   fontWeight: 700,
                   letterSpacing: '1px'
                 }}
@@ -346,17 +345,17 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onAuthenticated }) => 
                     width: '100%',
                     boxSizing: 'border-box',
                     background: '#040407',
-                    border: '1px solid rgba(255, 0, 60, 0.5)',
+                    border: '1.5px solid rgba(255, 0, 60, 0.5)',
                     color: '#ffffff',
                     fontFamily: 'var(--font-mono)',
-                    fontSize: '14px',
-                    padding: '11px 14px',
+                    fontSize: '16px',
+                    padding: '13px 16px',
                     outline: 'none',
                     transition: 'border 0.2s ease, box-shadow 0.2s ease'
                   }}
                   onFocus={(e) => {
                     e.target.style.borderColor = '#ff003c';
-                    e.target.style.boxShadow = '0 0 10px rgba(255, 0, 60, 0.4)';
+                    e.target.style.boxShadow = '0 0 12px rgba(255, 0, 60, 0.45)';
                   }}
                   onBlur={(e) => {
                     e.target.style.borderColor = 'rgba(255, 0, 60, 0.5)';
@@ -368,11 +367,11 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onAuthenticated }) => 
 
             {/* Password */}
             <div>
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '6px' }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
                 <label
                   style={{
                     fontFamily: 'var(--font-mono)',
-                    fontSize: '12px',
+                    fontSize: '15px',
                     color: 'var(--red-bright)',
                     fontWeight: 700,
                     letterSpacing: '1px'
@@ -386,9 +385,9 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onAuthenticated }) => 
                   style={{
                     background: 'none',
                     border: 'none',
-                    color: '#8b8b9a',
+                    color: '#a0a0b8',
                     fontFamily: 'var(--font-mono)',
-                    fontSize: '10px',
+                    fontSize: '13px',
                     cursor: 'pointer',
                     textDecoration: 'underline'
                   }}
@@ -407,17 +406,17 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onAuthenticated }) => 
                   width: '100%',
                   boxSizing: 'border-box',
                   background: '#040407',
-                  border: '1px solid rgba(255, 0, 60, 0.5)',
+                  border: '1.5px solid rgba(255, 0, 60, 0.5)',
                   color: '#ffffff',
                   fontFamily: 'var(--font-mono)',
-                  fontSize: '14px',
-                  padding: '11px 14px',
+                  fontSize: '16px',
+                  padding: '13px 16px',
                   outline: 'none',
                   transition: 'border 0.2s ease, box-shadow 0.2s ease'
                 }}
                 onFocus={(e) => {
                   e.target.style.borderColor = '#ff003c';
-                  e.target.style.boxShadow = '0 0 10px rgba(255, 0, 60, 0.4)';
+                  e.target.style.boxShadow = '0 0 12px rgba(255, 0, 60, 0.45)';
                 }}
                 onBlur={(e) => {
                   e.target.style.borderColor = 'rgba(255, 0, 60, 0.5)';
@@ -433,9 +432,9 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onAuthenticated }) => 
                   style={{
                     display: 'block',
                     fontFamily: 'var(--font-mono)',
-                    fontSize: '12px',
+                    fontSize: '15px',
                     color: 'var(--red-bright)',
-                    marginBottom: '6px',
+                    marginBottom: '8px',
                     fontWeight: 700,
                     letterSpacing: '1px'
                   }}
@@ -453,17 +452,17 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onAuthenticated }) => 
                     width: '100%',
                     boxSizing: 'border-box',
                     background: '#040407',
-                    border: '1px solid rgba(255, 0, 60, 0.5)',
+                    border: '1.5px solid rgba(255, 0, 60, 0.5)',
                     color: '#ffffff',
                     fontFamily: 'var(--font-mono)',
-                    fontSize: '14px',
-                    padding: '11px 14px',
+                    fontSize: '16px',
+                    padding: '13px 16px',
                     outline: 'none',
                     transition: 'border 0.2s ease, box-shadow 0.2s ease'
                   }}
                   onFocus={(e) => {
                     e.target.style.borderColor = '#ff003c';
-                    e.target.style.boxShadow = '0 0 10px rgba(255, 0, 60, 0.4)';
+                    e.target.style.boxShadow = '0 0 12px rgba(255, 0, 60, 0.45)';
                   }}
                   onBlur={(e) => {
                     e.target.style.borderColor = 'rgba(255, 0, 60, 0.5)';
@@ -479,17 +478,17 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onAuthenticated }) => 
               disabled={isSubmitting}
               onMouseEnter={playHoverSfx}
               style={{
-                marginTop: '10px',
+                marginTop: '12px',
                 background: isSubmitting
                   ? 'rgba(100, 100, 100, 0.3)'
                   : 'linear-gradient(135deg, var(--red-neon) 0%, #990022 100%)',
                 border: '1.5px solid #ff3366',
                 color: '#ffffff',
                 fontFamily: 'var(--font-display)',
-                fontSize: '14px',
+                fontSize: '16px',
                 fontWeight: 800,
                 letterSpacing: '2px',
-                padding: '13px 20px',
+                padding: '15px 22px',
                 cursor: isSubmitting ? 'not-allowed' : 'pointer',
                 boxShadow: isSubmitting ? 'none' : '0 0 20px rgba(255, 0, 60, 0.5)',
                 transition: 'all 0.2s ease',
@@ -519,10 +518,10 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onAuthenticated }) => 
               display: 'flex',
               alignItems: 'center',
               gap: '12px',
-              margin: '22px 0 16px 0',
-              color: '#555566',
+              margin: '24px 0 18px 0',
+              color: '#666678',
               fontFamily: 'var(--font-mono)',
-              fontSize: '11px'
+              fontSize: '13px'
             }}
           >
             <div style={{ flex: 1, height: '1px', background: 'rgba(255, 0, 60, 0.25)' }} />
@@ -537,15 +536,15 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onAuthenticated }) => 
             onMouseEnter={playHoverSfx}
             style={{
               width: '100%',
-              background: 'rgba(0, 240, 255, 0.05)',
-              border: '1px solid rgba(0, 240, 255, 0.4)',
+              background: 'rgba(0, 240, 255, 0.06)',
+              border: '1.5px solid rgba(0, 240, 255, 0.45)',
               color: '#00f0ff',
               fontFamily: 'var(--font-mono)',
-              fontSize: '12px',
+              fontSize: '15px',
               fontWeight: 700,
-              padding: '10px',
+              padding: '12px',
               cursor: 'pointer',
-              letterSpacing: '1px',
+              letterSpacing: '1.2px',
               transition: 'all 0.2s ease',
               display: 'flex',
               alignItems: 'center',
@@ -561,17 +560,17 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onAuthenticated }) => 
           {!isConfigured && (
             <div
               style={{
-                marginTop: '20px',
+                marginTop: '22px',
                 background: 'rgba(0, 0, 0, 0.5)',
                 border: '1px dashed rgba(255, 170, 0, 0.4)',
-                padding: '10px 12px',
-                fontSize: '11px',
+                padding: '12px 14px',
+                fontSize: '13.5px',
                 fontFamily: 'var(--font-mono)',
                 color: '#d4aa70',
-                lineHeight: '1.4'
+                lineHeight: '1.45'
               }}
             >
-              <strong style={{ color: '#ffaa00', display: 'block', marginBottom: '3px' }}>
+              <strong style={{ color: '#ffaa00', display: 'block', marginBottom: '4px' }}>
                 🔧 GM NOTICE // SUPABASE KEYS PENDING
               </strong>
               Currently running in local simulation mode. Accounts work in-browser. To connect your cloud Supabase database, add your <code style={{ color: '#ffffff', background: 'rgba(255,255,255,0.1)', padding: '1px 4px' }}>VITE_SUPABASE_URL</code> and <code style={{ color: '#ffffff', background: 'rgba(255,255,255,0.1)', padding: '1px 4px' }}>VITE_SUPABASE_ANON_KEY</code> to your <code style={{ color: '#ffffff', background: 'rgba(255,255,255,0.1)', padding: '1px 4px' }}>.env</code> file.

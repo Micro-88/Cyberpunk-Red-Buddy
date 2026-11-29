@@ -106,7 +106,7 @@ export const MarketplacePage: React.FC<MarketplacePageProps> = ({ onNavigate }) 
         />
 
         {/* 2-Column Grid: Left Sidebar + Center/Right Marketplace */}
-        <main style={{ display: 'grid', gridTemplateColumns: '310px 1fr', gap: '20px' }}>
+        <main className="cyber-page-layout">
           {/* Left Sidebar */}
           <CyberSidebar
             activeId="marketplace"
@@ -188,7 +188,7 @@ export const MarketplacePage: React.FC<MarketplacePageProps> = ({ onNavigate }) 
             )}
 
             {/* Marketplace Content Layout: Grid (Left) + Detail & Buy Studio (Right) */}
-            <div style={{ display: 'grid', gridTemplateColumns: '1.45fr 1.15fr', gap: '16px' }}>
+            <div className="marketplace-workstation-grid">
               {/* Product Grid Area */}
               <div
                 style={{

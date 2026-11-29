@@ -74,15 +74,15 @@ export const RulesModalContent: React.FC = () => {
                 border: '1.5px solid ' + (isActive ? '#ff3366' : 'rgba(216, 17, 36, 0.4)'),
                 color: '#ffffff',
                 fontFamily: 'var(--font-mono)',
-                fontSize: '13px',
+                fontSize: '15px',
                 fontWeight: 800,
-                padding: '8px 16px',
+                padding: '10px 18px',
                 cursor: 'pointer',
                 clipPath: 'polygon(0 0, calc(100% - 6px) 0, 100% 6px, 100% 100%, 0 100%)',
                 boxShadow: isActive ? '0 0 12px rgba(255, 0, 60, 0.6)' : 'none',
                 display: 'flex',
                 alignItems: 'center',
-                gap: '6px'
+                gap: '8px'
               }}
             >
               <span>{t.icon}</span>
@@ -107,65 +107,65 @@ export const RulesModalContent: React.FC = () => {
               gap: '6px'
             }}
           >
-            <span style={{ fontFamily: 'var(--font-mono)', fontSize: '11px', color: '#00f0ff', letterSpacing: '1.5px' }}>
+            <span style={{ fontFamily: 'var(--font-mono)', fontSize: '13px', color: '#00f0ff', letterSpacing: '1.5px' }}>
               THE FOUNDATIONAL LAW OF CYBERPUNK RED
             </span>
-            <div style={{ fontFamily: 'var(--font-display)', fontSize: '20px', fontWeight: 900, color: '#ffffff', letterSpacing: '1px' }}>
+            <div style={{ fontFamily: 'var(--font-display)', fontSize: '22px', fontWeight: 900, color: '#ffffff', letterSpacing: '1px' }}>
               STAT + SKILL + 1D10 vs DIFFICULTY VALUE (DV)
             </div>
-            <p style={{ margin: 0, fontFamily: 'var(--font-body)', fontSize: '13.5px', color: 'rgba(255, 255, 255, 0.85)', lineHeight: '1.5' }}>
+            <p style={{ margin: 0, fontFamily: 'var(--font-body)', fontSize: '16px', color: 'rgba(255, 255, 255, 0.9)', lineHeight: '1.6' }}>
               Whenever your character attempts an action that carries danger, consequence, or opposition, roll a single 10-sided die (1D10) and add the relevant <strong>STAT</strong> and <strong>SKILL</strong> level. If your total <strong>meets or exceeds</strong> the Difficulty Value (DV), you succeed! If the total is less, you fail.
             </p>
           </div>
 
           {/* Exploding Crits & Fumbles */}
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '14px' }}>
-            <div style={{ background: 'rgba(0, 240, 255, 0.08)', border: '1px solid rgba(0, 240, 255, 0.35)', padding: '12px 14px' }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '6px' }}>
-                <span style={{ color: '#00f0ff', fontSize: '16px' }}>💥</span>
-                <strong style={{ fontFamily: 'var(--font-display)', fontSize: '14px', color: '#00f0ff' }}>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '14px' }}>
+            <div style={{ background: 'rgba(0, 240, 255, 0.08)', border: '1.5px solid rgba(0, 240, 255, 0.4)', padding: '14px 16px' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '8px' }}>
+                <span style={{ color: '#00f0ff', fontSize: '18px' }}>💥</span>
+                <strong style={{ fontFamily: 'var(--font-display)', fontSize: '16px', color: '#00f0ff' }}>
                   CRITICAL SUCCESS (NATURAL 10)
                 </strong>
               </div>
-              <p style={{ fontFamily: 'var(--font-body)', fontSize: '13px', color: 'rgba(255, 255, 255, 0.85)', margin: 0, lineHeight: '1.5' }}>
+              <p style={{ fontFamily: 'var(--font-body)', fontSize: '15.5px', color: 'rgba(255, 255, 255, 0.9)', margin: 0, lineHeight: '1.55' }}>
                 If you roll a <strong>natural 10</strong> on your 1D10, your roll "explodes"! Immediately roll another 1D10 and <strong>add it</strong> to your total. If you roll another 10, keep exploding!
               </p>
             </div>
 
-            <div style={{ background: 'rgba(255, 0, 60, 0.08)', border: '1px solid rgba(255, 0, 60, 0.35)', padding: '12px 14px' }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '6px' }}>
-                <span style={{ color: 'var(--red-neon)', fontSize: '16px' }}>💀</span>
-                <strong style={{ fontFamily: 'var(--font-display)', fontSize: '14px', color: 'var(--red-neon)' }}>
+            <div style={{ background: 'rgba(255, 0, 60, 0.08)', border: '1.5px solid rgba(255, 0, 60, 0.4)', padding: '14px 16px' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '8px' }}>
+                <span style={{ color: 'var(--red-neon)', fontSize: '18px' }}>💀</span>
+                <strong style={{ fontFamily: 'var(--font-display)', fontSize: '16px', color: 'var(--red-neon)' }}>
                   CRITICAL FAILURE (NATURAL 1)
                 </strong>
               </div>
-              <p style={{ fontFamily: 'var(--font-body)', fontSize: '13px', color: 'rgba(255, 255, 255, 0.85)', margin: 0, lineHeight: '1.5' }}>
+              <p style={{ fontFamily: 'var(--font-body)', fontSize: '15.5px', color: 'rgba(255, 255, 255, 0.9)', margin: 0, lineHeight: '1.55' }}>
                 If you roll a <strong>natural 1</strong> on your 1D10, a fumble occurs! Immediately roll another 1D10 and <strong>subtract it</strong> from your total. The cyberware jams, the grip slips, or luck betrays you.
               </p>
             </div>
           </div>
 
           {/* Interactive Dice Roll Simulator */}
-          <div style={{ background: 'rgba(5, 5, 10, 0.85)', border: '1px solid var(--red-border)', padding: '14px 18px', display: 'flex', flexDirection: 'column', gap: '12px' }}>
-            <span style={{ fontFamily: 'var(--font-display)', fontSize: '14px', color: 'var(--red-bright)', letterSpacing: '1px' }}>
+          <div style={{ background: 'rgba(5, 5, 10, 0.85)', border: '1px solid var(--red-border)', padding: '16px 20px', display: 'flex', flexDirection: 'column', gap: '14px' }}>
+            <span style={{ fontFamily: 'var(--font-display)', fontSize: '16px', color: 'var(--red-bright)', letterSpacing: '1px' }}>
               TEST RUNNER // INTERACTIVE RESOLUTION SIMULATOR
             </span>
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr) auto', gap: '10px', alignItems: 'flex-end' }}>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(130px, 1fr)) auto', gap: '12px', alignItems: 'flex-end' }}>
               <div>
-                <label style={{ display: 'block', fontFamily: 'var(--font-mono)', fontSize: '11px', color: 'rgba(255,255,255,0.7)', marginBottom: '3px' }}>STAT (2-8)</label>
-                <input type="number" min={2} max={10} value={simStat} onChange={(e) => setSimStat(parseInt(e.target.value) || 0)} style={{ width: '100%', background: '#09090d', border: '1px solid rgba(255,0,60,0.4)', color: '#fff', padding: '6px', fontFamily: 'var(--font-mono)', fontSize: '13px' }} />
+                <label style={{ display: 'block', fontFamily: 'var(--font-mono)', fontSize: '13px', color: 'rgba(255,255,255,0.8)', marginBottom: '4px' }}>STAT (2-8)</label>
+                <input type="number" min={2} max={10} value={simStat} onChange={(e) => setSimStat(parseInt(e.target.value) || 0)} style={{ width: '100%', background: '#09090d', border: '1px solid rgba(255,0,60,0.4)', color: '#fff', padding: '8px', fontFamily: 'var(--font-mono)', fontSize: '15px' }} />
               </div>
               <div>
-                <label style={{ display: 'block', fontFamily: 'var(--font-mono)', fontSize: '11px', color: 'rgba(255,255,255,0.7)', marginBottom: '3px' }}>SKILL (0-10)</label>
-                <input type="number" min={0} max={10} value={simSkill} onChange={(e) => setSimSkill(parseInt(e.target.value) || 0)} style={{ width: '100%', background: '#09090d', border: '1px solid rgba(255,0,60,0.4)', color: '#fff', padding: '6px', fontFamily: 'var(--font-mono)', fontSize: '13px' }} />
+                <label style={{ display: 'block', fontFamily: 'var(--font-mono)', fontSize: '13px', color: 'rgba(255,255,255,0.8)', marginBottom: '4px' }}>SKILL (0-10)</label>
+                <input type="number" min={0} max={10} value={simSkill} onChange={(e) => setSimSkill(parseInt(e.target.value) || 0)} style={{ width: '100%', background: '#09090d', border: '1px solid rgba(255,0,60,0.4)', color: '#fff', padding: '8px', fontFamily: 'var(--font-mono)', fontSize: '15px' }} />
               </div>
               <div>
-                <label style={{ display: 'block', fontFamily: 'var(--font-mono)', fontSize: '11px', color: 'rgba(255,255,255,0.7)', marginBottom: '3px' }}>LUCK SPENT</label>
-                <input type="number" min={0} max={10} value={simLuck} onChange={(e) => setSimLuck(parseInt(e.target.value) || 0)} style={{ width: '100%', background: '#09090d', border: '1px solid rgba(255,0,60,0.4)', color: '#fff', padding: '6px', fontFamily: 'var(--font-mono)', fontSize: '13px' }} />
+                <label style={{ display: 'block', fontFamily: 'var(--font-mono)', fontSize: '13px', color: 'rgba(255,255,255,0.8)', marginBottom: '4px' }}>LUCK SPENT</label>
+                <input type="number" min={0} max={10} value={simLuck} onChange={(e) => setSimLuck(parseInt(e.target.value) || 0)} style={{ width: '100%', background: '#09090d', border: '1px solid rgba(255,0,60,0.4)', color: '#fff', padding: '8px', fontFamily: 'var(--font-mono)', fontSize: '15px' }} />
               </div>
               <div>
-                <label style={{ display: 'block', fontFamily: 'var(--font-mono)', fontSize: '11px', color: 'rgba(255,255,255,0.7)', marginBottom: '3px' }}>DIFFICULTY (DV)</label>
-                <select value={simDv} onChange={(e) => setSimDv(parseInt(e.target.value))} style={{ width: '100%', background: '#09090d', border: '1px solid rgba(255,0,60,0.4)', color: '#fff', padding: '6px', fontFamily: 'var(--font-mono)', fontSize: '12.5px' }}>
+                <label style={{ display: 'block', fontFamily: 'var(--font-mono)', fontSize: '13px', color: 'rgba(255,255,255,0.8)', marginBottom: '4px' }}>DIFFICULTY (DV)</label>
+                <select value={simDv} onChange={(e) => setSimDv(parseInt(e.target.value))} style={{ width: '100%', background: '#09090d', border: '1px solid rgba(255,0,60,0.4)', color: '#fff', padding: '8px', fontFamily: 'var(--font-mono)', fontSize: '14px' }}>
                   <option value={9}>DV 9 (Simple)</option>
                   <option value={13}>DV 13 (Everyday)</option>
                   <option value={15}>DV 15 (Difficult)</option>

@@ -33,15 +33,15 @@ export const CombatModalContent: React.FC = () => {
                 border: '1.5px solid ' + (isActive ? '#ff3366' : 'rgba(216, 17, 36, 0.4)'),
                 color: '#ffffff',
                 fontFamily: 'var(--font-mono)',
-                fontSize: '13px',
+                fontSize: '15px',
                 fontWeight: 800,
-                padding: '8px 16px',
+                padding: '10px 18px',
                 cursor: 'pointer',
                 clipPath: 'polygon(0 0, calc(100% - 6px) 0, 100% 6px, 100% 100%, 0 100%)',
                 boxShadow: isActive ? '0 0 12px rgba(255, 0, 60, 0.6)' : 'none',
                 display: 'flex',
                 alignItems: 'center',
-                gap: '6px',
+                gap: '8px',
                 whiteSpace: 'nowrap'
               }}
             >
@@ -56,36 +56,36 @@ export const CombatModalContent: React.FC = () => {
       {activeTab === 'initiative' && (
         <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
           {/* Initiative Formula */}
-          <div style={{ background: 'rgba(255, 0, 60, 0.1)', borderLeft: '4px solid var(--red-neon)', padding: '12px 16px' }}>
-            <span style={{ fontFamily: 'var(--font-mono)', fontSize: '11px', color: '#00f0ff', letterSpacing: '1px' }}>
+          <div style={{ background: 'rgba(255, 0, 60, 0.1)', borderLeft: '4px solid var(--red-neon)', padding: '14px 18px' }}>
+            <span style={{ fontFamily: 'var(--font-mono)', fontSize: '13px', color: '#00f0ff', letterSpacing: '1px' }}>
               FRIDAY NIGHT FIREFIGHT // COMBAT TURN ORDER
             </span>
-            <div style={{ fontFamily: 'var(--font-display)', fontSize: '20px', fontWeight: 900, color: '#ffffff', margin: '4px 0' }}>
+            <div style={{ fontFamily: 'var(--font-display)', fontSize: '22px', fontWeight: 900, color: '#ffffff', margin: '4px 0' }}>
               INITIATIVE = REF + 1D10
             </div>
-            <p style={{ margin: 0, fontFamily: 'var(--font-body)', fontSize: '13px', color: 'rgba(255,255,255,0.85)', lineHeight: '1.5' }}>
+            <p style={{ margin: 0, fontFamily: 'var(--font-body)', fontSize: '16px', color: 'rgba(255,255,255,0.9)', lineHeight: '1.6' }}>
               At the start of combat, every participant rolls <strong>REF + 1D10</strong>. Turns occur in descending order from highest to lowest. Ties are resolved by the higher natural REF stat. <strong>LUCK points cannot be spent on Initiative rolls.</strong>
             </p>
           </div>
 
           {/* Action Economy */}
-          <div style={{ background: 'rgba(10, 10, 16, 0.9)', border: '1px solid var(--red-border)', padding: '16px' }}>
-            <h3 style={{ fontFamily: 'var(--font-display)', fontSize: '15px', color: 'var(--red-bright)', letterSpacing: '1px', margin: '0 0 10px 0' }}>
+          <div style={{ background: 'rgba(10, 10, 16, 0.9)', border: '1px solid var(--red-border)', padding: '18px' }}>
+            <h3 style={{ fontFamily: 'var(--font-display)', fontSize: '17px', color: 'var(--red-bright)', letterSpacing: '1px', margin: '0 0 10px 0' }}>
               THE TURN ACTION ECONOMY (3-SECOND ROUNDS)
             </h3>
-            <p style={{ fontFamily: 'var(--font-body)', fontSize: '13px', color: 'rgba(255,255,255,0.85)', margin: '0 0 12px 0' }}>
+            <p style={{ fontFamily: 'var(--font-body)', fontSize: '15.5px', color: 'rgba(255,255,255,0.9)', margin: '0 0 14px 0' }}>
               On your turn, an edgerunner may take <strong>1 Move Action</strong> and <strong>1 Action</strong> in any order.
             </p>
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px' }}>
-              <div style={{ background: 'rgba(5, 5, 8, 0.8)', padding: '10px', border: '1px solid rgba(255,0,60,0.25)' }}>
-                <strong style={{ color: '#00f0ff', fontFamily: 'var(--font-mono)', fontSize: '13px' }}>1 MOVE ACTION</strong>
-                <p style={{ fontFamily: 'var(--font-body)', fontSize: '12px', color: 'rgba(255,255,255,0.75)', margin: '4px 0 0 0' }}>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: '12px' }}>
+              <div style={{ background: 'rgba(5, 5, 8, 0.8)', padding: '12px 14px', border: '1px solid rgba(255,0,60,0.25)' }}>
+                <strong style={{ color: '#00f0ff', fontFamily: 'var(--font-mono)', fontSize: '15px' }}>1 MOVE ACTION</strong>
+                <p style={{ fontFamily: 'var(--font-body)', fontSize: '14.5px', color: 'rgba(255,255,255,0.85)', margin: '6px 0 0 0', lineHeight: '1.5' }}>
                   Move up to your <strong>MOVE stat in meters/yards</strong> (or 2m squares). Can be split before and after your main Action (e.g. step out from cover, shoot, and step back).
                 </p>
               </div>
-              <div style={{ background: 'rgba(5, 5, 8, 0.8)', padding: '10px', border: '1px solid rgba(255,0,60,0.25)' }}>
-                <strong style={{ color: 'var(--red-neon)', fontFamily: 'var(--font-mono)', fontSize: '13px' }}>1 MAIN ACTION</strong>
-                <p style={{ fontFamily: 'var(--font-body)', fontSize: '12px', color: 'rgba(255,255,255,0.75)', margin: '4px 0 0 0' }}>
+              <div style={{ background: 'rgba(5, 5, 8, 0.8)', padding: '12px 14px', border: '1px solid rgba(255,0,60,0.25)' }}>
+                <strong style={{ color: 'var(--red-neon)', fontFamily: 'var(--font-mono)', fontSize: '15px' }}>1 MAIN ACTION</strong>
+                <p style={{ fontFamily: 'var(--font-body)', fontSize: '14.5px', color: 'rgba(255,255,255,0.85)', margin: '6px 0 0 0', lineHeight: '1.5' }}>
                   Attack (Ranged or Melee), Aimed Shot, Autofire, Suppressive Fire, Reload, Run (dash for extra MOVE), First Aid, Netrunner Action, or use Cyberware.
                 </p>
               </div>
@@ -93,15 +93,15 @@ export const CombatModalContent: React.FC = () => {
           </div>
 
           {/* Aimed Shots & Cover */}
-          <div style={{ display: 'grid', gridTemplateColumns: '1.2fr 1fr', gap: '12px' }}>
-            <div style={{ background: 'rgba(12, 12, 20, 0.9)', border: '1px solid rgba(255,0,60,0.3)', padding: '12px' }}>
-              <strong style={{ fontFamily: 'var(--font-display)', fontSize: '13.5px', color: '#ffb700' }}>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '14px' }}>
+            <div style={{ background: 'rgba(12, 12, 20, 0.9)', border: '1px solid rgba(255,0,60,0.3)', padding: '14px 16px' }}>
+              <strong style={{ fontFamily: 'var(--font-display)', fontSize: '15px', color: '#ffb700' }}>
                 🎯 AIMED SHOTS (-8 PENALTY)
               </strong>
-              <p style={{ fontFamily: 'var(--font-body)', fontSize: '12.5px', color: 'rgba(255,255,255,0.85)', margin: '6px 0', lineHeight: '1.4' }}>
+              <p style={{ fontFamily: 'var(--font-body)', fontSize: '14.5px', color: 'rgba(255,255,255,0.9)', margin: '6px 0', lineHeight: '1.5' }}>
                 You take a -8 penalty on your attack roll to target a specific vulnerable location:
               </p>
-              <ul style={{ margin: 0, paddingLeft: '18px', fontFamily: 'var(--font-mono)', fontSize: '11.5px', color: 'rgba(255,255,255,0.8)' }}>
+              <ul style={{ margin: 0, paddingLeft: '18px', fontFamily: 'var(--font-mono)', fontSize: '13.5px', color: 'rgba(255,255,255,0.85)', lineHeight: '1.6' }}>
                 <li><strong>Head (-8):</strong> Damage that penetrates head armor is <strong>DOUBLED</strong>!</li>
                 <li><strong>Leg (-8):</strong> Target suffers a Broken Leg Critical Injury (-2 MOVE).</li>
                 <li><strong>Handheld Item (-8):</strong> Target drops or weapon is destroyed.</li>

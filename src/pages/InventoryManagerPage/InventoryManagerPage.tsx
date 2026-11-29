@@ -113,7 +113,7 @@ export const InventoryManagerPage: React.FC<InventoryManagerPageProps> = ({ onNa
         />
 
         {/* Main 2-Column Grid: Left Sidebar + Center/Right Workstation */}
-        <main style={{ display: 'grid', gridTemplateColumns: '310px 1fr', gap: '20px' }}>
+        <main className="cyber-page-layout">
           {/* Left Sidebar */}
           <CyberSidebar
             activeId="inventory"
@@ -173,7 +173,7 @@ export const InventoryManagerPage: React.FC<InventoryManagerPageProps> = ({ onNa
             </nav>
 
             {/* Inventory Workspace: 3 Columns (Categories, Table, Item Inspector) */}
-            <div style={{ display: 'grid', gridTemplateColumns: '220px 1.4fr 1.3fr', gap: '16px' }}>
+            <div className="inventory-workstation-grid">
               {/* Column 1: Categories Panel */}
               <div
                 style={{

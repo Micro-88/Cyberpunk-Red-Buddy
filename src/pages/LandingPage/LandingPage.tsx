@@ -1,0 +1,584 @@
+import React, { useState } from 'react';
+import { useAuth } from '../../context/AuthContext';
+import { useCyberAudio } from '../../hooks/useCyberAudio';
+import { getAssetUrl } from '../../utils/assets';
+import { HazardStripes } from '../../components/atoms/HazardStripes/HazardStripes';
+import { CyberCorner } from '../../components/atoms/CyberCorner/CyberCorner';
+
+interface LandingPageProps {
+  onAuthenticated: () => void;
+}
+
+export const LandingPage: React.FC<LandingPageProps> = ({ onAuthenticated }) => {
+  const { signIn, signUp, bypassAsGuest, isConfigured } = useAuth();
+  const { playClickSfx, playHoverSfx } = useCyberAudio();
+
+  const [mode, setMode] = useState<'signin' | 'signup'>('signin');
+  const [username, setUsername] = useState('');
+  const [password, setPassword] = useState('');
+  const [confirmPassword, setConfirmPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [infoMessage, setInfoMessage] = useState<string | null>(null);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setErrorMessage(null);
+    setInfoMessage(null);
+    playClickSfx();
+
+    if (!username.trim()) {
+      setErrorMessage('Operative handle is required.');
+      return;
+    }
+    if (!password) {
+      setErrorMessage('Security passcode is required.');
+      return;
+    }
+
+    if (mode === 'signup') {
+      if (password !== confirmPassword) {
+        setErrorMessage('Security passcodes do not match.');
+        return;
+      }
+      if (password.length < 6) {
+        setErrorMessage('Passcode must be at least 6 characters long.');
+        return;
+      }
+    }
+
+    setIsSubmitting(true);
+    try {
+      if (mode === 'signin') {
+        const res = await signIn(username, password);
+        if (res.error) {
+          setErrorMessage(res.error);
+        } else {
+          onAuthenticated();
+        }
+      } else {
+        const res = await signUp(username, password);
+        if (res.error) {
+          setErrorMessage(res.error);
+        } else {
+          if (res.message) setInfoMessage(res.message);
+          onAuthenticated();
+        }
+      }
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : 'Authentication uplink failed.';
+      setErrorMessage(msg);
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+  const handleGuestBypass = () => {
+    playClickSfx();
+    bypassAsGuest('GUEST_OPERATIVE');
+    onAuthenticated();
+  };
+
+  return (
+    <div
+      style={{
+        minHeight: '100vh',
+        width: '100%',
+        backgroundColor: '#07070a',
+        backgroundImage: `
+          radial-gradient(ellipse at 50% 0%, rgba(255, 0, 60, 0.12) 0%, transparent 70%),
+          radial-gradient(ellipse at 80% 80%, rgba(0, 240, 255, 0.05) 0%, transparent 60%),
+          linear-gradient(rgba(255, 0, 60, 0.03) 1px, transparent 1px),
+          linear-gradient(90deg, rgba(255, 0, 60, 0.03) 1px, transparent 1px)
+        `,
+        backgroundSize: '100% 100%, 100% 100%, 40px 40px, 40px 40px',
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'center',
+        padding: '24px 16px',
+        position: 'relative',
+        boxSizing: 'border-box',
+        overflowY: 'auto'
+      }}
+    >
+      {/* Top Telemetry / Status Bar */}
+      <div
+        style={{
+          position: 'absolute',
+          top: 0,
+          left: 0,
+          right: 0,
+          height: '36px',
+          background: 'rgba(10, 10, 15, 0.95)',
+          borderBottom: '1px solid rgba(255, 0, 60, 0.4)',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          padding: '0 20px',
+          fontFamily: 'var(--font-mono)',
+          fontSize: '11px',
+          color: '#8b8b9a',
+          zIndex: 10
+        }}
+      >
+        <div style={{ display: 'flex', alignItems: 'center', gap: '14px' }}>
+          <span style={{ color: 'var(--red-bright)', fontWeight: 800 }}>
+            NETWATCH // GATEWAY-405
+          </span>
+          <span style={{ color: 'rgba(255,255,255,0.4)' }}>|</span>
+          <span>PROTOCOL: CPR-AUTH-V1</span>
+        </div>
+
+        <div style={{ display: 'flex', alignItems: 'center', gap: '14px' }}>
+          <span
+            style={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: '6px',
+              color: isConfigured ? '#00f0ff' : '#ffaa00'
+            }}
+          >
+            <span
+              style={{
+                width: '8px',
+                height: '8px',
+                borderRadius: '50%',
+                background: isConfigured ? '#00f0ff' : '#ffaa00',
+                boxShadow: isConfigured ? '0 0 8px #00f0ff' : '0 0 8px #ffaa00'
+              }}
+            />
+            {isConfigured ? 'SUPABASE CLOUD ACTIVE' : 'LOCAL SIMULATION MODE'}
+          </span>
+        </div>
+      </div>
+
+      {/* Main Terminal Frame */}
+      <div
+        style={{
+          width: '100%',
+          maxWidth: '520px',
+          marginTop: '40px',
+          background: 'rgba(12, 12, 18, 0.94)',
+          border: '1.5px solid var(--red-border)',
+          boxShadow: '0 0 35px rgba(255, 0, 60, 0.25), inset 0 0 25px rgba(0, 0, 0, 0.9)',
+          position: 'relative',
+          clipPath: 'polygon(0 0, calc(100% - 18px) 0, 100% 18px, 100% 100%, 18px 100%, 0 calc(100% - 18px))',
+          padding: '2px'
+        }}
+      >
+        <CyberCorner position="tl" />
+        <CyberCorner position="tr" />
+        <CyberCorner position="bl" />
+        <CyberCorner position="br" />
+
+        {/* Hazard header accent */}
+        <HazardStripes count={8} />
+
+        <div style={{ padding: '28px 24px 26px 24px' }}>
+          {/* Logo & Terminal Brand */}
+          <div style={{ textAlign: 'center', marginBottom: '22px' }}>
+            <img
+              src={getAssetUrl('/images/logo.png')}
+              alt="CYBERPUNK RED"
+              style={{
+                height: '58px',
+                objectFit: 'contain',
+                filter: 'drop-shadow(0 0 12px rgba(255, 0, 60, 0.75))',
+                marginBottom: '10px'
+              }}
+            />
+            <h2
+              style={{
+                fontFamily: 'var(--font-display)',
+                fontSize: '18px',
+                letterSpacing: '3px',
+                color: '#ffffff',
+                margin: '0 0 4px 0',
+                textTransform: 'uppercase'
+              }}
+            >
+              EDGERUNNER NETWORK GATEWAY
+            </h2>
+            <p
+              style={{
+                fontFamily: 'var(--font-mono)',
+                fontSize: '12px',
+                color: '#a0a0b2',
+                margin: 0,
+                letterSpacing: '1px'
+              }}
+            >
+              RESTRICTED CITIZEN & CAMPAIGN DATA VAULT // NIGHT CITY 2045
+            </p>
+          </div>
+
+          {/* Mode Switcher Tabs */}
+          <div
+            style={{
+              display: 'grid',
+              gridTemplateColumns: '1fr 1fr',
+              gap: '8px',
+              marginBottom: '22px',
+              borderBottom: '1px solid rgba(255, 0, 60, 0.35)',
+              paddingBottom: '10px'
+            }}
+          >
+            <button
+              type="button"
+              onClick={() => {
+                setMode('signin');
+                setErrorMessage(null);
+                setInfoMessage(null);
+                playHoverSfx();
+              }}
+              style={{
+                background: mode === 'signin' ? 'var(--red-neon)' : 'rgba(255, 0, 60, 0.08)',
+                border: '1.5px solid ' + (mode === 'signin' ? '#ff3366' : 'rgba(216, 17, 36, 0.4)'),
+                color: '#ffffff',
+                fontFamily: 'var(--font-display)',
+                fontSize: '13px',
+                fontWeight: 800,
+                padding: '10px',
+                cursor: 'pointer',
+                letterSpacing: '1.5px',
+                transition: 'all 0.2s ease',
+                boxShadow: mode === 'signin' ? '0 0 14px rgba(255, 0, 60, 0.5)' : 'none'
+              }}
+            >
+              01 // ACCESS TERMINAL
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setMode('signup');
+                setErrorMessage(null);
+                setInfoMessage(null);
+                playHoverSfx();
+              }}
+              style={{
+                background: mode === 'signup' ? 'var(--red-neon)' : 'rgba(255, 0, 60, 0.08)',
+                border: '1.5px solid ' + (mode === 'signup' ? '#ff3366' : 'rgba(216, 17, 36, 0.4)'),
+                color: '#ffffff',
+                fontFamily: 'var(--font-display)',
+                fontSize: '13px',
+                fontWeight: 800,
+                padding: '10px',
+                cursor: 'pointer',
+                letterSpacing: '1.5px',
+                transition: 'all 0.2s ease',
+                boxShadow: mode === 'signup' ? '0 0 14px rgba(255, 0, 60, 0.5)' : 'none'
+              }}
+            >
+              02 // REGISTER AGENT
+            </button>
+          </div>
+
+          {/* Alert / Notification Feedback */}
+          {errorMessage && (
+            <div
+              style={{
+                background: 'rgba(255, 0, 60, 0.15)',
+                border: '1.5px solid #ff003c',
+                padding: '10px 14px',
+                marginBottom: '18px',
+                color: '#ff6685',
+                fontFamily: 'var(--font-mono)',
+                fontSize: '12px',
+                display: 'flex',
+                alignItems: 'center',
+                gap: '10px',
+                boxShadow: '0 0 12px rgba(255, 0, 60, 0.3)'
+              }}
+            >
+              <span style={{ fontSize: '16px' }}>⚠</span>
+              <span>{errorMessage}</span>
+            </div>
+          )}
+
+          {infoMessage && (
+            <div
+              style={{
+                background: 'rgba(0, 240, 255, 0.12)',
+                border: '1.5px solid #00f0ff',
+                padding: '10px 14px',
+                marginBottom: '18px',
+                color: '#00f0ff',
+                fontFamily: 'var(--font-mono)',
+                fontSize: '12px',
+                display: 'flex',
+                alignItems: 'center',
+                gap: '10px',
+                boxShadow: '0 0 12px rgba(0, 240, 255, 0.25)'
+              }}
+            >
+              <span style={{ fontSize: '16px' }}>ℹ</span>
+              <span>{infoMessage}</span>
+            </div>
+          )}
+
+          {/* Form Fields */}
+          <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
+            {/* Username / Handle */}
+            <div>
+              <label
+                style={{
+                  display: 'block',
+                  fontFamily: 'var(--font-mono)',
+                  fontSize: '12px',
+                  color: 'var(--red-bright)',
+                  marginBottom: '6px',
+                  fontWeight: 700,
+                  letterSpacing: '1px'
+                }}
+              >
+                OPERATIVE HANDLE / USERNAME
+              </label>
+              <div style={{ position: 'relative' }}>
+                <input
+                  type="text"
+                  value={username}
+                  onChange={(e) => setUsername(e.target.value)}
+                  placeholder={mode === 'signin' ? 'Enter your handle (e.g. Vex_Solo)' : 'Choose a unique handle'}
+                  disabled={isSubmitting}
+                  autoComplete="username"
+                  style={{
+                    width: '100%',
+                    boxSizing: 'border-box',
+                    background: '#040407',
+                    border: '1px solid rgba(255, 0, 60, 0.5)',
+                    color: '#ffffff',
+                    fontFamily: 'var(--font-mono)',
+                    fontSize: '14px',
+                    padding: '11px 14px',
+                    outline: 'none',
+                    transition: 'border 0.2s ease, box-shadow 0.2s ease'
+                  }}
+                  onFocus={(e) => {
+                    e.target.style.borderColor = '#ff003c';
+                    e.target.style.boxShadow = '0 0 10px rgba(255, 0, 60, 0.4)';
+                  }}
+                  onBlur={(e) => {
+                    e.target.style.borderColor = 'rgba(255, 0, 60, 0.5)';
+                    e.target.style.boxShadow = 'none';
+                  }}
+                />
+              </div>
+            </div>
+
+            {/* Password */}
+            <div>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '6px' }}>
+                <label
+                  style={{
+                    fontFamily: 'var(--font-mono)',
+                    fontSize: '12px',
+                    color: 'var(--red-bright)',
+                    fontWeight: 700,
+                    letterSpacing: '1px'
+                  }}
+                >
+                  SECURITY PASSCODE
+                </label>
+                <button
+                  type="button"
+                  onClick={() => setShowPassword(!showPassword)}
+                  style={{
+                    background: 'none',
+                    border: 'none',
+                    color: '#8b8b9a',
+                    fontFamily: 'var(--font-mono)',
+                    fontSize: '10px',
+                    cursor: 'pointer',
+                    textDecoration: 'underline'
+                  }}
+                >
+                  {showPassword ? 'HIDE' : 'REVEAL'}
+                </button>
+              </div>
+              <input
+                type={showPassword ? 'text' : 'password'}
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                placeholder="••••••••••••"
+                disabled={isSubmitting}
+                autoComplete={mode === 'signin' ? 'current-password' : 'new-password'}
+                style={{
+                  width: '100%',
+                  boxSizing: 'border-box',
+                  background: '#040407',
+                  border: '1px solid rgba(255, 0, 60, 0.5)',
+                  color: '#ffffff',
+                  fontFamily: 'var(--font-mono)',
+                  fontSize: '14px',
+                  padding: '11px 14px',
+                  outline: 'none',
+                  transition: 'border 0.2s ease, box-shadow 0.2s ease'
+                }}
+                onFocus={(e) => {
+                  e.target.style.borderColor = '#ff003c';
+                  e.target.style.boxShadow = '0 0 10px rgba(255, 0, 60, 0.4)';
+                }}
+                onBlur={(e) => {
+                  e.target.style.borderColor = 'rgba(255, 0, 60, 0.5)';
+                  e.target.style.boxShadow = 'none';
+                }}
+              />
+            </div>
+
+            {/* Confirm Password (Only in Signup) */}
+            {mode === 'signup' && (
+              <div>
+                <label
+                  style={{
+                    display: 'block',
+                    fontFamily: 'var(--font-mono)',
+                    fontSize: '12px',
+                    color: 'var(--red-bright)',
+                    marginBottom: '6px',
+                    fontWeight: 700,
+                    letterSpacing: '1px'
+                  }}
+                >
+                  CONFIRM PASSCODE
+                </label>
+                <input
+                  type={showPassword ? 'text' : 'password'}
+                  value={confirmPassword}
+                  onChange={(e) => setConfirmPassword(e.target.value)}
+                  placeholder="Repeat passcode"
+                  disabled={isSubmitting}
+                  autoComplete="new-password"
+                  style={{
+                    width: '100%',
+                    boxSizing: 'border-box',
+                    background: '#040407',
+                    border: '1px solid rgba(255, 0, 60, 0.5)',
+                    color: '#ffffff',
+                    fontFamily: 'var(--font-mono)',
+                    fontSize: '14px',
+                    padding: '11px 14px',
+                    outline: 'none',
+                    transition: 'border 0.2s ease, box-shadow 0.2s ease'
+                  }}
+                  onFocus={(e) => {
+                    e.target.style.borderColor = '#ff003c';
+                    e.target.style.boxShadow = '0 0 10px rgba(255, 0, 60, 0.4)';
+                  }}
+                  onBlur={(e) => {
+                    e.target.style.borderColor = 'rgba(255, 0, 60, 0.5)';
+                    e.target.style.boxShadow = 'none';
+                  }}
+                />
+              </div>
+            )}
+
+            {/* Submit Button */}
+            <button
+              type="submit"
+              disabled={isSubmitting}
+              onMouseEnter={playHoverSfx}
+              style={{
+                marginTop: '10px',
+                background: isSubmitting
+                  ? 'rgba(100, 100, 100, 0.3)'
+                  : 'linear-gradient(135deg, var(--red-neon) 0%, #990022 100%)',
+                border: '1.5px solid #ff3366',
+                color: '#ffffff',
+                fontFamily: 'var(--font-display)',
+                fontSize: '14px',
+                fontWeight: 800,
+                letterSpacing: '2px',
+                padding: '13px 20px',
+                cursor: isSubmitting ? 'not-allowed' : 'pointer',
+                boxShadow: isSubmitting ? 'none' : '0 0 20px rgba(255, 0, 60, 0.5)',
+                transition: 'all 0.2s ease',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                gap: '10px',
+                textTransform: 'uppercase'
+              }}
+            >
+              {isSubmitting ? (
+                <>
+                  <span style={{ animation: 'spin 1s linear infinite' }}>⟳</span>
+                  ESTABLISHING NEURAL LINK...
+                </>
+              ) : mode === 'signin' ? (
+                'INITIALIZE UPLINK →'
+              ) : (
+                'REGISTER OPERATIVE →'
+              )}
+            </button>
+          </form>
+
+          {/* Divider */}
+          <div
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              gap: '12px',
+              margin: '22px 0 16px 0',
+              color: '#555566',
+              fontFamily: 'var(--font-mono)',
+              fontSize: '11px'
+            }}
+          >
+            <div style={{ flex: 1, height: '1px', background: 'rgba(255, 0, 60, 0.25)' }} />
+            <span>OR ALTERNATE ACCESS</span>
+            <div style={{ flex: 1, height: '1px', background: 'rgba(255, 0, 60, 0.25)' }} />
+          </div>
+
+          {/* Bypass as Guest Button */}
+          <button
+            type="button"
+            onClick={handleGuestBypass}
+            onMouseEnter={playHoverSfx}
+            style={{
+              width: '100%',
+              background: 'rgba(0, 240, 255, 0.05)',
+              border: '1px solid rgba(0, 240, 255, 0.4)',
+              color: '#00f0ff',
+              fontFamily: 'var(--font-mono)',
+              fontSize: '12px',
+              fontWeight: 700,
+              padding: '10px',
+              cursor: 'pointer',
+              letterSpacing: '1px',
+              transition: 'all 0.2s ease',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              gap: '8px'
+            }}
+          >
+            <span>⚡</span>
+            <span>BYPASS GATEWAY AS GUEST / DEMO</span>
+          </button>
+
+          {/* Supabase Config Hint Footer */}
+          {!isConfigured && (
+            <div
+              style={{
+                marginTop: '20px',
+                background: 'rgba(0, 0, 0, 0.5)',
+                border: '1px dashed rgba(255, 170, 0, 0.4)',
+                padding: '10px 12px',
+                fontSize: '11px',
+                fontFamily: 'var(--font-mono)',
+                color: '#d4aa70',
+                lineHeight: '1.4'
+              }}
+            >
+              <strong style={{ color: '#ffaa00', display: 'block', marginBottom: '3px' }}>
+                🔧 GM NOTICE // SUPABASE KEYS PENDING
+              </strong>
+              Currently running in local simulation mode. Accounts work in-browser. To connect your cloud Supabase database, add your <code style={{ color: '#ffffff', background: 'rgba(255,255,255,0.1)', padding: '1px 4px' }}>VITE_SUPABASE_URL</code> and <code style={{ color: '#ffffff', background: 'rgba(255,255,255,0.1)', padding: '1px 4px' }}>VITE_SUPABASE_ANON_KEY</code> to your <code style={{ color: '#ffffff', background: 'rgba(255,255,255,0.1)', padding: '1px 4px' }}>.env</code> file.
+            </div>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+};

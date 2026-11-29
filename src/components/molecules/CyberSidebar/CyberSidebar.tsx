@@ -2,6 +2,7 @@ import React from 'react';
 import { NavItem } from '../NavItem/NavItem';
 import { navigationItems } from '../../../data/navigationData';
 import { getAssetUrl } from '../../../utils/assets';
+import { useAuth } from '../../../context/AuthContext';
 
 interface CyberSidebarProps {
   activeId: string;
@@ -14,6 +15,7 @@ export const CyberSidebar: React.FC<CyberSidebarProps> = ({
   onNavigate,
   onHover
 }) => {
+  const { user, signOut } = useAuth();
   return (
     <aside style={{ display: 'flex', flexDirection: 'column', gap: '14px', height: '100%' }}>
       {/* Logo */}
@@ -48,6 +50,45 @@ export const CyberSidebar: React.FC<CyberSidebarProps> = ({
           />
         ))}
       </nav>
+
+      {/* Operative Account Pill */}
+      {user && (
+        <div
+          style={{
+            background: 'rgba(255, 0, 60, 0.08)',
+            border: '1px solid rgba(255, 0, 60, 0.35)',
+            padding: '8px 10px',
+            fontFamily: 'var(--font-mono)',
+            fontSize: '11px',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            gap: '6px'
+          }}
+        >
+          <div style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+            <span style={{ color: '#888899', display: 'block', fontSize: '9px' }}>LINKED OPERATIVE:</span>
+            <span style={{ color: '#00f0ff', fontWeight: 700 }}>{user.username.toUpperCase()}</span>
+          </div>
+          <button
+            type="button"
+            onClick={() => signOut()}
+            title="Disconnect"
+            style={{
+              background: 'none',
+              border: 'none',
+              color: 'var(--red-bright)',
+              cursor: 'pointer',
+              fontSize: '11px',
+              padding: '2px 4px',
+              fontFamily: 'var(--font-mono)',
+              textDecoration: 'underline'
+            }}
+          >
+            EXIT
+          </button>
+        </div>
+      )}
 
       {/* Skyline with NEVER FADE AWAY (matching the Design Inspire images) */}
       <div

@@ -1,4 +1,6 @@
 import React, { useState, useEffect } from 'react';
+import { AuthProvider, useAuth } from './context/AuthContext';
+import { LandingPage } from './pages/LandingPage/LandingPage';
 import { HomePage } from './pages/HomePage/HomePage';
 import { CharacterCreatorPage } from './pages/CharacterCreatorPage/CharacterCreatorPage';
 import { NightCityMapPage } from './pages/NightCityMapPage/NightCityMapPage';
@@ -11,7 +13,9 @@ import { Vignette } from './components/atoms/Vignette/Vignette';
 
 export type PageRoute = 'home' | 'character-creator' | 'map' | 'inventory' | 'weapon-stash' | 'marketplace' | 'factions';
 
-export const App: React.FC = () => {
+const AppRouter: React.FC = () => {
+  const { user, isLoading } = useAuth();
+
   const [currentPage, setCurrentPage] = useState<PageRoute>(() => {
     if (window.location.hash === '#character-creator') return 'character-creator';
     if (window.location.hash === '#map') return 'map';
@@ -83,6 +87,42 @@ export const App: React.FC = () => {
     }
   };
 
+  // Loading state while checking authentication
+  if (isLoading) {
+    return (
+      <div
+        style={{
+          minHeight: '100vh',
+          width: '100%',
+          backgroundColor: '#07070a',
+          display: 'flex',
+          flexDirection: 'column',
+          alignItems: 'center',
+          justifyContent: 'center',
+          color: 'var(--red-bright)',
+          fontFamily: 'var(--font-mono)'
+        }}
+      >
+        <div style={{ fontSize: '32px', marginBottom: '16px' }}>⚡</div>
+        <div style={{ fontSize: '13px', letterSpacing: '2px', fontWeight: 700 }}>
+          NETWATCH GATEWAY // VERIFYING NEURAL BIOMETRICS...
+        </div>
+      </div>
+    );
+  }
+
+  // If unauthenticated, gate access with the Cyberpunk Landing Page
+  if (!user) {
+    return (
+      <>
+        <Scanlines />
+        <Vignette />
+        <LandingPage onAuthenticated={() => navigateTo('home')} />
+      </>
+    );
+  }
+
+  // Once authenticated, render dashboard pages
   return (
     <div className="app-container">
       {/* CRT Scanlines & Vignette Cyberpunk Atmosphere */}
@@ -129,6 +169,14 @@ export const App: React.FC = () => {
         />
       )}
     </div>
+  );
+};
+
+export const App: React.FC = () => {
+  return (
+    <AuthProvider>
+      <AppRouter />
+    </AuthProvider>
   );
 };
 

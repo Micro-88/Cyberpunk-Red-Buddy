@@ -97,6 +97,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     if (!password) return { error: 'Please enter your password.' };
 
     if (isSupabaseConfigured && supabase) {
+      // Use the normalized (lowercase) username to generate the synthetic email
       const email = formatAuthEmail(cleanUsername);
       const { data, error } = await supabase.auth.signInWithPassword({
         email,
@@ -104,6 +105,11 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       });
 
       if (error) {
+        // Return a user-friendly message; never expose the synthetic email
+        const msg = error.message.toLowerCase();
+        if (msg.includes('invalid login') || msg.includes('invalid credentials') || msg.includes('email not confirmed')) {
+          return { error: 'Invalid handle or passcode. Access denied.' };
+        }
         return { error: error.message };
       }
 
@@ -132,24 +138,39 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   const signUp = async (username: string, password: string): Promise<{ error?: string; message?: string }> => {
     const cleanUsername = username.trim();
+
+    // --- Username validation (matches DB constraints) ---
     if (!cleanUsername) return { error: 'Please choose an operative handle / username.' };
     if (cleanUsername.length < 3) return { error: 'Handle must be at least 3 characters long.' };
+    if (cleanUsername.length > 20) return { error: 'Handle must be 20 characters or fewer.' };
+    if (!/^[a-zA-Z0-9_]+$/.test(cleanUsername)) {
+      return { error: 'Handle can only contain letters, numbers, and underscores.' };
+    }
+
+    // --- Password validation ---
     if (!password) return { error: 'Password is required.' };
     if (password.length < 6) return { error: 'Password must be at least 6 characters long.' };
 
     if (isSupabaseConfigured && supabase) {
+      // Generate the synthetic email — never displayed to the user
       const email = formatAuthEmail(cleanUsername);
       const { data, error } = await supabase.auth.signUp({
         email,
         password,
         options: {
           data: {
+            // Pass original-case username so the DB trigger can store it
             username: cleanUsername
           }
         }
       });
 
       if (error) {
+        // Surface user-friendly errors; avoid revealing the synthetic email format
+        const msg = error.message.toLowerCase();
+        if (msg.includes('already registered') || msg.includes('user already exists')) {
+          return { error: 'That handle is already taken. Choose a different operative name.' };
+        }
         return { error: error.message };
       }
 
@@ -161,11 +182,11 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
           email: data.user.email,
           isGuest: false
         });
-        return { message: 'Operative registration successful! Link established.' };
+        return { message: 'Operative registration successful! Neural link established.' };
       } else {
-        // In case email confirmation is left ON in Supabase
+        // Supabase email confirmation is ON — advise GM to disable it
         return {
-          message: 'Account created! If email confirmation is enabled in your Supabase dashboard, confirm it or turn off "Confirm Email" in Auth Settings for instant login.'
+          message: 'Account created! Disable "Confirm Email" in your Supabase Auth Settings for instant login (recommended for private campaigns).'
         };
       }
     } else {

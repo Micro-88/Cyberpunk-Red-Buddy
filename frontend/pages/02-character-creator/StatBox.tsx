@@ -1,0 +1,133 @@
+import React from 'react';
+import { StatKey } from '../../types/character';
+
+interface StatBoxProps {
+  stat: StatKey;
+  value: number;
+  max?: number;
+  onChange: (newValue: number) => void;
+  onHover?: () => void;
+  min?: number;
+}
+
+export const StatBox: React.FC<StatBoxProps> = ({
+  stat,
+  value,
+  max = 10,
+  min = 2,
+  onChange,
+  onHover
+}) => {
+  const handleDecrement = () => {
+    if (value > min) onChange(value - 1);
+  };
+
+  const handleIncrement = () => {
+    if (value < max) onChange(value + 1);
+  };
+
+  return (
+    <div
+      onMouseEnter={onHover}
+      style={{
+        background: '#09090d',
+        border: '1px solid var(--red-border)',
+        padding: '8px 10px',
+        display: 'flex',
+        flexDirection: 'column',
+        alignItems: 'center',
+        justifyContent: 'center',
+        position: 'relative',
+        clipPath: 'polygon(0 0, calc(100% - 6px) 0, 100% 6px, 100% 100%, 6px 100%, 0 calc(100% - 6px))',
+        boxShadow: 'inset 0 0 10px rgba(0, 0, 0, 0.8)',
+        transition: 'border-color 0.2s, box-shadow 0.2s'
+      }}
+    >
+      <span
+        style={{
+          fontFamily: 'var(--font-display)',
+          fontSize: '14.5px',
+          fontWeight: 700,
+          letterSpacing: '1px',
+          color: 'var(--red-bright)',
+          marginBottom: '2px'
+        }}
+      >
+        {stat}
+      </span>
+
+      <div style={{ display: 'flex', alignItems: 'center', gap: '8px', margin: '3px 0' }}>
+        <button
+          type="button"
+          onClick={handleDecrement}
+          disabled={value <= min}
+          style={{
+            background: 'rgba(255, 0, 60, 0.1)',
+            border: '1px solid rgba(216, 17, 36, 0.4)',
+            color: value <= min ? 'rgba(255, 255, 255, 0.2)' : 'var(--red-bright)',
+            width: '22px',
+            height: '22px',
+            borderRadius: '2px',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            cursor: value <= min ? 'not-allowed' : 'pointer',
+            fontSize: '14px',
+            fontWeight: 'bold',
+            padding: 0
+          }}
+        >
+          -
+        </button>
+
+        <span
+          style={{
+            fontFamily: 'var(--font-mono)',
+            fontSize: '21px',
+            fontWeight: 800,
+            color: '#ffffff',
+            minWidth: '26px',
+            textAlign: 'center',
+            textShadow: '0 0 6px rgba(255, 0, 60, 0.5)'
+          }}
+        >
+          {value}
+        </span>
+
+        <button
+          type="button"
+          onClick={handleIncrement}
+          disabled={value >= max}
+          style={{
+            background: 'rgba(255, 0, 60, 0.1)',
+            border: '1px solid rgba(216, 17, 36, 0.4)',
+            color: value >= max ? 'rgba(255, 255, 255, 0.2)' : 'var(--red-bright)',
+            width: '22px',
+            height: '22px',
+            borderRadius: '2px',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            cursor: value >= max ? 'not-allowed' : 'pointer',
+            fontSize: '14px',
+            fontWeight: 'bold',
+            padding: 0
+          }}
+        >
+          +
+        </button>
+      </div>
+
+      <span
+        style={{
+          fontFamily: 'var(--font-mono)',
+          fontSize: '11.5px',
+          color: 'rgba(255, 255, 255, 0.55)',
+          letterSpacing: '0.5px'
+        }}
+      >
+        /{max}
+      </span>
+    </div>
+  );
+};

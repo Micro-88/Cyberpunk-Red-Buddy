@@ -1,0 +1,273 @@
+import React from 'react';
+import { InventoryData, InventoryGearItem, InventoryAmmoItem } from '../../types/character';
+
+interface InventoryDetailsPanelProps {
+  inventory: InventoryData;
+  onChange: (updated: Partial<InventoryData>) => void;
+  onHover?: () => void;
+}
+
+export const InventoryDetailsPanel: React.FC<InventoryDetailsPanelProps> = ({
+  inventory,
+  onChange,
+  onHover
+}) => {
+  const handleAddGear = () => {
+    const newItem: InventoryGearItem = {
+      id: `gear_${Date.now()}`,
+      item: 'New Gear / Supply Item',
+      notes: 'Notes & tactical utility'
+    };
+    onChange({ gear: [...inventory.gear, newItem] });
+  };
+
+  const handleRemoveGear = (id: string) => {
+    onChange({ gear: inventory.gear.filter(g => g.id !== id) });
+  };
+
+  const handleUpdateGear = (id: string, updated: Partial<InventoryGearItem>) => {
+    onChange({
+      gear: inventory.gear.map(g => (g.id === id ? { ...g, ...updated } : g))
+    });
+  };
+
+  const handleAddAmmo = () => {
+    const newAmmo: InventoryAmmoItem = {
+      id: `ammo_${Date.now()}`,
+      type: 'Heavy Pistol Ammo',
+      qty: 30
+    };
+    onChange({ ammo: [...inventory.ammo, newAmmo] });
+  };
+
+  const handleRemoveAmmo = (id: string) => {
+    onChange({ ammo: inventory.ammo.filter(a => a.id !== id) });
+  };
+
+  const handleUpdateAmmo = (id: string, updated: Partial<InventoryAmmoItem>) => {
+    onChange({
+      ammo: inventory.ammo.map(a => (a.id === id ? { ...a, ...updated } : a))
+    });
+  };
+
+  return (
+    <div
+      style={{
+        border: '1px solid var(--red-border)',
+        background: 'rgba(10, 10, 15, 0.92)',
+        padding: '14px 16px',
+        position: 'relative',
+        boxShadow: '0 0 15px rgba(255, 0, 60, 0.1)',
+        clipPath: 'polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 10px 100%, 0 calc(100% - 10px))'
+      }}
+    >
+      {/* Header */}
+      <div
+        style={{
+          display: 'flex',
+          justifyContent: 'space-between',
+          alignItems: 'center',
+          marginBottom: '12px',
+          paddingBottom: '8px',
+          borderBottom: '1px solid rgba(255, 0, 60, 0.25)'
+        }}
+      >
+        <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+          <span style={{ color: 'var(--red-neon)', fontSize: '13px' }}>🎒</span>
+          <h2
+            style={{
+              fontFamily: 'var(--font-display)',
+              fontSize: '14px',
+              fontWeight: 800,
+              letterSpacing: '1.5px',
+              color: '#ffffff',
+              textTransform: 'uppercase',
+              margin: 0
+            }}
+          >
+            INVENTORY / PERSONAL DETAILS
+          </h2>
+        </div>
+
+        {/* Cash Eurodollars */}
+        <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+          <span style={{ fontFamily: 'var(--font-mono)', fontSize: '11px', color: 'rgba(255,255,255,0.6)' }}>
+            CASH:
+          </span>
+          <input
+            type="number"
+            min={0}
+            value={inventory.cash}
+            onChange={(e) => onChange({ cash: parseInt(e.target.value, 10) || 0 })}
+            style={{
+              background: '#07070b',
+              border: '1px solid var(--red-border)',
+              color: '#00ff66',
+              fontFamily: 'var(--font-mono)',
+              fontSize: '13px',
+              fontWeight: 800,
+              width: '85px',
+              textAlign: 'center',
+              padding: '2px 4px',
+              outline: 'none'
+            }}
+          />
+          <span style={{ fontFamily: 'var(--font-mono)', fontSize: '11px', color: '#00ff66', fontWeight: 700 }}>
+            eb
+          </span>
+        </div>
+      </div>
+
+      <div style={{ display: 'grid', gridTemplateColumns: '1.5fr 1fr', gap: '16px' }}>
+        {/* Gear and Notes */}
+        <div>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '6px' }}>
+            <span style={{ fontFamily: 'var(--font-mono)', fontSize: '10.5px', color: 'var(--red-bright)', fontWeight: 700 }}>
+              Gear and Notes
+            </span>
+            <button
+              type="button"
+              onClick={handleAddGear}
+              onMouseEnter={onHover}
+              style={{
+                background: 'rgba(255, 0, 60, 0.1)',
+                border: '1px solid var(--red-border)',
+                color: 'var(--red-bright)',
+                fontFamily: 'var(--font-mono)',
+                fontSize: '9.5px',
+                padding: '2px 6px',
+                cursor: 'pointer'
+              }}
+            >
+              + Add Item
+            </button>
+          </div>
+
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
+            {inventory.gear.map((g) => (
+              <div
+                key={g.id}
+                style={{
+                  display: 'grid',
+                  gridTemplateColumns: '1fr 1fr 20px',
+                  gap: '6px',
+                  background: '#07070b',
+                  border: '1px solid rgba(255,0,60,0.2)',
+                  padding: '3px 6px',
+                  alignItems: 'center'
+                }}
+              >
+                <input
+                  type="text"
+                  value={g.item}
+                  onChange={(e) => handleUpdateGear(g.id, { item: e.target.value })}
+                  style={{ background: 'transparent', border: 'none', color: '#ffffff', fontFamily: 'var(--font-mono)', fontSize: '11px', outline: 'none' }}
+                />
+                <input
+                  type="text"
+                  value={g.notes}
+                  onChange={(e) => handleUpdateGear(g.id, { notes: e.target.value })}
+                  style={{ background: 'transparent', border: 'none', color: 'rgba(255,255,255,0.6)', fontFamily: 'var(--font-mono)', fontSize: '10.5px', outline: 'none' }}
+                />
+                <button
+                  type="button"
+                  onClick={() => handleRemoveGear(g.id)}
+                  style={{ background: 'transparent', border: 'none', color: '#ff3366', cursor: 'pointer', fontSize: '11px', padding: 0 }}
+                >
+                  ✕
+                </button>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        {/* Ammunition & Housing Column */}
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+          {/* Ammunition */}
+          <div>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '4px' }}>
+              <span style={{ fontFamily: 'var(--font-mono)', fontSize: '10.5px', color: 'var(--red-bright)', fontWeight: 700 }}>
+                Ammunition
+              </span>
+              <button
+                type="button"
+                onClick={handleAddAmmo}
+                style={{ background: 'transparent', border: '1px solid var(--red-border)', color: 'var(--red-bright)', fontFamily: 'var(--font-mono)', fontSize: '9px', padding: '1px 5px', cursor: 'pointer' }}
+              >
+                + Add
+              </button>
+            </div>
+
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '3px' }}>
+              {inventory.ammo.map(a => (
+                <div key={a.id} style={{ display: 'grid', gridTemplateColumns: '1fr 50px 18px', gap: '4px', background: '#07070b', border: '1px solid rgba(255,0,60,0.2)', padding: '2px 4px', alignItems: 'center' }}>
+                  <input
+                    type="text"
+                    value={a.type}
+                    onChange={(e) => handleUpdateAmmo(a.id, { type: e.target.value })}
+                    style={{ background: 'transparent', border: 'none', color: '#ffffff', fontFamily: 'var(--font-mono)', fontSize: '10.5px', outline: 'none' }}
+                  />
+                  <input
+                    type="number"
+                    min={0}
+                    value={a.qty}
+                    onChange={(e) => handleUpdateAmmo(a.id, { qty: parseInt(e.target.value, 10) || 0 })}
+                    style={{ background: 'transparent', border: 'none', color: 'var(--red-neon)', fontWeight: 700, textAlign: 'center', fontFamily: 'var(--font-mono)', fontSize: '11px', outline: 'none' }}
+                  />
+                  <button
+                    type="button"
+                    onClick={() => handleRemoveAmmo(a.id)}
+                    style={{ background: 'transparent', border: 'none', color: '#ff3366', cursor: 'pointer', fontSize: '10px', padding: 0 }}
+                  >
+                    ✕
+                  </button>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {/* Housing & Lifestyle */}
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '6px', background: '#07070a', border: '1px solid rgba(216,17,36,0.3)', padding: '6px' }}>
+            <div>
+              <label style={{ display: 'block', fontFamily: 'var(--font-mono)', fontSize: '9.5px', color: 'rgba(255,255,255,0.6)' }}>
+                Housing Location
+              </label>
+              <input
+                type="text"
+                value={inventory.housingLocation}
+                onChange={(e) => onChange({ housingLocation: e.target.value })}
+                style={{ width: '100%', background: '#07070b', border: '1px solid rgba(255,0,60,0.3)', color: '#ffffff', fontFamily: 'var(--font-mono)', fontSize: '10.5px', padding: '3px 4px' }}
+              />
+            </div>
+
+            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '6px' }}>
+              <div>
+                <label style={{ display: 'block', fontFamily: 'var(--font-mono)', fontSize: '9.5px', color: 'rgba(255,255,255,0.6)' }}>
+                  Rent
+                </label>
+                <input
+                  type="text"
+                  value={inventory.housingRent}
+                  onChange={(e) => onChange({ housingRent: e.target.value })}
+                  style={{ width: '100%', background: '#07070b', border: '1px solid rgba(255,0,60,0.3)', color: '#ffffff', fontFamily: 'var(--font-mono)', fontSize: '10.5px', padding: '3px 4px' }}
+                />
+              </div>
+
+              <div>
+                <label style={{ display: 'block', fontFamily: 'var(--font-mono)', fontSize: '9.5px', color: 'rgba(255,255,255,0.6)' }}>
+                  Lifestyle
+                </label>
+                <input
+                  type="text"
+                  value={inventory.lifestyle}
+                  onChange={(e) => onChange({ lifestyle: e.target.value })}
+                  style={{ width: '100%', background: '#07070b', border: '1px solid rgba(255,0,60,0.3)', color: '#ffffff', fontFamily: 'var(--font-mono)', fontSize: '10.5px', padding: '3px 4px' }}
+                />
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+};

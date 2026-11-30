@@ -32,31 +32,34 @@ export const StatBox: React.FC<StatBoxProps> = ({
       style={{
         background: '#09090d',
         border: '1px solid var(--red-border)',
-        padding: '8px 10px',
+        padding: '6px 4px',
         display: 'flex',
         flexDirection: 'column',
         alignItems: 'center',
         justifyContent: 'center',
         position: 'relative',
-        clipPath: 'polygon(0 0, calc(100% - 6px) 0, 100% 6px, 100% 100%, 6px 100%, 0 calc(100% - 6px))',
+        clipPath: 'polygon(0 0, calc(100% - 5px) 0, 100% 5px, 100% 100%, 5px 100%, 0 calc(100% - 5px))',
         boxShadow: 'inset 0 0 10px rgba(0, 0, 0, 0.8)',
-        transition: 'border-color 0.2s, box-shadow 0.2s'
+        transition: 'border-color 0.2s, box-shadow 0.2s',
+        minWidth: 0,
+        boxSizing: 'border-box'
       }}
     >
       <span
         style={{
           fontFamily: 'var(--font-display)',
-          fontSize: '14.5px',
+          fontSize: '13px',
           fontWeight: 700,
-          letterSpacing: '1px',
+          letterSpacing: '0.5px',
           color: 'var(--red-bright)',
-          marginBottom: '2px'
+          marginBottom: '2px',
+          whiteSpace: 'nowrap'
         }}
       >
         {stat}
       </span>
 
-      <div style={{ display: 'flex', alignItems: 'center', gap: '8px', margin: '3px 0' }}>
+      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '3px', margin: '2px 0', width: '100%' }}>
         <button
           type="button"
           onClick={handleDecrement}
@@ -65,16 +68,17 @@ export const StatBox: React.FC<StatBoxProps> = ({
             background: 'rgba(255, 0, 60, 0.1)',
             border: '1px solid rgba(216, 17, 36, 0.4)',
             color: value <= min ? 'rgba(255, 255, 255, 0.2)' : 'var(--red-bright)',
-            width: '22px',
-            height: '22px',
+            width: '20px',
+            height: '20px',
             borderRadius: '2px',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
             cursor: value <= min ? 'not-allowed' : 'pointer',
-            fontSize: '14px',
+            fontSize: '13px',
             fontWeight: 'bold',
-            padding: 0
+            padding: 0,
+            flexShrink: 0
           }}
         >
           -
@@ -83,10 +87,10 @@ export const StatBox: React.FC<StatBoxProps> = ({
         <span
           style={{
             fontFamily: 'var(--font-mono)',
-            fontSize: '21px',
+            fontSize: '18px',
             fontWeight: 800,
             color: '#ffffff',
-            minWidth: '26px',
+            minWidth: '20px',
             textAlign: 'center',
             textShadow: '0 0 6px rgba(255, 0, 60, 0.5)'
           }}
@@ -102,16 +106,17 @@ export const StatBox: React.FC<StatBoxProps> = ({
             background: 'rgba(255, 0, 60, 0.1)',
             border: '1px solid rgba(216, 17, 36, 0.4)',
             color: value >= max ? 'rgba(255, 255, 255, 0.2)' : 'var(--red-bright)',
-            width: '22px',
-            height: '22px',
+            width: '20px',
+            height: '20px',
             borderRadius: '2px',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
             cursor: value >= max ? 'not-allowed' : 'pointer',
-            fontSize: '14px',
+            fontSize: '13px',
             fontWeight: 'bold',
-            padding: 0
+            padding: 0,
+            flexShrink: 0
           }}
         >
           +

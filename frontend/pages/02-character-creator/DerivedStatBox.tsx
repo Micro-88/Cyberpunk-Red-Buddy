@@ -23,25 +23,31 @@ export const DerivedStatBox: React.FC<DerivedStatBoxProps> = ({
       style={{
         background: '#07070b',
         border: '1px solid var(--red-border)',
-        padding: '8px 12px',
+        padding: '8px 10px',
         display: 'flex',
         flexDirection: 'column',
         justifyContent: 'center',
         position: 'relative',
-        clipPath: 'polygon(0 0, calc(100% - 6px) 0, 100% 6px, 100% 100%, 6px 100%, 0 calc(100% - 6px))',
-        boxShadow: 'inset 0 0 10px rgba(0, 0, 0, 0.8)'
+        clipPath: 'polygon(0 0, calc(100% - 5px) 0, 100% 5px, 100% 100%, 5px 100%, 0 calc(100% - 5px))',
+        boxShadow: 'inset 0 0 10px rgba(0, 0, 0, 0.8)',
+        minWidth: 0,
+        boxSizing: 'border-box'
       }}
     >
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '4px' }}>
         <span
           style={{
             fontFamily: 'var(--font-display)',
-            fontSize: '14px',
+            fontSize: '12.5px',
             fontWeight: 700,
-            letterSpacing: '1px',
+            letterSpacing: '0.5px',
             color: 'var(--red-bright)',
-            textTransform: 'uppercase'
+            textTransform: 'uppercase',
+            whiteSpace: 'nowrap',
+            overflow: 'hidden',
+            textOverflow: 'ellipsis'
           }}
+          title={label}
         >
           {label}
         </span>
@@ -49,12 +55,14 @@ export const DerivedStatBox: React.FC<DerivedStatBoxProps> = ({
           <span
             style={{
               fontFamily: 'var(--font-mono)',
-              fontSize: '11.5px',
-              padding: '2px 6px',
+              fontSize: '10px',
+              padding: '1px 5px',
               background: 'rgba(255, 0, 60, 0.2)',
               border: '1px solid var(--red-neon)',
               color: '#ffffff',
-              borderRadius: '2px'
+              borderRadius: '2px',
+              whiteSpace: 'nowrap',
+              flexShrink: 0
             }}
           >
             {badge}
@@ -62,14 +70,15 @@ export const DerivedStatBox: React.FC<DerivedStatBoxProps> = ({
         )}
       </div>
 
-      <div style={{ display: 'flex', alignItems: 'baseline', gap: '4px', margin: '4px 0 2px 0' }}>
+      <div style={{ display: 'flex', alignItems: 'baseline', gap: '4px', margin: '3px 0 1px 0' }}>
         <span
           style={{
             fontFamily: 'var(--font-mono)',
-            fontSize: '20px',
+            fontSize: '19px',
             fontWeight: 800,
             color: '#ffffff',
-            textShadow: '0 0 8px rgba(255, 0, 60, 0.6)'
+            textShadow: '0 0 8px rgba(255, 0, 60, 0.6)',
+            flexShrink: 0
           }}
         >
           {value}
@@ -91,10 +100,14 @@ export const DerivedStatBox: React.FC<DerivedStatBoxProps> = ({
         <span
           style={{
             fontFamily: 'var(--font-mono)',
-            fontSize: '12.5px',
+            fontSize: '11px',
             color: 'var(--red-neon)',
-            letterSpacing: '0.5px'
+            letterSpacing: '0.3px',
+            whiteSpace: 'nowrap',
+            overflow: 'hidden',
+            textOverflow: 'ellipsis'
           }}
+          title={sublabel}
         >
           {sublabel}
         </span>

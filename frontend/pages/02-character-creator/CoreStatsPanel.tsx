@@ -104,9 +104,9 @@ export const CoreStatsPanel: React.FC<CoreStatsPanelProps> = ({
       <div
         style={{
           display: 'grid',
-          gridTemplateColumns: 'repeat(5, 1fr)',
-          gap: '8px',
-          marginBottom: '14px'
+          gridTemplateColumns: 'repeat(5, minmax(0, 1fr))',
+          gap: '6px',
+          marginBottom: '12px'
         }}
       >
         {STAT_ORDER.map((key) => (
@@ -124,8 +124,8 @@ export const CoreStatsPanel: React.FC<CoreStatsPanelProps> = ({
       <div
         style={{
           display: 'grid',
-          gridTemplateColumns: 'repeat(4, 1fr)',
-          gap: '10px',
+          gridTemplateColumns: 'repeat(auto-fit, minmax(130px, 1fr))',
+          gap: '8px',
           marginBottom: '12px'
         }}
       >

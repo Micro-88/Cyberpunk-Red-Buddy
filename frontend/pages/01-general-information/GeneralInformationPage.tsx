@@ -136,6 +136,150 @@ export const GeneralInformationPage: React.FC<GeneralInformationPageProps> = ({
 
   // Updates item click
   const handleUpdateSelect = (item: UpdateItemData) => {
+    if (item.id === 'patch-v1.6') {
+      openModal(
+        `SYSTEM CHANGELOG // ${item.date}`,
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '18px', color: '#eaeaf5', fontFamily: 'var(--font-body)' }}>
+          <div
+            style={{
+              background: 'linear-gradient(90deg, rgba(255, 0, 60, 0.18) 0%, rgba(12, 12, 20, 0.95) 100%)',
+              borderLeft: '5px solid var(--red-neon)',
+              padding: '16px 20px',
+              display: 'flex',
+              justifyContent: 'space-between',
+              alignItems: 'center',
+              flexWrap: 'wrap',
+              gap: '10px'
+            }}
+          >
+            <div>
+              <span style={{ fontFamily: 'var(--font-mono)', fontSize: '13px', color: '#00f0ff', letterSpacing: '1.5px', textTransform: 'uppercase' }}>
+                DEPLOYMENT SUMMARY // CHARACTER CREATOR &amp; ARCHITECTURE
+              </span>
+              <h2 style={{ fontFamily: 'var(--font-display)', fontSize: '24px', margin: '4px 0 0 0', color: '#ffffff', letterSpacing: '1px' }}>
+                {item.title}
+              </h2>
+            </div>
+            <span
+              style={{
+                background: 'var(--red-neon)',
+                color: '#fff',
+                fontFamily: 'var(--font-mono)',
+                fontSize: '12px',
+                fontWeight: 900,
+                padding: '4px 10px',
+                clipPath: 'polygon(0 0, calc(100% - 6px) 0, 100% 6px, 100% 100%, 0 100%)'
+              }}
+            >
+              V1.6 LIVE BUILD
+            </span>
+          </div>
+
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '14px' }}>
+            {/* Feature 1: 12-Table Cyberware Architecture */}
+            <div style={{ background: 'rgba(12, 12, 20, 0.9)', border: '1px solid rgba(0, 240, 255, 0.35)', padding: '16px', borderLeft: '3px solid #00f0ff' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '8px' }}>
+                <span style={{ fontSize: '18px' }}>🦾</span>
+                <h4 style={{ fontFamily: 'var(--font-display)', fontSize: '16px', color: '#00f0ff', margin: 0 }}>
+                  12-TABLE CYBERWARE ARCHITECTURE
+                </h4>
+              </div>
+              <p style={{ margin: 0, fontSize: '15px', color: '#c5c5dc', lineHeight: 1.55 }}>
+                Implemented all 12 architectural categories: Neural Link, Cyberaudio Suite, Right &amp; Left Cybereyes, Right &amp; Left Cyberarms, Right &amp; Left Cyberlegs, Internal Cyberware, External Cyberware, Fashionware, and Borgware. Foundational neural and sensory slots require base hardware installation checkboxes before options can be mounted, with real-time Humanity Loss (HL) tallying and EMP loss penalty counters.
+              </p>
+            </div>
+
+            {/* Feature 2: Streetrat & Edgerunner Quick Builders */}
+            <div style={{ background: 'rgba(12, 12, 20, 0.9)', border: '1px solid rgba(255, 0, 60, 0.35)', padding: '16px', borderLeft: '3px solid var(--red-neon)' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '8px' }}>
+                <span style={{ fontSize: '18px' }}>🎲</span>
+                <h4 style={{ fontFamily: 'var(--font-display)', fontSize: '16px', color: 'var(--red-bright)', margin: 0 }}>
+                  STREETRAT &amp; EDGERUNNER QUICK BUILDERS
+                </h4>
+              </div>
+              <p style={{ margin: 0, fontSize: '15px', color: '#c5c5dc', lineHeight: 1.55 }}>
+                Integrated 1-click fast character generators for all 10 roles based on the official Cyberpunk RED Core Rulebook. Rolls 1d10 stat templates, allocates starting skill packages, equips role-specific starting cybernetics (e.g. Solo Sandevistan &amp; Subdermal Armor, Netrunner Interface Plugs &amp; Virtu Screen), and sets starting cash to 500 eb.
+              </p>
+            </div>
+
+            {/* Feature 3: Strict 86 Skill Points Limit */}
+            <div style={{ background: 'rgba(12, 12, 20, 0.9)', border: '1px solid rgba(255, 183, 0, 0.35)', padding: '16px', borderLeft: '3px solid #ffb700' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '8px' }}>
+                <span style={{ fontSize: '18px' }}>🎯</span>
+                <h4 style={{ fontFamily: 'var(--font-display)', fontSize: '16px', color: '#ffb700', margin: 0 }}>
+                  STRICT 86-POINT SKILL CAP &amp; EXPANDABLE SPECIALTIES
+                </h4>
+              </div>
+              <p style={{ margin: 0, fontSize: '15px', color: '#c5c5dc', lineHeight: 1.55 }}>
+                Enforced strict 86 skill point budget cap with real-time feedback (remaining points and limit alerts). Added expandable `+` buttons allowing players to add custom specialties for Languages, Local Expert, Science, and Play Instruments with custom stat and level allocations.
+              </p>
+            </div>
+
+            {/* Feature 4: Blank Defaults & Reset Draft */}
+            <div style={{ background: 'rgba(12, 12, 20, 0.9)', border: '1px solid rgba(0, 240, 255, 0.35)', padding: '16px', borderLeft: '3px solid #00f0ff' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '8px' }}>
+                <span style={{ fontSize: '18px' }}>👤</span>
+                <h4 style={{ fontFamily: 'var(--font-display)', fontSize: '16px', color: '#00f0ff', margin: 0 }}>
+                  CLEAN BLANK DEFAULTS &amp; INSTANT RESET
+                </h4>
+              </div>
+              <p style={{ margin: 0, fontSize: '15px', color: '#c5c5dc', lineHeight: 1.55 }}>
+                All character sheets now initialize completely blank (name, handle, role, stats at 0, skills at 0, empty gear, empty cyberware, and 0 eb cash) so players start with a clean slate. Added a prominent `[ 🔄 RESET ]` button directly adjacent to `[ 💾 SAVE DRAFT ]` to clear drafts anytime.
+              </p>
+            </div>
+
+            {/* Feature 5: Core Stats Layout & Responsive Fixes */}
+            <div style={{ background: 'rgba(12, 12, 20, 0.9)', border: '1px solid rgba(255, 0, 60, 0.35)', padding: '16px', borderLeft: '3px solid var(--red-neon)' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '8px' }}>
+                <span style={{ fontSize: '18px' }}>⚡</span>
+                <h4 style={{ fontFamily: 'var(--font-display)', fontSize: '16px', color: 'var(--red-bright)', margin: 0 }}>
+                  CORE STATS &amp; RESPONSIVE POLISH
+                </h4>
+              </div>
+              <p style={{ margin: 0, fontSize: '15px', color: '#c5c5dc', lineHeight: 1.55 }}>
+                Eliminated clipping issues on COOL, EMP, and Death Save indicators by introducing fluid minmax column sizing, adaptive 2x2 wrapping on derived stat boxes, and auto-stacking on tablet screens.
+              </p>
+            </div>
+
+            {/* Feature 6: Modular Directory Restructuring */}
+            <div style={{ background: 'rgba(12, 12, 20, 0.9)', border: '1px solid rgba(255, 183, 0, 0.35)', padding: '16px', borderLeft: '3px solid #ffb700' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '8px' }}>
+                <span style={{ fontSize: '18px' }}>📁</span>
+                <h4 style={{ fontFamily: 'var(--font-display)', fontSize: '16px', color: '#ffb700', margin: 0 }}>
+                  MODULAR DIRECTORY RESTRUCTURING
+                </h4>
+              </div>
+              <p style={{ margin: 0, fontSize: '15px', color: '#c5c5dc', lineHeight: 1.55 }}>
+                Cleanly segregated frontend and backend workspaces, organized standalone page modules (`00` through `07`), separated shared UI elements, and purged obsolete legacy files for effortless developer maintenance.
+              </p>
+            </div>
+          </div>
+
+          <div
+            style={{
+              background: 'rgba(255, 0, 60, 0.08)',
+              border: '1px solid rgba(255, 0, 60, 0.35)',
+              padding: '12px 18px',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              flexWrap: 'wrap',
+              gap: '10px'
+            }}
+          >
+            <span style={{ fontFamily: 'var(--font-mono)', fontSize: '14.5px', color: '#e0e0f0' }}>
+              All Character Creator modules, 12 cyberware tables, and quick build generators verified and fully operational.
+            </span>
+            <span style={{ fontFamily: 'var(--font-mono)', fontSize: '13.5px', color: 'var(--red-bright)', fontWeight: 800 }}>
+              STATUS: 100% OPERATIONAL
+            </span>
+          </div>
+        </div>
+      );
+      return;
+    }
+
+    // Default: Patch v1.5
     openModal(
       `SYSTEM CHANGELOG // ${item.date}`,
       <div style={{ display: 'flex', flexDirection: 'column', gap: '18px', color: '#eaeaf5', fontFamily: 'var(--font-body)' }}>

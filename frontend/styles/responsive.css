@@ -100,8 +100,16 @@
 /* Character Creator Split Grid */
 .character-creator-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  grid-template-columns: minmax(320px, 1fr) minmax(360px, 1.3fr);
   gap: 16px;
+  align-items: start;
+}
+
+@media (max-width: 1100px) {
+  .character-creator-grid {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
 }
 
 /* Fluid responsive dialog */

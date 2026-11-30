@@ -80,7 +80,7 @@ export const FactionsPage: React.FC<FactionsPageProps> = ({ onNavigate }) => {
         <PageTopHeader
           title="FACTIONS ARCHIVE"
           subtitle="MEGACORPORATE HEGEMONS // STREET GANG WARLORDS"
-          characterName="Raven Cruz"
+          characterName=""
           progress={83}
           onHover={playHoverSfx}
         />

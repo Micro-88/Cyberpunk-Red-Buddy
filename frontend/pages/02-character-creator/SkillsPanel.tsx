@@ -26,11 +26,19 @@ export const SkillsPanel: React.FC<SkillsPanelProps> = ({
   const [chosenStat, setChosenStat] = useState<StatKey>('INT');
   const [initialLevel, setInitialLevel] = useState<number>(2);
 
+  const targetSkillPoints = 86; // Standard starting skill package in CP RED
+
+  // Calculate total skill points spent
+  const totalSkillPoints = skills.reduce((sum, s) => sum + s.level * (s.isDoubleCost ? 2 : 1), 0);
+
   const handleOpenAddDialog = (baseSkill: SkillEntry) => {
     setSubSkillDialog(baseSkill);
     setChosenStat(baseSkill.stat);
     setCustomName('');
-    setInitialLevel(2);
+    const multiplier = baseSkill.isDoubleCost ? 2 : 1;
+    const remaining = Math.max(0, targetSkillPoints - totalSkillPoints);
+    const maxInitial = Math.min(10, Math.floor(remaining / multiplier));
+    setInitialLevel(Math.min(2, maxInitial));
   };
 
   const handleConfirmAddSubSkill = () => {
@@ -51,11 +59,16 @@ export const SkillsPanel: React.FC<SkillsPanelProps> = ({
     const finalName = `${basePrefix} (${cleanName})`;
     const uniqueId = `sub_${subSkillDialog.id}_${Date.now()}`;
 
+    const multiplier = subSkillDialog.isDoubleCost ? 2 : 1;
+    const remaining = Math.max(0, targetSkillPoints - totalSkillPoints);
+    const maxAllowed = Math.min(10, Math.floor(remaining / multiplier));
+    const safeLevel = Math.max(0, Math.min(maxAllowed, initialLevel));
+
     const newSkill: SkillEntry = {
       id: uniqueId,
       name: finalName,
       stat: chosenStat,
-      level: Math.max(0, Math.min(10, initialLevel)),
+      level: safeLevel,
       category: subSkillDialog.category,
       isDoubleCost: subSkillDialog.isDoubleCost,
       isCustom: true
@@ -65,12 +78,21 @@ export const SkillsPanel: React.FC<SkillsPanelProps> = ({
     setSubSkillDialog(null);
   };
 
+  // Safe level change that strictly prevents exceeding 86 points
+  const handleSafeSkillChange = (skillId: string, requestedLevel: number) => {
+    const targetSkill = skills.find(s => s.id === skillId);
+    if (!targetSkill) return;
+
+    const multiplier = targetSkill.isDoubleCost ? 2 : 1;
+    const currentPointsWithoutSkill = totalSkillPoints - (targetSkill.level * multiplier);
+    const maxAllowedLevel = Math.min(10, Math.max(0, Math.floor((targetSkillPoints - currentPointsWithoutSkill) / multiplier)));
+    const safeLevel = Math.max(0, Math.min(maxAllowedLevel, requestedLevel));
+
+    onSkillChange(skillId, safeLevel);
+  };
+
   // Group skills by category
   const categories = Array.from(new Set(skills.map(s => s.category)));
-
-  // Calculate total skill points spent
-  const totalSkillPoints = skills.reduce((sum, s) => sum + s.level * (s.isDoubleCost ? 2 : 1), 0);
-  const targetSkillPoints = 86; // Standard starting skill package in CP RED
 
   const filteredSkills = filterText.trim()
     ? skills.filter(s => s.name.toLowerCase().includes(filterText.toLowerCase()) || s.stat.toLowerCase().includes(filterText.toLowerCase()))
@@ -120,14 +142,14 @@ export const SkillsPanel: React.FC<SkillsPanelProps> = ({
               fontFamily: 'var(--font-mono)',
               fontSize: '12.5px',
               fontWeight: 700,
-              color: totalSkillPoints > targetSkillPoints ? '#ff3366' : 'var(--red-bright)',
-              background: 'rgba(255, 0, 60, 0.12)',
+              color: totalSkillPoints >= targetSkillPoints ? '#00ff66' : 'var(--red-bright)',
+              background: totalSkillPoints >= targetSkillPoints ? 'rgba(0, 255, 102, 0.12)' : 'rgba(255, 0, 60, 0.12)',
               padding: '3px 10px',
-              border: '1px solid rgba(255, 0, 60, 0.35)',
+              border: '1px solid ' + (totalSkillPoints >= targetSkillPoints ? 'rgba(0, 255, 102, 0.4)' : 'rgba(255, 0, 60, 0.35)'),
               borderRadius: '2px'
             }}
           >
-            PTS: {totalSkillPoints} / {targetSkillPoints}
+            PTS: {totalSkillPoints} / {targetSkillPoints} {totalSkillPoints >= targetSkillPoints ? '(LIMIT REACHED)' : `(${targetSkillPoints - totalSkillPoints} REMAINING)`}
           </span>
         </div>
 
@@ -210,17 +232,24 @@ export const SkillsPanel: React.FC<SkillsPanelProps> = ({
 
               {/* Skill rows */}
               <div>
-                {catSkills.map((skill) => (
-                  <SkillRow
-                    key={skill.id}
-                    skill={skill}
-                    statValue={stats[skill.stat] || 0}
-                    onLevelChange={(newLevel) => onSkillChange(skill.id, newLevel)}
-                    onOpenAddSubSkill={handleOpenAddDialog}
-                    onDeleteSkill={onSkillDelete}
-                    onHover={onHover}
-                  />
-                ))}
+                {catSkills.map((skill) => {
+                  const multiplier = skill.isDoubleCost ? 2 : 1;
+                  const pointsWithout = totalSkillPoints - (skill.level * multiplier);
+                  const maxAllowedForSkill = Math.min(10, Math.max(0, Math.floor((targetSkillPoints - pointsWithout) / multiplier)));
+
+                  return (
+                    <SkillRow
+                      key={skill.id}
+                      skill={skill}
+                      statValue={stats[skill.stat] || 0}
+                      maxAllowedLevel={maxAllowedForSkill}
+                      onLevelChange={(newLevel) => handleSafeSkillChange(skill.id, newLevel)}
+                      onOpenAddSubSkill={handleOpenAddDialog}
+                      onDeleteSkill={onSkillDelete}
+                      onHover={onHover}
+                    />
+                  );
+                })}
               </div>
             </div>
           );
@@ -361,29 +390,43 @@ export const SkillsPanel: React.FC<SkillsPanelProps> = ({
               </div>
 
               <div>
-                <label style={{ display: 'block', fontFamily: 'var(--font-mono)', fontSize: '13px', color: 'var(--red-bright)', marginBottom: '4px' }}>
-                  Starting Level (0-10):
-                </label>
-                <input
-                  type="number"
-                  min={0}
-                  max={10}
-                  value={initialLevel}
-                  onChange={(e) => setInitialLevel(Math.max(0, Math.min(10, parseInt(e.target.value, 10) || 0)))}
-                  style={{
-                    width: '100%',
-                    background: '#060609',
-                    border: '1px solid rgba(255, 0, 60, 0.5)',
-                    color: '#ffffff',
-                    fontFamily: 'var(--font-mono)',
-                    fontSize: '14px',
-                    fontWeight: 700,
-                    textAlign: 'center',
-                    padding: '8px',
-                    borderRadius: '2px',
-                    outline: 'none'
-                  }}
-                />
+                {(() => {
+                  const mult = subSkillDialog?.isDoubleCost ? 2 : 1;
+                  const ptsLeft = Math.max(0, targetSkillPoints - totalSkillPoints);
+                  const maxAllowedSub = Math.min(10, Math.floor(ptsLeft / mult));
+
+                  return (
+                    <>
+                      <label style={{ display: 'block', fontFamily: 'var(--font-mono)', fontSize: '13px', color: 'var(--red-bright)', marginBottom: '4px' }}>
+                        Starting Level (0 - {maxAllowedSub}):
+                      </label>
+                      <input
+                        type="number"
+                        min={0}
+                        max={maxAllowedSub}
+                        value={initialLevel}
+                        onChange={(e) => {
+                          const val = parseInt(e.target.value, 10);
+                          const safe = isNaN(val) ? 0 : Math.max(0, Math.min(maxAllowedSub, val));
+                          setInitialLevel(safe);
+                        }}
+                        style={{
+                          width: '100%',
+                          background: '#060609',
+                          border: '1px solid rgba(255, 0, 60, 0.5)',
+                          color: '#ffffff',
+                          fontFamily: 'var(--font-mono)',
+                          fontSize: '14px',
+                          fontWeight: 700,
+                          textAlign: 'center',
+                          padding: '8px',
+                          borderRadius: '2px',
+                          outline: 'none'
+                        }}
+                      />
+                    </>
+                  );
+                })()}
               </div>
             </div>
 

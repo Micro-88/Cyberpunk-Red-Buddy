@@ -80,7 +80,7 @@ export const InventoryManagerPage: React.FC<InventoryManagerPageProps> = ({ onNa
         <PageTopHeader
           title="INVENTORY MANAGER"
           subtitle="GEAR // ITEMS // EQUIPMENT"
-          characterName="Raven Cruz"
+          characterName=""
           progress={83}
           onHover={playHoverSfx}
           actionRight={

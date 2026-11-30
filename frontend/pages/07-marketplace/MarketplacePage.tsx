@@ -76,7 +76,7 @@ export const MarketplacePage: React.FC<MarketplacePageProps> = ({ onNavigate }) 
         <PageTopHeader
           title="MARKETPLACE"
           subtitle="BUY // SELL // UPGRADE"
-          characterName="Raven Cruz"
+          characterName=""
           progress={83}
           onHover={playHoverSfx}
           actionRight={

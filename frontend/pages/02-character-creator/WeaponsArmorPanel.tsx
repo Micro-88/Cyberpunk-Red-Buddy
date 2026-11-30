@@ -161,6 +161,21 @@ export const WeaponsArmorPanel: React.FC<WeaponsArmorPanelProps> = ({
           </div>
 
           <div style={{ display: 'flex', flexDirection: 'column', gap: '2px', marginTop: '4px' }}>
+            {weapons.length === 0 && (
+              <div
+                style={{
+                  color: 'rgba(255, 255, 255, 0.4)',
+                  fontFamily: 'var(--font-mono)',
+                  fontSize: '11px',
+                  padding: '16px 12px',
+                  textAlign: 'center',
+                  border: '1px dashed rgba(255, 0, 60, 0.25)',
+                  background: 'rgba(5, 5, 8, 0.6)'
+                }}
+              >
+                NO WEAPONS EQUIPPED // SELECT PRESET OR + CUSTOM ABOVE
+              </div>
+            )}
             {weapons.map((w) => (
               <div
                 key={w.id}

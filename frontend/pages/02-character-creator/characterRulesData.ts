@@ -1,4 +1,4 @@
-import { SkillEntry, WeaponItem, ArmorItem, CompleteCharacter } from '../../types/character';
+import { SkillEntry, WeaponItem, ArmorItem, CompleteCharacter, CyberwareData } from '../../types/character';
 
 export interface RoleInfo {
   id: string;
@@ -105,22 +105,22 @@ export const CYBERPUNK_ROLES: RoleInfo[] = [
 
 export const INITIAL_SKILLS: SkillEntry[] = [
   // Awareness Skills
-  { id: 'concentration', name: 'Concentration', stat: 'WILL', level: 2, category: 'Awareness' },
+  { id: 'concentration', name: 'Concentration', stat: 'WILL', level: 0, category: 'Awareness' },
   { id: 'conceal_reveal', name: 'Conceal/Reveal Object', stat: 'INT', level: 0, category: 'Awareness' },
   { id: 'lip_reading', name: 'Lip Reading', stat: 'INT', level: 0, category: 'Awareness' },
-  { id: 'perception', name: 'Perception', stat: 'INT', level: 2, category: 'Awareness' },
+  { id: 'perception', name: 'Perception', stat: 'INT', level: 0, category: 'Awareness' },
   { id: 'tracking', name: 'Tracking', stat: 'INT', level: 0, category: 'Awareness' },
 
   // Body Skills
-  { id: 'athletics', name: 'Athletics', stat: 'DEX', level: 2, category: 'Body' },
+  { id: 'athletics', name: 'Athletics', stat: 'DEX', level: 0, category: 'Body' },
   { id: 'contortionist', name: 'Contortionist', stat: 'DEX', level: 0, category: 'Body' },
   { id: 'dance', name: 'Dance', stat: 'DEX', level: 0, category: 'Body' },
   { id: 'endurance', name: 'Endurance', stat: 'WILL', level: 0, category: 'Body' },
   { id: 'resist_torture_drugs', name: 'Resist Torture/Drugs', stat: 'WILL', level: 0, category: 'Body' },
-  { id: 'stealth', name: 'Stealth', stat: 'DEX', level: 2, category: 'Body' },
+  { id: 'stealth', name: 'Stealth', stat: 'DEX', level: 0, category: 'Body' },
 
   // Control Skills
-  { id: 'drive_land_vehicle', name: 'Drive Land Vehicle', stat: 'REF', level: 1, category: 'Control' },
+  { id: 'drive_land_vehicle', name: 'Drive Land Vehicle', stat: 'REF', level: 0, category: 'Control' },
   { id: 'pilot_air_vehicle', name: 'Pilot Air Vehicle', stat: 'REF', level: 0, isDoubleCost: true, category: 'Control' },
   { id: 'pilot_sea_vehicle', name: 'Pilot Sea Vehicle', stat: 'REF', level: 0, category: 'Control' },
   { id: 'riding', name: 'Riding', stat: 'REF', level: 0, category: 'Control' },
@@ -134,20 +134,20 @@ export const INITIAL_SKILLS: SkillEntry[] = [
   { id: 'criminology', name: 'Criminology', stat: 'INT', level: 0, category: 'Education' },
   { id: 'cryptography', name: 'Cryptography', stat: 'INT', level: 0, category: 'Education' },
   { id: 'deduction', name: 'Deduction', stat: 'INT', level: 0, category: 'Education' },
-  { id: 'education', name: 'Education', stat: 'INT', level: 2, category: 'Education' },
+  { id: 'education', name: 'Education', stat: 'INT', level: 0, category: 'Education' },
   { id: 'gamble', name: 'Gamble', stat: 'INT', level: 0, category: 'Education' },
-  { id: 'lang_streetslang', name: 'Language (Streetslang)', stat: 'INT', level: 4, category: 'Education', canAddSubSkill: true, subSkillType: 'language' },
+  { id: 'lang_streetslang', name: 'Language (Streetslang)', stat: 'INT', level: 0, category: 'Education', canAddSubSkill: true, subSkillType: 'language' },
   { id: 'library_search', name: 'Library Search', stat: 'INT', level: 0, category: 'Education' },
-  { id: 'local_expert_home', name: 'Local Expert (Your Home)', stat: 'INT', level: 2, category: 'Education', canAddSubSkill: true, subSkillType: 'local_expert' },
+  { id: 'local_expert_home', name: 'Local Expert (Your Home)', stat: 'INT', level: 0, category: 'Education', canAddSubSkill: true, subSkillType: 'local_expert' },
   { id: 'science', name: 'Science', stat: 'INT', level: 0, category: 'Education', isDoubleCost: true, canAddSubSkill: true, subSkillType: 'science' },
   { id: 'tactics', name: 'Tactics', stat: 'INT', level: 0, category: 'Education' },
   { id: 'wilderness_survival', name: 'Wilderness Survival', stat: 'INT', level: 0, category: 'Education' },
 
   // Fighting Skills
-  { id: 'brawling', name: 'Brawling', stat: 'DEX', level: 2, category: 'Fighting' },
-  { id: 'evasion', name: 'Evasion', stat: 'DEX', level: 2, category: 'Fighting' },
+  { id: 'brawling', name: 'Brawling', stat: 'DEX', level: 0, category: 'Fighting' },
+  { id: 'evasion', name: 'Evasion', stat: 'DEX', level: 0, category: 'Fighting' },
   { id: 'martial_arts', name: 'Martial Arts', stat: 'DEX', level: 0, isDoubleCost: true, category: 'Fighting' },
-  { id: 'melee_weapon', name: 'Melee Weapon', stat: 'DEX', level: 1, category: 'Fighting' },
+  { id: 'melee_weapon', name: 'Melee Weapon', stat: 'DEX', level: 0, category: 'Fighting' },
 
   // Performance Skills
   { id: 'acting', name: 'Acting', stat: 'COOL', level: 0, category: 'Performance' },
@@ -156,28 +156,28 @@ export const INITIAL_SKILLS: SkillEntry[] = [
   // Ranged Weapon Skills
   { id: 'archery', name: 'Archery', stat: 'REF', level: 0, category: 'Ranged Weapon' },
   { id: 'autofire', name: 'Autofire', stat: 'REF', level: 0, isDoubleCost: true, category: 'Ranged Weapon' },
-  { id: 'handgun', name: 'Handgun', stat: 'REF', level: 2, category: 'Ranged Weapon' },
+  { id: 'handgun', name: 'Handgun', stat: 'REF', level: 0, category: 'Ranged Weapon' },
   { id: 'heavy_weapons', name: 'Heavy Weapons', stat: 'REF', level: 0, isDoubleCost: true, category: 'Ranged Weapon' },
   { id: 'shoulder_arms', name: 'Shoulder Arms', stat: 'REF', level: 0, category: 'Ranged Weapon' },
 
   // Social Skills
   { id: 'bribery', name: 'Bribery', stat: 'COOL', level: 0, category: 'Social' },
-  { id: 'conversation', name: 'Conversation', stat: 'EMP', level: 2, category: 'Social' },
-  { id: 'human_perception', name: 'Human Perception', stat: 'EMP', level: 2, category: 'Social' },
+  { id: 'conversation', name: 'Conversation', stat: 'EMP', level: 0, category: 'Social' },
+  { id: 'human_perception', name: 'Human Perception', stat: 'EMP', level: 0, category: 'Social' },
   { id: 'interrogation', name: 'Interrogation', stat: 'COOL', level: 0, category: 'Social' },
-  { id: 'persuasion', name: 'Persuasion', stat: 'COOL', level: 2, category: 'Social' },
+  { id: 'persuasion', name: 'Persuasion', stat: 'COOL', level: 0, category: 'Social' },
   { id: 'personal_grooming', name: 'Personal Grooming', stat: 'COOL', level: 0, category: 'Social' },
-  { id: 'streetwise', name: 'Streetwise', stat: 'COOL', level: 1, category: 'Social' },
+  { id: 'streetwise', name: 'Streetwise', stat: 'COOL', level: 0, category: 'Social' },
   { id: 'trading', name: 'Trading', stat: 'COOL', level: 0, category: 'Social' },
   { id: 'wardrobe_style', name: 'Wardrobe & Style', stat: 'COOL', level: 0, category: 'Social' },
 
   // Technique Skills
   { id: 'air_vehicle_tech', name: 'Air Vehicle Tech', stat: 'TECH', level: 0, category: 'Technique' },
-  { id: 'basic_tech', name: 'Basic Tech', stat: 'TECH', level: 1, category: 'Technique' },
-  { id: 'cybertech', name: 'Cybertech', stat: 'TECH', level: 1, category: 'Technique' },
+  { id: 'basic_tech', name: 'Basic Tech', stat: 'TECH', level: 0, category: 'Technique' },
+  { id: 'cybertech', name: 'Cybertech', stat: 'TECH', level: 0, category: 'Technique' },
   { id: 'demolitions', name: 'Demolitions', stat: 'TECH', level: 0, isDoubleCost: true, category: 'Technique' },
   { id: 'electronics_sec_tech', name: 'Electronics/Security Tech', stat: 'TECH', level: 0, isDoubleCost: true, category: 'Technique' },
-  { id: 'first_aid', name: 'First Aid', stat: 'TECH', level: 2, category: 'Technique' },
+  { id: 'first_aid', name: 'First Aid', stat: 'TECH', level: 0, category: 'Technique' },
   { id: 'forgery', name: 'Forgery', stat: 'TECH', level: 0, category: 'Technique' },
   { id: 'land_vehicle_tech', name: 'Land Vehicle Tech', stat: 'TECH', level: 0, category: 'Technique' },
   { id: 'paint_draw_sculpt', name: 'Paint/Draw/Sculpt', stat: 'TECH', level: 0, category: 'Technique' },
@@ -395,183 +395,312 @@ export const PRESET_ARMORS: Record<string, ArmorItem> = {
   bulletproof_shield: { name: 'Bulletproof Shield', sp: 10, penalty: 0 }
 };
 
+export const createEmptyCyberware = (): CyberwareData => ({
+  cyberaudioSuite: {
+    installed: false,
+    name: 'Cyberaudio Suite',
+    data: 'Auditory cortex hub for audio cybernetics.',
+    slots: []
+  },
+  rightCybereye: {
+    installed: false,
+    name: 'Right Cybereye',
+    data: 'Ocular implant socket for optic cyberware.',
+    slots: []
+  },
+  leftCybereye: {
+    installed: false,
+    name: 'Left Cybereye',
+    data: 'Ocular implant socket for optic cyberware.',
+    slots: []
+  },
+  rightCyberarm: {
+    installed: false,
+    name: 'Right Cyberarm',
+    data: 'Full cybernetic arm replacement.',
+    slots: []
+  },
+  leftCyberarm: {
+    installed: false,
+    name: 'Left Cyberarm',
+    data: 'Full cybernetic arm replacement.',
+    slots: []
+  },
+  neuralLink: {
+    installed: false,
+    name: 'Neural Link',
+    data: 'Spinal neural transmission interface.',
+    slots: []
+  },
+  rightCyberleg: {
+    installed: false,
+    name: 'Right Cyberleg',
+    data: 'Full cybernetic leg replacement.',
+    slots: []
+  },
+  leftCyberleg: {
+    installed: false,
+    name: 'Left Cyberleg',
+    data: 'Full cybernetic leg replacement.',
+    slots: []
+  },
+  internalCyberware: [],
+  externalCyberware: [],
+  fashionware: [],
+  borgware: []
+});
+
+export const getStartingCyberwareForRole = (roleKey: string): CyberwareData => {
+  const cw = createEmptyCyberware();
+  const key = roleKey.toLowerCase().trim();
+
+  switch (key) {
+    case 'solo':
+      cw.neuralLink = {
+        installed: true,
+        name: 'Neural Link',
+        data: 'Spinal neural transmission interface.',
+        slots: [
+          { id: 'nl_sandevistan', name: 'Sandevistan Speedware', installed: true, humanityLoss: 7, data: '+2 Initiative for 1 minute when activated.' }
+        ]
+      };
+      cw.externalCyberware = [
+        { id: 'ext_subdermal_armor', name: 'Subdermal Armor', installed: true, humanityLoss: 14, data: 'SP 11 under-skin ballistic torso weave. No armor penalty.' }
+      ];
+      cw.fashionware = [
+        { id: 'fsh_biomonitor', name: 'Biomonitor', installed: true, humanityLoss: 0, data: 'Subdermal LED vital telemetry readout.' },
+        { id: 'fsh_chemskin', name: 'Chemskin', installed: true, humanityLoss: 0, data: 'Pigment-altering skin treatment.' }
+      ];
+      break;
+
+    case 'netrunner':
+      cw.neuralLink = {
+        installed: true,
+        name: 'Neural Link',
+        data: 'Spinal neural transmission interface.',
+        slots: [
+          { id: 'nl_plugs', name: 'Interface Plugs', installed: true, humanityLoss: 7, data: 'Wrist-mounted cyber-cables for cyberdeck and vehicle jacks.' }
+        ]
+      };
+      cw.rightCybereye = {
+        installed: true,
+        name: 'Right Cybereye',
+        data: 'Ocular implant socket.',
+        slots: [
+          { id: 're_virtu_screen', name: 'Virtu Screen', installed: true, humanityLoss: 2, data: 'Direct retinal projection of cyberdeck cyberspace workspace.' }
+        ]
+      };
+      cw.fashionware = [
+        { id: 'fsh_biomonitor', name: 'Biomonitor', installed: true, humanityLoss: 0, data: 'Subdermal LED vital telemetry readout.' }
+      ];
+      break;
+
+    case 'tech':
+      cw.cyberaudioSuite = {
+        installed: true,
+        name: 'Cyberaudio Suite',
+        data: 'Auditory cortex hub.',
+        slots: [
+          { id: 'ca_recorder', name: 'Audio Recorder', installed: true, humanityLoss: 2, data: 'Direct audio stream recording to internal memory chip.' }
+        ]
+      };
+      cw.internalCyberware = [
+        { id: 'int_nasal_filters', name: 'Nasal Filters', installed: true, humanityLoss: 2, data: 'Stops airborne toxins and tear gas (+2 to Resist Drugs/Torture).' }
+      ];
+      cw.rightCyberarm = {
+        installed: true,
+        name: 'Right Cyberarm',
+        data: 'Militech heavy duty cyberarm.',
+        slots: [
+          { id: 'ra_tool_hand', name: 'Tool Hand', installed: true, humanityLoss: 3, data: 'Fingers contain screwdriver, wrench, soldering tip, pliers.' }
+        ]
+      };
+      break;
+
+    case 'medtech':
+      cw.internalCyberware = [
+        { id: 'int_biomonitor', name: 'Biomonitor', installed: true, humanityLoss: 0, data: 'Subdermal LED vital telemetry readout.' },
+        { id: 'int_toxin_binders', name: 'Toxin Binders', installed: true, humanityLoss: 3, data: 'Hepatic micro-filters (+2 to resist poison/drugs).' }
+      ];
+      break;
+
+    case 'rockerboy':
+      cw.cyberaudioSuite = {
+        installed: true,
+        name: 'Cyberaudio Suite',
+        data: 'Auditory cortex hub.',
+        slots: [
+          { id: 'ca_amplified', name: 'Amplified Hearing', installed: true, humanityLoss: 3, data: '+2 to Perception checks involving hearing.' },
+          { id: 'ca_stress_analyzer', name: 'Voice Stress Analyzer', installed: true, humanityLoss: 3, data: '+2 to Human Perception and Interrogation checks.' }
+        ]
+      };
+      cw.fashionware = [
+        { id: 'fsh_chemskin', name: 'Chemskin', installed: true, humanityLoss: 0, data: 'Color-shifting chameleon pigments in skin.' }
+      ];
+      break;
+
+    case 'media':
+      cw.rightCybereye = {
+        installed: true,
+        name: 'Right Cybereye',
+        data: 'Kiroshi Optics ocular implant.',
+        slots: [
+          { id: 're_anti_dazzle', name: 'Anti-Dazzle', installed: true, humanityLoss: 2, data: 'Immunity to flashbangs and blinding light flashes.' },
+          { id: 're_low_light', name: 'Low Light / Infrared / UV Vision', installed: true, humanityLoss: 3, data: 'Full spectrum night-vision and thermal sight.' }
+        ]
+      };
+      cw.internalCyberware = [
+        { id: 'int_audio_recorder', name: 'Audio Recorder', installed: true, humanityLoss: 2, data: 'Sub-aural recording unit with memory storage.' }
+      ];
+      break;
+
+    case 'lawman':
+      cw.neuralLink = {
+        installed: true,
+        name: 'Neural Link',
+        data: 'Spinal neural transmission interface.',
+        slots: [
+          { id: 'nl_chipware', name: 'Chipware Socket', installed: true, humanityLoss: 7, data: 'Neck socket for hot-swapping skill and memory chips.' },
+          { id: 'nl_sandevistan', name: 'Sandevistan Speedware', installed: true, humanityLoss: 7, data: '+2 Initiative boost for 1 minute when engaged.' }
+        ]
+      };
+      cw.internalCyberware = [
+        { id: 'int_subdermal_armor', name: 'Subdermal Armor', installed: true, humanityLoss: 14, data: 'SP 11 flexible torso weave under the skin.' }
+      ];
+      break;
+
+    case 'exec':
+      cw.internalCyberware = [
+        { id: 'int_subdermal_pocket', name: 'Subdermal Pocket', installed: true, humanityLoss: 2, data: 'Concealed 2x4 inch flesh cavity hidden beneath skin.' }
+      ];
+      cw.fashionware = [
+        { id: 'fsh_biomonitor', name: 'Biomonitor', installed: true, humanityLoss: 0, data: 'LED vital telemetry on wrist or collarbone.' },
+        { id: 'fsh_techhair', name: 'Techhair', installed: true, humanityLoss: 0, data: 'Color-changing fiber-optic hair filaments.' }
+      ];
+      break;
+
+    case 'fixer':
+      cw.neuralLink = {
+        installed: true,
+        name: 'Neural Link',
+        data: 'Spinal neural transmission interface.',
+        slots: [
+          { id: 'nl_plugs', name: 'Interface Plugs', installed: true, humanityLoss: 7, data: 'Wrist-mounted cyber-cables for vehicle and weapon smart-links.' }
+        ]
+      };
+      cw.cyberaudioSuite = {
+        installed: true,
+        name: 'Cyberaudio Suite',
+        data: 'Auditory cortex hub.',
+        slots: [
+          { id: 'ca_amplified', name: 'Amplified Hearing', installed: true, humanityLoss: 3, data: '+2 to Perception for hearing whispers and conversations.' }
+        ]
+      };
+      cw.internalCyberware = [
+        { id: 'int_hidden_holster', name: 'Hidden Holster', installed: true, humanityLoss: 2, data: 'Concealed internal body cavity for weapon storage.' }
+      ];
+      break;
+
+    case 'nomad':
+      cw.neuralLink = {
+        installed: true,
+        name: 'Neural Link',
+        data: 'Spinal neural transmission interface.',
+        slots: [
+          { id: 'nl_plugs', name: 'Interface Plugs', installed: true, humanityLoss: 7, data: 'Smart-link plugs for vehicle control link and smartguns.' }
+        ]
+      };
+      cw.rightCybereye = {
+        installed: true,
+        name: 'Right Cybereye',
+        data: 'Kiroshi Optics ocular implant.',
+        slots: [
+          { id: 're_teleoptics', name: 'TeleOptics', installed: true, humanityLoss: 2, data: 'Ocular telescopic zoom lens (+1 to hit at long ranges).' }
+        ]
+      };
+      cw.externalCyberware = [
+        { id: 'ext_subdermal_armor', name: 'Subdermal Armor', installed: true, humanityLoss: 14, data: 'SP 11 under-skin ballistic mesh.' }
+      ];
+      break;
+
+    default:
+      break;
+  }
+
+  return cw;
+};
+
 export const DEFAULT_CHARACTER: CompleteCharacter = {
-  id: 'raven_cruz',
+  id: 'character_new',
   lastModified: new Date().toISOString(),
   profile: {
-    name: 'Raven Cruz',
-    handle: 'VEX // PHANTOM',
-    role: 'Solo',
-    roleAbility: 'Combat Awareness',
-    roleAbilityRank: 4,
+    name: '',
+    handle: '',
+    role: '',
+    roleAbility: '',
+    roleAbilityRank: 0,
     portraitUrl: '',
-    notes: 'Ex-Militech black ops specialist operating out of Watson. Known for surgical precision and high-caliber ordinance.'
+    notes: ''
   },
   stats: {
-    INT: 6,
-    REF: 8,
-    DEX: 8,
-    TECH: 5,
-    COOL: 6,
-    WILL: 7,
-    LUCK: 6,
-    MOVE: 6,
-    BODY: 7,
-    EMP: 6,
-    currentLuck: 6,
-    maxHp: 45,
-    currentHp: 45,
-    seriouslyWounded: 23,
-    deathSave: 7,
-    humanity: 60,
-    maxHumanity: 60,
-    criticalInjuries: 'None',
-    addictions: 'None'
+    INT: 0,
+    REF: 0,
+    DEX: 0,
+    TECH: 0,
+    COOL: 0,
+    WILL: 0,
+    LUCK: 0,
+    MOVE: 0,
+    BODY: 0,
+    EMP: 0,
+    currentLuck: 0,
+    maxHp: 0,
+    currentHp: 0,
+    seriouslyWounded: 0,
+    deathSave: 0,
+    humanity: 0,
+    maxHumanity: 0,
+    criticalInjuries: '',
+    addictions: ''
   },
-  skills: INITIAL_SKILLS,
-  weapons: [
-    PRESET_WEAPONS[0],
-    PRESET_WEAPONS[1],
-    PRESET_WEAPONS[3]
-  ],
+  skills: INITIAL_SKILLS.map(s => ({ ...s, level: 0 })),
+  weapons: [],
   armor: {
-    head: { name: 'Kevlar Cap', sp: 7, penalty: 0 },
-    body: { name: 'Light Armor Jacket', sp: 11, penalty: 0 },
-    shield: { name: 'Bulletproof Shield', sp: 10 }
+    head: { name: '', sp: 0, penalty: 0 },
+    body: { name: '', sp: 0, penalty: 0 },
+    shield: { name: '', sp: 0 }
   },
   lifepath: {
-    culturalOrigins: 'North American',
-    personality: 'Stable, calm, and grounded',
-    clothingStyle: 'Urban Flash (Flashy, neon, edgy cyber-fashion)',
-    hairstyle: 'Short and cropped military buzzcut',
-    valueMost: 'Your word (Trust in the dark future is scarce)',
-    feelingsAboutPeople: 'I only trust my tight-knit crew',
-    mostValuedPerson: 'A brother or sister who stood by your side',
-    mostValuedPossession: 'A custom firearm passed down through family',
-    familyBackground: 'Corporate Executive royalty (Raised in arcology penthouses)',
-    childhoodEnvironment: 'Ran on the streets with a childhood boostergang',
-    familyCrisis: 'Your family lost everything through corporate betrayal and debt',
-    lifeGoals: 'Become an undisputed Edgerunner legend in the Afterlife',
-    friends: ['A former mentor who taught you your role ability', 'A street doctor who stitches you up'],
-    tragicLoveAffairs: ['Your lover died in a corporate raid meant for you'],
-    enemies: [LIFEPATH_TABLES.enemies[0], LIFEPATH_TABLES.enemies[1]],
-    roleSpecificLifepath: 'Solo Code: Refuses civilian casualties; takes payment only upon verified target neutralisation.',
-    aliases: 'Ghost, Vex, Cruz',
-    improvementPoints: 120,
-    reputation: 3,
-    reputationEvents: 'Survived the Watson dock ambush and rescued an Arasaka defector.'
+    culturalOrigins: '',
+    personality: '',
+    clothingStyle: '',
+    hairstyle: '',
+    valueMost: '',
+    feelingsAboutPeople: '',
+    mostValuedPerson: '',
+    mostValuedPossession: '',
+    familyBackground: '',
+    childhoodEnvironment: '',
+    familyCrisis: '',
+    lifeGoals: '',
+    friends: [],
+    tragicLoveAffairs: [],
+    enemies: [],
+    roleSpecificLifepath: '',
+    aliases: '',
+    improvementPoints: 0,
+    reputation: 0,
+    reputationEvents: ''
   },
-  cyberware: {
-    rightCybereye: {
-      installed: true,
-      name: 'Right Cybereye (Kiroshi Optics v4)',
-      data: 'Standard foundational ocular mount with HUD interface.',
-      slots: [
-        { id: 'rc_1', name: 'Targeting Scope (+1 to Ranged Weapon actions)', installed: true, humanityLoss: 3, data: 'Micro-reticle precision overlay' },
-        { id: 'rc_2', name: 'Low Light / Infrared Vision', installed: true, humanityLoss: 2, data: 'Full thermal spectrum tracking' },
-        { id: 'rc_3', name: 'Empty Slot', installed: false, humanityLoss: 0, data: 'Open expansion option' }
-      ]
-    },
-    leftCybereye: {
-      installed: true,
-      name: 'Left Cybereye (Kiroshi Optics v4)',
-      data: 'Standard foundational ocular mount with biometric recorder.',
-      slots: [
-        { id: 'lc_1', name: 'Virtu & Micro-Video Recorder', installed: true, humanityLoss: 2, data: 'Direct neuro-capture memory recorder' },
-        { id: 'lc_2', name: 'Dartgun Implant', installed: false, humanityLoss: 2, data: 'Concealed micro-dart launcher' },
-        { id: 'lc_3', name: 'Empty Slot', installed: false, humanityLoss: 0, data: 'Open expansion option' }
-      ]
-    },
-    cyberaudioSuite: {
-      installed: true,
-      name: 'Cyberaudio Suite',
-      data: 'Auditory cortex processing hub with encrypted radio link.',
-      slots: [
-        { id: 'ca_1', name: 'Internal Radio Communicator', installed: true, humanityLoss: 2, data: 'Sub-vocal trans-receiver with crew crypto' },
-        { id: 'ca_2', name: 'Amplified Hearing (+2 Perception for audio)', installed: true, humanityLoss: 3, data: 'Micro-acoustic sensor diaphragm' },
-        { id: 'ca_3', name: 'Level Damper (Immune to sound flashbangs)', installed: true, humanityLoss: 2, data: 'Instant acoustic compression gate' }
-      ]
-    },
-    rightCyberarm: {
-      installed: true,
-      name: 'Right Cyberarm (Militech Heavy Duty)',
-      data: 'Reinforced carbon-fiber armature with quick-swap ports.',
-      slots: [
-        { id: 'ra_1', name: 'Pop-Up Heavy Pistol (Concealed Malorian)', installed: true, humanityLoss: 7, data: 'Forearm hydraulic deployment mechanism' },
-        { id: 'ra_2', name: 'Big Knucks (+2 Brawling impact dmg)', installed: true, humanityLoss: 3, data: 'Pneumatic reinforced knuckles' },
-        { id: 'ra_3', name: 'Empty Slot', installed: false, humanityLoss: 0, data: 'Open option slot' }
-      ]
-    },
-    leftCyberarm: {
-      installed: false,
-      name: 'Left Cyberarm (Standard Meat)',
-      data: 'Natural limb with subdermal interface wiring.',
-      slots: [
-        { id: 'la_1', name: 'Empty Slot', installed: false, humanityLoss: 0, data: '' },
-        { id: 'la_2', name: 'Empty Slot', installed: false, humanityLoss: 0, data: '' },
-        { id: 'la_3', name: 'Empty Slot', installed: false, humanityLoss: 0, data: '' }
-      ]
-    },
-    neuralLink: {
-      installed: true,
-      name: 'Neural Link Hub',
-      data: 'Spinal nervous system interface for cyberware control.',
-      slots: [
-        { id: 'nl_1', name: 'Kerenzikov Speedware (+2 to Initiative)', installed: true, humanityLoss: 14, data: 'Pre-reflex neurological booster' },
-        { id: 'nl_2', name: 'Interface Plugs', installed: true, humanityLoss: 7, data: 'Wrist-mounted neural cables for vehicle/gun link' },
-        { id: 'nl_3', name: 'Chipware Socket', installed: true, humanityLoss: 7, data: 'Slot for datachips and skillware MRAM' }
-      ]
-    },
-    rightCyberleg: {
-      installed: false,
-      name: 'Right Cyberleg (Natural Meat)',
-      data: 'Natural limb with tendon shock dampeners.',
-      slots: [
-        { id: 'rl_1', name: 'Empty Slot', installed: false, humanityLoss: 0, data: '' },
-        { id: 'rl_2', name: 'Empty Slot', installed: false, humanityLoss: 0, data: '' },
-        { id: 'rl_3', name: 'Empty Slot', installed: false, humanityLoss: 0, data: '' }
-      ]
-    },
-    leftCyberleg: {
-      installed: false,
-      name: 'Left Cyberleg (Natural Meat)',
-      data: 'Natural limb with tendon shock dampeners.',
-      slots: [
-        { id: 'll_1', name: 'Empty Slot', installed: false, humanityLoss: 0, data: '' },
-        { id: 'll_2', name: 'Empty Slot', installed: false, humanityLoss: 0, data: '' },
-        { id: 'll_3', name: 'Empty Slot', installed: false, humanityLoss: 0, data: '' }
-      ]
-    },
-    internalCyberware: [
-      { id: 'int_1', name: 'Subdermal Pocket', installed: true, humanityLoss: 2, data: 'Concealed 2x4 inch hidden flesh pocket' },
-      { id: 'int_2', name: 'Toxin Binders (+2 resist poison/drugs)', installed: true, humanityLoss: 3, data: 'Hepatic micro-filters' }
-    ],
-    externalCyberware: [
-      { id: 'ext_1', name: 'Subdermal Armor (SP 11 on torso)', installed: true, humanityLoss: 14, data: 'Woven ballistic mesh under skin' }
-    ],
-    fashionware: [
-      { id: 'fsh_1', name: 'Biomonitor', installed: true, humanityLoss: 0, data: 'Subdermal LED vital telemetry readout' },
-      { id: 'fsh_2', name: 'Light Tattoo', installed: true, humanityLoss: 0, data: 'Shifting crimson neon cyber-tattoos on neck' }
-    ],
-    borgware: []
-  },
+  cyberware: createEmptyCyberware(),
   inventory: {
-    gear: [
-      { id: 'g_1', item: 'Agent (Smartphone AI)', notes: 'Voice-assisted cellular communicator with encrypted link' },
-      { id: 'g_2', item: 'Trauma Team Silver Card', notes: 'Guaranteed 7-minute medical extraction response' },
-      { id: 'g_3', item: 'Medtech First Aid Pack', notes: 'Air-hypo, 2x Speedheal injectors, suture gun, antiseptic' },
-      { id: 'g_4', item: 'Carryall Bag & Flashlight', notes: 'Heavy weather-resistant ballistic nylon bag' }
-    ],
-    ammo: [
-      { id: 'a_1', type: 'Heavy Pistol Ammo', qty: 64 },
-      { id: 'a_2', type: 'Shotgun Shells', qty: 24 },
-      { id: 'a_3', type: 'Rifle Standard Ammo', qty: 90 }
-    ],
-    cash: 1850,
-    fashion: 'Urban Flash leather duster, combat boots, tactical cargo pants, tinted HUD shades',
-    housingLocation: 'Watson // Kabuki Upper Level Studio',
-    housingRent: '1,200 eb / month',
-    lifestyle: 'Good Food (Synthetic fresh vegetables, clean real meat once a week)'
+    gear: [],
+    ammo: [],
+    cash: 0,
+    fashion: '',
+    housingLocation: '',
+    housingRent: '',
+    lifestyle: ''
   }
 };
 
@@ -853,7 +982,9 @@ export const rollStreetratCharacter = (roleName?: string, culturalOrigin?: strin
     roleAbility: matchedRole.ability,
     roleAbilityRank: 4,
     stats: fullStats,
-    skills
+    skills,
+    cyberware: getStartingCyberwareForRole(roleKey),
+    cash: 500
   };
 };
 
@@ -915,6 +1046,8 @@ export const rollEdgerunnerCharacter = (roleName?: string, culturalOrigin?: stri
     roleAbility: matchedRole.ability,
     roleAbilityRank: 4,
     stats: fullStats,
-    skills
+    skills,
+    cyberware: getStartingCyberwareForRole(roleKey),
+    cash: 500
   };
 };

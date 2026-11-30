@@ -144,6 +144,21 @@ export const InventoryDetailsPanel: React.FC<InventoryDetailsPanelProps> = ({
           </div>
 
           <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
+            {inventory.gear.length === 0 && (
+              <div
+                style={{
+                  color: 'rgba(255, 255, 255, 0.4)',
+                  fontFamily: 'var(--font-mono)',
+                  fontSize: '10.5px',
+                  padding: '12px 8px',
+                  textAlign: 'center',
+                  border: '1px dashed rgba(255, 0, 60, 0.2)',
+                  background: 'rgba(5, 5, 8, 0.5)'
+                }}
+              >
+                NO GEAR REGISTERED // CLICK + ADD ITEM
+              </div>
+            )}
             {inventory.gear.map((g) => (
               <div
                 key={g.id}
@@ -199,6 +214,21 @@ export const InventoryDetailsPanel: React.FC<InventoryDetailsPanelProps> = ({
             </div>
 
             <div style={{ display: 'flex', flexDirection: 'column', gap: '3px' }}>
+              {inventory.ammo.length === 0 && (
+                <div
+                  style={{
+                    color: 'rgba(255, 255, 255, 0.4)',
+                    fontFamily: 'var(--font-mono)',
+                    fontSize: '10px',
+                    padding: '8px 6px',
+                    textAlign: 'center',
+                    border: '1px dashed rgba(255, 0, 60, 0.2)',
+                    background: 'rgba(5, 5, 8, 0.5)'
+                  }}
+                >
+                  NO AMMO REGISTERED // CLICK + ADD
+                </div>
+              )}
               {inventory.ammo.map(a => (
                 <div key={a.id} style={{ display: 'grid', gridTemplateColumns: '1fr 50px 18px', gap: '4px', background: '#07070b', border: '1px solid rgba(255,0,60,0.2)', padding: '2px 4px', alignItems: 'center' }}>
                   <input

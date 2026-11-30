@@ -14,7 +14,7 @@ interface PageTopHeaderProps {
 export const PageTopHeader: React.FC<PageTopHeaderProps> = ({
   title,
   subtitle,
-  characterName = 'Raven Cruz',
+  characterName = '',
   onCharacterNameChange,
   actionRight,
   progress = 83,
@@ -90,6 +90,7 @@ export const PageTopHeader: React.FC<PageTopHeaderProps> = ({
           </span>
           <input
             type="text"
+            placeholder="Enter name..."
             value={name}
             onChange={(e) => handleNameChange(e.target.value)}
             style={{

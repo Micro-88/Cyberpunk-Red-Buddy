@@ -59,9 +59,13 @@ export const CharacterCreatorPage: React.FC<CharacterCreatorPageProps> = ({
 
   // Auto-recalculate derived stats when BODY or WILL or EMP changes
   useEffect(() => {
-    const body = character.stats.BODY || 6;
-    const will = character.stats.WILL || 6;
-    const emp = character.stats.EMP || 6;
+    const body = character.stats.BODY || 0;
+    const will = character.stats.WILL || 0;
+    const emp = character.stats.EMP || 0;
+
+    if (body === 0 && will === 0 && emp === 0) {
+      return;
+    }
 
     // HP = 10 + 5 * ceil((BODY + WILL)/2)
     const avgBodyWill = Math.ceil((body + will) / 2);
@@ -74,11 +78,11 @@ export const CharacterCreatorPage: React.FC<CharacterCreatorPageProps> = ({
       stats: {
         ...prev.stats,
         maxHp: calculatedMaxHp,
-        currentHp: Math.min(prev.stats.currentHp, calculatedMaxHp),
+        currentHp: prev.stats.currentHp === 0 ? calculatedMaxHp : Math.min(prev.stats.currentHp, calculatedMaxHp),
         seriouslyWounded: calculatedSeriouslyWounded,
         deathSave: body,
         maxHumanity: calculatedHumanity,
-        humanity: Math.min(prev.stats.humanity, calculatedHumanity)
+        humanity: prev.stats.humanity === 0 ? calculatedHumanity : Math.min(prev.stats.humanity, calculatedHumanity)
       }
     }));
   }, [character.stats.BODY, character.stats.WILL, character.stats.EMP]);
@@ -196,10 +200,15 @@ export const CharacterCreatorPage: React.FC<CharacterCreatorPageProps> = ({
         ...prev.stats,
         ...result.stats
       },
-      skills: result.skills
+      skills: result.skills,
+      cyberware: result.cyberware,
+      inventory: {
+        ...prev.inventory,
+        cash: result.cash
+      }
     }));
 
-    showToast(`🎲 STREETRAT TEMPLATE APPLIED // ${result.role.toUpperCase()} (Roll: ${result.roll}/10) // Core Stats & 86 Skill Pts Generated`);
+    showToast(`🎲 STREETRAT TEMPLATE APPLIED // ${result.role.toUpperCase()} (Roll: ${result.roll}/10) // Stats, Skills, Cyberware & 500 eb Cash Loaded`);
   };
 
   const handleQuickBuildEdgerunner = () => {
@@ -219,10 +228,28 @@ export const CharacterCreatorPage: React.FC<CharacterCreatorPageProps> = ({
         ...prev.stats,
         ...result.stats
       },
-      skills: result.skills
+      skills: result.skills,
+      cyberware: result.cyberware,
+      inventory: {
+        ...prev.inventory,
+        cash: result.cash
+      }
     }));
 
-    showToast(`⚡ EDGERUNNER BUILD APPLIED // ${result.role.toUpperCase()} (Roll: ${result.roll}/10) // Fast & Dirty Dynamic Skills Allocated`);
+    showToast(`⚡ EDGERUNNER BUILD APPLIED // ${result.role.toUpperCase()} (Roll: ${result.roll}/10) // Stats, Skills, Cyberware & 500 eb Cash Loaded`);
+  };
+
+  const handleResetCharacter = () => {
+    if (window.confirm('Reset Character Creator to a blank sheet? All unsaved inputs and draft progress will be cleared.')) {
+      try {
+        localStorage.removeItem(STORAGE_KEY);
+      } catch (e) {
+        console.error('Failed to clear character draft', e);
+      }
+      setCharacter(DEFAULT_CHARACTER);
+      playModalSfx();
+      showToast('🔄 CHARACTER SHEET RESET TO BLANK DEFAULTS');
+    }
   };
 
   // Weapon actions
@@ -240,15 +267,6 @@ export const CharacterCreatorPage: React.FC<CharacterCreatorPageProps> = ({
       ...prev,
       weapons: prev.weapons.map(w => (w.id === weaponId ? { ...w, ...updated } : w))
     }));
-  };
-
-  // Reset Character to default
-  const handleResetCharacter = () => {
-    if (window.confirm('Reset character sheet to defaults?')) {
-      playModalSfx();
-      setCharacter({ ...DEFAULT_CHARACTER, id: `char_${Date.now()}` });
-      localStorage.removeItem(STORAGE_KEY);
-    }
   };
 
   return (
@@ -273,6 +291,7 @@ export const CharacterCreatorPage: React.FC<CharacterCreatorPageProps> = ({
           characterName={character.profile.name}
           onNameChange={(name) => setCharacter(prev => ({ ...prev, profile: { ...prev.profile, name } }))}
           onSaveDraft={handleSaveDraft}
+          onReset={handleResetCharacter}
           progress={progress}
           onHover={playHoverSfx}
           isSaved={isSavedRecently}
@@ -520,6 +539,7 @@ export const CharacterCreatorPage: React.FC<CharacterCreatorPageProps> = ({
                 {/* Fifth Row: Cyberware with Biometric Skeleton */}
                 <CyberwarePanel
                   cyberware={character.cyberware}
+                  onChangeCyberware={(newCyberware) => setCharacter(prev => ({ ...prev, cyberware: newCyberware }))}
                   onChangeFoundational={(k, up) => setCharacter(prev => ({
                     ...prev,
                     cyberware: {
@@ -596,6 +616,7 @@ export const CharacterCreatorPage: React.FC<CharacterCreatorPageProps> = ({
               <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
                 <CyberwarePanel
                   cyberware={character.cyberware}
+                  onChangeCyberware={(newCyberware) => setCharacter(prev => ({ ...prev, cyberware: newCyberware }))}
                   onChangeFoundational={(k, up) => setCharacter(prev => ({
                     ...prev,
                     cyberware: {

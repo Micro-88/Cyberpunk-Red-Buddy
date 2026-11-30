@@ -116,7 +116,7 @@ export const WeaponStashPage: React.FC<WeaponStashPageProps> = ({ onNavigate }) 
         <PageTopHeader
           title="WEAPON STASH"
           subtitle="MANAGE // CUSTOMIZE // ARM YOURSELF"
-          characterName="Raven Cruz"
+          characterName=""
           progress={83}
           onHover={playHoverSfx}
           actionRight={

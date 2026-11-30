@@ -5,6 +5,7 @@ interface CharacterCreatorHeaderProps {
   characterName: string;
   onNameChange: (name: string) => void;
   onSaveDraft: () => void;
+  onReset?: () => void;
   progress: number;
   onHover?: () => void;
   isSaved?: boolean;
@@ -14,6 +15,7 @@ export const CharacterCreatorHeader: React.FC<CharacterCreatorHeaderProps> = ({
   characterName,
   onNameChange,
   onSaveDraft,
+  onReset,
   progress,
   onHover,
   isSaved
@@ -125,6 +127,35 @@ export const CharacterCreatorHeader: React.FC<CharacterCreatorHeaderProps> = ({
           <span>💾</span>
           <span>{isSaved ? 'DRAFT SAVED!' : 'SAVE DRAFT'}</span>
         </button>
+
+        {/* Reset Character Button */}
+        {onReset && (
+          <button
+            type="button"
+            onClick={onReset}
+            onMouseEnter={onHover}
+            title="Reset Character Creator to blank sheet"
+            style={{
+              background: 'rgba(255, 0, 60, 0.12)',
+              border: '1px solid rgba(255, 0, 60, 0.45)',
+              color: 'var(--red-bright)',
+              padding: '8px 14px',
+              fontFamily: 'var(--font-display)',
+              fontSize: '13.5px',
+              fontWeight: 700,
+              letterSpacing: '1px',
+              display: 'flex',
+              alignItems: 'center',
+              gap: '6px',
+              cursor: 'pointer',
+              clipPath: 'polygon(0 0, calc(100% - 6px) 0, 100% 6px, 100% 100%, 6px 100%, 0 calc(100% - 6px))',
+              transition: 'all 0.2s ease'
+            }}
+          >
+            <span>🔄</span>
+            <span>RESET</span>
+          </button>
+        )}
 
         {/* Creation Progress */}
         <div style={{ display: 'flex', flexDirection: 'column', gap: '3px' }}>

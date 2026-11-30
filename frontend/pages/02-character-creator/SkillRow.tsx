@@ -4,6 +4,7 @@ import { SkillEntry, StatKey } from '../../types/character';
 interface SkillRowProps {
   skill: SkillEntry;
   statValue: number;
+  maxAllowedLevel?: number;
   onLevelChange: (newLevel: number) => void;
   onOpenAddSubSkill?: (skill: SkillEntry) => void;
   onDeleteSkill?: (skillId: string) => void;
@@ -13,6 +14,7 @@ interface SkillRowProps {
 export const SkillRow: React.FC<SkillRowProps> = ({
   skill,
   statValue,
+  maxAllowedLevel,
   onLevelChange,
   onOpenAddSubSkill,
   onDeleteSkill,
@@ -118,16 +120,18 @@ export const SkillRow: React.FC<SkillRowProps> = ({
         <input
           type="number"
           min={0}
-          max={10}
+          max={maxAllowedLevel !== undefined ? maxAllowedLevel : 10}
           value={skill.level}
           onChange={(e) => {
             const val = parseInt(e.target.value, 10);
-            onLevelChange(isNaN(val) ? 0 : Math.max(0, Math.min(10, val)));
+            const targetVal = isNaN(val) ? 0 : val;
+            const capped = maxAllowedLevel !== undefined ? Math.min(maxAllowedLevel, targetVal) : targetVal;
+            onLevelChange(Math.max(0, Math.min(10, capped)));
           }}
           style={{
             width: '36px',
             background: '#09090e',
-            border: '1px solid rgba(255, 0, 60, 0.4)',
+            border: '1px solid ' + (skill.level > 0 ? 'var(--red-neon)' : 'rgba(255, 0, 60, 0.4)'),
             color: '#ffffff',
             fontFamily: 'var(--font-mono)',
             fontSize: '13px',

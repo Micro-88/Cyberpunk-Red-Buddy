@@ -42,6 +42,9 @@ export interface SkillEntry {
   isDoubleCost?: boolean;
   category: string;
   customDetail?: string;
+  isCustom?: boolean;
+  canAddSubSkill?: boolean;
+  subSkillType?: 'language' | 'local_expert' | 'science' | 'play_instrument';
 }
 
 export interface WeaponItem {

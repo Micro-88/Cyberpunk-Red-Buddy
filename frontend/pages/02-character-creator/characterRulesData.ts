@@ -136,12 +136,10 @@ export const INITIAL_SKILLS: SkillEntry[] = [
   { id: 'deduction', name: 'Deduction', stat: 'INT', level: 0, category: 'Education' },
   { id: 'education', name: 'Education', stat: 'INT', level: 2, category: 'Education' },
   { id: 'gamble', name: 'Gamble', stat: 'INT', level: 0, category: 'Education' },
-  { id: 'lang_streetslang', name: 'Language (Streetslang)', stat: 'INT', level: 4, category: 'Education' },
-  { id: 'lang_other', name: 'Language (Additional)', stat: 'INT', level: 0, category: 'Education' },
+  { id: 'lang_streetslang', name: 'Language (Streetslang)', stat: 'INT', level: 4, category: 'Education', canAddSubSkill: true, subSkillType: 'language' },
   { id: 'library_search', name: 'Library Search', stat: 'INT', level: 0, category: 'Education' },
-  { id: 'local_expert_home', name: 'Local Expert (Your Home)', stat: 'INT', level: 2, category: 'Education' },
-  { id: 'local_expert_other', name: 'Local Expert (Additional)', stat: 'INT', level: 0, category: 'Education' },
-  { id: 'science', name: 'Science', stat: 'INT', level: 0, category: 'Education' },
+  { id: 'local_expert_home', name: 'Local Expert (Your Home)', stat: 'INT', level: 2, category: 'Education', canAddSubSkill: true, subSkillType: 'local_expert' },
+  { id: 'science', name: 'Science', stat: 'INT', level: 0, category: 'Education', isDoubleCost: true, canAddSubSkill: true, subSkillType: 'science' },
   { id: 'tactics', name: 'Tactics', stat: 'INT', level: 0, category: 'Education' },
   { id: 'wilderness_survival', name: 'Wilderness Survival', stat: 'INT', level: 0, category: 'Education' },
 
@@ -153,7 +151,7 @@ export const INITIAL_SKILLS: SkillEntry[] = [
 
   // Performance Skills
   { id: 'acting', name: 'Acting', stat: 'COOL', level: 0, category: 'Performance' },
-  { id: 'play_instrument', name: 'Play Instrument', stat: 'TECH', level: 0, category: 'Performance' },
+  { id: 'play_instrument', name: 'Play Instrument', stat: 'TECH', level: 0, category: 'Performance', canAddSubSkill: true, subSkillType: 'play_instrument' },
 
   // Ranged Weapon Skills
   { id: 'archery', name: 'Archery', stat: 'REF', level: 0, category: 'Ranged Weapon' },
@@ -575,4 +573,348 @@ export const DEFAULT_CHARACTER: CompleteCharacter = {
     housingRent: '1,200 eb / month',
     lifestyle: 'Good Food (Synthetic fresh vegetables, clean real meat once a week)'
   }
+};
+
+// ==========================================
+// SUB-SKILL SPECIALTY PRESETS
+// ==========================================
+export const SUB_SKILL_PRESETS = {
+  language: [
+    'Japanese', 'Spanish', 'Cantonese', 'Mandarin', 'Russian',
+    'French', 'German', 'Korean', 'Italian', 'Arabic', 'Portuguese', 'Tagalog'
+  ],
+  local_expert: [
+    'Watson', 'Heywood', 'City Center', 'Westbrook', 'Pacifica',
+    'Santo Domingo', 'Night City Suburbs', 'Badlands', 'South Night City'
+  ],
+  science: [
+    'Chemistry', 'Biology', 'Physics', 'Cybernetics', 'Mathematics',
+    'Geology', 'Metallurgy', 'Neuroscience', 'Zoology', 'Nanotechnology'
+  ],
+  play_instrument: [
+    'Electric Guitar', 'Bass Guitar', 'Synthesizer / Keyboards',
+    'Drums', 'Vocals', 'Saxophone', 'Violin', 'DJ Turntables'
+  ]
+};
+
+// ==========================================
+// STREETRAT STAT TABLES (Cyberpunk RED Core Book, pp. 54-73)
+// 1d10 Roll (1-10) per Role -> Core Stats
+// ==========================================
+export const STREETRAT_STAT_TABLES: Record<string, { INT: number; REF: number; DEX: number; TECH: number; COOL: number; WILL: number; LUCK: number; MOVE: number; BODY: number; EMP: number }[]> = {
+  solo: [
+    { INT: 6, REF: 7, DEX: 7, TECH: 3, COOL: 8, WILL: 6, LUCK: 5, MOVE: 5, BODY: 7, EMP: 4 },
+    { INT: 4, REF: 8, DEX: 8, TECH: 4, COOL: 6, WILL: 6, LUCK: 5, MOVE: 6, BODY: 6, EMP: 4 },
+    { INT: 5, REF: 8, DEX: 7, TECH: 4, COOL: 6, WILL: 6, LUCK: 6, MOVE: 6, BODY: 6, EMP: 4 },
+    { INT: 5, REF: 7, DEX: 8, TECH: 4, COOL: 6, WILL: 6, LUCK: 6, MOVE: 6, BODY: 6, EMP: 4 },
+    { INT: 6, REF: 8, DEX: 7, TECH: 4, COOL: 6, WILL: 6, LUCK: 5, MOVE: 6, BODY: 6, EMP: 4 },
+    { INT: 6, REF: 8, DEX: 8, TECH: 4, COOL: 5, WILL: 6, LUCK: 5, MOVE: 6, BODY: 6, EMP: 4 },
+    { INT: 5, REF: 8, DEX: 8, TECH: 4, COOL: 6, WILL: 6, LUCK: 5, MOVE: 6, BODY: 6, EMP: 4 },
+    { INT: 5, REF: 8, DEX: 7, TECH: 4, COOL: 7, WILL: 6, LUCK: 5, MOVE: 6, BODY: 6, EMP: 4 },
+    { INT: 6, REF: 8, DEX: 8, TECH: 4, COOL: 6, WILL: 6, LUCK: 5, MOVE: 5, BODY: 6, EMP: 4 },
+    { INT: 5, REF: 8, DEX: 8, TECH: 4, COOL: 6, WILL: 6, LUCK: 6, MOVE: 5, BODY: 6, EMP: 4 }
+  ],
+  netrunner: [
+    { INT: 7, REF: 5, DEX: 8, TECH: 7, COOL: 7, WILL: 4, LUCK: 8, MOVE: 7, BODY: 3, EMP: 4 },
+    { INT: 8, REF: 6, DEX: 7, TECH: 7, COOL: 6, WILL: 4, LUCK: 7, MOVE: 6, BODY: 4, EMP: 4 },
+    { INT: 7, REF: 6, DEX: 7, TECH: 7, COOL: 6, WILL: 5, LUCK: 7, MOVE: 6, BODY: 4, EMP: 4 },
+    { INT: 8, REF: 5, DEX: 7, TECH: 7, COOL: 6, WILL: 5, LUCK: 7, MOVE: 6, BODY: 4, EMP: 4 },
+    { INT: 7, REF: 6, DEX: 7, TECH: 8, COOL: 6, WILL: 4, LUCK: 7, MOVE: 6, BODY: 4, EMP: 4 },
+    { INT: 7, REF: 6, DEX: 8, TECH: 7, COOL: 6, WILL: 4, LUCK: 7, MOVE: 6, BODY: 4, EMP: 4 },
+    { INT: 8, REF: 6, DEX: 7, TECH: 7, COOL: 6, WILL: 4, LUCK: 8, MOVE: 6, BODY: 4, EMP: 4 },
+    { INT: 7, REF: 6, DEX: 7, TECH: 7, COOL: 7, WILL: 4, LUCK: 7, MOVE: 6, BODY: 4, EMP: 4 },
+    { INT: 8, REF: 6, DEX: 7, TECH: 7, COOL: 6, WILL: 5, LUCK: 7, MOVE: 6, BODY: 4, EMP: 4 },
+    { INT: 7, REF: 6, DEX: 7, TECH: 8, COOL: 6, WILL: 5, LUCK: 7, MOVE: 6, BODY: 4, EMP: 4 }
+  ],
+  tech: [
+    { INT: 6, REF: 7, DEX: 7, TECH: 8, COOL: 4, WILL: 4, LUCK: 5, MOVE: 5, BODY: 7, EMP: 6 },
+    { INT: 7, REF: 6, DEX: 6, TECH: 7, COOL: 5, WILL: 3, LUCK: 7, MOVE: 7, BODY: 5, EMP: 5 },
+    { INT: 8, REF: 6, DEX: 5, TECH: 7, COOL: 5, WILL: 4, LUCK: 7, MOVE: 7, BODY: 5, EMP: 7 },
+    { INT: 7, REF: 8, DEX: 7, TECH: 8, COOL: 4, WILL: 4, LUCK: 6, MOVE: 5, BODY: 6, EMP: 7 },
+    { INT: 6, REF: 6, DEX: 7, TECH: 6, COOL: 4, WILL: 3, LUCK: 7, MOVE: 7, BODY: 6, EMP: 6 },
+    { INT: 8, REF: 7, DEX: 5, TECH: 6, COOL: 3, WILL: 3, LUCK: 7, MOVE: 6, BODY: 6, EMP: 7 },
+    { INT: 8, REF: 6, DEX: 7, TECH: 8, COOL: 4, WILL: 4, LUCK: 7, MOVE: 6, BODY: 7, EMP: 6 },
+    { INT: 8, REF: 8, DEX: 7, TECH: 8, COOL: 5, WILL: 4, LUCK: 6, MOVE: 5, BODY: 6, EMP: 6 },
+    { INT: 6, REF: 6, DEX: 7, TECH: 8, COOL: 3, WILL: 3, LUCK: 5, MOVE: 7, BODY: 7, EMP: 7 },
+    { INT: 8, REF: 8, DEX: 5, TECH: 6, COOL: 4, WILL: 4, LUCK: 6, MOVE: 5, BODY: 6, EMP: 6 }
+  ],
+  medtech: [
+    { INT: 7, REF: 5, DEX: 6, TECH: 7, COOL: 5, WILL: 3, LUCK: 8, MOVE: 5, BODY: 5, EMP: 7 },
+    { INT: 6, REF: 7, DEX: 7, TECH: 7, COOL: 4, WILL: 4, LUCK: 6, MOVE: 7, BODY: 7, EMP: 7 },
+    { INT: 6, REF: 5, DEX: 5, TECH: 8, COOL: 5, WILL: 3, LUCK: 8, MOVE: 5, BODY: 7, EMP: 8 },
+    { INT: 8, REF: 7, DEX: 6, TECH: 8, COOL: 3, WILL: 5, LUCK: 6, MOVE: 6, BODY: 5, EMP: 7 },
+    { INT: 6, REF: 7, DEX: 5, TECH: 7, COOL: 5, WILL: 5, LUCK: 8, MOVE: 7, BODY: 6, EMP: 8 },
+    { INT: 8, REF: 5, DEX: 5, TECH: 8, COOL: 5, WILL: 5, LUCK: 6, MOVE: 6, BODY: 5, EMP: 6 },
+    { INT: 8, REF: 6, DEX: 5, TECH: 8, COOL: 5, WILL: 4, LUCK: 8, MOVE: 5, BODY: 7, EMP: 7 },
+    { INT: 6, REF: 5, DEX: 7, TECH: 7, COOL: 3, WILL: 5, LUCK: 8, MOVE: 5, BODY: 5, EMP: 8 },
+    { INT: 6, REF: 6, DEX: 7, TECH: 7, COOL: 5, WILL: 4, LUCK: 6, MOVE: 6, BODY: 5, EMP: 6 },
+    { INT: 8, REF: 7, DEX: 6, TECH: 6, COOL: 3, WILL: 4, LUCK: 8, MOVE: 7, BODY: 6, EMP: 7 }
+  ],
+  rockerboy: [
+    { INT: 7, REF: 6, DEX: 6, TECH: 5, COOL: 6, WILL: 8, LUCK: 7, MOVE: 7, BODY: 3, EMP: 8 },
+    { INT: 3, REF: 7, DEX: 7, TECH: 7, COOL: 7, WILL: 6, LUCK: 7, MOVE: 7, BODY: 5, EMP: 8 },
+    { INT: 4, REF: 5, DEX: 7, TECH: 7, COOL: 6, WILL: 6, LUCK: 7, MOVE: 7, BODY: 5, EMP: 8 },
+    { INT: 4, REF: 5, DEX: 7, TECH: 7, COOL: 6, WILL: 8, LUCK: 7, MOVE: 6, BODY: 3, EMP: 8 },
+    { INT: 3, REF: 7, DEX: 7, TECH: 7, COOL: 6, WILL: 8, LUCK: 6, MOVE: 5, BODY: 4, EMP: 7 },
+    { INT: 5, REF: 6, DEX: 7, TECH: 5, COOL: 7, WILL: 8, LUCK: 5, MOVE: 7, BODY: 3, EMP: 7 },
+    { INT: 5, REF: 6, DEX: 6, TECH: 7, COOL: 7, WILL: 8, LUCK: 7, MOVE: 6, BODY: 3, EMP: 6 },
+    { INT: 5, REF: 7, DEX: 7, TECH: 5, COOL: 6, WILL: 6, LUCK: 6, MOVE: 6, BODY: 4, EMP: 8 },
+    { INT: 3, REF: 5, DEX: 5, TECH: 6, COOL: 7, WILL: 8, LUCK: 7, MOVE: 5, BODY: 5, EMP: 7 },
+    { INT: 4, REF: 5, DEX: 6, TECH: 5, COOL: 8, WILL: 8, LUCK: 7, MOVE: 6, BODY: 4, EMP: 7 }
+  ],
+  media: [
+    { INT: 6, REF: 6, DEX: 5, TECH: 5, COOL: 8, WILL: 7, LUCK: 5, MOVE: 7, BODY: 5, EMP: 7 },
+    { INT: 8, REF: 7, DEX: 7, TECH: 3, COOL: 6, WILL: 6, LUCK: 6, MOVE: 5, BODY: 6, EMP: 8 },
+    { INT: 6, REF: 7, DEX: 7, TECH: 5, COOL: 6, WILL: 8, LUCK: 5, MOVE: 5, BODY: 5, EMP: 6 },
+    { INT: 7, REF: 6, DEX: 6, TECH: 5, COOL: 8, WILL: 6, LUCK: 5, MOVE: 7, BODY: 6, EMP: 6 },
+    { INT: 6, REF: 8, DEX: 5, TECH: 5, COOL: 8, WILL: 5, LUCK: 5, MOVE: 6, BODY: 6, EMP: 5 },
+    { INT: 7, REF: 8, DEX: 6, TECH: 5, COOL: 8, WILL: 5, LUCK: 4, MOVE: 8, BODY: 5, EMP: 7 },
+    { INT: 8, REF: 6, DEX: 5, TECH: 8, COOL: 5, WILL: 4, LUCK: 8, MOVE: 5, BODY: 7, EMP: 7 },
+    { INT: 8, REF: 6, DEX: 5, TECH: 7, COOL: 7, WILL: 3, LUCK: 5, MOVE: 8, BODY: 5, EMP: 5 },
+    { INT: 6, REF: 6, DEX: 7, TECH: 7, COOL: 5, WILL: 4, LUCK: 6, MOVE: 6, BODY: 5, EMP: 6 },
+    { INT: 8, REF: 7, DEX: 6, TECH: 6, COOL: 3, WILL: 4, LUCK: 8, MOVE: 7, BODY: 6, EMP: 7 }
+  ],
+  exec: [
+    { INT: 7, REF: 6, DEX: 6, TECH: 5, COOL: 7, WILL: 6, LUCK: 5, MOVE: 6, BODY: 6, EMP: 6 },
+    { INT: 6, REF: 7, DEX: 6, TECH: 5, COOL: 7, WILL: 7, LUCK: 5, MOVE: 6, BODY: 6, EMP: 5 },
+    { INT: 8, REF: 6, DEX: 6, TECH: 5, COOL: 6, WILL: 6, LUCK: 5, MOVE: 6, BODY: 6, EMP: 6 },
+    { INT: 7, REF: 7, DEX: 6, TECH: 4, COOL: 7, WILL: 6, LUCK: 5, MOVE: 7, BODY: 5, EMP: 6 },
+    { INT: 7, REF: 6, DEX: 7, TECH: 5, COOL: 6, WILL: 6, LUCK: 5, MOVE: 6, BODY: 6, EMP: 6 },
+    { INT: 6, REF: 7, DEX: 7, TECH: 4, COOL: 7, WILL: 6, LUCK: 5, MOVE: 6, BODY: 6, EMP: 6 },
+    { INT: 7, REF: 6, DEX: 6, TECH: 6, COOL: 6, WILL: 6, LUCK: 5, MOVE: 6, BODY: 6, EMP: 6 },
+    { INT: 8, REF: 6, DEX: 5, TECH: 5, COOL: 7, WILL: 6, LUCK: 5, MOVE: 6, BODY: 6, EMP: 6 },
+    { INT: 6, REF: 7, DEX: 6, TECH: 5, COOL: 7, WILL: 6, LUCK: 5, MOVE: 6, BODY: 6, EMP: 6 },
+    { INT: 7, REF: 7, DEX: 6, TECH: 5, COOL: 6, WILL: 6, LUCK: 5, MOVE: 6, BODY: 6, EMP: 6 }
+  ],
+  lawman: [
+    { INT: 6, REF: 7, DEX: 6, TECH: 5, COOL: 6, WILL: 7, LUCK: 5, MOVE: 6, BODY: 6, EMP: 6 },
+    { INT: 6, REF: 7, DEX: 7, TECH: 4, COOL: 6, WILL: 7, LUCK: 5, MOVE: 6, BODY: 6, EMP: 6 },
+    { INT: 7, REF: 7, DEX: 6, TECH: 5, COOL: 6, WILL: 6, LUCK: 5, MOVE: 6, BODY: 6, EMP: 6 },
+    { INT: 6, REF: 8, DEX: 6, TECH: 5, COOL: 6, WILL: 6, LUCK: 5, MOVE: 6, BODY: 6, EMP: 6 },
+    { INT: 6, REF: 7, DEX: 6, TECH: 5, COOL: 7, WILL: 6, LUCK: 5, MOVE: 6, BODY: 6, EMP: 6 },
+    { INT: 7, REF: 7, DEX: 6, TECH: 5, COOL: 6, WILL: 7, LUCK: 5, MOVE: 6, BODY: 6, EMP: 5 },
+    { INT: 6, REF: 7, DEX: 7, TECH: 5, COOL: 6, WILL: 6, LUCK: 5, MOVE: 6, BODY: 6, EMP: 6 },
+    { INT: 7, REF: 6, DEX: 6, TECH: 5, COOL: 7, WILL: 6, LUCK: 5, MOVE: 6, BODY: 6, EMP: 6 },
+    { INT: 6, REF: 7, DEX: 6, TECH: 5, COOL: 6, WILL: 7, LUCK: 5, MOVE: 6, BODY: 6, EMP: 6 },
+    { INT: 7, REF: 7, DEX: 6, TECH: 5, COOL: 6, WILL: 6, LUCK: 5, MOVE: 6, BODY: 6, EMP: 6 }
+  ],
+  fixer: [
+    { INT: 6, REF: 6, DEX: 6, TECH: 5, COOL: 8, WILL: 6, LUCK: 5, MOVE: 6, BODY: 5, EMP: 7 },
+    { INT: 7, REF: 6, DEX: 6, TECH: 5, COOL: 8, WILL: 6, LUCK: 5, MOVE: 6, BODY: 5, EMP: 6 },
+    { INT: 6, REF: 7, DEX: 6, TECH: 5, COOL: 8, WILL: 5, LUCK: 5, MOVE: 6, BODY: 5, EMP: 7 },
+    { INT: 7, REF: 6, DEX: 6, TECH: 5, COOL: 8, WILL: 5, LUCK: 5, MOVE: 6, BODY: 5, EMP: 7 },
+    { INT: 6, REF: 6, DEX: 7, TECH: 5, COOL: 8, WILL: 5, LUCK: 5, MOVE: 6, BODY: 5, EMP: 7 },
+    { INT: 6, REF: 6, DEX: 6, TECH: 6, COOL: 8, WILL: 5, LUCK: 5, MOVE: 6, BODY: 5, EMP: 7 },
+    { INT: 7, REF: 6, DEX: 6, TECH: 5, COOL: 8, WILL: 6, LUCK: 5, MOVE: 6, BODY: 5, EMP: 6 },
+    { INT: 6, REF: 7, DEX: 6, TECH: 5, COOL: 8, WILL: 6, LUCK: 5, MOVE: 6, BODY: 5, EMP: 6 },
+    { INT: 7, REF: 6, DEX: 6, TECH: 5, COOL: 8, WILL: 5, LUCK: 5, MOVE: 6, BODY: 5, EMP: 7 },
+    { INT: 6, REF: 6, DEX: 7, TECH: 5, COOL: 8, WILL: 6, LUCK: 5, MOVE: 6, BODY: 5, EMP: 6 }
+  ],
+  nomad: [
+    { INT: 6, REF: 7, DEX: 7, TECH: 5, COOL: 5, WILL: 6, LUCK: 5, MOVE: 8, BODY: 6, EMP: 5 },
+    { INT: 6, REF: 8, DEX: 6, TECH: 5, COOL: 5, WILL: 6, LUCK: 5, MOVE: 8, BODY: 6, EMP: 5 },
+    { INT: 6, REF: 7, DEX: 7, TECH: 5, COOL: 6, WILL: 5, LUCK: 5, MOVE: 8, BODY: 6, EMP: 5 },
+    { INT: 6, REF: 7, DEX: 7, TECH: 5, COOL: 5, WILL: 6, LUCK: 5, MOVE: 8, BODY: 6, EMP: 5 },
+    { INT: 6, REF: 8, DEX: 6, TECH: 5, COOL: 6, WILL: 5, LUCK: 5, MOVE: 8, BODY: 6, EMP: 5 },
+    { INT: 6, REF: 7, DEX: 7, TECH: 6, COOL: 5, WILL: 5, LUCK: 5, MOVE: 8, BODY: 6, EMP: 5 },
+    { INT: 6, REF: 8, DEX: 7, TECH: 5, COOL: 5, WILL: 5, LUCK: 5, MOVE: 8, BODY: 6, EMP: 5 },
+    { INT: 6, REF: 7, DEX: 7, TECH: 5, COOL: 6, WILL: 6, LUCK: 5, MOVE: 7, BODY: 6, EMP: 5 },
+    { INT: 6, REF: 8, DEX: 6, TECH: 5, COOL: 5, WILL: 6, LUCK: 5, MOVE: 8, BODY: 6, EMP: 5 },
+    { INT: 6, REF: 7, DEX: 7, TECH: 5, COOL: 5, WILL: 6, LUCK: 5, MOVE: 8, BODY: 6, EMP: 5 }
+  ]
+};
+
+// ==========================================
+// STREETRAT SKILL PACKAGES (86 Skill Points each)
+// ==========================================
+export const STREETRAT_SKILL_PACKAGES: Record<string, Record<string, number>> = {
+  solo: {
+    athletics: 2, brawling: 2, concentration: 2, conversation: 2, education: 2,
+    evasion: 6, first_aid: 6, human_perception: 2, lang_streetslang: 2,
+    local_expert_home: 2, perception: 6, persuasion: 2, stealth: 2,
+    autofire: 6, handgun: 6, interrogation: 6, melee_weapon: 6,
+    resist_torture_drugs: 6, shoulder_arms: 6, tactics: 6
+  },
+  netrunner: {
+    athletics: 2, brawling: 2, concentration: 2, conceal_reveal: 6, conversation: 2,
+    cryptography: 6, cybertech: 6, education: 2, evasion: 6, first_aid: 2,
+    handgun: 6, human_perception: 2, lang_streetslang: 2, library_search: 2,
+    local_expert_home: 2, perception: 6, persuasion: 2, stealth: 6,
+    electronics_sec_tech: 6
+  },
+  tech: {
+    athletics: 2, basic_tech: 6, brawling: 2, concentration: 2, conversation: 2,
+    cybertech: 6, education: 2, electronics_sec_tech: 6, evasion: 2, first_aid: 6,
+    handgun: 6, human_perception: 2, land_vehicle_tech: 2, lang_streetslang: 2,
+    library_search: 2, local_expert_home: 2, perception: 2, persuasion: 2,
+    science: 6, stealth: 2, weaponstech: 6
+  },
+  medtech: {
+    athletics: 2, brawling: 2, concentration: 6, conversation: 2, cybertech: 6,
+    deduction: 4, education: 6, evasion: 6, first_aid: 2, handgun: 6,
+    human_perception: 2, lang_streetslang: 2, local_expert_home: 2,
+    paramedic: 6, perception: 6, persuasion: 2, resist_torture_drugs: 4,
+    science: 6, stealth: 2
+  },
+  rockerboy: {
+    athletics: 2, brawling: 6, composition: 6, concentration: 2, conversation: 2,
+    education: 2, evasion: 6, first_aid: 6, handgun: 6, human_perception: 6,
+    lang_streetslang: 2, local_expert_home: 4, melee_weapon: 6, perception: 2,
+    persuasion: 6, play_instrument: 6, resist_torture_drugs: 4, stealth: 2
+  },
+  media: {
+    athletics: 2, brawling: 2, concentration: 2, conversation: 6, deduction: 6,
+    education: 2, evasion: 6, first_aid: 2, handgun: 6, human_perception: 6,
+    lang_streetslang: 2, library_search: 6, local_expert_home: 2, perception: 6,
+    persuasion: 6, photography_film: 6, resist_torture_drugs: 6, stealth: 2,
+    streetwise: 6
+  },
+  exec: {
+    athletics: 2, brawling: 2, bureaucracy: 6, business: 6, composition: 2,
+    concentration: 2, conversation: 2, criminology: 4, deduction: 6, education: 6,
+    evasion: 6, first_aid: 2, handgun: 6, human_perception: 6, lang_streetslang: 2,
+    local_expert_home: 2, perception: 4, persuasion: 6, stealth: 2, tactics: 6
+  },
+  lawman: {
+    athletics: 2, brawling: 6, concentration: 4, conversation: 2, criminology: 6,
+    deduction: 6, education: 2, evasion: 6, first_aid: 2, handgun: 6,
+    human_perception: 2, interrogation: 6, lang_streetslang: 2, local_expert_home: 2,
+    perception: 4, persuasion: 2, resist_torture_drugs: 6, shoulder_arms: 6,
+    stealth: 2, tracking: 6
+  },
+  fixer: {
+    athletics: 2, brawling: 2, bribery: 6, business: 6, conceal_reveal: 6,
+    concentration: 2, conversation: 6, education: 2, evasion: 6, first_aid: 2,
+    forgery: 6, handgun: 6, human_perception: 6, lang_streetslang: 2,
+    local_expert_home: 2, perception: 4, persuasion: 6, stealth: 2,
+    streetwise: 6, trading: 6
+  },
+  nomad: {
+    animal_handling: 4, athletics: 2, brawling: 6, concentration: 2, conversation: 2,
+    drive_land_vehicle: 6, education: 2, evasion: 6, first_aid: 6, handgun: 6,
+    human_perception: 2, lang_streetslang: 2, local_expert_home: 2, melee_weapon: 6,
+    perception: 4, persuasion: 4, resist_torture_drugs: 4, stealth: 4,
+    tracking: 4, land_vehicle_tech: 6, wilderness_survival: 6
+  }
+};
+
+// ==========================================
+// CHARACTER BUILDER ENGINES (Streetrat & Edgerunner)
+// ==========================================
+export const calculateDerivedStats = (core: { INT: number; REF: number; DEX: number; TECH: number; COOL: number; WILL: number; LUCK: number; MOVE: number; BODY: number; EMP: number }) => {
+  const maxHp = 10 + 5 * Math.ceil((core.BODY + core.WILL) / 2);
+  const humanity = core.EMP * 10;
+  return {
+    ...core,
+    currentHp: maxHp,
+    maxHp,
+    seriouslyWounded: Math.ceil(maxHp / 2),
+    deathSave: core.BODY,
+    humanity,
+    maxHumanity: humanity,
+    currentLuck: core.LUCK,
+    criticalInjuries: '',
+    addictions: ''
+  };
+};
+
+export const rollStreetratCharacter = (roleName?: string, culturalOrigin?: string) => {
+  const normRole = (roleName || 'Solo').toLowerCase().trim();
+  const matchedRole = CYBERPUNK_ROLES.find(r => r.name.toLowerCase() === normRole) || CYBERPUNK_ROLES[0];
+  const roleKey = matchedRole.id.toLowerCase();
+
+  const statTable = STREETRAT_STAT_TABLES[roleKey] || STREETRAT_STAT_TABLES.solo;
+  const rollIndex = Math.floor(Math.random() * 10); // 0-9 (representing 1-10 roll)
+  const rolledStats = statTable[rollIndex];
+  const fullStats = calculateDerivedStats(rolledStats);
+
+  const skillPackage = STREETRAT_SKILL_PACKAGES[roleKey] || STREETRAT_SKILL_PACKAGES.solo;
+
+  // Clone initial skills and apply package
+  const skills: SkillEntry[] = INITIAL_SKILLS.map(s => {
+    const level = skillPackage[s.id] !== undefined ? skillPackage[s.id] : 0;
+    return { ...s, level };
+  });
+
+  // Add the 4 cultural language points specified by CP Red rules
+  const culturalLangName = culturalOrigin || 'Native Language';
+  skills.push({
+    id: `lang_cultural_${Date.now()}`,
+    name: `Language (${culturalLangName})`,
+    stat: 'INT',
+    level: 4,
+    category: 'Education',
+    isCustom: true
+  });
+
+  return {
+    roll: rollIndex + 1,
+    role: matchedRole.name,
+    roleAbility: matchedRole.ability,
+    roleAbilityRank: 4,
+    stats: fullStats,
+    skills
+  };
+};
+
+export const rollEdgerunnerCharacter = (roleName?: string, culturalOrigin?: string) => {
+  const normRole = (roleName || 'Solo').toLowerCase().trim();
+  const matchedRole = CYBERPUNK_ROLES.find(r => r.name.toLowerCase() === normRole) || CYBERPUNK_ROLES[0];
+  const roleKey = matchedRole.id.toLowerCase();
+
+  // Edgerunner rolls 1d10 on stat table
+  const statTable = STREETRAT_STAT_TABLES[roleKey] || STREETRAT_STAT_TABLES.solo;
+  const rollIndex = Math.floor(Math.random() * 10);
+  const rolledStats = statTable[rollIndex];
+  const fullStats = calculateDerivedStats(rolledStats);
+
+  // Edgerunner fast-build: starts from role package and randomizes levels (2-6) around the 86 point budget
+  const skillPackage = STREETRAT_SKILL_PACKAGES[roleKey] || STREETRAT_SKILL_PACKAGES.solo;
+  const skillIds = Object.keys(skillPackage);
+
+  // Mandatory basic skills always get at least 2
+  const mandatoryBasic = ['athletics', 'brawling', 'concentration', 'conversation', 'education', 'evasion', 'first_aid', 'human_perception', 'lang_streetslang', 'local_expert_home', 'perception', 'persuasion', 'stealth'];
+
+  const allocated: Record<string, number> = {};
+  skillIds.forEach(id => {
+    allocated[id] = mandatoryBasic.includes(id) ? 2 : 1;
+  });
+
+  let pointsRemaining = 86 - 4 - Object.values(allocated).reduce((a, b) => a + b, 0); // 4 reserved for cultural language
+
+  // Randomly distribute remaining points up to max 6
+  let attempts = 0;
+  while (pointsRemaining > 0 && attempts < 500) {
+    attempts++;
+    const randomId = skillIds[Math.floor(Math.random() * skillIds.length)];
+    if ((allocated[randomId] || 0) < 6) {
+      allocated[randomId] = (allocated[randomId] || 0) + 1;
+      pointsRemaining--;
+    }
+  }
+
+  const skills: SkillEntry[] = INITIAL_SKILLS.map(s => {
+    const level = allocated[s.id] !== undefined ? allocated[s.id] : 0;
+    return { ...s, level };
+  });
+
+  // Cultural language
+  const culturalLangName = culturalOrigin || 'Native Language';
+  skills.push({
+    id: `lang_cultural_${Date.now()}`,
+    name: `Language (${culturalLangName})`,
+    stat: 'INT',
+    level: 4,
+    category: 'Education',
+    isCustom: true
+  });
+
+  return {
+    roll: rollIndex + 1,
+    role: matchedRole.name,
+    roleAbility: matchedRole.ability,
+    roleAbilityRank: 4,
+    stats: fullStats,
+    skills
+  };
 };

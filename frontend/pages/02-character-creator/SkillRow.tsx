@@ -5,6 +5,8 @@ interface SkillRowProps {
   skill: SkillEntry;
   statValue: number;
   onLevelChange: (newLevel: number) => void;
+  onOpenAddSubSkill?: (skill: SkillEntry) => void;
+  onDeleteSkill?: (skillId: string) => void;
   onHover?: () => void;
 }
 
@@ -12,6 +14,8 @@ export const SkillRow: React.FC<SkillRowProps> = ({
   skill,
   statValue,
   onLevelChange,
+  onOpenAddSubSkill,
+  onDeleteSkill,
   onHover
 }) => {
   const baseValue = skill.level + statValue;
@@ -35,7 +39,7 @@ export const SkillRow: React.FC<SkillRowProps> = ({
         (e.currentTarget as HTMLDivElement).style.background = 'transparent';
       }}
     >
-      <div style={{ display: 'flex', alignItems: 'center', gap: '7px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+      <div style={{ display: 'flex', alignItems: 'center', gap: '6px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
         <span
           style={{
             width: '6px',
@@ -47,12 +51,66 @@ export const SkillRow: React.FC<SkillRowProps> = ({
             boxShadow: skill.level > 0 ? '0 0 5px var(--red-neon)' : 'none'
           }}
         />
-        <span style={{ color: '#ffffff', fontWeight: skill.level > 0 ? 600 : 400 }}>
+        <span style={{ color: '#ffffff', fontWeight: skill.level > 0 ? 600 : 400, overflow: 'hidden', textOverflow: 'ellipsis' }}>
           {skill.name}
         </span>
-        <span style={{ color: 'var(--red-bright)', fontSize: '11.5px', opacity: 0.9 }}>
+        <span style={{ color: 'var(--red-bright)', fontSize: '11.5px', opacity: 0.9, flexShrink: 0 }}>
           ({skill.stat}){skill.isDoubleCost && <span style={{ color: '#ffcc00', marginLeft: '3px', fontWeight: 'bold' }}>x2</span>}
         </span>
+
+        {/* "+" button for expandable base skills */}
+        {skill.canAddSubSkill && onOpenAddSubSkill && (
+          <button
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation();
+              onOpenAddSubSkill(skill);
+            }}
+            title={`Add additional ${skill.name} specialty`}
+            style={{
+              background: 'rgba(255, 0, 60, 0.18)',
+              border: '1px solid var(--red-neon)',
+              color: 'var(--red-neon)',
+              fontSize: '11px',
+              fontWeight: 800,
+              padding: '0 5px',
+              borderRadius: '2px',
+              cursor: 'pointer',
+              marginLeft: 'auto',
+              flexShrink: 0,
+              lineHeight: '16px'
+            }}
+          >
+            +
+          </button>
+        )}
+
+        {/* "✕" delete button for custom added sub-skills */}
+        {skill.isCustom && onDeleteSkill && (
+          <button
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation();
+              onDeleteSkill(skill.id);
+            }}
+            title="Remove custom skill"
+            style={{
+              background: 'rgba(255, 0, 60, 0.12)',
+              border: '1px solid rgba(255, 0, 60, 0.35)',
+              color: '#ff3366',
+              fontSize: '10px',
+              fontWeight: 700,
+              padding: '0 4px',
+              borderRadius: '2px',
+              cursor: 'pointer',
+              marginLeft: 'auto',
+              flexShrink: 0,
+              lineHeight: '16px'
+            }}
+          >
+            ✕
+          </button>
+        )}
       </div>
 
       {/* LVL Input */}

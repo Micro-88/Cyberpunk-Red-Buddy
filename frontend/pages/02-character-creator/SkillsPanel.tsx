@@ -1,11 +1,14 @@
 import React, { useState } from 'react';
-import { SkillEntry, CoreStats } from '../../types/character';
+import { SkillEntry, CoreStats, StatKey } from '../../types/character';
 import { SkillRow } from './SkillRow';
+import { SUB_SKILL_PRESETS } from './characterRulesData';
 
 interface SkillsPanelProps {
   skills: SkillEntry[];
   stats: CoreStats;
   onSkillChange: (skillId: string, newLevel: number) => void;
+  onSkillAdd?: (newSkill: SkillEntry) => void;
+  onSkillDelete?: (skillId: string) => void;
   onHover?: () => void;
 }
 
@@ -13,9 +16,54 @@ export const SkillsPanel: React.FC<SkillsPanelProps> = ({
   skills,
   stats,
   onSkillChange,
+  onSkillAdd,
+  onSkillDelete,
   onHover
 }) => {
   const [filterText, setFilterText] = useState('');
+  const [subSkillDialog, setSubSkillDialog] = useState<SkillEntry | null>(null);
+  const [customName, setCustomName] = useState<string>('');
+  const [chosenStat, setChosenStat] = useState<StatKey>('INT');
+  const [initialLevel, setInitialLevel] = useState<number>(2);
+
+  const handleOpenAddDialog = (baseSkill: SkillEntry) => {
+    setSubSkillDialog(baseSkill);
+    setChosenStat(baseSkill.stat);
+    setCustomName('');
+    setInitialLevel(2);
+  };
+
+  const handleConfirmAddSubSkill = () => {
+    if (!subSkillDialog || !customName.trim()) return;
+
+    let basePrefix = 'Specialty';
+    if (subSkillDialog.subSkillType === 'language' || subSkillDialog.name.includes('Language')) {
+      basePrefix = 'Language';
+    } else if (subSkillDialog.subSkillType === 'local_expert' || subSkillDialog.name.includes('Local Expert')) {
+      basePrefix = 'Local Expert';
+    } else if (subSkillDialog.subSkillType === 'science' || subSkillDialog.name.includes('Science')) {
+      basePrefix = 'Science';
+    } else if (subSkillDialog.subSkillType === 'play_instrument' || subSkillDialog.name.includes('Play Instrument')) {
+      basePrefix = 'Play Instrument';
+    }
+
+    const cleanName = customName.trim();
+    const finalName = `${basePrefix} (${cleanName})`;
+    const uniqueId = `sub_${subSkillDialog.id}_${Date.now()}`;
+
+    const newSkill: SkillEntry = {
+      id: uniqueId,
+      name: finalName,
+      stat: chosenStat,
+      level: Math.max(0, Math.min(10, initialLevel)),
+      category: subSkillDialog.category,
+      isDoubleCost: subSkillDialog.isDoubleCost,
+      isCustom: true
+    };
+
+    onSkillAdd?.(newSkill);
+    setSubSkillDialog(null);
+  };
 
   // Group skills by category
   const categories = Array.from(new Set(skills.map(s => s.category)));
@@ -168,6 +216,8 @@ export const SkillsPanel: React.FC<SkillsPanelProps> = ({
                     skill={skill}
                     statValue={stats[skill.stat] || 0}
                     onLevelChange={(newLevel) => onSkillChange(skill.id, newLevel)}
+                    onOpenAddSubSkill={handleOpenAddDialog}
+                    onDeleteSkill={onSkillDelete}
                     onHover={onHover}
                   />
                 ))}
@@ -176,6 +226,234 @@ export const SkillsPanel: React.FC<SkillsPanelProps> = ({
           );
         })}
       </div>
+
+      {/* Sub-Skill Creation Modal */}
+      {subSkillDialog && (
+        <div
+          style={{
+            position: 'fixed',
+            top: 0,
+            left: 0,
+            right: 0,
+            bottom: 0,
+            background: 'rgba(0, 0, 0, 0.85)',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            zIndex: 9999,
+            padding: '16px'
+          }}
+          onClick={() => setSubSkillDialog(null)}
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            style={{
+              background: '#0d0d14',
+              border: '2px solid var(--red-neon)',
+              padding: '20px',
+              maxWidth: '480px',
+              width: '100%',
+              boxShadow: '0 0 30px rgba(255, 0, 60, 0.4)',
+              clipPath: 'polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 12px 100%, 0 calc(100% - 12px))',
+              position: 'relative'
+            }}
+          >
+            {/* Modal Title */}
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '14px', borderBottom: '1px solid rgba(255, 0, 60, 0.3)', paddingBottom: '8px' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                <span style={{ color: 'var(--red-neon)', fontSize: '18px' }}>⚡</span>
+                <h3 style={{ fontFamily: 'var(--font-display)', color: '#ffffff', fontSize: '16px', margin: 0, letterSpacing: '1px' }}>
+                  ADD {subSkillDialog.name.toUpperCase()} SPECIALTY
+                </h3>
+              </div>
+              <button
+                type="button"
+                onClick={() => setSubSkillDialog(null)}
+                style={{ background: 'none', border: 'none', color: 'var(--red-bright)', fontSize: '16px', cursor: 'pointer', fontFamily: 'monospace' }}
+              >
+                ✕
+              </button>
+            </div>
+
+            {/* Presets Grid */}
+            {subSkillDialog.subSkillType && SUB_SKILL_PRESETS[subSkillDialog.subSkillType] && (
+              <div style={{ marginBottom: '14px' }}>
+                <label style={{ display: 'block', fontFamily: 'var(--font-mono)', fontSize: '12px', color: 'var(--red-bright)', marginBottom: '6px' }}>
+                  Quick Presets:
+                </label>
+                <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px' }}>
+                  {SUB_SKILL_PRESETS[subSkillDialog.subSkillType].map(preset => (
+                    <button
+                      key={preset}
+                      type="button"
+                      onClick={() => setCustomName(preset)}
+                      style={{
+                        background: customName === preset ? 'rgba(255, 0, 60, 0.3)' : 'rgba(255, 0, 60, 0.08)',
+                        border: '1px solid ' + (customName === preset ? 'var(--red-neon)' : 'rgba(255, 0, 60, 0.25)'),
+                        color: customName === preset ? '#ffffff' : 'rgba(255, 255, 255, 0.8)',
+                        fontFamily: 'var(--font-mono)',
+                        fontSize: '11.5px',
+                        padding: '3px 8px',
+                        cursor: 'pointer',
+                        borderRadius: '2px',
+                        transition: 'all 0.15s ease'
+                      }}
+                    >
+                      {preset}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {/* Custom Name Input */}
+            <div style={{ marginBottom: '14px' }}>
+              <label style={{ display: 'block', fontFamily: 'var(--font-mono)', fontSize: '13px', color: 'var(--red-bright)', marginBottom: '4px' }}>
+                Specialty Name (e.g. Japanese, Watson, Chemistry, Guitar):
+              </label>
+              <input
+                type="text"
+                value={customName}
+                onChange={(e) => setCustomName(e.target.value)}
+                placeholder="Enter custom specialty name..."
+                style={{
+                  width: '100%',
+                  background: '#060609',
+                  border: '1px solid rgba(255, 0, 60, 0.5)',
+                  color: '#ffffff',
+                  fontFamily: 'var(--font-mono)',
+                  fontSize: '14px',
+                  padding: '8px 10px',
+                  borderRadius: '2px',
+                  outline: 'none'
+                }}
+              />
+            </div>
+
+            {/* Stat and Level Selection */}
+            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px', marginBottom: '16px' }}>
+              <div>
+                <label style={{ display: 'block', fontFamily: 'var(--font-mono)', fontSize: '13px', color: 'var(--red-bright)', marginBottom: '4px' }}>
+                  Governing STAT:
+                </label>
+                <select
+                  value={chosenStat}
+                  onChange={(e) => setChosenStat(e.target.value as StatKey)}
+                  style={{
+                    width: '100%',
+                    background: '#060609',
+                    border: '1px solid rgba(255, 0, 60, 0.5)',
+                    color: '#ffffff',
+                    fontFamily: 'var(--font-mono)',
+                    fontSize: '14px',
+                    padding: '8px',
+                    borderRadius: '2px',
+                    outline: 'none',
+                    cursor: 'pointer'
+                  }}
+                >
+                  {(['INT', 'REF', 'DEX', 'TECH', 'COOL', 'WILL', 'LUCK', 'MOVE', 'BODY', 'EMP'] as StatKey[]).map(st => (
+                    <option key={st} value={st}>
+                      {st} (Current: {stats[st] || 0})
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div>
+                <label style={{ display: 'block', fontFamily: 'var(--font-mono)', fontSize: '13px', color: 'var(--red-bright)', marginBottom: '4px' }}>
+                  Starting Level (0-10):
+                </label>
+                <input
+                  type="number"
+                  min={0}
+                  max={10}
+                  value={initialLevel}
+                  onChange={(e) => setInitialLevel(Math.max(0, Math.min(10, parseInt(e.target.value, 10) || 0)))}
+                  style={{
+                    width: '100%',
+                    background: '#060609',
+                    border: '1px solid rgba(255, 0, 60, 0.5)',
+                    color: '#ffffff',
+                    fontFamily: 'var(--font-mono)',
+                    fontSize: '14px',
+                    fontWeight: 700,
+                    textAlign: 'center',
+                    padding: '8px',
+                    borderRadius: '2px',
+                    outline: 'none'
+                  }}
+                />
+              </div>
+            </div>
+
+            {/* Dynamic Preview */}
+            <div
+              style={{
+                background: 'rgba(255, 0, 60, 0.08)',
+                border: '1px solid rgba(255, 0, 60, 0.25)',
+                padding: '10px 14px',
+                marginBottom: '16px',
+                fontFamily: 'var(--font-mono)',
+                fontSize: '13px',
+                display: 'flex',
+                justifyContent: 'space-between',
+                alignItems: 'center'
+              }}
+            >
+              <div>
+                <span style={{ color: 'rgba(255,255,255,0.6)', display: 'block', fontSize: '11px' }}>PREVIEW</span>
+                <span style={{ color: '#ffffff', fontWeight: 600 }}>
+                  {subSkillDialog.name.split('(')[0].trim()} ({customName.trim() || '...'})
+                </span>
+              </div>
+              <div style={{ textAlign: 'right' }}>
+                <span style={{ color: 'var(--red-bright)', fontSize: '11px', display: 'block' }}>CALCULATED BASE</span>
+                <span style={{ color: 'var(--red-neon)', fontWeight: 800, fontSize: '16px' }}>
+                  {initialLevel + (stats[chosenStat] || 0)}
+                </span>
+              </div>
+            </div>
+
+            {/* Action Buttons */}
+            <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '10px' }}>
+              <button
+                type="button"
+                onClick={() => setSubSkillDialog(null)}
+                style={{
+                  background: 'transparent',
+                  border: '1px solid rgba(255, 255, 255, 0.3)',
+                  color: '#ffffff',
+                  fontFamily: 'var(--font-mono)',
+                  fontSize: '12px',
+                  padding: '6px 14px',
+                  cursor: 'pointer'
+                }}
+              >
+                CANCEL
+              </button>
+              <button
+                type="button"
+                disabled={!customName.trim()}
+                onClick={handleConfirmAddSubSkill}
+                style={{
+                  background: customName.trim() ? 'var(--red-neon)' : 'rgba(255, 0, 60, 0.3)',
+                  border: 'none',
+                  color: '#ffffff',
+                  fontFamily: 'var(--font-mono)',
+                  fontSize: '12px',
+                  fontWeight: 700,
+                  padding: '6px 16px',
+                  cursor: customName.trim() ? 'pointer' : 'not-allowed',
+                  boxShadow: customName.trim() ? '0 0 10px var(--red-neon)' : 'none'
+                }}
+              >
+                + ADD SKILL
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

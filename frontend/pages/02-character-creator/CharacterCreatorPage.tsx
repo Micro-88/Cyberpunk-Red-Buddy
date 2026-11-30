@@ -12,8 +12,8 @@ import { CyberwarePanel } from './CyberwarePanel';
 import { InventoryDetailsPanel } from './InventoryDetailsPanel';
 
 import { navigationItems } from '../../ui-elements/navigation/navigationData';
-import { DEFAULT_CHARACTER, CYBERPUNK_ROLES } from './characterRulesData';
-import { CompleteCharacter, StatKey } from '../../types/character';
+import { DEFAULT_CHARACTER, CYBERPUNK_ROLES, rollStreetratCharacter, rollEdgerunnerCharacter } from './characterRulesData';
+import { CompleteCharacter, StatKey, SkillEntry } from '../../types/character';
 import { useCyberAudio } from '../../audio/useCyberAudio';
 import { getAssetUrl } from '../../utils/assets';
 
@@ -149,6 +149,80 @@ export const CharacterCreatorPage: React.FC<CharacterCreatorPageProps> = ({
       ...prev,
       skills: prev.skills.map(s => (s.id === skillId ? { ...s, level: newLevel } : s))
     }));
+  };
+
+  // Add custom sub-skill (Language, Local Expert, Science, Play Instrument)
+  const handleSkillAdd = (newSkill: SkillEntry) => {
+    playClickSfx();
+    setCharacter(prev => ({
+      ...prev,
+      skills: [...prev.skills, newSkill]
+    }));
+    showToast(`✓ SKILL ADDED // ${newSkill.name.toUpperCase()} (LVL ${newSkill.level})`);
+  };
+
+  // Remove custom skill
+  const handleSkillDelete = (skillId: string) => {
+    playClickSfx();
+    setCharacter(prev => ({
+      ...prev,
+      skills: prev.skills.filter(s => s.id !== skillId)
+    }));
+    showToast('REMOVED CUSTOM SKILL');
+  };
+
+  // Quick Character Builders: Streetrat & Edgerunner
+  const [quickBuildToast, setQuickBuildToast] = useState<string | null>(null);
+
+  const showToast = (msg: string) => {
+    setQuickBuildToast(msg);
+    setTimeout(() => setQuickBuildToast(null), 4500);
+  };
+
+  const handleQuickBuildStreetrat = () => {
+    playModalSfx();
+    const targetRole = character.profile.role || 'Solo';
+    const result = rollStreetratCharacter(targetRole, character.lifepath.culturalOrigins);
+
+    setCharacter(prev => ({
+      ...prev,
+      profile: {
+        ...prev.profile,
+        role: result.role,
+        roleAbility: result.roleAbility,
+        roleAbilityRank: result.roleAbilityRank
+      },
+      stats: {
+        ...prev.stats,
+        ...result.stats
+      },
+      skills: result.skills
+    }));
+
+    showToast(`🎲 STREETRAT TEMPLATE APPLIED // ${result.role.toUpperCase()} (Roll: ${result.roll}/10) // Core Stats & 86 Skill Pts Generated`);
+  };
+
+  const handleQuickBuildEdgerunner = () => {
+    playModalSfx();
+    const targetRole = character.profile.role || 'Solo';
+    const result = rollEdgerunnerCharacter(targetRole, character.lifepath.culturalOrigins);
+
+    setCharacter(prev => ({
+      ...prev,
+      profile: {
+        ...prev.profile,
+        role: result.role,
+        roleAbility: result.roleAbility,
+        roleAbilityRank: result.roleAbilityRank
+      },
+      stats: {
+        ...prev.stats,
+        ...result.stats
+      },
+      skills: result.skills
+    }));
+
+    showToast(`⚡ EDGERUNNER BUILD APPLIED // ${result.role.toUpperCase()} (Roll: ${result.roll}/10) // Fast & Dirty Dynamic Skills Allocated`);
   };
 
   // Weapon actions
@@ -362,6 +436,28 @@ export const CharacterCreatorPage: React.FC<CharacterCreatorPageProps> = ({
 
           {/* Right Area: Tabs + Selected View */}
           <section style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
+            {/* Quick Build Toast Notification */}
+            {quickBuildToast && (
+              <div
+                style={{
+                  background: 'rgba(255, 0, 60, 0.15)',
+                  border: '1.5px solid var(--red-neon)',
+                  color: '#ffffff',
+                  fontFamily: 'var(--font-mono)',
+                  fontSize: '13px',
+                  fontWeight: 700,
+                  padding: '8px 14px',
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: '10px',
+                  boxShadow: '0 0 15px rgba(255, 0, 60, 0.4)'
+                }}
+              >
+                <span style={{ color: 'var(--red-neon)', fontSize: '16px' }}>⚡</span>
+                <span>{quickBuildToast}</span>
+              </div>
+            )}
+
             {/* Tab Navigation */}
             <TabNavigation
               activeTab={activeTab}
@@ -380,6 +476,8 @@ export const CharacterCreatorPage: React.FC<CharacterCreatorPageProps> = ({
                   <CharacterProfilePanel
                     profile={character.profile}
                     onChange={(up) => setCharacter(prev => ({ ...prev, profile: { ...prev.profile, ...up } }))}
+                    onQuickBuildStreetrat={handleQuickBuildStreetrat}
+                    onQuickBuildEdgerunner={handleQuickBuildEdgerunner}
                     onHover={playHoverSfx}
                   />
                   <CoreStatsPanel
@@ -396,6 +494,8 @@ export const CharacterCreatorPage: React.FC<CharacterCreatorPageProps> = ({
                   skills={character.skills}
                   stats={character.stats}
                   onSkillChange={handleSkillChange}
+                  onSkillAdd={handleSkillAdd}
+                  onSkillDelete={handleSkillDelete}
                   onHover={playHoverSfx}
                 />
 
@@ -453,6 +553,8 @@ export const CharacterCreatorPage: React.FC<CharacterCreatorPageProps> = ({
                   skills={character.skills}
                   stats={character.stats}
                   onSkillChange={handleSkillChange}
+                  onSkillAdd={handleSkillAdd}
+                  onSkillDelete={handleSkillDelete}
                   onHover={playHoverSfx}
                 />
               </div>

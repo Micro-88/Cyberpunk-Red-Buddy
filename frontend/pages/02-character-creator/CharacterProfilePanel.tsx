@@ -1,19 +1,24 @@
-import React, { useRef } from 'react';
+import React, { useRef, useState } from 'react';
 import { CharacterProfile } from '../../types/character';
 import { CYBERPUNK_ROLES } from './characterRulesData';
 
 interface CharacterProfilePanelProps {
   profile: CharacterProfile;
   onChange: (updatedProfile: Partial<CharacterProfile>) => void;
+  onQuickBuildStreetrat?: () => void;
+  onQuickBuildEdgerunner?: () => void;
   onHover?: () => void;
 }
 
 export const CharacterProfilePanel: React.FC<CharacterProfilePanelProps> = ({
   profile,
   onChange,
+  onQuickBuildStreetrat,
+  onQuickBuildEdgerunner,
   onHover
 }) => {
   const fileInputRef = useRef<HTMLInputElement | null>(null);
+  const [notesHeight, setNotesHeight] = useState<number>(110);
 
   const handlePortraitUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -217,6 +222,77 @@ export const CharacterProfilePanel: React.FC<CharacterProfilePanelProps> = ({
                   </option>
                 ))}
               </select>
+
+              {/* Streetrat & Edgerunner Quick Builder Buttons */}
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '6px', marginTop: '6px' }}>
+                <button
+                  type="button"
+                  onClick={onQuickBuildStreetrat}
+                  onMouseEnter={onHover}
+                  title="Streetrat: Official rulebook template. 1d10 Stat Table + preset Role Skill Package (86 pts)"
+                  style={{
+                    background: 'rgba(255, 0, 60, 0.12)',
+                    border: '1px solid var(--red-border)',
+                    color: 'var(--red-bright)',
+                    fontFamily: 'var(--font-mono)',
+                    fontSize: '11px',
+                    fontWeight: 700,
+                    letterSpacing: '0.5px',
+                    padding: '5px 4px',
+                    cursor: 'pointer',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    gap: '4px',
+                    transition: 'all 0.15s ease'
+                  }}
+                  onMouseOver={(e) => {
+                    (e.currentTarget as HTMLButtonElement).style.background = 'rgba(255, 0, 60, 0.28)';
+                    (e.currentTarget as HTMLButtonElement).style.color = '#ffffff';
+                  }}
+                  onMouseOut={(e) => {
+                    (e.currentTarget as HTMLButtonElement).style.background = 'rgba(255, 0, 60, 0.12)';
+                    (e.currentTarget as HTMLButtonElement).style.color = 'var(--red-bright)';
+                  }}
+                >
+                  <span>🎲</span>
+                  <span>STREETRAT</span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={onQuickBuildEdgerunner}
+                  onMouseEnter={onHover}
+                  title="Edgerunner: Fast & Dirty. 1d10 Stat Table + randomized Role Skill Package (86 pts)"
+                  style={{
+                    background: 'rgba(0, 240, 255, 0.1)',
+                    border: '1px solid rgba(0, 240, 255, 0.45)',
+                    color: '#00f0ff',
+                    fontFamily: 'var(--font-mono)',
+                    fontSize: '11px',
+                    fontWeight: 700,
+                    letterSpacing: '0.5px',
+                    padding: '5px 4px',
+                    cursor: 'pointer',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    gap: '4px',
+                    transition: 'all 0.15s ease'
+                  }}
+                  onMouseOver={(e) => {
+                    (e.currentTarget as HTMLButtonElement).style.background = 'rgba(0, 240, 255, 0.25)';
+                    (e.currentTarget as HTMLButtonElement).style.color = '#ffffff';
+                  }}
+                  onMouseOut={(e) => {
+                    (e.currentTarget as HTMLButtonElement).style.background = 'rgba(0, 240, 255, 0.1)';
+                    (e.currentTarget as HTMLButtonElement).style.color = '#00f0ff';
+                  }}
+                >
+                  <span>⚡</span>
+                  <span>EDGERUNNER</span>
+                </button>
+              </div>
             </div>
           </div>
 
@@ -275,32 +351,75 @@ export const CharacterProfilePanel: React.FC<CharacterProfilePanelProps> = ({
 
           {/* Notes */}
           <div>
-            <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '4px' }}>
-              <label style={{ fontFamily: 'var(--font-mono)', fontSize: '14.5px', color: 'var(--red-bright)' }}>
-                Notes
-              </label>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '4px' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                <label style={{ fontFamily: 'var(--font-mono)', fontSize: '14.5px', color: 'var(--red-bright)' }}>
+                  Notes
+                </label>
+                <div style={{ display: 'flex', gap: '4px' }}>
+                  <button
+                    type="button"
+                    onClick={() => setNotesHeight(h => Math.min(450, h + 60))}
+                    onMouseEnter={onHover}
+                    title="Increase notes height"
+                    style={{
+                      background: 'rgba(255, 0, 60, 0.15)',
+                      border: '1px solid rgba(255, 0, 60, 0.4)',
+                      color: 'var(--red-bright)',
+                      fontFamily: 'var(--font-mono)',
+                      fontSize: '10.5px',
+                      fontWeight: 700,
+                      padding: '1px 6px',
+                      cursor: 'pointer',
+                      borderRadius: '2px'
+                    }}
+                  >
+                    + TALLER
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setNotesHeight(h => Math.max(80, h - 60))}
+                    onMouseEnter={onHover}
+                    title="Decrease notes height"
+                    style={{
+                      background: 'rgba(255, 0, 60, 0.15)',
+                      border: '1px solid rgba(255, 0, 60, 0.4)',
+                      color: 'var(--red-bright)',
+                      fontFamily: 'var(--font-mono)',
+                      fontSize: '10.5px',
+                      fontWeight: 700,
+                      padding: '1px 6px',
+                      cursor: 'pointer',
+                      borderRadius: '2px'
+                    }}
+                  >
+                    − SHORTER
+                  </button>
+                </div>
+              </div>
               <span style={{ fontFamily: 'var(--font-mono)', fontSize: '12px', color: 'rgba(255, 255, 255, 0.6)' }}>
-                {profile.notes.length}/500
+                {profile.notes.length}/1000
               </span>
             </div>
             <textarea
-              rows={2}
-              maxLength={500}
-              placeholder="Add notes about your character..."
+              maxLength={1000}
+              placeholder="Add notes about your character (or drag bottom-right corner to expand)..."
               value={profile.notes}
               onChange={(e) => onChange({ notes: e.target.value })}
               style={{
                 width: '100%',
+                minHeight: '85px',
+                height: `${notesHeight}px`,
                 background: '#07070b',
                 border: '1px solid rgba(255, 0, 60, 0.4)',
                 color: '#ffffff',
                 fontFamily: 'var(--font-mono)',
-                fontSize: '12.5px',
-                padding: '6px 8px',
+                fontSize: '14px',
+                padding: '8px 10px',
                 borderRadius: '2px',
                 outline: 'none',
-                resize: 'none',
-                lineHeight: '1.4'
+                resize: 'vertical',
+                lineHeight: '1.5'
               }}
             />
           </div>

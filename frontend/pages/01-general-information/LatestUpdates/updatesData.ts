@@ -2,6 +2,12 @@ import { UpdateItemData } from '../../../types/cyberpunk';
 
 export const updatesItems: UpdateItemData[] = [
   {
+    id: 'patch-v1.7',
+    date: '2026-12-01',
+    title: 'Night Market Marketplace, Street Economy Catalog, GM Tools & Character Transfers',
+    summary: 'Launched the campaign Night Market across all 8 categories with 125 New Street Economy items, atomic Supabase purchases syncing cash, Inventory Manager & Weapon Stash, and GM listing/purchase controls; added Active Character synchronization, GM editing of Player Characters, Give/Take character transfers, NPC search, and completed Character Creator Streetrat/Edgerunner loadouts & 1,000 eb defaults.'
+  },
+  {
     id: 'patch-v1.6',
     date: '2026-11-30',
     title: 'Character Creator Architecture Overhaul, Fast Builders & Modular Directory Structure',

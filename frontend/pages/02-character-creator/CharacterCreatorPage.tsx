@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { CyberCorner } from '../../ui-elements/cyber-decorations/CyberCorner';
 import { NavItem } from '../../ui-elements/navigation/NavItem';
+import { ActiveCampaignPill } from '../../ui-elements/navigation/ActiveCampaignPill';
 import { TabNavigation, TabKey } from './TabNavigation';
 import { CharacterCreatorHeader } from './CharacterCreatorHeader';
 import { CharacterProfilePanel } from './CharacterProfilePanel';
@@ -11,11 +12,17 @@ import { LifepathPanel } from './LifepathPanel';
 import { CyberwarePanel } from './CyberwarePanel';
 import { InventoryDetailsPanel } from './InventoryDetailsPanel';
 
-import { navigationItems } from '../../ui-elements/navigation/navigationData';
+import { getNavigationItemsForRole } from '../../ui-elements/navigation/navigationData';
 import { DEFAULT_CHARACTER, CYBERPUNK_ROLES, rollStreetratCharacter, rollEdgerunnerCharacter } from './characterRulesData';
 import { CompleteCharacter, StatKey, SkillEntry } from '../../types/character';
 import { useCyberAudio } from '../../audio/useCyberAudio';
 import { getAssetUrl } from '../../utils/assets';
+import { useAuth } from '../../../backend/auth/AuthContext';
+import { useCampaign } from '../../../backend/campaigns/CampaignContext';
+import {
+  createCampaignCharacterRpc,
+  updateCampaignCharacterSheet,
+} from '../../../backend/campaigns/campaignCharacterService';
 
 interface CharacterCreatorPageProps {
   onNavigateHome: () => void;
@@ -23,38 +30,120 @@ interface CharacterCreatorPageProps {
   onNavigateTab?: (targetId: string) => void;
 }
 
-const STORAGE_KEY = 'cyberpunk_red_character_draft';
-
 export const CharacterCreatorPage: React.FC<CharacterCreatorPageProps> = ({
   onNavigateHome,
   onNavigateMap,
   onNavigateTab
 }) => {
-  const [character, setCharacter] = useState<CompleteCharacter>(() => {
-    try {
-      const saved = localStorage.getItem(STORAGE_KEY);
-      if (saved) return JSON.parse(saved);
-    } catch {
-      // ignore
-    }
-    return DEFAULT_CHARACTER;
-  });
+  const { user } = useAuth();
+  const {
+    activeCampaign,
+    activeRole,
+    editingCharacter,
+    setEditingCharacter,
+    activeCharacter,
+    refreshActiveCharacter,
+  } = useCampaign();
+  const roleNavItems = getNavigationItemsForRole(activeRole);
+
+  const isEditingExisting = Boolean(
+    editingCharacter && editingCharacter.campaignId === activeCampaign?.id
+  );
+  const isEditingNpc = Boolean(isEditingExisting && editingCharacter?.characterType === 'npc');
+  const isEditingPc = Boolean(isEditingExisting && editingCharacter?.characterType === 'pc');
+
+  const [character, setCharacter] = useState<CompleteCharacter>(() =>
+    editingCharacter && editingCharacter.campaignId === activeCampaign?.id
+      ? editingCharacter.characterData
+      : DEFAULT_CHARACTER
+  );
 
   const [activeTab, setActiveTab] = useState<TabKey>('overview');
   const [isSavedRecently, setIsSavedRecently] = useState(false);
+  const [isSaving, setIsSaving] = useState(false);
+  const [saveError, setSaveError] = useState<string | null>(null);
+  const [saveSuccessMsg, setSaveSuccessMsg] = useState<string | null>(null);
 
   const { playClickSfx, playHoverSfx, playModalSfx } = useCyberAudio();
 
-  // Save to localStorage
-  const handleSaveDraft = () => {
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(character));
-      setIsSavedRecently(true);
-      playModalSfx();
-      setTimeout(() => setIsSavedRecently(false), 2500);
-    } catch (e) {
-      console.error('Failed to save character draft', e);
+  // Keep form synced when switching into/out of character edit mode or switching campaigns
+  useEffect(() => {
+    setSaveError(null);
+    setSaveSuccessMsg(null);
+    setIsSavedRecently(false);
+    if (editingCharacter && editingCharacter.campaignId === activeCampaign?.id) {
+      setCharacter(editingCharacter.characterData);
+    } else {
+      setCharacter(DEFAULT_CHARACTER);
     }
+  }, [editingCharacter?.id, activeCampaign?.id]);
+
+  // Save character to Supabase (creates new PC/NPC or updates an edited PC/NPC directly in Supabase)
+  const handleSaveCharacter = async () => {
+    if (isSaving) return;
+    setSaveError(null);
+    setSaveSuccessMsg(null);
+
+    if (!activeCampaign) {
+      setSaveError('No active campaign selected. Select a campaign before saving.');
+      return;
+    }
+    if (!user || user.isGuest) {
+      setSaveError('You must be signed in with a registered operative account to save to Supabase.');
+      return;
+    }
+    if (!character.profile.name.trim()) {
+      setSaveError('Character Name is required. Enter a name in the top bar before saving.');
+      return;
+    }
+
+    setIsSaving(true);
+    try {
+      if (editingCharacter && editingCharacter.campaignId === activeCampaign.id) {
+        const res = await updateCampaignCharacterSheet(activeCampaign.id, editingCharacter.id, character);
+        if (res.error) {
+          setSaveError(res.error);
+        } else {
+          if (res.character) {
+            setEditingCharacter(res.character);
+            if (activeCharacter?.id === res.character.id) {
+              await refreshActiveCharacter();
+            }
+          }
+          setIsSavedRecently(true);
+          const typeLabel = editingCharacter.characterType === 'npc' ? 'NPC' : 'Player Character';
+          setSaveSuccessMsg(`${typeLabel} "${character.profile.name.trim()}" updated in ${activeCampaign.name}.`);
+          playModalSfx();
+          setTimeout(() => setIsSavedRecently(false), 3000);
+        }
+      } else {
+        const res = await createCampaignCharacterRpc(activeCampaign.id, character);
+        if (res.error) {
+          setSaveError(res.error);
+        } else {
+          setIsSavedRecently(true);
+          setSaveSuccessMsg(
+            activeRole === 'gm'
+              ? `NPC "${character.profile.name.trim()}" saved to ${activeCampaign.name}.`
+              : `Player Character "${character.profile.name.trim()}" saved to ${activeCampaign.name}.`
+          );
+          playModalSfx();
+          setTimeout(() => setIsSavedRecently(false), 3000);
+        }
+      }
+    } catch (err: unknown) {
+      setSaveError(err instanceof Error ? err.message : 'Failed to save character to Supabase.');
+    } finally {
+      setIsSaving(false);
+    }
+  };
+
+  const handleCancelEditCharacter = () => {
+    playClickSfx();
+    const returnTab = activeRole === 'gm' ? 'gm-roster' : 'player-characters';
+    setEditingCharacter(null);
+    setCharacter(DEFAULT_CHARACTER);
+    onNavigateTab?.(returnTab);
   };
 
   // Auto-recalculate derived stats when BODY or WILL or EMP changes
@@ -201,14 +290,22 @@ export const CharacterCreatorPage: React.FC<CharacterCreatorPageProps> = ({
         ...result.stats
       },
       skills: result.skills,
+      weapons: result.weapons,
+      armor: result.armor,
       cyberware: result.cyberware,
       inventory: {
         ...prev.inventory,
-        cash: result.cash
+        gear: result.gear,
+        ammo: result.ammo,
+        cash: result.cash,
+        fashion: result.fashion,
+        housingLocation: '',
+        housingRent: '',
+        lifestyle: ''
       }
     }));
 
-    showToast(`🎲 STREETRAT TEMPLATE APPLIED // ${result.role.toUpperCase()} (Roll: ${result.roll}/10) // Stats, Skills, Cyberware & 500 eb Cash Loaded`);
+    showToast(`🎲 STREETRAT TEMPLATE APPLIED // ${result.role.toUpperCase()} (Roll: ${result.roll}/10) // Stats, Skills, Weapons, Armor, Gear, Cyberware & 500 eb Cash Loaded`);
   };
 
   const handleQuickBuildEdgerunner = () => {
@@ -229,24 +326,29 @@ export const CharacterCreatorPage: React.FC<CharacterCreatorPageProps> = ({
         ...result.stats
       },
       skills: result.skills,
+      weapons: result.weapons,
+      armor: result.armor,
       cyberware: result.cyberware,
       inventory: {
         ...prev.inventory,
-        cash: result.cash
+        gear: result.gear,
+        ammo: result.ammo,
+        cash: result.cash,
+        fashion: result.fashion,
+        housingLocation: '',
+        housingRent: '',
+        lifestyle: ''
       }
     }));
 
-    showToast(`⚡ EDGERUNNER BUILD APPLIED // ${result.role.toUpperCase()} (Roll: ${result.roll}/10) // Stats, Skills, Cyberware & 500 eb Cash Loaded`);
+    showToast(`⚡ EDGERUNNER BUILD APPLIED // ${result.role.toUpperCase()} (Roll: ${result.roll}/10) // Stats, Skills, Weapons, Armor, Gear, Cyberware & 500 eb Cash Loaded`);
   };
 
   const handleResetCharacter = () => {
-    if (window.confirm('Reset Character Creator to a blank sheet? All unsaved inputs and draft progress will be cleared.')) {
-      try {
-        localStorage.removeItem(STORAGE_KEY);
-      } catch (e) {
-        console.error('Failed to clear character draft', e);
-      }
+    if (window.confirm('Reset Character Creator to a blank sheet? All unsaved inputs will be cleared.')) {
       setCharacter(DEFAULT_CHARACTER);
+      setSaveError(null);
+      setSaveSuccessMsg(null);
       playModalSfx();
       showToast('🔄 CHARACTER SHEET RESET TO BLANK DEFAULTS');
     }
@@ -290,11 +392,38 @@ export const CharacterCreatorPage: React.FC<CharacterCreatorPageProps> = ({
         <CharacterCreatorHeader
           characterName={character.profile.name}
           onNameChange={(name) => setCharacter(prev => ({ ...prev, profile: { ...prev.profile, name } }))}
-          onSaveDraft={handleSaveDraft}
+          onSaveDraft={handleSaveCharacter}
           onReset={handleResetCharacter}
+          onCancelEdit={isEditingExisting ? handleCancelEditCharacter : undefined}
           progress={progress}
           onHover={playHoverSfx}
           isSaved={isSavedRecently}
+          isSaving={isSaving}
+          saveLabel={
+            isEditingNpc
+              ? 'UPDATE NPC'
+              : isEditingPc
+              ? 'UPDATE CHARACTER'
+              : activeRole === 'gm'
+              ? 'SAVE NPC'
+              : 'SAVE CHARACTER'
+          }
+          savedLabel={
+            isEditingNpc
+              ? 'NPC UPDATED!'
+              : isEditingPc
+              ? 'CHARACTER UPDATED!'
+              : 'SAVED TO CAMPAIGN!'
+          }
+          subtitle={
+            isEditingNpc && editingCharacter
+              ? `EDITING CAMPAIGN NPC // ${editingCharacter.characterName.toUpperCase()}`
+              : isEditingPc && editingCharacter
+              ? `${activeRole === 'gm' ? 'GM EDITING PLAYER CHARACTER' : 'EDITING PLAYER CHARACTER'} // ${editingCharacter.characterName.toUpperCase()}`
+              : activeRole === 'gm'
+              ? `CAMPAIGN NPC CREATOR // ${activeCampaign?.name.toUpperCase() || 'NO CAMPAIGN'}`
+              : `PLAYER CHARACTER CREATOR // ${activeCampaign?.name.toUpperCase() || 'NO CAMPAIGN'}`
+          }
         />
 
         {/* Main 2-Column Creator Layout: Left Sidebar Nav + Right Character Dashboard */}
@@ -321,7 +450,7 @@ export const CharacterCreatorPage: React.FC<CharacterCreatorPageProps> = ({
 
             {/* Nav Items */}
             <nav style={{ display: 'flex', flexDirection: 'column', gap: '9px' }}>
-              {navigationItems.map(item => (
+              {roleNavItems.map(item => (
                 <NavItem
                   key={item.id}
                   id={item.id}
@@ -414,6 +543,9 @@ export const CharacterCreatorPage: React.FC<CharacterCreatorPageProps> = ({
               </div>
             </div>
 
+            {/* Active Campaign Switcher */}
+            <ActiveCampaignPill onHover={playHoverSfx} onClickSfx={playClickSfx} />
+
             {/* Quick Action Buttons */}
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px' }}>
               <button
@@ -455,6 +587,119 @@ export const CharacterCreatorPage: React.FC<CharacterCreatorPageProps> = ({
 
           {/* Right Area: Tabs + Selected View */}
           <section style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
+            {/* Editing Character Banner (NPC or Player Character) */}
+            {isEditingExisting && editingCharacter && (
+              <div
+                style={{
+                  background: isEditingPc && activeRole === 'gm' ? 'rgba(0, 240, 255, 0.1)' : 'rgba(255, 183, 0, 0.12)',
+                  border: `1.5px solid ${isEditingPc && activeRole === 'gm' ? '#00f0ff' : '#ffb700'}`,
+                  color: isEditingPc && activeRole === 'gm' ? '#8ff8ff' : '#ffd166',
+                  fontFamily: 'var(--font-mono)',
+                  fontSize: '13.5px',
+                  fontWeight: 700,
+                  padding: '10px 16px',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'space-between',
+                  flexWrap: 'wrap',
+                  gap: '10px',
+                }}
+              >
+                <span>
+                  {isEditingNpc
+                    ? `✎ EDITING CAMPAIGN NPC: ${editingCharacter.characterName}`
+                    : activeRole === 'gm'
+                    ? `✎ GM EDITING PLAYER CHARACTER: ${editingCharacter.characterName} (UPDATES PLAYER SHEET DIRECTLY)`
+                    : `✎ EDITING PLAYER CHARACTER: ${editingCharacter.characterName}`}
+                </span>
+                <button
+                  type="button"
+                  onClick={handleCancelEditCharacter}
+                  style={{
+                    background: 'transparent',
+                    border: `1px solid ${isEditingPc && activeRole === 'gm' ? '#00f0ff' : '#ffb700'}`,
+                    color: isEditingPc && activeRole === 'gm' ? '#8ff8ff' : '#ffd166',
+                    fontFamily: 'var(--font-mono)',
+                    fontSize: '12px',
+                    fontWeight: 700,
+                    padding: '4px 10px',
+                    cursor: 'pointer',
+                  }}
+                >
+                  {activeRole === 'gm' ? 'CANCEL & RETURN TO NPCs & PLAYERS' : 'CANCEL & RETURN TO CHARACTERS'}
+                </button>
+              </div>
+            )}
+
+            {/* Save Error / Success Feedback */}
+            {saveError && (
+              <div
+                style={{
+                  background: 'rgba(255, 0, 60, 0.16)',
+                  border: '1.5px solid #ff003c',
+                  color: '#ff6685',
+                  fontFamily: 'var(--font-mono)',
+                  fontSize: '14px',
+                  fontWeight: 700,
+                  padding: '10px 16px',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'space-between',
+                  gap: '10px',
+                }}
+              >
+                <span>⚠ {saveError}</span>
+                <button
+                  type="button"
+                  onClick={() => setSaveError(null)}
+                  style={{ background: 'none', border: 'none', color: '#ff6685', cursor: 'pointer', fontWeight: 800 }}
+                >
+                  ✕
+                </button>
+              </div>
+            )}
+
+            {saveSuccessMsg && (
+              <div
+                style={{
+                  background: 'rgba(0, 240, 255, 0.12)',
+                  border: '1.5px solid #00f0ff',
+                  color: '#00f0ff',
+                  fontFamily: 'var(--font-mono)',
+                  fontSize: '14px',
+                  fontWeight: 700,
+                  padding: '10px 16px',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'space-between',
+                  flexWrap: 'wrap',
+                  gap: '10px',
+                }}
+              >
+                <span>✓ {saveSuccessMsg}</span>
+                {onNavigateTab && (
+                  <button
+                    type="button"
+                    onClick={() =>
+                      onNavigateTab(activeRole === 'gm' ? 'gm-roster' : 'player-characters')
+                    }
+                    style={{
+                      background: 'rgba(0, 240, 255, 0.18)',
+                      border: '1px solid #00f0ff',
+                      color: '#ffffff',
+                      fontFamily: 'var(--font-mono)',
+                      fontSize: '12px',
+                      fontWeight: 700,
+                      padding: '5px 12px',
+                      cursor: 'pointer',
+                    }}
+                  >
+                    {activeRole === 'gm' ? 'VIEW NPCs & PLAYERS →' : 'VIEW PLAYER CHARACTERS →'}
+                  </button>
+                )}
+              </div>
+            )}
+
             {/* Quick Build Toast Notification */}
             {quickBuildToast && (
               <div

@@ -1,12 +1,17 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { CyberCorner } from '../../ui-elements/cyber-decorations/CyberCorner';
 import { CyberSidebar } from '../../ui-elements/navigation/CyberSidebar';
 import { PageTopHeader } from '../../ui-elements/navigation/PageTopHeader';
 import { ItemGraphic } from '../../ui-elements/ItemGraphic';
-import { INITIAL_STASH_WEAPONS, WEAPON_CLASSES, AVAILABLE_ATTACHMENTS } from './weaponStashData';
-import { INITIAL_QUICK_SLOTS } from '../05-inventory-manager/inventoryData';
-import { StashWeapon, WeaponClass, WeaponAttachment } from '../../types/inventory';
+import { WEAPON_CLASSES, AVAILABLE_ATTACHMENTS } from './weaponStashData';
+import { PRESET_WEAPONS } from '../02-character-creator/characterRulesData';
+import { StashWeapon, WeaponClass, WeaponAttachment, WeaponRarity } from '../../types/inventory';
 import { useCyberAudio } from '../../audio/useCyberAudio';
+import { useCampaign } from '../../../backend/campaigns/CampaignContext';
+import {
+  stashWeaponToWeaponItem,
+  weaponItemToStashWeapon,
+} from '../../utils/characterEquipmentMapper';
 
 interface WeaponStashPageProps {
   onNavigate: (routeId: string) => void;
@@ -14,87 +19,259 @@ interface WeaponStashPageProps {
 
 export const WeaponStashPage: React.FC<WeaponStashPageProps> = ({ onNavigate }) => {
   const { playClickSfx, playHoverSfx, playModalSfx } = useCyberAudio();
+  const {
+    activeRole,
+    activeCharacter,
+    isLoadingActiveCharacter,
+    activeCharacterError,
+    refreshActiveCharacter,
+    updateActiveCharacterData,
+  } = useCampaign();
 
   const [activeClass, setActiveClass] = useState<WeaponClass>('all');
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [rarityFilter, setRarityFilter] = useState<string>('all');
   const [sortBy, setSortBy] = useState<string>('name');
-  const [weapons, setWeapons] = useState<StashWeapon[]>(INITIAL_STASH_WEAPONS);
-  const [selectedWeaponId, setSelectedWeaponId] = useState<string>('arasaka-1204');
+  const [weapons, setWeapons] = useState<StashWeapon[]>([]);
+  const [selectedWeaponId, setSelectedWeaponId] = useState<string>('');
   const [editingSubTab, setEditingSubTab] = useState<'attachments' | 'stats' | 'mods' | 'details'>('attachments');
   const [attachmentSlotFilter, setAttachmentSlotFilter] = useState<'muzzle' | 'optics' | 'underbarrel' | 'siderail' | 'magazine'>('muzzle');
   const [isSavedRecently, setIsSavedRecently] = useState<boolean>(false);
+  const [isSaving, setIsSaving] = useState<boolean>(false);
+  const [saveError, setSaveError] = useState<string | null>(null);
   const [appliedFeedback, setAppliedFeedback] = useState<boolean>(false);
 
-  const selectedWeapon = weapons.find(w => w.id === selectedWeaponId) || weapons[0];
+  // Add weapon form state
+  const [showAddWeaponForm, setShowAddWeaponForm] = useState(false);
+  const [selectedPresetId, setSelectedPresetId] = useState('');
+  const [newWeaponName, setNewWeaponName] = useState('');
+  const [newWeaponClass, setNewWeaponClass] = useState<WeaponClass>('pistol');
+  const [newWeaponDmg, setNewWeaponDmg] = useState('3D6');
+  const [newWeaponAmmo, setNewWeaponAmmo] = useState('12');
+  const [newWeaponWeight, setNewWeaponWeight] = useState('1.5');
+  const [newWeaponRarity, setNewWeaponRarity] = useState<WeaponRarity>('Standard');
+  const [newWeaponNotes, setNewWeaponNotes] = useState('');
+
+  // Ensure active character data is fresh from Supabase when opening Weapon Stash
+  useEffect(() => {
+    refreshActiveCharacter();
+  }, [refreshActiveCharacter]);
+
+  // Reset UI filters & sync weapons whenever activeCharacter changes
+  useEffect(() => {
+    setSaveError(null);
+    setShowAddWeaponForm(false);
+    setSearchQuery('');
+    setActiveClass('all');
+    setRarityFilter('all');
+
+    if (!activeCharacter) {
+      setWeapons([]);
+      setSelectedWeaponId('');
+      return;
+    }
+
+    const mapped = activeCharacter.characterData.weapons.map(weaponItemToStashWeapon);
+    setWeapons(mapped);
+    setSelectedWeaponId(mapped[0]?.id || '');
+  }, [activeCharacter?.id]);
+
+  // Keep weapons synced if activeCharacter data updates externally (e.g. from Character Creator)
+  useEffect(() => {
+    if (!activeCharacter) return;
+    const mapped = activeCharacter.characterData.weapons.map(weaponItemToStashWeapon);
+    setWeapons(mapped);
+    setSelectedWeaponId((prev) =>
+      mapped.some((w) => w.id === prev) ? prev : mapped[0]?.id || ''
+    );
+  }, [activeCharacter?.characterData.weapons]);
+
+  const selectedWeapon = weapons.find((w) => w.id === selectedWeaponId) || weapons[0] || null;
+
+  const persistWeapons = async (nextWeapons: StashWeapon[], showToastFlag = false): Promise<boolean> => {
+    if (!activeCharacter || isSaving) return false;
+    setIsSaving(true);
+    setSaveError(null);
+
+    const updatedCharacterData = {
+      ...activeCharacter.characterData,
+      weapons: nextWeapons.map(stashWeaponToWeaponItem),
+    };
+
+    try {
+      const res = await updateActiveCharacterData(updatedCharacterData);
+      if (!res.success) {
+        setSaveError(res.error || 'Failed to save weapons to active character.');
+        return false;
+      }
+      setWeapons(nextWeapons);
+      if (showToastFlag) {
+        setIsSavedRecently(true);
+        setTimeout(() => setIsSavedRecently(false), 2200);
+      }
+      return true;
+    } catch (err: unknown) {
+      setSaveError(err instanceof Error ? err.message : 'Failed to save weapons.');
+      return false;
+    } finally {
+      setIsSaving(false);
+    }
+  };
 
   // Filtering & Sorting
-  const filteredWeapons = weapons.filter(w => {
-    const matchesClass = activeClass === 'all' || w.weaponClass === activeClass;
-    const matchesSearch = w.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-                          w.type.toLowerCase().includes(searchQuery.toLowerCase());
-    const matchesRarity = rarityFilter === 'all' || w.rarity.toLowerCase() === rarityFilter.toLowerCase();
-    return matchesClass && matchesSearch && matchesRarity;
-  }).sort((a, b) => {
-    if (sortBy === 'name') return a.name.localeCompare(b.name);
-    if (sortBy === 'damage') return (b.damage || '').localeCompare(a.damage || '');
-    if (sortBy === 'weight') return b.weightKg - a.weightKg;
-    return 0;
-  });
+  const filteredWeapons = weapons
+    .filter((w) => {
+      const matchesClass = activeClass === 'all' || w.weaponClass === activeClass;
+      const q = searchQuery.trim().toLowerCase();
+      const matchesSearch =
+        !q ||
+        w.name.toLowerCase().includes(q) ||
+        w.type.toLowerCase().includes(q);
+      const matchesRarity =
+        rarityFilter === 'all' || w.rarity.toLowerCase() === rarityFilter.toLowerCase();
+      return matchesClass && matchesSearch && matchesRarity;
+    })
+    .sort((a, b) => {
+      if (sortBy === 'name') return a.name.localeCompare(b.name);
+      if (sortBy === 'damage') return (b.damage || '').localeCompare(a.damage || '');
+      if (sortBy === 'weight') return b.weightKg - a.weightKg;
+      return 0;
+    });
 
-  const handleToggleEquip = (id: string) => {
+  const handleToggleEquip = async (id: string) => {
     playClickSfx();
-    setWeapons(prev => prev.map(w => {
-      if (w.id === id) {
-        return { ...w, status: w.status === 'Equipped' ? 'Stashed' : 'Equipped' };
-      }
-      return w;
-    }));
+    const next = weapons.map((w) =>
+      w.id === id ? { ...w, status: (w.status === 'Equipped' ? 'Stashed' : 'Equipped') as 'Equipped' | 'Stashed' } : w
+    );
+    await persistWeapons(next);
   };
 
-  const handleInstallAttachment = (attachment: WeaponAttachment) => {
+  const handleInstallAttachment = async (attachment: WeaponAttachment) => {
+    if (!selectedWeapon) return;
     playClickSfx();
-    setWeapons(prev => prev.map(w => {
-      if (w.id === selectedWeaponId) {
-        return {
-          ...w,
-          attachments: {
-            ...w.attachments,
-            [attachment.slot]: attachment.name
+    const next = weapons.map((w) =>
+      w.id === selectedWeapon.id
+        ? {
+            ...w,
+            attachments: {
+              ...w.attachments,
+              [attachment.slot]: attachment.name,
+            },
           }
-        };
-      }
-      return w;
-    }));
+        : w
+    );
+    await persistWeapons(next);
   };
 
-  const handleRemoveAttachment = (slot: 'muzzle' | 'optics' | 'underbarrel' | 'siderail' | 'magazine') => {
+  const handleRemoveAttachment = async (slot: 'muzzle' | 'optics' | 'underbarrel' | 'siderail' | 'magazine') => {
+    if (!selectedWeapon) return;
     playClickSfx();
-    setWeapons(prev => prev.map(w => {
-      if (w.id === selectedWeaponId) {
-        return {
-          ...w,
-          attachments: {
-            ...w.attachments,
-            [slot]: undefined
+    const next = weapons.map((w) =>
+      w.id === selectedWeapon.id
+        ? {
+            ...w,
+            attachments: {
+              ...w.attachments,
+              [slot]: undefined,
+            },
           }
-        };
-      }
-      return w;
-    }));
+        : w
+    );
+    await persistWeapons(next);
   };
 
-  const handleApplyChanges = () => {
-    playModalSfx();
-    setAppliedFeedback(true);
-    setTimeout(() => setAppliedFeedback(false), 2000);
+  const handleUpdateSelectedWeaponField = (updates: Partial<StashWeapon>) => {
+    if (!selectedWeapon) return;
+    setWeapons((prev) =>
+      prev.map((w) => (w.id === selectedWeapon.id ? { ...w, ...updates } : w))
+    );
   };
 
-  const handleSaveChanges = () => {
+  const handleRemoveWeapon = async (weaponId: string) => {
     playModalSfx();
-    setIsSavedRecently(true);
-    setTimeout(() => setIsSavedRecently(false), 2200);
+    const next = weapons.filter((w) => w.id !== weaponId);
+    const ok = await persistWeapons(next);
+    if (ok && selectedWeaponId === weaponId) {
+      setSelectedWeaponId(next[0]?.id || '');
+    }
   };
+
+  const handleAddPresetWeapon = async () => {
+    const preset = PRESET_WEAPONS.find((p) => p.id === selectedPresetId);
+    if (!preset) return;
+    playModalSfx();
+    const newStash = weaponItemToStashWeapon({
+      ...preset,
+      id: `${preset.id}_${Date.now()}`,
+    });
+    const next = [...weapons, newStash];
+    const ok = await persistWeapons(next, true);
+    if (ok) {
+      setSelectedPresetId('');
+      setSelectedWeaponId(newStash.id);
+      setShowAddWeaponForm(false);
+    }
+  };
+
+  const handleAddCustomWeapon = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!newWeaponName.trim()) {
+      setSaveError('Weapon name is required.');
+      return;
+    }
+    playModalSfx();
+    const parsedWeight = Math.max(0, parseFloat(newWeaponWeight) || 1.0);
+    const classLabel = WEAPON_CLASSES.find((c) => c.id === newWeaponClass)?.label || 'Weapon';
+    const newStash: StashWeapon = {
+      id: `wpn_${Date.now()}`,
+      name: newWeaponName.trim(),
+      type: classLabel,
+      weaponClass: newWeaponClass,
+      damage: newWeaponDmg.trim() || '3D6',
+      ammo: newWeaponAmmo.trim() || '12',
+      weightKg: parsedWeight,
+      status: 'Equipped',
+      rarity: newWeaponRarity,
+      description: newWeaponNotes.trim() || 'Custom campaign firearm.',
+      specs: {
+        damage: newWeaponDmg.trim() || '3D6',
+        range: 'Medium',
+        rof: '2',
+        magazine: newWeaponAmmo.trim() || '12',
+        weight: `${parsedWeight} kg`,
+      },
+      mods: [],
+      attachments: {},
+      condition: 100,
+    };
+
+    const next = [...weapons, newStash];
+    const ok = await persistWeapons(next, true);
+    if (ok) {
+      setNewWeaponName('');
+      setNewWeaponNotes('');
+      setSelectedWeaponId(newStash.id);
+      setShowAddWeaponForm(false);
+    }
+  };
+
+  const handleApplyChanges = async () => {
+    playModalSfx();
+    const ok = await persistWeapons(weapons);
+    if (ok) {
+      setAppliedFeedback(true);
+      setTimeout(() => setAppliedFeedback(false), 2000);
+    }
+  };
+
+  const handleSaveChanges = async () => {
+    playModalSfx();
+    await persistWeapons(weapons, true);
+  };
+
+  const totalWeightKg = weapons.reduce((acc, w) => acc + (w.weightKg || 0), 0);
+  const manageRosterRoute = activeRole === 'gm' ? 'gm-roster' : 'player-characters';
+  const manageRosterLabel = activeRole === 'gm' ? 'NPCs & PLAYERS' : 'PLAYER CHARACTERS';
 
   return (
     <div style={{ width: '100%', minHeight: '100vh', margin: 0, padding: '12px 18px', boxSizing: 'border-box', position: 'relative' }}>
@@ -104,7 +281,7 @@ export const WeaponStashPage: React.FC<WeaponStashPageProps> = ({ onNavigate }) 
           position: 'relative',
           background: 'rgba(8, 8, 12, 0.95)',
           boxShadow: '0 0 25px rgba(255, 0, 60, 0.15), inset 0 0 35px rgba(255, 0, 60, 0.04)',
-          padding: '16px 22px 14px 22px'
+          padding: '16px 22px 14px 22px',
         }}
       >
         <CyberCorner position="tl" />
@@ -116,685 +293,1145 @@ export const WeaponStashPage: React.FC<WeaponStashPageProps> = ({ onNavigate }) 
         <PageTopHeader
           title="WEAPON STASH"
           subtitle="MANAGE // CUSTOMIZE // ARM YOURSELF"
-          characterName=""
+          characterName={activeCharacter?.characterName || ''}
+          readOnlyName
           progress={83}
           onHover={playHoverSfx}
           actionRight={
-            <button
-              type="button"
-              onClick={handleSaveChanges}
-              onMouseEnter={playHoverSfx}
-              style={{
-                background: isSavedRecently ? '#00cc55' : 'var(--red-neon)',
-                border: '1px solid ' + (isSavedRecently ? '#00ff66' : '#ff3366'),
-                color: '#ffffff',
-                padding: '8px 18px',
-                fontFamily: 'var(--font-display)',
-                fontSize: '13.5px',
-                fontWeight: 700,
-                letterSpacing: '1px',
-                display: 'flex',
-                alignItems: 'center',
-                gap: '8px',
-                cursor: 'pointer',
-                clipPath: 'polygon(0 0, calc(100% - 6px) 0, 100% 6px, 100% 100%, 6px 100%, 0 calc(100% - 6px))',
-                boxShadow: '0 0 10px rgba(255, 0, 60, 0.4)',
-                transition: 'all 0.2s ease'
-              }}
-            >
-              <span>💾</span>
-              <span>{isSavedRecently ? 'SAVED!' : 'SAVE CHANGES'}</span>
-            </button>
+            activeCharacter ? (
+              <button
+                type="button"
+                disabled={isSaving}
+                onClick={handleSaveChanges}
+                onMouseEnter={playHoverSfx}
+                style={{
+                  background: isSaving
+                    ? 'rgba(100, 100, 115, 0.45)'
+                    : isSavedRecently
+                    ? '#00cc55'
+                    : 'var(--red-neon)',
+                  border: '1px solid ' + (isSavedRecently ? '#00ff66' : '#ff3366'),
+                  color: '#ffffff',
+                  padding: '8px 18px',
+                  fontFamily: 'var(--font-display)',
+                  fontSize: '13.5px',
+                  fontWeight: 700,
+                  letterSpacing: '1px',
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: '8px',
+                  cursor: isSaving ? 'not-allowed' : 'pointer',
+                  clipPath: 'polygon(0 0, calc(100% - 6px) 0, 100% 6px, 100% 100%, 6px 100%, 0 calc(100% - 6px))',
+                  boxShadow: isSaving ? 'none' : '0 0 10px rgba(255, 0, 60, 0.4)',
+                  transition: 'all 0.2s ease',
+                }}
+              >
+                <span>{isSaving ? '⟳' : '💾'}</span>
+                <span>{isSaving ? 'SAVING...' : isSavedRecently ? 'SAVED!' : 'SAVE CHANGES'}</span>
+              </button>
+            ) : undefined
           }
         />
 
         {/* 2-Column Grid: Left Sidebar + Center Workstation */}
         <main className="cyber-page-layout">
-          {/* Left Sidebar */}
           <CyberSidebar
             activeId="weapons"
             onNavigate={onNavigate}
             onHover={playHoverSfx}
           />
 
-          {/* Right Main Workstation */}
           <section style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
-            {/* Top Weapon Class Tabs */}
-            <nav
-              style={{
-                display: 'flex',
-                alignItems: 'center',
-                gap: '6px',
-                borderBottom: '1.5px solid var(--red-border)',
-                paddingBottom: '2px',
-                overflowX: 'auto'
-              }}
-            >
-              {WEAPON_CLASSES.map((wc) => {
-                const isActive = activeClass === wc.id;
-                return (
-                  <button
-                    key={wc.id}
-                    type="button"
-                    onClick={() => {
-                      playClickSfx();
-                      setActiveClass(wc.id);
-                    }}
-                    onMouseEnter={playHoverSfx}
-                    style={{
-                      padding: '10px 18px',
-                      fontFamily: 'var(--font-display)',
-                      fontSize: '13px',
-                      fontWeight: 700,
-                      letterSpacing: '1.2px',
-                      cursor: 'pointer',
-                      textTransform: 'uppercase',
-                      color: isActive ? '#ffffff' : 'var(--red-bright)',
-                      background: isActive
-                        ? 'var(--red-neon)'
-                        : 'linear-gradient(180deg, rgba(255, 0, 60, 0.08) 0%, rgba(10, 10, 15, 0.95) 100%)',
-                      border: '1px solid ' + (isActive ? '#ff3366' : 'rgba(216, 17, 36, 0.4)'),
-                      borderBottom: 'none',
-                      clipPath: 'polygon(0 0, calc(100% - 8px) 0, 100% 8px, 100% 100%, 0 100%)',
-                      boxShadow: isActive ? '0 0 16px rgba(255, 0, 60, 0.65)' : 'none',
-                      transition: 'all 0.2s cubic-bezier(0.2, 0.8, 0.2, 1)',
-                      outline: 'none',
-                      whiteSpace: 'nowrap',
-                      display: 'flex',
-                      alignItems: 'center',
-                      gap: '6px'
-                    }}
-                  >
-                    <span>{wc.icon}</span>
-                    <span>{wc.label}</span>
-                  </button>
-                );
-              })}
-            </nav>
-
-            {/* Stash Content Area: 2 Columns (Table on Left, Edit Weapon Studio on Right) */}
-            <div className="weapons-workstation-grid">
-              {/* Left Column: Table & Filters */}
+            {/* Error Banner */}
+            {(saveError || activeCharacterError) && (
               <div
                 style={{
-                  background: 'rgba(10, 10, 16, 0.92)',
-                  border: '1px solid var(--red-border)',
-                  padding: '14px',
+                  background: 'rgba(255, 0, 60, 0.14)',
+                  border: '1.5px solid #ff003c',
+                  padding: '12px 16px',
+                  color: '#ff6685',
+                  fontFamily: 'var(--font-mono)',
+                  fontSize: '13.5px',
                   display: 'flex',
-                  flexDirection: 'column',
-                  gap: '12px',
-                  clipPath: 'polygon(0 0, calc(100% - 8px) 0, 100% 8px, 100% 100%, 0 100%)'
+                  justifyContent: 'space-between',
+                  alignItems: 'center',
+                  gap: '10px',
                 }}
               >
-                {/* Search & Multi-Filters */}
-                <div style={{ display: 'flex', gap: '8px', alignItems: 'center', flexWrap: 'wrap' }}>
-                  <input
-                    type="text"
-                    placeholder="Search weapons..."
-                    value={searchQuery}
-                    onChange={(e) => setSearchQuery(e.target.value)}
-                    style={{
-                      flex: 1,
-                      minWidth: '130px',
-                      background: '#07070b',
-                      border: '1px solid rgba(255, 0, 60, 0.4)',
-                      color: '#ffffff',
-                      fontFamily: 'var(--font-mono)',
-                      fontSize: '13px',
-                      padding: '6px 10px',
-                      borderRadius: '2px',
-                      outline: 'none'
-                    }}
-                  />
-                  <select
-                    value={activeClass}
-                    onChange={(e) => setActiveClass(e.target.value as WeaponClass)}
-                    style={{
-                      background: '#07070b',
-                      border: '1px solid rgba(255, 0, 60, 0.4)',
-                      color: '#ffffff',
-                      fontFamily: 'var(--font-mono)',
-                      fontSize: '12px',
-                      padding: '6px 8px',
-                      borderRadius: '2px',
-                      outline: 'none',
-                      cursor: 'pointer'
-                    }}
+                <span>⚠ {saveError || activeCharacterError}</span>
+                {saveError && (
+                  <button
+                    type="button"
+                    onClick={() => setSaveError(null)}
+                    style={{ background: 'none', border: 'none', color: '#ff6685', cursor: 'pointer', fontWeight: 800 }}
                   >
-                    <option value="all">All Types</option>
-                    <option value="pistol">Pistol</option>
-                    <option value="smg">SMG</option>
-                    <option value="assault_rifle">Assault Rifle</option>
-                    <option value="shotgun">Shotgun</option>
-                    <option value="sniper">Sniper</option>
-                    <option value="melee">Melee</option>
-                    <option value="heavy">Heavy</option>
-                  </select>
-                  <select
-                    value={rarityFilter}
-                    onChange={(e) => setRarityFilter(e.target.value)}
-                    style={{
-                      background: '#07070b',
-                      border: '1px solid rgba(255, 0, 60, 0.4)',
-                      color: '#ffffff',
-                      fontFamily: 'var(--font-mono)',
-                      fontSize: '12px',
-                      padding: '6px 8px',
-                      borderRadius: '2px',
-                      outline: 'none',
-                      cursor: 'pointer'
-                    }}
-                  >
-                    <option value="all">All Rarities</option>
-                    <option value="common">Common</option>
-                    <option value="standard">Standard</option>
-                    <option value="rare">Rare</option>
-                    <option value="iconic">Iconic</option>
-                  </select>
-                  <select
-                    value={sortBy}
-                    onChange={(e) => setSortBy(e.target.value)}
-                    style={{
-                      background: '#07070b',
-                      border: '1px solid rgba(255, 0, 60, 0.4)',
-                      color: '#ffffff',
-                      fontFamily: 'var(--font-mono)',
-                      fontSize: '12px',
-                      padding: '6px 8px',
-                      borderRadius: '2px',
-                      outline: 'none',
-                      cursor: 'pointer'
-                    }}
-                  >
-                    <option value="name">Sort by: Name</option>
-                    <option value="damage">Sort by: Damage</option>
-                    <option value="weight">Sort by: Weight</option>
-                  </select>
-                </div>
-
-                {/* Stash Table Header */}
-                <div
-                  style={{
-                    display: 'grid',
-                    gridTemplateColumns: '1.4fr 1fr 60px 60px 65px 75px 65px',
-                    padding: '6px 8px',
-                    background: 'rgba(255, 0, 60, 0.1)',
-                    fontFamily: 'var(--font-mono)',
-                    fontSize: '11px',
-                    fontWeight: 700,
-                    color: 'var(--red-bright)',
-                    borderBottom: '1px solid var(--red-border)'
-                  }}
-                >
-                  <span>NAME</span>
-                  <span>TYPE</span>
-                  <span style={{ textAlign: 'center' }}>DAMAGE</span>
-                  <span style={{ textAlign: 'center' }}>AMMO</span>
-                  <span style={{ textAlign: 'right' }}>WEIGHT</span>
-                  <span style={{ textAlign: 'center' }}>STATUS</span>
-                  <span style={{ textAlign: 'center' }}>ACTION</span>
-                </div>
-
-                {/* Stash Table Rows */}
-                <div style={{ display: 'flex', flexDirection: 'column', gap: '4px', maxHeight: '460px', overflowY: 'auto' }}>
-                  {filteredWeapons.map(w => {
-                    const isSelected = selectedWeaponId === w.id;
-                    const isEquipped = w.status === 'Equipped';
-                    return (
-                      <div
-                        key={w.id}
-                        onClick={() => {
-                          playClickSfx();
-                          setSelectedWeaponId(w.id);
-                        }}
-                        onMouseEnter={playHoverSfx}
-                        style={{
-                          display: 'grid',
-                          gridTemplateColumns: '1.4fr 1fr 60px 60px 65px 75px 65px',
-                          alignItems: 'center',
-                          padding: '7px 8px',
-                          background: isSelected ? 'rgba(255, 0, 60, 0.22)' : 'rgba(15, 15, 22, 0.65)',
-                          border: '1px solid ' + (isSelected ? 'var(--red-neon)' : 'rgba(255, 0, 60, 0.15)'),
-                          cursor: 'pointer',
-                          transition: 'all 0.15s ease'
-                        }}
-                      >
-                        {/* Name + Thumbnail */}
-                        <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                          <div style={{ width: '28px', height: '22px', background: '#050508', border: '1px solid rgba(255, 0, 60, 0.3)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
-                            <ItemGraphic id={w.id} style={{ width: '24px', height: '18px' }} />
-                          </div>
-                          <span style={{ fontFamily: 'var(--font-body)', fontSize: '13px', fontWeight: isSelected ? 700 : 500, color: '#ffffff', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-                            {w.name}
-                          </span>
-                        </div>
-
-                        {/* Type */}
-                        <span style={{ fontFamily: 'var(--font-mono)', fontSize: '12px', color: 'rgba(255, 255, 255, 0.7)' }}>
-                          {w.type}
-                        </span>
-
-                        {/* Damage */}
-                        <span style={{ fontFamily: 'var(--font-mono)', fontSize: '12.5px', color: '#ff3366', fontWeight: 700, textAlign: 'center' }}>
-                          {w.damage}
-                        </span>
-
-                        {/* Ammo */}
-                        <span style={{ fontFamily: 'var(--font-mono)', fontSize: '12px', color: '#ffffff', textAlign: 'center' }}>
-                          {w.ammo}
-                        </span>
-
-                        {/* Weight */}
-                        <span style={{ fontFamily: 'var(--font-mono)', fontSize: '12px', color: 'var(--red-bright)', textAlign: 'right' }}>
-                          {w.weightKg} kg
-                        </span>
-
-                        {/* Status */}
-                        <div style={{ textAlign: 'center' }}>
-                          {isEquipped ? (
-                            <span style={{ background: 'rgba(0, 204, 85, 0.2)', border: '1px solid #00cc55', color: '#00ff66', fontSize: '10px', fontWeight: 700, padding: '2px 6px', borderRadius: '2px' }}>
-                              Equipped
-                            </span>
-                          ) : (
-                            <span style={{ color: 'rgba(255, 255, 255, 0.35)', fontSize: '12px' }}>-</span>
-                          )}
-                        </div>
-
-                        {/* Edit Button */}
-                        <div style={{ textAlign: 'center' }}>
-                          <button
-                            type="button"
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              playClickSfx();
-                              setSelectedWeaponId(w.id);
-                            }}
-                            style={{
-                              background: isSelected ? 'var(--red-neon)' : 'rgba(255, 0, 60, 0.1)',
-                              border: '1px solid rgba(255, 0, 60, 0.4)',
-                              color: '#ffffff',
-                              fontFamily: 'var(--font-mono)',
-                              fontSize: '11px',
-                              fontWeight: 700,
-                              padding: '2px 8px',
-                              cursor: 'pointer'
-                            }}
-                          >
-                            EDIT
-                          </button>
-                        </div>
-                      </div>
-                    );
-                  })}
-                </div>
+                    ✕
+                  </button>
+                )}
               </div>
+            )}
 
-              {/* Right Column: EDIT WEAPON Customization Studio */}
-              {selectedWeapon && (
-                <div
+            {isLoadingActiveCharacter ? (
+              <div
+                style={{
+                  minHeight: '320px',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  background: 'rgba(10, 10, 16, 0.8)',
+                  border: '1px dashed rgba(0, 240, 255, 0.35)',
+                  fontFamily: 'var(--font-mono)',
+                  color: '#00f0ff',
+                  fontSize: '15px',
+                }}
+              >
+                ⚡ LOADING ACTIVE CHARACTER WEAPON STASH...
+              </div>
+            ) : !activeCharacter ? (
+              <div
+                style={{
+                  minHeight: '340px',
+                  display: 'flex',
+                  flexDirection: 'column',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  textAlign: 'center',
+                  padding: '36px 24px',
+                  gap: '14px',
+                  background: 'rgba(10, 10, 16, 0.88)',
+                  border: '1.5px dashed rgba(255, 0, 60, 0.45)',
+                }}
+              >
+                <div style={{ fontSize: '34px', color: 'var(--red-neon)' }}>⚔</div>
+                <h2
                   style={{
-                    background: 'rgba(10, 10, 16, 0.95)',
-                    border: '1.5px solid var(--red-border)',
-                    padding: '16px',
-                    display: 'flex',
-                    flexDirection: 'column',
-                    gap: '12px',
-                    position: 'relative',
-                    boxShadow: '0 0 15px rgba(255, 0, 60, 0.2)',
-                    clipPath: 'polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 0 100%)'
+                    fontFamily: 'var(--font-display)',
+                    fontSize: '22px',
+                    color: '#ffffff',
+                    margin: 0,
+                    letterSpacing: '1.5px',
                   }}
                 >
-                  {/* Studio Header */}
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderBottom: '1px solid rgba(255, 0, 60, 0.3)', paddingBottom: '8px' }}>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                      <span style={{ color: 'var(--red-neon)', fontSize: '15px' }}>🔧</span>
-                      <h2 style={{ fontFamily: 'var(--font-display)', fontSize: '16px', fontWeight: 800, color: '#ffffff', letterSpacing: '1.5px', margin: 0 }}>
-                        EDIT WEAPON
-                      </h2>
-                    </div>
-                    <span style={{ fontFamily: 'var(--font-mono)', fontSize: '12px', color: 'rgba(255, 255, 255, 0.45)' }}>
-                      ID: {selectedWeapon.id}
-                    </span>
+                  NO ACTIVE CHARACTER SELECTED
+                </h2>
+                <p
+                  style={{
+                    fontFamily: 'var(--font-body)',
+                    fontSize: '17px',
+                    color: '#b8b8cb',
+                    maxWidth: '520px',
+                    margin: 0,
+                  }}
+                >
+                  Select an active character in <strong style={{ color: '#00f0ff' }}>{manageRosterLabel}</strong> to view, equip, and customize their campaign Weapon Stash.
+                </p>
+                <button
+                  type="button"
+                  onClick={() => {
+                    playClickSfx();
+                    onNavigate(manageRosterRoute);
+                  }}
+                  onMouseEnter={playHoverSfx}
+                  style={{
+                    marginTop: '6px',
+                    background: 'linear-gradient(135deg, var(--red-neon) 0%, #990022 100%)',
+                    border: '1.5px solid #ff3366',
+                    color: '#ffffff',
+                    fontFamily: 'var(--font-display)',
+                    fontSize: '14px',
+                    fontWeight: 800,
+                    padding: '11px 22px',
+                    cursor: 'pointer',
+                    letterSpacing: '1.4px',
+                  }}
+                >
+                  OPEN {manageRosterLabel} &rarr;
+                </button>
+              </div>
+            ) : (
+              <>
+                {/* Active Character Banner */}
+                <div
+                  style={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'space-between',
+                    flexWrap: 'wrap',
+                    gap: '10px',
+                    background: 'rgba(0, 255, 136, 0.08)',
+                    border: '1px solid #00ff88',
+                    padding: '10px 14px',
+                    fontFamily: 'var(--font-mono)',
+                    fontSize: '13px',
+                  }}
+                >
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
+                    <span style={{ color: '#00ff88', fontWeight: 800 }}>● SYNCED CHARACTER:</span>
+                    <span style={{ color: '#ffffff', fontWeight: 800 }}>{activeCharacter.characterName}</span>
+                    <span style={{ color: '#8f8fa8' }}>({activeCharacter.characterType.toUpperCase()})</span>
                   </div>
 
-                  {/* Weapon Preview & Meta */}
-                  <div style={{ display: 'grid', gridTemplateColumns: '120px 1fr', gap: '14px', alignItems: 'center' }}>
-                    <div
+                  <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        playClickSfx();
+                        setShowAddWeaponForm((v) => !v);
+                      }}
                       style={{
-                        height: '90px',
-                        background: 'radial-gradient(circle at center, rgba(255, 0, 60, 0.2) 0%, #060609 80%)',
-                        border: '1px solid rgba(255, 0, 60, 0.35)',
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                        padding: '6px'
+                        background: 'var(--red-neon)',
+                        border: '1px solid #ff3366',
+                        color: '#ffffff',
+                        fontFamily: 'var(--font-display)',
+                        fontSize: '12px',
+                        fontWeight: 800,
+                        padding: '6px 12px',
+                        cursor: 'pointer',
+                        letterSpacing: '1px',
                       }}
                     >
-                      <ItemGraphic id={selectedWeapon.id} style={{ width: '90%', height: '90%' }} />
-                    </div>
+                      {showAddWeaponForm ? 'CLOSE ADD FORM' : '+ ADD WEAPON'}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        playClickSfx();
+                        onNavigate(manageRosterRoute);
+                      }}
+                      style={{
+                        background: 'transparent',
+                        border: '1px solid rgba(0, 240, 255, 0.5)',
+                        color: '#00f0ff',
+                        fontFamily: 'var(--font-mono)',
+                        fontSize: '12px',
+                        padding: '6px 12px',
+                        cursor: 'pointer',
+                      }}
+                    >
+                      SWITCH CHARACTER
+                    </button>
+                  </div>
+                </div>
 
-                    <div>
-                      <h3 style={{ fontFamily: 'var(--font-display)', fontSize: '20px', fontWeight: 900, color: 'var(--red-neon)', letterSpacing: '1px', margin: 0 }}>
-                        {selectedWeapon.name}
-                      </h3>
-                      <span style={{ fontFamily: 'var(--font-mono)', fontSize: '11.5px', color: 'rgba(255, 255, 255, 0.65)' }}>
-                        {selectedWeapon.type} · Standard · {selectedWeapon.rarity}
+                {/* Add Weapon Drawer */}
+                {showAddWeaponForm && (
+                  <div
+                    style={{
+                      background: 'rgba(12, 12, 20, 0.96)',
+                      border: '1.5px solid var(--red-neon)',
+                      padding: '14px 16px',
+                      display: 'flex',
+                      flexDirection: 'column',
+                      gap: '12px',
+                    }}
+                  >
+                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '10px' }}>
+                      <span style={{ fontFamily: 'var(--font-display)', fontSize: '14px', color: '#ffffff', fontWeight: 800 }}>
+                        ADD WEAPON TO {activeCharacter.characterName.toUpperCase()}
                       </span>
-                      <p style={{ fontFamily: 'var(--font-body)', fontSize: '12px', color: 'rgba(255, 255, 255, 0.8)', margin: '4px 0 0 0', lineHeight: '1.4' }}>
-                        {selectedWeapon.description}
-                      </p>
+                      <div style={{ display: 'flex', gap: '8px', alignItems: 'center', flexWrap: 'wrap' }}>
+                        <select
+                          value={selectedPresetId}
+                          onChange={(e) => setSelectedPresetId(e.target.value)}
+                          style={{
+                            background: '#050508',
+                            border: '1px solid rgba(255, 0, 60, 0.45)',
+                            color: '#ffffff',
+                            fontFamily: 'var(--font-mono)',
+                            fontSize: '12px',
+                            padding: '6px 8px',
+                          }}
+                        >
+                          <option value="">Quick Add Preset...</option>
+                          {PRESET_WEAPONS.map((pw) => (
+                            <option key={pw.id} value={pw.id}>
+                              {pw.name} ({pw.dmg})
+                            </option>
+                          ))}
+                        </select>
+                        <button
+                          type="button"
+                          disabled={!selectedPresetId || isSaving}
+                          onClick={handleAddPresetWeapon}
+                          style={{
+                            background: 'rgba(0, 240, 255, 0.16)',
+                            border: '1px solid #00f0ff',
+                            color: '#00f0ff',
+                            fontFamily: 'var(--font-mono)',
+                            fontSize: '12px',
+                            fontWeight: 700,
+                            padding: '6px 12px',
+                            cursor: !selectedPresetId || isSaving ? 'not-allowed' : 'pointer',
+                          }}
+                        >
+                          + ADD PRESET
+                        </button>
+                      </div>
                     </div>
+
+                    <form
+                      onSubmit={handleAddCustomWeapon}
+                      style={{
+                        display: 'grid',
+                        gridTemplateColumns: 'repeat(auto-fit, minmax(140px, 1fr))',
+                        gap: '8px',
+                        alignItems: 'end',
+                      }}
+                    >
+                      <div>
+                        <label style={{ display: 'block', fontFamily: 'var(--font-mono)', fontSize: '11px', color: 'var(--red-bright)', marginBottom: '3px' }}>
+                          NAME *
+                        </label>
+                        <input
+                          type="text"
+                          value={newWeaponName}
+                          onChange={(e) => setNewWeaponName(e.target.value)}
+                          placeholder="e.g. Heavy Pistol"
+                          style={{ width: '100%', background: '#050508', border: '1px solid rgba(255,0,60,0.4)', color: '#fff', fontFamily: 'var(--font-mono)', fontSize: '12.5px', padding: '6px 8px' }}
+                        />
+                      </div>
+                      <div>
+                        <label style={{ display: 'block', fontFamily: 'var(--font-mono)', fontSize: '11px', color: 'var(--red-bright)', marginBottom: '3px' }}>
+                          CLASS
+                        </label>
+                        <select
+                          value={newWeaponClass}
+                          onChange={(e) => setNewWeaponClass(e.target.value as WeaponClass)}
+                          style={{ width: '100%', background: '#050508', border: '1px solid rgba(255,0,60,0.4)', color: '#fff', fontFamily: 'var(--font-mono)', fontSize: '12.5px', padding: '6px 8px' }}
+                        >
+                          {WEAPON_CLASSES.filter((c) => c.id !== 'all').map((c) => (
+                            <option key={c.id} value={c.id}>{c.label}</option>
+                          ))}
+                        </select>
+                      </div>
+                      <div>
+                        <label style={{ display: 'block', fontFamily: 'var(--font-mono)', fontSize: '11px', color: 'var(--red-bright)', marginBottom: '3px' }}>
+                          DAMAGE
+                        </label>
+                        <input
+                          type="text"
+                          value={newWeaponDmg}
+                          onChange={(e) => setNewWeaponDmg(e.target.value)}
+                          style={{ width: '100%', background: '#050508', border: '1px solid rgba(255,0,60,0.4)', color: '#fff', fontFamily: 'var(--font-mono)', fontSize: '12.5px', padding: '6px 8px' }}
+                        />
+                      </div>
+                      <div>
+                        <label style={{ display: 'block', fontFamily: 'var(--font-mono)', fontSize: '11px', color: 'var(--red-bright)', marginBottom: '3px' }}>
+                          AMMO
+                        </label>
+                        <input
+                          type="text"
+                          value={newWeaponAmmo}
+                          onChange={(e) => setNewWeaponAmmo(e.target.value)}
+                          style={{ width: '100%', background: '#050508', border: '1px solid rgba(255,0,60,0.4)', color: '#fff', fontFamily: 'var(--font-mono)', fontSize: '12.5px', padding: '6px 8px' }}
+                        />
+                      </div>
+                      <div>
+                        <label style={{ display: 'block', fontFamily: 'var(--font-mono)', fontSize: '11px', color: 'var(--red-bright)', marginBottom: '3px' }}>
+                          WEIGHT (kg)
+                        </label>
+                        <input
+                          type="number"
+                          step="0.1"
+                          min="0"
+                          value={newWeaponWeight}
+                          onChange={(e) => setNewWeaponWeight(e.target.value)}
+                          style={{ width: '100%', background: '#050508', border: '1px solid rgba(255,0,60,0.4)', color: '#fff', fontFamily: 'var(--font-mono)', fontSize: '12.5px', padding: '6px 8px' }}
+                        />
+                      </div>
+                      <div>
+                        <label style={{ display: 'block', fontFamily: 'var(--font-mono)', fontSize: '11px', color: 'var(--red-bright)', marginBottom: '3px' }}>
+                          RARITY
+                        </label>
+                        <select
+                          value={newWeaponRarity}
+                          onChange={(e) => setNewWeaponRarity(e.target.value as WeaponRarity)}
+                          style={{ width: '100%', background: '#050508', border: '1px solid rgba(255,0,60,0.4)', color: '#fff', fontFamily: 'var(--font-mono)', fontSize: '12.5px', padding: '6px 8px' }}
+                        >
+                          <option value="Common">Common</option>
+                          <option value="Standard">Standard</option>
+                          <option value="Rare">Rare</option>
+                          <option value="Iconic">Iconic</option>
+                          <option value="Legendary">Legendary</option>
+                        </select>
+                      </div>
+                      <div style={{ gridColumn: '1 / -1', display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
+                        <input
+                          type="text"
+                          value={newWeaponNotes}
+                          onChange={(e) => setNewWeaponNotes(e.target.value)}
+                          placeholder="Notes / description (optional)"
+                          style={{ flex: 1, minWidth: '200px', background: '#050508', border: '1px solid rgba(255,0,60,0.4)', color: '#fff', fontFamily: 'var(--font-mono)', fontSize: '12.5px', padding: '6px 8px' }}
+                        />
+                        <button
+                          type="submit"
+                          disabled={isSaving}
+                          style={{
+                            background: 'var(--red-neon)',
+                            border: '1px solid #ff3366',
+                            color: '#ffffff',
+                            fontFamily: 'var(--font-display)',
+                            fontSize: '12.5px',
+                            fontWeight: 800,
+                            padding: '7px 16px',
+                            cursor: isSaving ? 'not-allowed' : 'pointer',
+                          }}
+                        >
+                          + ADD CUSTOM WEAPON
+                        </button>
+                      </div>
+                    </form>
                   </div>
+                )}
 
-                  {/* Weapon Stats & Active Mods */}
-                  <div style={{ display: 'grid', gridTemplateColumns: '1.2fr 1fr', gap: '10px', background: 'rgba(5, 5, 8, 0.6)', padding: '10px', border: '1px solid rgba(255, 0, 60, 0.2)' }}>
-                    <div style={{ display: 'flex', flexDirection: 'column', gap: '3px', fontFamily: 'var(--font-mono)', fontSize: '11.5px' }}>
-                      <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                        <span style={{ color: 'var(--red-bright)' }}>DAMAGE</span>
-                        <span style={{ color: '#ffffff', fontWeight: 700 }}>{selectedWeapon.specs.damage}</span>
-                      </div>
-                      <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                        <span style={{ color: 'var(--red-bright)' }}>RANGE</span>
-                        <span style={{ color: '#ffffff' }}>{selectedWeapon.specs.range || 'Medium'}</span>
-                      </div>
-                      <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                        <span style={{ color: 'var(--red-bright)' }}>ROF</span>
-                        <span style={{ color: '#ffffff' }}>{selectedWeapon.specs.rof || 'Semi-Auto'}</span>
-                      </div>
-                      <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                        <span style={{ color: 'var(--red-bright)' }}>MAGAZINE</span>
-                        <span style={{ color: '#ffffff' }}>{selectedWeapon.specs.magazine || '12'}</span>
-                      </div>
-                      <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                        <span style={{ color: 'var(--red-bright)' }}>CALIBER</span>
-                        <span style={{ color: '#ffffff' }}>{selectedWeapon.specs.caliber || '9mm'}</span>
-                      </div>
-                      <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                        <span style={{ color: 'var(--red-bright)' }}>WEIGHT</span>
-                        <span style={{ color: '#ffffff' }}>{selectedWeapon.weightKg} kg</span>
-                      </div>
-                    </div>
-
-                    <div style={{ display: 'flex', flexDirection: 'column', gap: '4px', fontFamily: 'var(--font-mono)', fontSize: '11.5px' }}>
-                      <span style={{ color: 'var(--red-bright)', fontWeight: 700 }}>MODS</span>
-                      {selectedWeapon.mods.map((mod, i) => (
-                        <div key={i} style={{ color: '#00f0ff', display: 'flex', alignItems: 'center', gap: '4px' }}>
-                          <span>⚙</span>
-                          <span>{mod}</span>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-
-                  {/* Sub-Tabs: ATTACHMENTS / STATS / MODS / DETAILS */}
-                  <div style={{ display: 'flex', gap: '4px', borderBottom: '1px solid rgba(255, 0, 60, 0.3)', paddingBottom: '4px' }}>
-                    {(['attachments', 'stats', 'mods', 'details'] as const).map(tabKey => (
+                {/* Top Weapon Class Tabs */}
+                <nav
+                  style={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: '6px',
+                    borderBottom: '1.5px solid var(--red-border)',
+                    paddingBottom: '2px',
+                    overflowX: 'auto',
+                  }}
+                >
+                  {WEAPON_CLASSES.map((wc) => {
+                    const isActive = activeClass === wc.id;
+                    return (
                       <button
-                        key={tabKey}
+                        key={wc.id}
                         type="button"
                         onClick={() => {
                           playClickSfx();
-                          setEditingSubTab(tabKey);
+                          setActiveClass(wc.id);
                         }}
+                        onMouseEnter={playHoverSfx}
                         style={{
-                          background: editingSubTab === tabKey ? 'rgba(255, 0, 60, 0.25)' : 'transparent',
-                          border: '1px solid ' + (editingSubTab === tabKey ? 'var(--red-neon)' : 'transparent'),
-                          color: editingSubTab === tabKey ? '#ffffff' : 'rgba(255, 255, 255, 0.65)',
-                          fontFamily: 'var(--font-mono)',
-                          fontSize: '11px',
+                          padding: '10px 18px',
+                          fontFamily: 'var(--font-display)',
+                          fontSize: '13px',
                           fontWeight: 700,
-                          padding: '4px 8px',
+                          letterSpacing: '1.2px',
                           cursor: 'pointer',
-                          textTransform: 'uppercase'
+                          textTransform: 'uppercase',
+                          color: isActive ? '#ffffff' : 'var(--red-bright)',
+                          background: isActive
+                            ? 'var(--red-neon)'
+                            : 'linear-gradient(180deg, rgba(255, 0, 60, 0.08) 0%, rgba(10, 10, 15, 0.95) 100%)',
+                          border: '1px solid ' + (isActive ? '#ff3366' : 'rgba(216, 17, 36, 0.4)'),
+                          borderBottom: 'none',
+                          clipPath: 'polygon(0 0, calc(100% - 8px) 0, 100% 8px, 100% 100%, 0 100%)',
+                          boxShadow: isActive ? '0 0 16px rgba(255, 0, 60, 0.65)' : 'none',
+                          transition: 'all 0.2s cubic-bezier(0.2, 0.8, 0.2, 1)',
+                          outline: 'none',
+                          whiteSpace: 'nowrap',
+                          display: 'flex',
+                          alignItems: 'center',
+                          gap: '6px',
                         }}
                       >
-                        {tabKey}
+                        <span>{wc.icon}</span>
+                        <span>{wc.label}</span>
                       </button>
-                    ))}
-                  </div>
+                    );
+                  })}
+                </nav>
 
-                  {/* Interactive Attachment Slots Blueprint */}
-                  {editingSubTab === 'attachments' && (
-                    <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
-                      <span style={{ fontFamily: 'var(--font-display)', fontSize: '11px', color: 'var(--red-bright)', letterSpacing: '1px' }}>
-                        ATTACHMENTS SLOTS
-                      </span>
+                {/* Stash Content Area */}
+                <div className="weapons-workstation-grid">
+                  {/* Left Column: Table & Filters */}
+                  <div
+                    style={{
+                      background: 'rgba(10, 10, 16, 0.92)',
+                      border: '1px solid var(--red-border)',
+                      padding: '14px',
+                      display: 'flex',
+                      flexDirection: 'column',
+                      gap: '12px',
+                      clipPath: 'polygon(0 0, calc(100% - 8px) 0, 100% 8px, 100% 100%, 0 100%)',
+                    }}
+                  >
+                    <div style={{ display: 'flex', gap: '8px', alignItems: 'center', flexWrap: 'wrap' }}>
+                      <input
+                        type="text"
+                        placeholder="Search weapons..."
+                        value={searchQuery}
+                        onChange={(e) => setSearchQuery(e.target.value)}
+                        style={{
+                          flex: 1,
+                          minWidth: '130px',
+                          background: '#07070b',
+                          border: '1px solid rgba(255, 0, 60, 0.4)',
+                          color: '#ffffff',
+                          fontFamily: 'var(--font-mono)',
+                          fontSize: '13px',
+                          padding: '6px 10px',
+                          borderRadius: '2px',
+                          outline: 'none',
+                        }}
+                      />
+                      <select
+                        value={activeClass}
+                        onChange={(e) => setActiveClass(e.target.value as WeaponClass)}
+                        style={{
+                          background: '#07070b',
+                          border: '1px solid rgba(255, 0, 60, 0.4)',
+                          color: '#ffffff',
+                          fontFamily: 'var(--font-mono)',
+                          fontSize: '12px',
+                          padding: '6px 8px',
+                          borderRadius: '2px',
+                          outline: 'none',
+                          cursor: 'pointer',
+                        }}
+                      >
+                        <option value="all">All Types</option>
+                        <option value="pistol">Pistol</option>
+                        <option value="smg">SMG</option>
+                        <option value="assault_rifle">Assault Rifle</option>
+                        <option value="shotgun">Shotgun</option>
+                        <option value="sniper">Sniper</option>
+                        <option value="melee">Melee</option>
+                        <option value="heavy">Heavy</option>
+                      </select>
+                      <select
+                        value={rarityFilter}
+                        onChange={(e) => setRarityFilter(e.target.value)}
+                        style={{
+                          background: '#07070b',
+                          border: '1px solid rgba(255, 0, 60, 0.4)',
+                          color: '#ffffff',
+                          fontFamily: 'var(--font-mono)',
+                          fontSize: '12px',
+                          padding: '6px 8px',
+                          borderRadius: '2px',
+                          outline: 'none',
+                          cursor: 'pointer',
+                        }}
+                      >
+                        <option value="all">All Rarities</option>
+                        <option value="common">Common</option>
+                        <option value="standard">Standard</option>
+                        <option value="rare">Rare</option>
+                        <option value="iconic">Iconic</option>
+                      </select>
+                      <select
+                        value={sortBy}
+                        onChange={(e) => setSortBy(e.target.value)}
+                        style={{
+                          background: '#07070b',
+                          border: '1px solid rgba(255, 0, 60, 0.4)',
+                          color: '#ffffff',
+                          fontFamily: 'var(--font-mono)',
+                          fontSize: '12px',
+                          padding: '6px 8px',
+                          borderRadius: '2px',
+                          outline: 'none',
+                          cursor: 'pointer',
+                        }}
+                      >
+                        <option value="name">Sort by: Name</option>
+                        <option value="damage">Sort by: Damage</option>
+                        <option value="weight">Sort by: Weight</option>
+                      </select>
+                    </div>
 
-                      {/* 5 Slots Interactive Cards */}
-                      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(5, 1fr)', gap: '6px' }}>
-                        {[
-                          { slot: 'muzzle' as const, label: 'Muzzle' },
-                          { slot: 'optics' as const, label: 'Optics' },
-                          { slot: 'underbarrel' as const, label: 'Underbarrel' },
-                          { slot: 'siderail' as const, label: 'Side Rail' },
-                          { slot: 'magazine' as const, label: 'Magazine' }
-                        ].map(s => {
-                          const installed = selectedWeapon.attachments[s.slot];
-                          const isFilterActive = attachmentSlotFilter === s.slot;
+                    {/* Stash Table Header */}
+                    <div
+                      style={{
+                        display: 'grid',
+                        gridTemplateColumns: '1.4fr 1fr 60px 60px 65px 75px 90px',
+                        padding: '6px 8px',
+                        background: 'rgba(255, 0, 60, 0.1)',
+                        fontFamily: 'var(--font-mono)',
+                        fontSize: '11px',
+                        fontWeight: 700,
+                        color: 'var(--red-bright)',
+                        borderBottom: '1px solid var(--red-border)',
+                      }}
+                    >
+                      <span>NAME</span>
+                      <span>TYPE</span>
+                      <span style={{ textAlign: 'center' }}>DAMAGE</span>
+                      <span style={{ textAlign: 'center' }}>AMMO</span>
+                      <span style={{ textAlign: 'right' }}>WEIGHT</span>
+                      <span style={{ textAlign: 'center' }}>STATUS</span>
+                      <span style={{ textAlign: 'center' }}>ACTION</span>
+                    </div>
+
+                    {/* Stash Table Rows */}
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: '4px', maxHeight: '460px', overflowY: 'auto' }}>
+                      {filteredWeapons.length === 0 ? (
+                        <div
+                          style={{
+                            padding: '28px 16px',
+                            textAlign: 'center',
+                            border: '1px dashed rgba(255, 0, 60, 0.3)',
+                            background: 'rgba(5, 5, 8, 0.6)',
+                            fontFamily: 'var(--font-mono)',
+                            fontSize: '13px',
+                            color: '#9b9bb5',
+                          }}
+                        >
+                          {weapons.length === 0
+                            ? `${activeCharacter.characterName} currently has no weapons. Click + ADD WEAPON above to equip one.`
+                            : 'No weapons match the current filters.'}
+                        </div>
+                      ) : (
+                        filteredWeapons.map((w) => {
+                          const isSelected = selectedWeapon?.id === w.id;
+                          const isEquipped = w.status === 'Equipped';
                           return (
                             <div
-                              key={s.slot}
+                              key={w.id}
                               onClick={() => {
                                 playClickSfx();
-                                setAttachmentSlotFilter(s.slot);
+                                setSelectedWeaponId(w.id);
                               }}
+                              onMouseEnter={playHoverSfx}
                               style={{
-                                background: isFilterActive ? 'rgba(255, 0, 60, 0.2)' : '#07070b',
-                                border: '1px solid ' + (installed ? 'var(--red-neon)' : isFilterActive ? '#00f0ff' : 'rgba(255, 0, 60, 0.25)'),
-                                padding: '6px 4px',
-                                display: 'flex',
-                                flexDirection: 'column',
+                                display: 'grid',
+                                gridTemplateColumns: '1.4fr 1fr 60px 60px 65px 75px 90px',
                                 alignItems: 'center',
-                                textAlign: 'center',
+                                padding: '7px 8px',
+                                background: isSelected ? 'rgba(255, 0, 60, 0.22)' : 'rgba(15, 15, 22, 0.65)',
+                                border: '1px solid ' + (isSelected ? 'var(--red-neon)' : 'rgba(255, 0, 60, 0.15)'),
                                 cursor: 'pointer',
-                                transition: 'all 0.15s ease'
+                                transition: 'all 0.15s ease',
                               }}
                             >
-                              <span style={{ fontFamily: 'var(--font-mono)', fontSize: '10px', color: 'var(--red-bright)', fontWeight: 700 }}>
-                                {s.label}
+                              <div style={{ display: 'flex', alignItems: 'center', gap: '8px', minWidth: 0 }}>
+                                <div style={{ width: '28px', height: '22px', background: '#050508', border: '1px solid rgba(255, 0, 60, 0.3)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+                                  <ItemGraphic id={w.id} style={{ width: '24px', height: '18px' }} />
+                                </div>
+                                <span style={{ fontFamily: 'var(--font-body)', fontSize: '13px', fontWeight: isSelected ? 700 : 500, color: '#ffffff', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                                  {w.name}
+                                </span>
+                              </div>
+
+                              <span style={{ fontFamily: 'var(--font-mono)', fontSize: '12px', color: 'rgba(255, 255, 255, 0.7)' }}>
+                                {w.type}
                               </span>
-                              <span style={{ fontFamily: 'var(--font-body)', fontSize: '10.5px', color: installed ? '#ffffff' : 'rgba(255,255,255,0.4)', marginTop: '2px', fontWeight: installed ? 700 : 400 }}>
-                                {installed ? installed : '(Empty)'}
+
+                              <span style={{ fontFamily: 'var(--font-mono)', fontSize: '12.5px', color: '#ff3366', fontWeight: 700, textAlign: 'center' }}>
+                                {w.damage}
                               </span>
-                              {installed && (
+
+                              <span style={{ fontFamily: 'var(--font-mono)', fontSize: '12px', color: '#ffffff', textAlign: 'center' }}>
+                                {w.ammo}
+                              </span>
+
+                              <span style={{ fontFamily: 'var(--font-mono)', fontSize: '12px', color: 'var(--red-bright)', textAlign: 'right' }}>
+                                {w.weightKg} kg
+                              </span>
+
+                              <div style={{ textAlign: 'center' }}>
+                                {isEquipped ? (
+                                  <span style={{ background: 'rgba(0, 204, 85, 0.2)', border: '1px solid #00cc55', color: '#00ff66', fontSize: '10px', fontWeight: 700, padding: '2px 6px', borderRadius: '2px' }}>
+                                    Equipped
+                                  </span>
+                                ) : (
+                                  <span style={{ color: 'rgba(255, 255, 255, 0.35)', fontSize: '12px' }}>Stashed</span>
+                                )}
+                              </div>
+
+                              <div style={{ display: 'flex', justifyContent: 'center', gap: '4px' }}>
                                 <button
                                   type="button"
                                   onClick={(e) => {
                                     e.stopPropagation();
-                                    handleRemoveAttachment(s.slot);
+                                    playClickSfx();
+                                    setSelectedWeaponId(w.id);
                                   }}
                                   style={{
-                                    marginTop: '4px',
-                                    background: 'transparent',
-                                    border: 'none',
-                                    color: '#ff3366',
-                                    fontSize: '9px',
-                                    cursor: 'pointer'
+                                    background: isSelected ? 'var(--red-neon)' : 'rgba(255, 0, 60, 0.1)',
+                                    border: '1px solid rgba(255, 0, 60, 0.4)',
+                                    color: '#ffffff',
+                                    fontFamily: 'var(--font-mono)',
+                                    fontSize: '10.5px',
+                                    fontWeight: 700,
+                                    padding: '2px 6px',
+                                    cursor: 'pointer',
                                   }}
                                 >
-                                  [REMOVE]
+                                  EDIT
                                 </button>
-                              )}
+                                <button
+                                  type="button"
+                                  disabled={isSaving}
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    handleRemoveWeapon(w.id);
+                                  }}
+                                  title="Remove weapon from character"
+                                  style={{
+                                    background: 'rgba(255, 0, 60, 0.12)',
+                                    border: '1px solid rgba(255, 0, 60, 0.4)',
+                                    color: '#ff6685',
+                                    fontFamily: 'var(--font-mono)',
+                                    fontSize: '10.5px',
+                                    fontWeight: 700,
+                                    padding: '2px 6px',
+                                    cursor: isSaving ? 'not-allowed' : 'pointer',
+                                  }}
+                                >
+                                  ✕
+                                </button>
+                              </div>
                             </div>
                           );
-                        })}
-                      </div>
-
-                      {/* Available Attachments Selector */}
-                      <div style={{ marginTop: '4px', background: 'rgba(5, 5, 8, 0.7)', border: '1px solid rgba(255, 0, 60, 0.2)', padding: '8px' }}>
-                        <span style={{ fontFamily: 'var(--font-display)', fontSize: '10.5px', color: 'var(--red-neon)', letterSpacing: '1px', display: 'block', marginBottom: '6px' }}>
-                          AVAILABLE ATTACHMENTS ({attachmentSlotFilter.toUpperCase()})
-                        </span>
-                        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(130px, 1fr))', gap: '6px' }}>
-                          {AVAILABLE_ATTACHMENTS.filter(att => att.slot === attachmentSlotFilter).map(att => {
-                            const isInstalled = selectedWeapon.attachments[att.slot] === att.name;
-                            return (
-                              <button
-                                key={att.id}
-                                type="button"
-                                onClick={() => handleInstallAttachment(att)}
-                                style={{
-                                  background: isInstalled ? 'rgba(0, 240, 255, 0.2)' : 'rgba(255, 0, 60, 0.08)',
-                                  border: '1px solid ' + (isInstalled ? '#00f0ff' : 'rgba(255, 0, 60, 0.3)'),
-                                  color: '#ffffff',
-                                  padding: '5px',
-                                  textAlign: 'left',
-                                  cursor: 'pointer',
-                                  display: 'flex',
-                                  flexDirection: 'column',
-                                  gap: '2px'
-                                }}
-                              >
-                                <span style={{ fontFamily: 'var(--font-mono)', fontSize: '11px', fontWeight: 700 }}>
-                                  {att.name}
-                                </span>
-                                <span style={{ fontFamily: 'var(--font-mono)', fontSize: '9.5px', color: '#00f0ff' }}>
-                                  {att.perk} {isInstalled && '✓'}
-                                </span>
-                              </button>
-                            );
-                          })}
-                        </div>
-                      </div>
-                    </div>
-                  )}
-
-                  {editingSubTab === 'stats' && (
-                    <div style={{ fontFamily: 'var(--font-mono)', fontSize: '12px', color: 'rgba(255,255,255,0.85)', padding: '10px', background: 'rgba(5,5,8,0.7)' }}>
-                      <p>Weapon Accuracy Base: +2 with Smart Link</p>
-                      <p>Muzzle Velocity: 410 m/s</p>
-                      <p>Jam Probability: 2.1% under adverse environmental conditions</p>
-                    </div>
-                  )}
-
-                  {editingSubTab === 'mods' && (
-                    <div style={{ fontFamily: 'var(--font-mono)', fontSize: '12px', color: 'rgba(255,255,255,0.85)', padding: '10px', background: 'rgba(5,5,8,0.7)' }}>
-                      <p>Smart Link: Pairs with subdermal grip or Smart Glasses</p>
-                      <p>Suppressor: Reduces acoustic signature by 80%, grants +1 to Stealth checks</p>
-                    </div>
-                  )}
-
-                  {editingSubTab === 'details' && (
-                    <div style={{ fontFamily: 'var(--font-mono)', fontSize: '12px', color: 'rgba(255,255,255,0.85)', padding: '10px', background: 'rgba(5,5,8,0.7)' }}>
-                      <p>Manufacturer: Arasaka Arms Division</p>
-                      <p>Serial Number: AR-1204-992-NC</p>
-                      <p>Origin: Tokyo / Night City Security Forces</p>
-                    </div>
-                  )}
-
-                  {/* Actions: UNEQUIP, APPLY CHANGES, CLOSE */}
-                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1.3fr', gap: '8px', marginTop: 'auto' }}>
-                    <button
-                      type="button"
-                      onClick={() => handleToggleEquip(selectedWeapon.id)}
-                      onMouseEnter={playHoverSfx}
-                      style={{
-                        background: selectedWeapon.status === 'Equipped' ? 'transparent' : 'var(--red-neon)',
-                        border: '1.5px solid var(--red-neon)',
-                        color: '#ffffff',
-                        fontFamily: 'var(--font-display)',
-                        fontSize: '13px',
-                        fontWeight: 700,
-                        letterSpacing: '1px',
-                        padding: '8px 12px',
-                        cursor: 'pointer'
-                      }}
-                    >
-                      {selectedWeapon.status === 'Equipped' ? 'UNEQUIP' : 'EQUIP'}
-                    </button>
-                    <button
-                      type="button"
-                      onClick={handleApplyChanges}
-                      onMouseEnter={playHoverSfx}
-                      style={{
-                        background: appliedFeedback ? '#00cc55' : 'var(--red-neon)',
-                        border: '1px solid ' + (appliedFeedback ? '#00ff66' : '#ff3366'),
-                        color: '#ffffff',
-                        fontFamily: 'var(--font-display)',
-                        fontSize: '13px',
-                        fontWeight: 700,
-                        letterSpacing: '1px',
-                        padding: '8px 12px',
-                        cursor: 'pointer',
-                        boxShadow: '0 0 10px rgba(255, 0, 60, 0.4)'
-                      }}
-                    >
-                      {appliedFeedback ? 'CHANGES APPLIED!' : 'APPLY CHANGES'}
-                    </button>
-                  </div>
-                </div>
-              )}
-            </div>
-
-            {/* Bottom Section: Quick Access Bar & Total Weight */}
-            <div style={{ display: 'grid', gridTemplateColumns: '1.6fr 1fr', gap: '16px', marginTop: '4px' }}>
-              <div
-                style={{
-                  background: 'rgba(10, 10, 16, 0.92)',
-                  border: '1px solid var(--red-border)',
-                  padding: '12px 14px',
-                  display: 'flex',
-                  flexDirection: 'column',
-                  gap: '8px',
-                  clipPath: 'polygon(0 0, calc(100% - 8px) 0, 100% 8px, 100% 100%, 0 100%)'
-                }}
-              >
-                <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                  <span style={{ color: 'var(--red-neon)', fontSize: '13px' }}>🎯</span>
-                  <h3 style={{ fontFamily: 'var(--font-display)', fontSize: '13px', color: '#ffffff', letterSpacing: '1px', margin: 0 }}>
-                    QUICK ACCESS
-                  </h3>
-                </div>
-                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(6, 1fr)', gap: '6px' }}>
-                  {INITIAL_QUICK_SLOTS.map(qs => (
-                    <div
-                      key={qs.slot}
-                      style={{
-                        height: '60px',
-                        background: '#06060a',
-                        border: '1px solid rgba(255, 0, 60, 0.35)',
-                        position: 'relative',
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'center'
-                      }}
-                    >
-                      <span style={{ position: 'absolute', top: '2px', left: '4px', fontFamily: 'var(--font-mono)', fontSize: '10px', color: 'var(--red-neon)', fontWeight: 800 }}>
-                        {qs.slot}
-                      </span>
-                      <ItemGraphic id={qs.itemId} style={{ width: '80%', height: '50%' }} />
-                      {qs.ammo && (
-                        <span style={{ position: 'absolute', bottom: '2px', right: '4px', fontFamily: 'var(--font-mono)', fontSize: '9px', color: '#ffffff', fontWeight: 700 }}>
-                          {qs.ammo}
-                        </span>
+                        })
                       )}
                     </div>
-                  ))}
-                </div>
-              </div>
+                  </div>
 
-              {/* Total Weight Monitor */}
-              <div
-                style={{
-                  background: 'rgba(10, 10, 16, 0.92)',
-                  border: '1px solid var(--red-border)',
-                  padding: '12px 14px',
-                  display: 'flex',
-                  flexDirection: 'column',
-                  justifyContent: 'center',
-                  gap: '8px',
-                  clipPath: 'polygon(0 0, calc(100% - 8px) 0, 100% 8px, 100% 100%, 0 100%)'
-                }}
-              >
-                <div style={{ display: 'flex', justifyContent: 'space-between', fontFamily: 'var(--font-mono)', fontSize: '12px' }}>
-                  <span style={{ color: 'var(--red-bright)', fontWeight: 700 }}>TOTAL STASH WEIGHT</span>
-                  <span style={{ color: 'var(--red-neon)', fontWeight: 800 }}>18.4 / 50.0 kg</span>
+                  {/* Right Column: EDIT WEAPON Customization Studio */}
+                  {selectedWeapon ? (
+                    <div
+                      style={{
+                        background: 'rgba(10, 10, 16, 0.95)',
+                        border: '1.5px solid var(--red-border)',
+                        padding: '16px',
+                        display: 'flex',
+                        flexDirection: 'column',
+                        gap: '12px',
+                        position: 'relative',
+                        boxShadow: '0 0 15px rgba(255, 0, 60, 0.2)',
+                        clipPath: 'polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 0 100%)',
+                      }}
+                    >
+                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderBottom: '1px solid rgba(255, 0, 60, 0.3)', paddingBottom: '8px' }}>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                          <span style={{ color: 'var(--red-neon)', fontSize: '15px' }}>🔧</span>
+                          <h2 style={{ fontFamily: 'var(--font-display)', fontSize: '16px', fontWeight: 800, color: '#ffffff', letterSpacing: '1.5px', margin: 0 }}>
+                            EDIT WEAPON
+                          </h2>
+                        </div>
+                        <button
+                          type="button"
+                          disabled={isSaving}
+                          onClick={() => handleRemoveWeapon(selectedWeapon.id)}
+                          style={{
+                            background: 'rgba(255, 0, 60, 0.12)',
+                            border: '1px solid rgba(255, 0, 60, 0.45)',
+                            color: '#ff6685',
+                            fontFamily: 'var(--font-mono)',
+                            fontSize: '11px',
+                            fontWeight: 700,
+                            padding: '4px 8px',
+                            cursor: isSaving ? 'not-allowed' : 'pointer',
+                          }}
+                        >
+                          🗑 REMOVE
+                        </button>
+                      </div>
+
+                      {/* Weapon Preview & Editable Identity */}
+                      <div style={{ display: 'grid', gridTemplateColumns: '100px 1fr', gap: '12px', alignItems: 'start' }}>
+                        <div
+                          style={{
+                            height: '86px',
+                            background: 'radial-gradient(circle at center, rgba(255, 0, 60, 0.2) 0%, #060609 80%)',
+                            border: '1px solid rgba(255, 0, 60, 0.35)',
+                            display: 'flex',
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                            padding: '6px',
+                          }}
+                        >
+                          <ItemGraphic id={selectedWeapon.id} style={{ width: '90%', height: '90%' }} />
+                        </div>
+
+                        <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
+                          <input
+                            type="text"
+                            value={selectedWeapon.name}
+                            onChange={(e) => handleUpdateSelectedWeaponField({ name: e.target.value })}
+                            style={{
+                              background: '#050508',
+                              border: '1px solid rgba(255, 0, 60, 0.35)',
+                              color: 'var(--red-neon)',
+                              fontFamily: 'var(--font-display)',
+                              fontSize: '17px',
+                              fontWeight: 900,
+                              padding: '4px 8px',
+                            }}
+                          />
+                          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '6px' }}>
+                            <input
+                              type="text"
+                              value={selectedWeapon.type}
+                              onChange={(e) => handleUpdateSelectedWeaponField({ type: e.target.value })}
+                              placeholder="Type"
+                              style={{ background: '#050508', border: '1px solid rgba(255, 0, 60, 0.25)', color: '#d8d8ec', fontFamily: 'var(--font-mono)', fontSize: '11.5px', padding: '4px 6px' }}
+                            />
+                            <select
+                              value={selectedWeapon.rarity}
+                              onChange={(e) => handleUpdateSelectedWeaponField({ rarity: e.target.value as WeaponRarity })}
+                              style={{ background: '#050508', border: '1px solid rgba(255, 0, 60, 0.25)', color: '#d8d8ec', fontFamily: 'var(--font-mono)', fontSize: '11.5px', padding: '4px 6px' }}
+                            >
+                              <option value="Common">Common</option>
+                              <option value="Standard">Standard</option>
+                              <option value="Rare">Rare</option>
+                              <option value="Iconic">Iconic</option>
+                              <option value="Legendary">Legendary</option>
+                            </select>
+                          </div>
+                          <textarea
+                            rows={2}
+                            value={selectedWeapon.description}
+                            onChange={(e) => handleUpdateSelectedWeaponField({ description: e.target.value })}
+                            placeholder="Weapon notes & description..."
+                            style={{
+                              background: '#050508',
+                              border: '1px solid rgba(255, 0, 60, 0.25)',
+                              color: 'rgba(255, 255, 255, 0.85)',
+                              fontFamily: 'var(--font-body)',
+                              fontSize: '13px',
+                              padding: '4px 6px',
+                              resize: 'vertical',
+                            }}
+                          />
+                        </div>
+                      </div>
+
+                      {/* Editable Specs Grid */}
+                      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '8px', background: 'rgba(5, 5, 8, 0.6)', padding: '10px', border: '1px solid rgba(255, 0, 60, 0.2)' }}>
+                        <div>
+                          <label style={{ display: 'block', fontFamily: 'var(--font-mono)', fontSize: '10px', color: 'var(--red-bright)' }}>DAMAGE</label>
+                          <input
+                            type="text"
+                            value={selectedWeapon.damage}
+                            onChange={(e) => handleUpdateSelectedWeaponField({
+                              damage: e.target.value,
+                              specs: { ...selectedWeapon.specs, damage: e.target.value },
+                            })}
+                            style={{ width: '100%', background: '#07070b', border: '1px solid rgba(255,0,60,0.25)', color: '#fff', fontFamily: 'var(--font-mono)', fontSize: '12px', padding: '3px 6px' }}
+                          />
+                        </div>
+                        <div>
+                          <label style={{ display: 'block', fontFamily: 'var(--font-mono)', fontSize: '10px', color: 'var(--red-bright)' }}>AMMO</label>
+                          <input
+                            type="text"
+                            value={selectedWeapon.ammo}
+                            onChange={(e) => handleUpdateSelectedWeaponField({ ammo: e.target.value })}
+                            style={{ width: '100%', background: '#07070b', border: '1px solid rgba(255,0,60,0.25)', color: '#fff', fontFamily: 'var(--font-mono)', fontSize: '12px', padding: '3px 6px' }}
+                          />
+                        </div>
+                        <div>
+                          <label style={{ display: 'block', fontFamily: 'var(--font-mono)', fontSize: '10px', color: 'var(--red-bright)' }}>WEIGHT (kg)</label>
+                          <input
+                            type="number"
+                            step="0.1"
+                            min="0"
+                            value={selectedWeapon.weightKg}
+                            onChange={(e) => handleUpdateSelectedWeaponField({ weightKg: Math.max(0, parseFloat(e.target.value) || 0) })}
+                            style={{ width: '100%', background: '#07070b', border: '1px solid rgba(255,0,60,0.25)', color: '#fff', fontFamily: 'var(--font-mono)', fontSize: '12px', padding: '3px 6px' }}
+                          />
+                        </div>
+                      </div>
+
+                      {/* Sub-Tabs */}
+                      <div style={{ display: 'flex', gap: '4px', borderBottom: '1px solid rgba(255, 0, 60, 0.3)', paddingBottom: '4px' }}>
+                        {(['attachments', 'stats', 'mods', 'details'] as const).map((tabKey) => (
+                          <button
+                            key={tabKey}
+                            type="button"
+                            onClick={() => {
+                              playClickSfx();
+                              setEditingSubTab(tabKey);
+                            }}
+                            style={{
+                              background: editingSubTab === tabKey ? 'rgba(255, 0, 60, 0.25)' : 'transparent',
+                              border: '1px solid ' + (editingSubTab === tabKey ? 'var(--red-neon)' : 'transparent'),
+                              color: editingSubTab === tabKey ? '#ffffff' : 'rgba(255, 255, 255, 0.65)',
+                              fontFamily: 'var(--font-mono)',
+                              fontSize: '11px',
+                              fontWeight: 700,
+                              padding: '4px 8px',
+                              cursor: 'pointer',
+                              textTransform: 'uppercase',
+                            }}
+                          >
+                            {tabKey}
+                          </button>
+                        ))}
+                      </div>
+
+                      {editingSubTab === 'attachments' && (
+                        <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+                          <span style={{ fontFamily: 'var(--font-display)', fontSize: '11px', color: 'var(--red-bright)', letterSpacing: '1px' }}>
+                            ATTACHMENTS SLOTS
+                          </span>
+
+                          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(5, 1fr)', gap: '6px' }}>
+                            {[
+                              { slot: 'muzzle' as const, label: 'Muzzle' },
+                              { slot: 'optics' as const, label: 'Optics' },
+                              { slot: 'underbarrel' as const, label: 'Underbarrel' },
+                              { slot: 'siderail' as const, label: 'Side Rail' },
+                              { slot: 'magazine' as const, label: 'Magazine' },
+                            ].map((s) => {
+                              const installed = selectedWeapon.attachments[s.slot];
+                              const isFilterActive = attachmentSlotFilter === s.slot;
+                              return (
+                                <div
+                                  key={s.slot}
+                                  onClick={() => {
+                                    playClickSfx();
+                                    setAttachmentSlotFilter(s.slot);
+                                  }}
+                                  style={{
+                                    background: isFilterActive ? 'rgba(255, 0, 60, 0.2)' : '#07070b',
+                                    border: '1px solid ' + (installed ? 'var(--red-neon)' : isFilterActive ? '#00f0ff' : 'rgba(255, 0, 60, 0.25)'),
+                                    padding: '6px 4px',
+                                    display: 'flex',
+                                    flexDirection: 'column',
+                                    alignItems: 'center',
+                                    textAlign: 'center',
+                                    cursor: 'pointer',
+                                    transition: 'all 0.15s ease',
+                                  }}
+                                >
+                                  <span style={{ fontFamily: 'var(--font-mono)', fontSize: '10px', color: 'var(--red-bright)', fontWeight: 700 }}>
+                                    {s.label}
+                                  </span>
+                                  <span style={{ fontFamily: 'var(--font-body)', fontSize: '10.5px', color: installed ? '#ffffff' : 'rgba(255,255,255,0.4)', marginTop: '2px', fontWeight: installed ? 700 : 400 }}>
+                                    {installed ? installed : '(Empty)'}
+                                  </span>
+                                  {installed && (
+                                    <button
+                                      type="button"
+                                      onClick={(e) => {
+                                        e.stopPropagation();
+                                        handleRemoveAttachment(s.slot);
+                                      }}
+                                      style={{
+                                        marginTop: '4px',
+                                        background: 'transparent',
+                                        border: 'none',
+                                        color: '#ff3366',
+                                        fontSize: '9px',
+                                        cursor: 'pointer',
+                                      }}
+                                    >
+                                      [REMOVE]
+                                    </button>
+                                  )}
+                                </div>
+                              );
+                            })}
+                          </div>
+
+                          <div style={{ marginTop: '4px', background: 'rgba(5, 5, 8, 0.7)', border: '1px solid rgba(255, 0, 60, 0.2)', padding: '8px' }}>
+                            <span style={{ fontFamily: 'var(--font-display)', fontSize: '10.5px', color: 'var(--red-neon)', letterSpacing: '1px', display: 'block', marginBottom: '6px' }}>
+                              AVAILABLE ATTACHMENTS ({attachmentSlotFilter.toUpperCase()})
+                            </span>
+                            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(130px, 1fr))', gap: '6px' }}>
+                              {AVAILABLE_ATTACHMENTS.filter((att) => att.slot === attachmentSlotFilter).map((att) => {
+                                const isInstalled = selectedWeapon.attachments[att.slot] === att.name;
+                                return (
+                                  <button
+                                    key={att.id}
+                                    type="button"
+                                    onClick={() => handleInstallAttachment(att)}
+                                    style={{
+                                      background: isInstalled ? 'rgba(0, 240, 255, 0.2)' : 'rgba(255, 0, 60, 0.08)',
+                                      border: '1px solid ' + (isInstalled ? '#00f0ff' : 'rgba(255, 0, 60, 0.3)'),
+                                      color: '#ffffff',
+                                      padding: '5px',
+                                      textAlign: 'left',
+                                      cursor: 'pointer',
+                                      display: 'flex',
+                                      flexDirection: 'column',
+                                      gap: '2px',
+                                    }}
+                                  >
+                                    <span style={{ fontFamily: 'var(--font-mono)', fontSize: '11px', fontWeight: 700 }}>
+                                      {att.name}
+                                    </span>
+                                    <span style={{ fontFamily: 'var(--font-mono)', fontSize: '9.5px', color: '#00f0ff' }}>
+                                      {att.perk} {isInstalled && '✓'}
+                                    </span>
+                                  </button>
+                                );
+                              })}
+                            </div>
+                          </div>
+                        </div>
+                      )}
+
+                      {editingSubTab === 'stats' && (
+                        <div style={{ fontFamily: 'var(--font-mono)', fontSize: '12px', color: 'rgba(255,255,255,0.85)', padding: '10px', background: 'rgba(5,5,8,0.7)' }}>
+                          <p>Damage: {selectedWeapon.damage}</p>
+                          <p>ROF: {selectedWeapon.specs.rof || '1'}</p>
+                          <p>Range: {selectedWeapon.specs.range || 'Standard'}</p>
+                        </div>
+                      )}
+
+                      {editingSubTab === 'mods' && (
+                        <div style={{ fontFamily: 'var(--font-mono)', fontSize: '12px', color: 'rgba(255,255,255,0.85)', padding: '10px', background: 'rgba(5,5,8,0.7)' }}>
+                          {selectedWeapon.mods.length > 0 ? (
+                            selectedWeapon.mods.map((m, i) => <p key={i}>• {m}</p>)
+                          ) : (
+                            <p>No custom mods attached.</p>
+                          )}
+                        </div>
+                      )}
+
+                      {editingSubTab === 'details' && (
+                        <div style={{ fontFamily: 'var(--font-mono)', fontSize: '12px', color: 'rgba(255,255,255,0.85)', padding: '10px', background: 'rgba(5,5,8,0.7)' }}>
+                          <p>Character: {activeCharacter.characterName}</p>
+                          <p>Condition: {selectedWeapon.condition}%</p>
+                          <p>Rarity: {selectedWeapon.rarity}</p>
+                        </div>
+                      )}
+
+                      {/* Actions */}
+                      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1.3fr', gap: '8px', marginTop: 'auto' }}>
+                        <button
+                          type="button"
+                          disabled={isSaving}
+                          onClick={() => handleToggleEquip(selectedWeapon.id)}
+                          onMouseEnter={playHoverSfx}
+                          style={{
+                            background: selectedWeapon.status === 'Equipped' ? 'transparent' : 'var(--red-neon)',
+                            border: '1.5px solid var(--red-neon)',
+                            color: '#ffffff',
+                            fontFamily: 'var(--font-display)',
+                            fontSize: '13px',
+                            fontWeight: 700,
+                            letterSpacing: '1px',
+                            padding: '8px 12px',
+                            cursor: isSaving ? 'not-allowed' : 'pointer',
+                          }}
+                        >
+                          {selectedWeapon.status === 'Equipped' ? 'UNEQUIP' : 'EQUIP'}
+                        </button>
+                        <button
+                          type="button"
+                          disabled={isSaving}
+                          onClick={handleApplyChanges}
+                          onMouseEnter={playHoverSfx}
+                          style={{
+                            background: appliedFeedback ? '#00cc55' : 'var(--red-neon)',
+                            border: '1px solid ' + (appliedFeedback ? '#00ff66' : '#ff3366'),
+                            color: '#ffffff',
+                            fontFamily: 'var(--font-display)',
+                            fontSize: '13px',
+                            fontWeight: 700,
+                            letterSpacing: '1px',
+                            padding: '8px 12px',
+                            cursor: isSaving ? 'not-allowed' : 'pointer',
+                            boxShadow: '0 0 10px rgba(255, 0, 60, 0.4)',
+                          }}
+                        >
+                          {isSaving ? 'SAVING...' : appliedFeedback ? 'CHANGES APPLIED!' : 'APPLY CHANGES'}
+                        </button>
+                      </div>
+                    </div>
+                  ) : (
+                    <div
+                      style={{
+                        background: 'rgba(10, 10, 16, 0.92)',
+                        border: '1px dashed rgba(255, 0, 60, 0.35)',
+                        padding: '24px',
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        fontFamily: 'var(--font-mono)',
+                        fontSize: '13px',
+                        color: '#9b9bb5',
+                        textAlign: 'center',
+                      }}
+                    >
+                      Select a weapon or add a new weapon to inspect and customize attachments.
+                    </div>
+                  )}
                 </div>
-                <div style={{ width: '100%', height: '8px', background: '#111', border: '1px solid var(--red-border)', borderRadius: '2px', overflow: 'hidden' }}>
-                  <div style={{ width: `${(18.4 / 50.0) * 100}%`, height: '100%', background: 'var(--red-neon)' }} />
+
+                {/* Bottom Section: Quick Access Bar & Total Weight */}
+                <div style={{ display: 'grid', gridTemplateColumns: '1.6fr 1fr', gap: '16px', marginTop: '4px' }}>
+                  <div
+                    style={{
+                      background: 'rgba(10, 10, 16, 0.92)',
+                      border: '1px solid var(--red-border)',
+                      padding: '12px 14px',
+                      display: 'flex',
+                      flexDirection: 'column',
+                      gap: '8px',
+                      clipPath: 'polygon(0 0, calc(100% - 8px) 0, 100% 8px, 100% 100%, 0 100%)',
+                    }}
+                  >
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                      <span style={{ color: 'var(--red-neon)', fontSize: '13px' }}>🎯</span>
+                      <h3 style={{ fontFamily: 'var(--font-display)', fontSize: '13px', color: '#ffffff', letterSpacing: '1px', margin: 0 }}>
+                        QUICK ACCESS ({weapons.slice(0, 6).length} SLOTS)
+                      </h3>
+                    </div>
+                    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(6, 1fr)', gap: '6px' }}>
+                      {[0, 1, 2, 3, 4, 5].map((slotIdx) => {
+                        const weapon = weapons[slotIdx];
+                        return (
+                          <div
+                            key={slotIdx}
+                            onClick={() => weapon && setSelectedWeaponId(weapon.id)}
+                            style={{
+                              height: '60px',
+                              background: '#06060a',
+                              border: '1px solid ' + (weapon ? 'rgba(255, 0, 60, 0.45)' : 'rgba(255, 0, 60, 0.18)'),
+                              position: 'relative',
+                              display: 'flex',
+                              alignItems: 'center',
+                              justifyContent: 'center',
+                              cursor: weapon ? 'pointer' : 'default',
+                              padding: '4px',
+                            }}
+                            title={weapon?.name || 'Empty slot'}
+                          >
+                            <span style={{ position: 'absolute', top: '2px', left: '4px', fontFamily: 'var(--font-mono)', fontSize: '10px', color: 'var(--red-neon)', fontWeight: 800 }}>
+                              {slotIdx + 1}
+                            </span>
+                            {weapon ? (
+                              <>
+                                <ItemGraphic id={weapon.id} style={{ width: '75%', height: '50%' }} />
+                                <span style={{ position: 'absolute', bottom: '2px', right: '4px', fontFamily: 'var(--font-mono)', fontSize: '9px', color: '#ffffff', fontWeight: 700 }}>
+                                  {weapon.damage}
+                                </span>
+                              </>
+                            ) : (
+                              <span style={{ fontFamily: 'var(--font-mono)', fontSize: '10px', color: 'rgba(255,255,255,0.2)' }}>EMPTY</span>
+                            )}
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </div>
+
+                  {/* Total Weight Monitor */}
+                  <div
+                    style={{
+                      background: 'rgba(10, 10, 16, 0.92)',
+                      border: '1px solid var(--red-border)',
+                      padding: '12px 14px',
+                      display: 'flex',
+                      flexDirection: 'column',
+                      justifyContent: 'center',
+                      gap: '8px',
+                      clipPath: 'polygon(0 0, calc(100% - 8px) 0, 100% 8px, 100% 100%, 0 100%)',
+                    }}
+                  >
+                    <div style={{ display: 'flex', justifyContent: 'space-between', fontFamily: 'var(--font-mono)', fontSize: '12px' }}>
+                      <span style={{ color: 'var(--red-bright)', fontWeight: 700 }}>TOTAL STASH WEIGHT</span>
+                      <span style={{ color: 'var(--red-neon)', fontWeight: 800 }}>{totalWeightKg.toFixed(1)} / 50.0 kg</span>
+                    </div>
+                    <div style={{ width: '100%', height: '8px', background: '#111', border: '1px solid var(--red-border)', borderRadius: '2px', overflow: 'hidden' }}>
+                      <div style={{ width: `${Math.min(100, (totalWeightKg / 50.0) * 100)}%`, height: '100%', background: 'var(--red-neon)' }} />
+                    </div>
+                  </div>
                 </div>
-              </div>
-            </div>
+              </>
+            )}
           </section>
         </main>
 
@@ -810,7 +1447,7 @@ export const WeaponStashPage: React.FC<WeaponStashPageProps> = ({ onNavigate }) 
             fontFamily: 'var(--font-mono)',
             fontSize: '12px',
             letterSpacing: '2px',
-            color: 'var(--red-bright)'
+            color: 'var(--red-bright)',
           }}
         >
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>

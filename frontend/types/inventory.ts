@@ -37,6 +37,7 @@ export interface InventoryItem {
   type: string;
   qty: number;
   weightKg: number;
+  price?: number;
   isEquipped?: boolean;
   rarity?: WeaponRarity;
   description: string;
@@ -91,7 +92,15 @@ export interface StashWeapon {
   condition: number;
 }
 
-export type MarketplaceCategory = 'weapons' | 'consumables' | 'vehicles' | 'ripperdocs';
+export type MarketplaceCategory =
+  | 'weapons'
+  | 'armor'
+  | 'clothing'
+  | 'gear'
+  | 'cyberware'
+  | 'consumables'
+  | 'vehicles'
+  | 'other';
 
 export interface MarketplaceItem {
   id: string;

@@ -2,6 +2,7 @@ import React from 'react';
 import { NavItem } from './NavItem';
 import { NavItemData } from '../../types/cyberpunk';
 import { getAssetUrl } from '../../utils/assets';
+import { ActiveCampaignPill } from './ActiveCampaignPill';
 
 interface SidebarNavProps {
   items: NavItemData[];
@@ -31,6 +32,8 @@ export const SidebarNav: React.FC<SidebarNavProps> = ({
           />
         ))}
       </nav>
+
+      <ActiveCampaignPill onHover={onHover} />
 
       <div
         style={{

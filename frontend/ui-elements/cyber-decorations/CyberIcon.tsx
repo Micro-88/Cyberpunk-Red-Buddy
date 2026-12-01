@@ -36,6 +36,12 @@ export const CyberIcon: React.FC<CyberIconProps> = ({
           <path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/>
         </svg>
       );
+    case 'gm_roster':
+      return (
+        <svg style={style} className={className} viewBox="0 0 24 24">
+          <path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4zm0 5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5zm4.5 10h-9v-1c0-1.67 3-2.5 4.5-2.5s4.5.83 4.5 2.5v1z"/>
+        </svg>
+      );
     case 'inventory':
       return (
         <svg style={style} className={className} viewBox="0 0 24 24">

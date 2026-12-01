@@ -1,6 +1,5 @@
 import React, { useState } from 'react';
 import { CyberwareData, FoundationalCyberware, CyberwareOptionSlot } from '../../types/character';
-import { AnatomicalWireframe } from './AnatomicalWireframe';
 
 interface CyberwarePanelProps {
   cyberware: CyberwareData;
@@ -292,9 +291,11 @@ const CyberwareTableCard: React.FC<CyberwareTableCardProps> = ({
         onSubmit={handleAdd}
         style={{
           display: 'grid',
-          gridTemplateColumns: '1.2fr 1.8fr 50px 60px',
+          gridTemplateColumns: 'minmax(0, 1.15fr) minmax(0, 1.55fr) 46px 56px',
           gap: '4px',
           alignItems: 'center',
+          width: '100%',
+          boxSizing: 'border-box',
           marginTop: '2px',
           opacity: canAddOptions ? 1 : 0.4,
           pointerEvents: canAddOptions ? 'auto' : 'none'
@@ -307,6 +308,9 @@ const CyberwareTableCard: React.FC<CyberwareTableCardProps> = ({
           value={newName}
           onChange={(e) => setNewName(e.target.value)}
           style={{
+            minWidth: 0,
+            width: '100%',
+            boxSizing: 'border-box',
             background: '#09090e',
             border: '1px solid rgba(255, 0, 60, 0.3)',
             color: '#ffffff',
@@ -325,6 +329,9 @@ const CyberwareTableCard: React.FC<CyberwareTableCardProps> = ({
           value={newDesc}
           onChange={(e) => setNewDesc(e.target.value)}
           style={{
+            minWidth: 0,
+            width: '100%',
+            boxSizing: 'border-box',
             background: '#09090e',
             border: '1px solid rgba(255, 0, 60, 0.3)',
             color: '#ffffff',
@@ -345,6 +352,9 @@ const CyberwareTableCard: React.FC<CyberwareTableCardProps> = ({
           value={newHl}
           onChange={(e) => setNewHl(e.target.value)}
           style={{
+            minWidth: 0,
+            width: '100%',
+            boxSizing: 'border-box',
             background: '#09090e',
             border: '1px solid rgba(255, 0, 60, 0.3)',
             color: 'var(--red-neon)',
@@ -362,13 +372,16 @@ const CyberwareTableCard: React.FC<CyberwareTableCardProps> = ({
           type="submit"
           disabled={!canAddOptions || !newName.trim()}
           style={{
+            width: '100%',
+            boxSizing: 'border-box',
+            whiteSpace: 'nowrap',
             background: canAddOptions && newName.trim() ? 'var(--red-neon)' : 'rgba(255, 0, 60, 0.15)',
             border: '1px solid var(--red-border)',
             color: '#ffffff',
             fontFamily: 'var(--font-mono)',
             fontSize: '10.5px',
             fontWeight: 700,
-            padding: '4px 8px',
+            padding: '4px 6px',
             borderRadius: '2px',
             cursor: canAddOptions && newName.trim() ? 'pointer' : 'not-allowed',
             transition: 'all 0.15s ease'
@@ -388,7 +401,6 @@ export const CyberwarePanel: React.FC<CyberwarePanelProps> = ({
   onHover
 }) => {
   const [activeFilter, setActiveFilter] = useState<TabFilter>('all');
-  const [showWireframe, setShowWireframe] = useState<boolean>(true);
 
   // Helper to commit cyberware update
   const updateCyberware = (updater: (prev: CyberwareData) => CyberwareData) => {
@@ -583,26 +595,8 @@ export const CyberwarePanel: React.FC<CyberwarePanelProps> = ({
           </span>
         </div>
 
-        {/* Humanity Loss Counter & Wireframe Toggle */}
+        {/* Humanity Loss Counter */}
         <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-          <button
-            type="button"
-            onClick={() => setShowWireframe(!showWireframe)}
-            onMouseEnter={onHover}
-            style={{
-              background: showWireframe ? 'rgba(255, 0, 60, 0.18)' : 'transparent',
-              border: '1px solid var(--red-border)',
-              color: '#ffffff',
-              fontFamily: 'var(--font-mono)',
-              fontSize: '11px',
-              padding: '4px 10px',
-              cursor: 'pointer',
-              borderRadius: '2px'
-            }}
-          >
-            {showWireframe ? 'HIDE WIREFRAME' : 'SHOW WIREFRAME'}
-          </button>
-
           <span
             style={{
               fontFamily: 'var(--font-mono)',
@@ -663,23 +657,6 @@ export const CyberwarePanel: React.FC<CyberwarePanelProps> = ({
           </button>
         ))}
       </div>
-
-      {/* Center Wireframe (Optional Visual Header) */}
-      {showWireframe && (
-        <div
-          style={{
-            marginBottom: '16px',
-            background: '#050508',
-            border: '1px solid rgba(255, 0, 60, 0.25)',
-            padding: '10px',
-            display: 'flex',
-            justifyContent: 'center',
-            alignItems: 'center'
-          }}
-        >
-          <AnatomicalWireframe onHover={onHover} />
-        </div>
-      )}
 
       {/* Main 12-Table Content Sections */}
       <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>

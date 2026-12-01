@@ -1,0 +1,101 @@
+import React from 'react';
+import { useAuth } from '../../../backend/auth/AuthContext';
+import { useCampaign } from '../../../backend/campaigns/CampaignContext';
+import { CyberIcon } from '../cyber-decorations/CyberIcon';
+
+interface UserProfileMenuProps {
+  onHover?: () => void;
+  onClickSfx?: () => void;
+}
+
+export const UserProfileMenu: React.FC<UserProfileMenuProps> = ({
+  onHover,
+  onClickSfx,
+}) => {
+  const { user, signOut } = useAuth();
+  const { displayName } = useCampaign();
+
+  if (!user) return null;
+
+  const handleLogout = async () => {
+    onClickSfx?.();
+    await signOut();
+  };
+
+  return (
+    <div
+      style={{
+        display: 'flex',
+        alignItems: 'center',
+        gap: '10px',
+      }}
+    >
+      {/* Static [ Username  PROFILE ICON ] display */}
+      <div
+        style={{
+          display: 'flex',
+          alignItems: 'center',
+          gap: '10px',
+          background: 'rgba(10, 10, 16, 0.85)',
+          border: '1px solid rgba(255, 0, 60, 0.4)',
+          padding: '4px 10px',
+        }}
+      >
+        <div
+          style={{
+            display: 'flex',
+            flexDirection: 'column',
+            alignItems: 'flex-end',
+            fontFamily: 'var(--font-mono)',
+          }}
+        >
+          <span style={{ fontSize: '9px', color: '#8f8fa8', letterSpacing: '1px' }}>
+            {user.isGuest ? 'GUEST SESSION' : 'ONLINE OPERATIVE'}
+          </span>
+          <span style={{ fontSize: '13px', color: '#00f0ff', fontWeight: 700, letterSpacing: '1px' }}>
+            {displayName.toUpperCase()}
+          </span>
+        </div>
+
+        <div
+          style={{
+            width: '32px',
+            height: '32px',
+            borderRadius: '50%',
+            border: '2px solid var(--red-neon)',
+            background: '#180005',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            boxShadow: '0 0 10px rgba(255, 0, 60, 0.5)',
+            flexShrink: 0,
+          }}
+        >
+          <CyberIcon name="user" size={18} color="var(--red-bright)" />
+        </div>
+      </div>
+
+      {/* Separate Logout button */}
+      <button
+        type="button"
+        onClick={handleLogout}
+        onMouseEnter={onHover}
+        title="Disconnect from NC-NET"
+        style={{
+          background: 'rgba(255, 0, 60, 0.1)',
+          border: '1px solid rgba(255, 0, 60, 0.45)',
+          color: '#ff6685',
+          fontFamily: 'var(--font-mono)',
+          fontSize: '11.5px',
+          fontWeight: 700,
+          padding: '8px 11px',
+          cursor: 'pointer',
+          letterSpacing: '1px',
+          transition: 'all 0.2s ease',
+        }}
+      >
+        LOGOUT
+      </button>
+    </div>
+  );
+};

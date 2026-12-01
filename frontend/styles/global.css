@@ -59,3 +59,14 @@ body {
   from { transform: translateY(20px) scale(0.97); opacity: 0; }
   to { transform: translateY(0) scale(1); opacity: 1; }
 }
+
+/* Read-only character sheet viewer: disable interactive controls while keeping text readable & scrollable */
+.cyber-readonly-sheet input,
+.cyber-readonly-sheet select,
+.cyber-readonly-sheet button {
+  pointer-events: none !important;
+}
+
+.cyber-readonly-sheet textarea {
+  caret-color: transparent;
+}

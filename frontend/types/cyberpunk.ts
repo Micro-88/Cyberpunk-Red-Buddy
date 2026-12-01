@@ -17,6 +17,7 @@ export type IconType =
   | 'lightning'
   | 'diamond'
   | 'user'
+  | 'gm_roster'
   | 'crosshair';
 
 export interface NavItemData {

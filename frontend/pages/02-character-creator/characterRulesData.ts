@@ -1,4 +1,13 @@
-import { SkillEntry, WeaponItem, ArmorItem, CompleteCharacter, CyberwareData } from '../../types/character';
+import {
+  SkillEntry,
+  WeaponItem,
+  ArmorItem,
+  ArmorSection,
+  InventoryGearItem,
+  InventoryAmmoItem,
+  CompleteCharacter,
+  CyberwareData
+} from '../../types/character';
 
 export interface RoleInfo {
   id: string;
@@ -630,6 +639,397 @@ export const getStartingCyberwareForRole = (roleKey: string): CyberwareData => {
   return cw;
 };
 
+export interface RoleStartingLoadout {
+  weapons: WeaponItem[];
+  armor: ArmorSection;
+  gear: InventoryGearItem[];
+  ammo: InventoryAmmoItem[];
+  fashion: string;
+}
+
+const lightArmorjack = (): ArmorItem => ({ name: 'Light Armorjack', sp: 11, penalty: 0 });
+const noArmor = (): ArmorItem => ({ name: 'None', sp: 0, penalty: 0 });
+
+/**
+ * Returns Streetrat / Edgerunner starting Weapons & Armor (Cyberpunk RED Core Rulebook p.98,
+ * "Fitted for the Future") and Starting Outfits & Gear (p.103) for a given Role.
+ * Housing, Rent, and Lifestyle are intentionally left empty and cash is 500 eb.
+ */
+export const getStartingLoadoutForRole = (roleKey: string): RoleStartingLoadout => {
+  const key = roleKey.toLowerCase().trim();
+  const uid = `${key}_${Date.now()}`;
+
+  switch (key) {
+    case 'rockerboy':
+      return {
+        weapons: [
+          {
+            id: `wpn_${uid}_1`,
+            name: 'Very Heavy Pistol',
+            dmg: '4D6',
+            ammo: '8 (VH Pistol)',
+            rof: 1,
+            notes: 'High-impact sidearm (p.98 Fitted for the Future).'
+          },
+          {
+            id: `wpn_${uid}_2`,
+            name: 'Heavy Melee Weapon',
+            dmg: '3D6',
+            ammo: '—',
+            rof: 2,
+            notes: 'Halves Armor SP (p.98 Fitted for the Future).'
+          },
+          {
+            id: `wpn_${uid}_3`,
+            name: 'Flashbang Grenade',
+            dmg: '—',
+            ammo: '1 (Thrown)',
+            rof: 1,
+            notes: 'Stun/blind radius; DV15 Resist Torture/Drugs (p.98).'
+          },
+          {
+            id: `wpn_${uid}_4`,
+            name: 'Teargas Grenade x2',
+            dmg: '—',
+            ammo: '2 (Thrown)',
+            rof: 1,
+            notes: 'Inflicts Damaged Eye on failed Resist Torture/Drugs (p.98).'
+          }
+        ],
+        armor: { head: lightArmorjack(), body: lightArmorjack(), shield: noArmor() },
+        ammo: [{ id: `ammo_${uid}_1`, type: 'Basic VH Pistol Ammo', qty: 50 }],
+        gear: [
+          { id: `gear_${uid}_1`, item: 'Agent', notes: 'Personal AI smartphone / holographic pocket terminal (p.103)' },
+          { id: `gear_${uid}_2`, item: 'Computer / Music Deck', notes: 'Audio deck & mobile recording/editing rig (p.103)' },
+          { id: `gear_${uid}_3`, item: 'Electric Guitar (or Instrument)', notes: 'Signature stage performance instrument (p.103)' },
+          { id: `gear_${uid}_4`, item: 'Pocket Amplifier', notes: 'Rechargeable street amp supporting up to 2 instruments (p.103)' },
+          { id: `gear_${uid}_5`, item: 'Flashlight', notes: '100m beam for 10 hours per charge (p.103)' },
+          { id: `gear_${uid}_6`, item: 'Glow Paint', notes: 'Luminous spray/stage marking pigment (p.103)' }
+        ],
+        fashion: 'Urban Flash / Leisurewear: Flashy Jacket, Mirrorshades, Street Boots & Concert Gear (p.103)'
+      };
+
+    case 'solo':
+      return {
+        weapons: [
+          {
+            id: `wpn_${uid}_1`,
+            name: 'Assault Rifle',
+            dmg: '5D6',
+            ammo: '25 (Rifle)',
+            rof: 1,
+            notes: 'Primary tactical rifle, Autofire (x4) capable (p.98).'
+          },
+          {
+            id: `wpn_${uid}_2`,
+            name: 'Very Heavy Pistol',
+            dmg: '4D6',
+            ammo: '8 (VH Pistol)',
+            rof: 1,
+            notes: 'Backup sidearm (p.98 Fitted for the Future).'
+          },
+          {
+            id: `wpn_${uid}_3`,
+            name: 'Heavy Melee Weapon',
+            dmg: '3D6',
+            ammo: '—',
+            rof: 2,
+            notes: 'Combat knife/blade. Ignores half Armor SP (p.98).'
+          }
+        ],
+        armor: { head: lightArmorjack(), body: lightArmorjack(), shield: noArmor() },
+        ammo: [
+          { id: `ammo_${uid}_1`, type: 'Basic Rifle Ammo', qty: 70 },
+          { id: `ammo_${uid}_2`, type: 'Basic VH Pistol Ammo', qty: 30 }
+        ],
+        gear: [
+          { id: `gear_${uid}_1`, item: 'Agent', notes: 'Personal AI smartphone / encrypted tac-link (p.103)' },
+          { id: `gear_${uid}_2`, item: 'Carryall', notes: 'Rip-proof nylon tactical duffel bag (p.103)' },
+          { id: `gear_${uid}_3`, item: 'Flashlight', notes: '100m tactical beam, 10 hrs per charge (p.103)' },
+          { id: `gear_${uid}_4`, item: 'Tactical Webbing & Holsters', notes: 'Quick-access magazine pouches & rig (p.103)' }
+        ],
+        fashion: 'Leisurewear / Nomad Leathers: Combat Boots, Practical Tactical Jacket & Mirrorshades (p.103)'
+      };
+
+    case 'netrunner':
+      return {
+        weapons: [
+          {
+            id: `wpn_${uid}_1`,
+            name: 'Very Heavy Pistol',
+            dmg: '4D6',
+            ammo: '8 (VH Pistol)',
+            rof: 1,
+            notes: 'Compact self-defense handgun (p.98 Fitted for the Future).'
+          }
+        ],
+        armor: { head: lightArmorjack(), body: lightArmorjack(), shield: noArmor() },
+        ammo: [{ id: `ammo_${uid}_1`, type: 'Basic VH Pistol Ammo', qty: 50 }],
+        gear: [
+          { id: `gear_${uid}_1`, item: 'Cyberdeck (7 Slots)', notes: 'Standard hardware deck for NET Architecture runs (p.103)' },
+          { id: `gear_${uid}_2`, item: 'Starting NET Programs', notes: 'SeeYa, Eraser, Sword, Worm, Vrizzbolt (p.103)' },
+          { id: `gear_${uid}_3`, item: 'Agent', notes: 'Personal AI smartphone & CitiNet terminal (p.103)' },
+          { id: `gear_${uid}_4`, item: 'Computer', notes: 'Portable terminal for off-grid data work (p.103)' },
+          { id: `gear_${uid}_5`, item: 'Carryall', notes: 'Compact nylon gear pack (p.103)' }
+        ],
+        fashion: 'Urban Flash / Generic Chic: Neural-wired Jacket, Bodysuit & Dark Mirrorshades (p.103)'
+      };
+
+    case 'tech':
+      return {
+        weapons: [
+          {
+            id: `wpn_${uid}_1`,
+            name: 'Shotgun',
+            dmg: '5D6',
+            ammo: '4 (Shells)',
+            rof: 1,
+            notes: 'Heavy close-range defense firearm (p.98 Fitted for the Future).'
+          },
+          {
+            id: `wpn_${uid}_2`,
+            name: 'Flashbang Grenade',
+            dmg: '—',
+            ammo: '1 (Thrown)',
+            rof: 1,
+            notes: 'Stun/blind radius; DV15 Resist Torture/Drugs (p.98).'
+          }
+        ],
+        armor: { head: lightArmorjack(), body: lightArmorjack(), shield: noArmor() },
+        ammo: [
+          { id: `ammo_${uid}_1`, type: 'Basic Shotgun Shells', qty: 50 },
+          { id: `ammo_${uid}_2`, type: 'Basic VH Pistol Ammo', qty: 30 }
+        ],
+        gear: [
+          { id: `gear_${uid}_1`, item: 'Agent', notes: 'Personal AI smartphone / schematic viewer (p.103)' },
+          { id: `gear_${uid}_2`, item: 'Techtool', notes: 'All-in-one repair toolset for Tech checks (p.103)' },
+          { id: `gear_${uid}_3`, item: 'Techscanner', notes: 'Handheld diagnostic scanner (+2 Tech checks) (p.103)' },
+          { id: `gear_${uid}_4`, item: 'Anti-Smog Breathing Mask', notes: 'Filters airborne toxins, smoke, and teargas (p.103)' },
+          { id: `gear_${uid}_5`, item: 'Duct Tape x5', notes: 'Field patch & jury-rigging adhesive rolls (p.103)' },
+          { id: `gear_${uid}_6`, item: 'Flashlight', notes: '100m workshop & tunnel beam (p.103)' },
+          { id: `gear_${uid}_7`, item: 'Road Flare x6', notes: 'Emergency illumination / signaling flares (p.103)' },
+          { id: `gear_${uid}_8`, item: 'Carryall', notes: 'Reinforced tool & spare parts duffel (p.103)' }
+        ],
+        fashion: 'Bag Lady Chic / Generic Chic: Reinforced Coveralls, Utility Apron & Work Boots (p.103)'
+      };
+
+    case 'medtech':
+      return {
+        weapons: [
+          {
+            id: `wpn_${uid}_1`,
+            name: 'Shotgun',
+            dmg: '5D6',
+            ammo: '4 (Shells)',
+            rof: 1,
+            notes: 'Trauma-zone perimeter defense firearm (p.98).'
+          },
+          {
+            id: `wpn_${uid}_2`,
+            name: 'Flashbang Grenade',
+            dmg: '—',
+            ammo: '1 (Thrown)',
+            rof: 1,
+            notes: 'Non-lethal stun/distraction grenade (p.98).'
+          },
+          {
+            id: `wpn_${uid}_3`,
+            name: 'Teargas Grenade x2',
+            dmg: '—',
+            ammo: '2 (Thrown)',
+            rof: 1,
+            notes: 'Non-lethal crowd dispersion / extraction cover (p.98).'
+          }
+        ],
+        armor: { head: lightArmorjack(), body: lightArmorjack(), shield: noArmor() },
+        ammo: [{ id: `ammo_${uid}_1`, type: 'Basic Shotgun Shells', qty: 50 }],
+        gear: [
+          { id: `gear_${uid}_1`, item: 'Agent', notes: 'Personal AI smartphone / triage reference (p.103)' },
+          { id: `gear_${uid}_2`, item: 'Medtech Bag', notes: 'Field surgical kit: scalpels, dermal stapler, spray-skin (p.103)' },
+          { id: `gear_${uid}_3`, item: 'Medscanner', notes: 'Diagnostic scanner (+2 First Aid & Paramedic) (p.103)' },
+          { id: `gear_${uid}_4`, item: 'Airhypo', notes: 'Pneumatic injector for pharmaceuticals & Speedheal (p.103)' },
+          { id: `gear_${uid}_5`, item: 'Flashlight', notes: '100m examination & field light (p.103)' },
+          { id: `gear_${uid}_6`, item: 'Carryall', notes: 'Sterile medical supply pack (p.103)' }
+        ],
+        fashion: 'Generic Chic / Leisurewear: Clean Clinical/Trauma Jacket, Sealed Gloves & Field Boots (p.103)'
+      };
+
+    case 'media':
+      return {
+        weapons: [
+          {
+            id: `wpn_${uid}_1`,
+            name: 'Heavy Pistol',
+            dmg: '3D6',
+            ammo: '8 (H Pistol)',
+            rof: 2,
+            notes: 'Concealable self-defense sidearm (p.98 Fitted for the Future).'
+          }
+        ],
+        armor: { head: lightArmorjack(), body: lightArmorjack(), shield: noArmor() },
+        ammo: [{ id: `ammo_${uid}_1`, type: 'Basic H Pistol Ammo', qty: 50 }],
+        gear: [
+          { id: `gear_${uid}_1`, item: 'Agent', notes: 'Personal AI smartphone / live feed uploader (p.103)' },
+          { id: `gear_${uid}_2`, item: 'Audio Recorder', notes: 'Directional mic & digital field recorder (p.103)' },
+          { id: `gear_${uid}_3`, item: 'Video Camera', notes: 'Low-light HD field camera / memory chip recorder (p.103)' },
+          { id: `gear_${uid}_4`, item: 'Scrambler / Descrambler', notes: 'Encrypts transmissions & secures tip lines (p.103)' },
+          { id: `gear_${uid}_5`, item: 'Disposable Cell Phone', notes: 'Anonymous burner comms for confidential sources (p.103)' },
+          { id: `gear_${uid}_6`, item: 'Flashlight', notes: '100m investigation light (p.103)' },
+          { id: `gear_${uid}_7`, item: 'Carryall', notes: 'Press satchel & camera bag (p.103)' }
+        ],
+        fashion: 'Generic Chic / Businesswear: Field Trenchcoat, Casual Slacks & Tinted Eyewear (p.103)'
+      };
+
+    case 'exec':
+      return {
+        weapons: [
+          {
+            id: `wpn_${uid}_1`,
+            name: 'Very Heavy Pistol',
+            dmg: '4D6',
+            ammo: '8 (VH Pistol)',
+            rof: 1,
+            notes: 'Executive personal defense sidearm (p.98 Fitted for the Future).'
+          }
+        ],
+        armor: { head: noArmor(), body: lightArmorjack(), shield: noArmor() },
+        ammo: [{ id: `ammo_${uid}_1`, type: 'Basic VH Pistol Ammo', qty: 50 }],
+        gear: [
+          { id: `gear_${uid}_1`, item: 'Agent', notes: 'Corporate-grade personal AI smartphone (p.103)' },
+          { id: `gear_${uid}_2`, item: 'Radio Communicator', notes: '1-mile encrypted corporate earpiece (p.103)' },
+          { id: `gear_${uid}_3`, item: 'Scrambler / Descrambler', notes: 'Secure line encryption unit (p.103)' },
+          { id: `gear_${uid}_4`, item: 'Computer', notes: 'Encrypted executive workstation terminal (p.103)' },
+          { id: `gear_${uid}_5`, item: 'Carryall', notes: 'Executive briefcase / carryall (p.103)' }
+        ],
+        fashion: 'Businesswear: Tailored Corporate Suit, Dress Coat, Designer Mirrorshades & Dress Shoes (p.103)'
+      };
+
+    case 'lawman':
+      return {
+        weapons: [
+          {
+            id: `wpn_${uid}_1`,
+            name: 'Assault Rifle',
+            dmg: '5D6',
+            ammo: '25 (Rifle)',
+            rof: 1,
+            notes: 'Patrol issue rifle, Autofire capable (p.98).'
+          },
+          {
+            id: `wpn_${uid}_2`,
+            name: 'Heavy Pistol',
+            dmg: '3D6',
+            ammo: '8 (H Pistol)',
+            rof: 2,
+            notes: 'Standard duty sidearm (p.98).'
+          }
+        ],
+        armor: { head: lightArmorjack(), body: lightArmorjack(), shield: noArmor() },
+        ammo: [
+          { id: `ammo_${uid}_1`, type: 'Basic Rifle Ammo', qty: 100 },
+          { id: `ammo_${uid}_2`, type: 'Basic H Pistol Ammo', qty: 50 }
+        ],
+        gear: [
+          { id: `gear_${uid}_1`, item: 'Agent', notes: 'Encrypted badge/dispatch smartphone (p.103)' },
+          { id: `gear_${uid}_2`, item: 'Radio Communicator', notes: '1-mile precinct tactical radio earpiece (p.103)' },
+          { id: `gear_${uid}_3`, item: 'Handcuffs x2', notes: 'Heavy steel restraint cuffs (DV15 Contortionist) (p.103)' },
+          { id: `gear_${uid}_4`, item: 'Flashlight', notes: 'Heavy-duty patrol flashlight (p.103)' },
+          { id: `gear_${uid}_5`, item: 'Homing Tracer', notes: 'Tracking beacon & handheld receiver (p.103)' },
+          { id: `gear_${uid}_6`, item: 'Road Flare x4', notes: 'Perimeter & traffic hazard flares (p.103)' }
+        ],
+        fashion: 'Businesswear / Generic Chic: Patrol Coat, Utility Belt & Steel-Toe Duty Boots (p.103)'
+      };
+
+    case 'fixer':
+      return {
+        weapons: [
+          {
+            id: `wpn_${uid}_1`,
+            name: 'Heavy Pistol',
+            dmg: '3D6',
+            ammo: '8 (H Pistol)',
+            rof: 2,
+            notes: 'Concealable Night Market street iron (p.98 Fitted for the Future).'
+          },
+          {
+            id: `wpn_${uid}_2`,
+            name: 'Light Melee Weapon',
+            dmg: '1D6',
+            ammo: '—',
+            rof: 2,
+            notes: 'Concealable blade; ignores half Armor SP (p.98).'
+          }
+        ],
+        armor: { head: lightArmorjack(), body: lightArmorjack(), shield: noArmor() },
+        ammo: [{ id: `ammo_${uid}_1`, type: 'Basic H Pistol Ammo', qty: 50 }],
+        gear: [
+          { id: `gear_${uid}_1`, item: 'Agent', notes: 'Personal AI smartphone / Midnight Market contact hub (p.103)' },
+          { id: `gear_${uid}_2`, item: 'Disposable Cell Phone x2', notes: 'Untraceable dealmaker burner phones (p.103)' },
+          { id: `gear_${uid}_3`, item: 'Bug Detector', notes: 'Detects hidden listening/tracking bugs within 2m (p.103)' },
+          { id: `gear_${uid}_4`, item: 'Computer', notes: 'Inventory ledger & encrypted trade terminal (p.103)' },
+          { id: `gear_${uid}_5`, item: 'Carryall', notes: 'Discrete cargo/goods duffel (p.103)' }
+        ],
+        fashion: 'Urban Flash / Businesswear: High-Style Coat, Mirrorshades & Street Footwear (p.103)'
+      };
+
+    case 'nomad':
+      return {
+        weapons: [
+          {
+            id: `wpn_${uid}_1`,
+            name: 'Heavy Pistol',
+            dmg: '3D6',
+            ammo: '8 (H Pistol)',
+            rof: 2,
+            notes: 'Reliable Badlands sidearm (p.98 Fitted for the Future).'
+          },
+          {
+            id: `wpn_${uid}_2`,
+            name: 'Heavy Melee Weapon',
+            dmg: '3D6',
+            ammo: '—',
+            rof: 2,
+            notes: 'Crowbar / heavy road blade; ignores half Armor SP (p.98).'
+          }
+        ],
+        armor: { head: lightArmorjack(), body: lightArmorjack(), shield: noArmor() },
+        ammo: [{ id: `ammo_${uid}_1`, type: 'Basic H Pistol Ammo', qty: 50 }],
+        gear: [
+          { id: `gear_${uid}_1`, item: 'Agent', notes: 'Personal AI smartphone / convoy tracker (p.103)' },
+          { id: `gear_${uid}_2`, item: 'Radio Communicator x2', notes: 'Off-grid 1-mile convoy comms pair (p.103)' },
+          { id: `gear_${uid}_3`, item: 'Inflatable Bed & Sleeping Bag', notes: 'Badlands road camp bedding (p.103)' },
+          { id: `gear_${uid}_4`, item: 'Rope (60m)', notes: 'Heavy-duty utility & tow line (p.103)' },
+          { id: `gear_${uid}_5`, item: 'Flashlight', notes: '100m rugged camp beam (p.103)' },
+          { id: `gear_${uid}_6`, item: 'Duct Tape x4', notes: 'Road repair & emergency patch rolls (p.103)' },
+          { id: `gear_${uid}_7`, item: 'Carryall', notes: 'Dust-sealed nomad travel pack (p.103)' }
+        ],
+        fashion: 'Nomad Leathers: Weathered Leather Jacket, Dust Scarf, Reinforced Denim & Riding Boots (p.103)'
+      };
+
+    default:
+      return {
+        weapons: [
+          {
+            id: `wpn_${uid}_1`,
+            name: 'Heavy Pistol',
+            dmg: '3D6',
+            ammo: '8 (H Pistol)',
+            rof: 2,
+            notes: 'Standard street sidearm (p.98 Fitted for the Future).'
+          }
+        ],
+        armor: { head: lightArmorjack(), body: lightArmorjack(), shield: noArmor() },
+        ammo: [{ id: `ammo_${uid}_1`, type: 'Basic H Pistol Ammo', qty: 50 }],
+        gear: [
+          { id: `gear_${uid}_1`, item: 'Agent', notes: 'Personal AI smartphone / terminal (p.103)' },
+          { id: `gear_${uid}_2`, item: 'Carryall', notes: 'Rip-proof nylon gear bag (p.103)' },
+          { id: `gear_${uid}_3`, item: 'Flashlight', notes: '100m beam for 10 hrs/charge (p.103)' }
+        ],
+        fashion: 'Generic Chic: Street Jacket, Practical Trousers & Boots (p.103)'
+      };
+  }
+};
+
 export const DEFAULT_CHARACTER: CompleteCharacter = {
   id: 'character_new',
   lastModified: new Date().toISOString(),
@@ -696,7 +1096,7 @@ export const DEFAULT_CHARACTER: CompleteCharacter = {
   inventory: {
     gear: [],
     ammo: [],
-    cash: 0,
+    cash: 1000,
     fashion: '',
     housingLocation: '',
     housingRent: '',
@@ -976,6 +1376,8 @@ export const rollStreetratCharacter = (roleName?: string, culturalOrigin?: strin
     isCustom: true
   });
 
+  const loadout = getStartingLoadoutForRole(roleKey);
+
   return {
     roll: rollIndex + 1,
     role: matchedRole.name,
@@ -983,6 +1385,11 @@ export const rollStreetratCharacter = (roleName?: string, culturalOrigin?: strin
     roleAbilityRank: 4,
     stats: fullStats,
     skills,
+    weapons: loadout.weapons,
+    armor: loadout.armor,
+    gear: loadout.gear,
+    ammo: loadout.ammo,
+    fashion: loadout.fashion,
     cyberware: getStartingCyberwareForRole(roleKey),
     cash: 500
   };
@@ -1040,6 +1447,8 @@ export const rollEdgerunnerCharacter = (roleName?: string, culturalOrigin?: stri
     isCustom: true
   });
 
+  const loadout = getStartingLoadoutForRole(roleKey);
+
   return {
     roll: rollIndex + 1,
     role: matchedRole.name,
@@ -1047,6 +1456,11 @@ export const rollEdgerunnerCharacter = (roleName?: string, culturalOrigin?: stri
     roleAbilityRank: 4,
     stats: fullStats,
     skills,
+    weapons: loadout.weapons,
+    armor: loadout.armor,
+    gear: loadout.gear,
+    ammo: loadout.ammo,
+    fashion: loadout.fashion,
     cyberware: getStartingCyberwareForRole(roleKey),
     cash: 500
   };

@@ -1,4 +1,4 @@
-import { ReactNode } from 'react';
+import { StashWeapon, WeaponClass, WeaponRarity, WeaponSpecs, ItemCategory } from './inventory';
 
 export type StatKey = 'INT' | 'REF' | 'DEX' | 'TECH' | 'COOL' | 'WILL' | 'LUCK' | 'MOVE' | 'BODY' | 'EMP';
 
@@ -54,6 +54,16 @@ export interface WeaponItem {
   ammo: string;
   rof: number;
   notes: string;
+  // Optional rich Weapon Stash fields preserved inside character_data.weapons
+  type?: string;
+  weaponClass?: WeaponClass;
+  weightKg?: number;
+  status?: 'Equipped' | 'Stashed';
+  rarity?: WeaponRarity;
+  specs?: WeaponSpecs;
+  mods?: string[];
+  attachments?: StashWeapon['attachments'];
+  condition?: number;
 }
 
 export interface ArmorItem {
@@ -133,6 +143,18 @@ export interface InventoryGearItem {
   id: string;
   item: string;
   notes: string;
+  // Optional rich Inventory Manager fields preserved inside character_data.inventory.gear
+  category?: ItemCategory;
+  type?: string;
+  qty?: number;
+  weightKg?: number;
+  price?: number;
+  isEquipped?: boolean;
+  rarity?: WeaponRarity;
+  specs?: WeaponSpecs;
+  mods?: string[];
+  condition?: number;
+  iconType?: string;
 }
 
 export interface InventoryAmmoItem {

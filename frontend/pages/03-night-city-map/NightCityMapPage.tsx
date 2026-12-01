@@ -1,9 +1,11 @@
 import React from 'react';
 import { CyberCorner } from '../../ui-elements/cyber-decorations/CyberCorner';
 import { NavItem } from '../../ui-elements/navigation/NavItem';
+import { ActiveCampaignPill } from '../../ui-elements/navigation/ActiveCampaignPill';
 import { NightCityInteractiveMap } from './NightCityInteractiveMap';
 
-import { navigationItems } from '../../ui-elements/navigation/navigationData';
+import { getNavigationItemsForRole } from '../../ui-elements/navigation/navigationData';
+import { useCampaign } from '../../../backend/campaigns/CampaignContext';
 import { useCyberAudio } from '../../audio/useCyberAudio';
 import { getAssetUrl } from '../../utils/assets';
 
@@ -19,6 +21,8 @@ export const NightCityMapPage: React.FC<NightCityMapPageProps> = ({
   onNavigateTab
 }) => {
   const { playClickSfx, playHoverSfx } = useCyberAudio();
+  const { activeRole } = useCampaign();
+  const roleNavItems = getNavigationItemsForRole(activeRole);
 
   const handleNavSelect = (item: any) => {
     playClickSfx();
@@ -155,7 +159,7 @@ export const NightCityMapPage: React.FC<NightCityMapPageProps> = ({
 
             {/* Nav Menu */}
             <nav style={{ display: 'flex', flexDirection: 'column', gap: '9px' }}>
-              {navigationItems.map(item => (
+              {roleNavItems.map(item => (
                 <NavItem
                   key={item.id}
                   id={item.id}
@@ -167,6 +171,9 @@ export const NightCityMapPage: React.FC<NightCityMapPageProps> = ({
                 />
               ))}
             </nav>
+
+            {/* Active Campaign Switcher */}
+            <ActiveCampaignPill onHover={playHoverSfx} onClickSfx={playClickSfx} />
 
             {/* Skyline container */}
             <div

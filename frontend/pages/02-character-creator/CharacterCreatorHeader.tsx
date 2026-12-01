@@ -6,9 +6,14 @@ interface CharacterCreatorHeaderProps {
   onNameChange: (name: string) => void;
   onSaveDraft: () => void;
   onReset?: () => void;
+  onCancelEdit?: () => void;
   progress: number;
   onHover?: () => void;
   isSaved?: boolean;
+  isSaving?: boolean;
+  saveLabel?: string;
+  savedLabel?: string;
+  subtitle?: string;
 }
 
 export const CharacterCreatorHeader: React.FC<CharacterCreatorHeaderProps> = ({
@@ -16,9 +21,14 @@ export const CharacterCreatorHeader: React.FC<CharacterCreatorHeaderProps> = ({
   onNameChange,
   onSaveDraft,
   onReset,
+  onCancelEdit,
   progress,
   onHover,
-  isSaved
+  isSaved,
+  isSaving = false,
+  saveLabel = 'SAVE CHARACTER',
+  savedLabel = 'SAVED!',
+  subtitle = 'EDGERUNNER DATABASE // NEW CHARACTER'
 }) => {
   const [isEditing, setIsEditing] = useState(false);
 
@@ -62,7 +72,7 @@ export const CharacterCreatorHeader: React.FC<CharacterCreatorHeaderProps> = ({
             marginTop: '2px'
           }}
         >
-          EDGERUNNER DATABASE // NEW CHARACTER
+          {subtitle}
         </span>
       </div>
 
@@ -101,13 +111,18 @@ export const CharacterCreatorHeader: React.FC<CharacterCreatorHeaderProps> = ({
           <span style={{ color: 'var(--red-neon)', fontSize: '13px', opacity: 0.85 }}>✎</span>
         </div>
 
-        {/* Save Draft Button */}
+        {/* Save Character / NPC Button */}
         <button
           type="button"
           onClick={onSaveDraft}
+          disabled={isSaving}
           onMouseEnter={onHover}
           style={{
-            background: isSaved ? '#00cc55' : 'var(--red-neon)',
+            background: isSaving
+              ? 'rgba(100, 100, 115, 0.45)'
+              : isSaved
+              ? '#00cc55'
+              : 'var(--red-neon)',
             border: '1px solid ' + (isSaved ? '#00ff66' : '#ff3366'),
             color: '#ffffff',
             padding: '8px 18px',
@@ -118,15 +133,38 @@ export const CharacterCreatorHeader: React.FC<CharacterCreatorHeaderProps> = ({
             display: 'flex',
             alignItems: 'center',
             gap: '6px',
-            cursor: 'pointer',
+            cursor: isSaving ? 'not-allowed' : 'pointer',
             clipPath: 'polygon(0 0, calc(100% - 6px) 0, 100% 6px, 100% 100%, 6px 100%, 0 calc(100% - 6px))',
-            boxShadow: '0 0 10px rgba(255, 0, 60, 0.4)',
+            boxShadow: isSaving ? 'none' : '0 0 10px rgba(255, 0, 60, 0.4)',
             transition: 'all 0.2s ease'
           }}
         >
-          <span>💾</span>
-          <span>{isSaved ? 'DRAFT SAVED!' : 'SAVE DRAFT'}</span>
+          <span>{isSaving ? '⟳' : '💾'}</span>
+          <span>{isSaving ? 'SAVING...' : isSaved ? savedLabel : saveLabel}</span>
         </button>
+
+        {onCancelEdit && (
+          <button
+            type="button"
+            onClick={onCancelEdit}
+            disabled={isSaving}
+            onMouseEnter={onHover}
+            style={{
+              background: 'rgba(255, 183, 0, 0.14)',
+              border: '1px solid #ffb700',
+              color: '#ffd166',
+              padding: '8px 14px',
+              fontFamily: 'var(--font-display)',
+              fontSize: '13.5px',
+              fontWeight: 700,
+              letterSpacing: '1px',
+              cursor: isSaving ? 'not-allowed' : 'pointer',
+              clipPath: 'polygon(0 0, calc(100% - 6px) 0, 100% 6px, 100% 100%, 6px 100%, 0 calc(100% - 6px))',
+            }}
+          >
+            CANCEL EDIT
+          </button>
+        )}
 
         {/* Reset Character Button */}
         {onReset && (

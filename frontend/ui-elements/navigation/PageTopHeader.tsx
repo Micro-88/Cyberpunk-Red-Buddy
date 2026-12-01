@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { ProgressBar } from '../ProgressBar';
 
 interface PageTopHeaderProps {
@@ -6,6 +6,7 @@ interface PageTopHeaderProps {
   subtitle: string;
   characterName?: string;
   onCharacterNameChange?: (name: string) => void;
+  readOnlyName?: boolean;
   actionRight?: React.ReactNode;
   progress?: number;
   onHover?: () => void;
@@ -16,13 +17,19 @@ export const PageTopHeader: React.FC<PageTopHeaderProps> = ({
   subtitle,
   characterName = '',
   onCharacterNameChange,
+  readOnlyName = false,
   actionRight,
   progress = 83,
   onHover
 }) => {
   const [name, setName] = useState(characterName);
 
+  useEffect(() => {
+    setName(characterName);
+  }, [characterName]);
+
   const handleNameChange = (val: string) => {
+    if (readOnlyName) return;
     setName(val);
     onCharacterNameChange?.(val);
   };
@@ -90,8 +97,9 @@ export const PageTopHeader: React.FC<PageTopHeaderProps> = ({
           </span>
           <input
             type="text"
-            placeholder="Enter name..."
+            placeholder={readOnlyName ? 'No Active Character' : 'Enter name...'}
             value={name}
+            readOnly={readOnlyName}
             onChange={(e) => handleNameChange(e.target.value)}
             style={{
               background: 'transparent',

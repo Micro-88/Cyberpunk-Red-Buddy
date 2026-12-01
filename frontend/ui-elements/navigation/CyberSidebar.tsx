@@ -1,8 +1,10 @@
 import React from 'react';
 import { NavItem } from './NavItem';
-import { navigationItems } from './navigationData';
+import { getNavigationItemsForRole } from './navigationData';
 import { getAssetUrl } from '../../utils/assets';
 import { useAuth } from '../../../backend/auth/AuthContext';
+import { useCampaign } from '../../../backend/campaigns/CampaignContext';
+import { ActiveCampaignPill } from './ActiveCampaignPill';
 
 interface CyberSidebarProps {
   activeId: string;
@@ -16,6 +18,8 @@ export const CyberSidebar: React.FC<CyberSidebarProps> = ({
   onHover
 }) => {
   const { user, signOut } = useAuth();
+  const { activeRole } = useCampaign();
+  const roleNavItems = getNavigationItemsForRole(activeRole);
   return (
     <aside style={{ display: 'flex', flexDirection: 'column', gap: '14px', height: '100%' }}>
       {/* Logo */}
@@ -38,7 +42,7 @@ export const CyberSidebar: React.FC<CyberSidebarProps> = ({
 
       {/* Nav Menu */}
       <nav style={{ display: 'flex', flexDirection: 'column', gap: '9px' }}>
-        {navigationItems.map(item => (
+        {roleNavItems.map(item => (
           <NavItem
             key={item.id}
             id={item.id}
@@ -50,6 +54,9 @@ export const CyberSidebar: React.FC<CyberSidebarProps> = ({
           />
         ))}
       </nav>
+
+      {/* Active Campaign Switcher */}
+      <ActiveCampaignPill onHover={onHover} />
 
       {/* Operative Account Pill */}
       {user && (

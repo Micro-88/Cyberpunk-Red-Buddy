@@ -3,8 +3,10 @@ import { HeaderBar } from '../../ui-elements/navigation/HeaderBar';
 import { SidebarNav } from '../../ui-elements/navigation/SidebarNav';
 import { BottomBar } from '../../ui-elements/navigation/BottomBar';
 import { CyberModal } from '../../ui-elements/modals/CyberModal';
+import { CampaignCrewModal } from '../../ui-elements/navigation/CampaignCrewModal';
 import { CyberCorner } from '../../ui-elements/cyber-decorations/CyberCorner';
-import { navigationItems } from '../../ui-elements/navigation/navigationData';
+import { getNavigationItemsForRole } from '../../ui-elements/navigation/navigationData';
+import { useCampaign } from '../../../backend/campaigns/CampaignContext';
 
 import { HeroBanner } from './HeroBanner';
 import { QuickAccessPanel } from './QuickAccess/QuickAccessPanel';
@@ -24,6 +26,8 @@ interface GeneralInformationPageProps {
   onNavigateWeaponStash?: () => void;
   onNavigateMarketplace?: () => void;
   onNavigateFactions?: () => void;
+  onNavigatePlayerCharacters?: () => void;
+  onNavigateGmRoster?: () => void;
 }
 
 export const GeneralInformationPage: React.FC<GeneralInformationPageProps> = ({ 
@@ -32,9 +36,14 @@ export const GeneralInformationPage: React.FC<GeneralInformationPageProps> = ({
   onNavigateInventory,
   onNavigateWeaponStash,
   onNavigateMarketplace,
-  onNavigateFactions
+  onNavigateFactions,
+  onNavigatePlayerCharacters,
+  onNavigateGmRoster
 }) => {
+  const { activeRole } = useCampaign();
+  const roleNavItems = getNavigationItemsForRole(activeRole);
   const [activeNavId, setActiveNavId] = useState<string>('general');
+  const [isCrewModalOpen, setIsCrewModalOpen] = useState<boolean>(false);
   const [modalState, setModalState] = useState<{
     isOpen: boolean;
     title: string;
@@ -89,6 +98,14 @@ export const GeneralInformationPage: React.FC<GeneralInformationPageProps> = ({
       onNavigateMarketplace?.();
       return;
     }
+    if (item.id === 'player-characters') {
+      onNavigatePlayerCharacters?.();
+      return;
+    }
+    if (item.id === 'gm-roster') {
+      onNavigateGmRoster?.();
+      return;
+    }
     const key = item.modalKey || item.id;
     if (modalDatabase[key]) {
       openModal(modalDatabase[key].title, modalDatabase[key].content);
@@ -107,11 +124,10 @@ export const GeneralInformationPage: React.FC<GeneralInformationPageProps> = ({
     }
   };
 
-  // Crew profile click
+  // Crew profile click -> opens live Campaign Crew Modal
   const handleCrewClick = () => {
-    if (modalDatabase.crew) {
-      openModal(modalDatabase.crew.title, modalDatabase.crew.content);
-    }
+    playModalSfx();
+    setIsCrewModalOpen(true);
   };
 
   // Hero click
@@ -440,7 +456,7 @@ export const GeneralInformationPage: React.FC<GeneralInformationPageProps> = ({
         <main className="dashboard-main-grid">
           <aside className="dashboard-sidebar-left">
             <SidebarNav
-              items={navigationItems}
+              items={roleNavItems}
               activeId={activeNavId}
               onSelect={handleNavSelect}
               onHover={playHoverSfx}
@@ -475,6 +491,15 @@ export const GeneralInformationPage: React.FC<GeneralInformationPageProps> = ({
       >
         {modalState.content}
       </CyberModal>
+
+      <CampaignCrewModal
+        isOpen={isCrewModalOpen}
+        onClose={() => {
+          playClickSfx();
+          setIsCrewModalOpen(false);
+        }}
+        onHover={playHoverSfx}
+      />
     </div>
   );
 };

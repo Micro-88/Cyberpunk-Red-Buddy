@@ -1,59 +1,453 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { CyberCorner } from '../../ui-elements/cyber-decorations/CyberCorner';
 import { CyberSidebar } from '../../ui-elements/navigation/CyberSidebar';
 import { PageTopHeader } from '../../ui-elements/navigation/PageTopHeader';
+import { UserCrewBadge } from '../../ui-elements/navigation/UserCrewBadge';
+import { UserProfileMenu } from '../../ui-elements/navigation/UserProfileMenu';
+import { CampaignCrewModal } from '../../ui-elements/navigation/CampaignCrewModal';
 import { ItemGraphic } from '../../ui-elements/ItemGraphic';
-import { INITIAL_MARKETPLACE_ITEMS, MARKETPLACE_TABS } from './marketplaceData';
-import { MarketplaceCategory, MarketplaceItem } from '../../types/inventory';
+import {
+  MARKETPLACE_CATEGORIES,
+  resolveGraphicIdForItem,
+} from './marketplaceData';
+import { STREET_ECONOMY_CATALOG } from './streetEconomyCatalog';
+import { MarketplaceListingModal } from './MarketplaceListingModal';
+import {
+  CampaignMarketplaceItem,
+  CampaignMarketplacePurchase,
+  MarketplaceCategoryKey,
+  MarketplaceItemInput,
+} from '../../types/campaign';
 import { useCyberAudio } from '../../audio/useCyberAudio';
+import { useAuth } from '../../../backend/auth/AuthContext';
+import { useCampaign } from '../../../backend/campaigns/CampaignContext';
+import {
+  createCampaignMarketplaceItem,
+  deleteCampaignMarketplaceItem,
+  fetchCampaignMarketplaceItems,
+  fetchCampaignMarketplacePurchases,
+  importCatalogToCampaign,
+  purchaseMarketplaceItemRpc,
+  toggleCampaignMarketplaceAvailability,
+  updateCampaignMarketplaceItem,
+} from '../../../backend/campaigns/marketplaceService';
 
 interface MarketplacePageProps {
   onNavigate: (routeId: string) => void;
 }
 
+type MarketplaceViewTab = MarketplaceCategoryKey | 'all';
+
 export const MarketplacePage: React.FC<MarketplacePageProps> = ({ onNavigate }) => {
   const { playClickSfx, playHoverSfx, playModalSfx } = useCyberAudio();
+  const { user } = useAuth();
+  const {
+    activeCampaign,
+    activeRole,
+    activeCharacter,
+    isLoadingActiveCharacter,
+    refreshActiveCharacter,
+  } = useCampaign();
 
-  const [activeTab, setActiveTab] = useState<MarketplaceCategory>('weapons');
-  const [credits, setCredits] = useState<number>(52340);
-  const [searchQuery, setSearchQuery] = useState<string>('');
-  const [sortOption, setSortOption] = useState<string>('price-low');
-  const [typeFilter, setTypeFilter] = useState<string>('all');
-  const [items] = useState<MarketplaceItem[]>(INITIAL_MARKETPLACE_ITEMS);
-  const [selectedItemId, setSelectedItemId] = useState<string>('malorian-arms-3516');
-  const [detailSubTab, setDetailSubTab] = useState<'description' | 'attachments'>('description');
-  const [buyFeedback, setBuyFeedback] = useState<string | null>(null);
-  const [activePage, setActivePage] = useState<number>(1);
+  const isGm = activeRole === 'gm';
 
-  const selectedItem = items.find(it => it.id === selectedItemId) || items[0];
+  const [activeTab, setActiveTab] = useState<MarketplaceViewTab>('all');
+  const [showHistory, setShowHistory] = useState(false);
+  const [isCrewModalOpen, setIsCrewModalOpen] = useState(false);
 
-  // Filter & Sort
-  const filteredItems = items.filter(it => {
-    const matchesCategory = activeTab === 'weapons' 
-      ? it.category === 'weapons' || it.category === 'consumables' || it.category === 'vehicles' || it.category === 'ripperdocs' // in design all 16 show in grid
-      : it.category === activeTab;
-    const matchesSearch = it.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-                          it.type.toLowerCase().includes(searchQuery.toLowerCase());
-    const matchesType = typeFilter === 'all' || it.type.toLowerCase() === typeFilter.toLowerCase();
-    return matchesCategory && matchesSearch && matchesType;
-  }).sort((a, b) => {
-    if (sortOption === 'price-low') return a.price - b.price;
-    if (sortOption === 'price-high') return b.price - a.price;
-    if (sortOption === 'name') return a.name.localeCompare(b.name);
-    return 0;
-  });
+  const [items, setItems] = useState<CampaignMarketplaceItem[]>([]);
+  const [isLoadingItems, setIsLoadingItems] = useState(false);
+  const [itemsError, setItemsError] = useState<string | null>(null);
 
-  const handleBuy = (item: MarketplaceItem) => {
-    if (credits < item.price) {
-      playModalSfx();
-      setBuyFeedback('INSUFFICIENT CREDITS!');
-      setTimeout(() => setBuyFeedback(null), 2500);
+  const [purchases, setPurchases] = useState<CampaignMarketplacePurchase[]>([]);
+  const [isLoadingPurchases, setIsLoadingPurchases] = useState(false);
+
+  const [searchQuery, setSearchQuery] = useState('');
+  const [sortOption, setSortOption] = useState<'newest' | 'price-low' | 'price-high' | 'name'>('newest');
+  const [selectedItemId, setSelectedItemId] = useState<string>('');
+  const [purchaseQty, setPurchaseQty] = useState<number>(1);
+  const [currentPage, setCurrentPage] = useState<number>(1);
+  const ITEMS_PER_PAGE = 24;
+
+  const [isPurchasing, setIsPurchasing] = useState(false);
+  const [isImportingCatalog, setIsImportingCatalog] = useState(false);
+  const [feedback, setFeedback] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
+
+  // GM modal state
+  const [isListingModalOpen, setIsListingModalOpen] = useState(false);
+  const [editingListing, setEditingListing] = useState<CampaignMarketplaceItem | null>(null);
+  const [isSavingListing, setIsSavingListing] = useState(false);
+  const [listingModalError, setListingModalError] = useState<string | null>(null);
+
+  const showToast = (type: 'success' | 'error', text: string) => {
+    setFeedback({ type, text });
+    setTimeout(() => setFeedback(null), 5000);
+  };
+
+  const loadMarketplaceData = useCallback(async () => {
+    if (!activeCampaign) {
+      setItems([]);
+      setPurchases([]);
       return;
     }
+
+    setIsLoadingItems(true);
+    setIsLoadingPurchases(true);
+    setItemsError(null);
+    try {
+      const [itemsRes, purchasesRes] = await Promise.all([
+        fetchCampaignMarketplaceItems(activeCampaign.id),
+        fetchCampaignMarketplacePurchases(activeCampaign.id),
+      ]);
+
+      if (itemsRes.error) {
+        setItemsError(itemsRes.error);
+        setItems([]);
+      } else {
+        setItems(itemsRes.items);
+      }
+
+      if (!purchasesRes.error) {
+        setPurchases(purchasesRes.purchases);
+      }
+    } catch (err: unknown) {
+      setItemsError(err instanceof Error ? err.message : 'Unable to load campaign marketplace.');
+    } finally {
+      setIsLoadingItems(false);
+      setIsLoadingPurchases(false);
+    }
+  }, [activeCampaign?.id]);
+
+  useEffect(() => {
+    setSelectedItemId('');
+    setPurchaseQty(1);
+    setShowHistory(false);
+    loadMarketplaceData();
+    refreshActiveCharacter();
+  }, [loadMarketplaceData, refreshActiveCharacter]);
+
+  // Players only see available items; GMs see all campaign listings (including disabled ones)
+  const visibleItems = items.filter((it) => isGm || it.isAvailable);
+
+  const filteredItems = visibleItems
+    .filter((it) => {
+      const matchesCategory = activeTab === 'all' || it.category === activeTab;
+      const q = searchQuery.trim().toLowerCase();
+      const matchesSearch =
+        !q ||
+        it.itemName.toLowerCase().includes(q) ||
+        it.itemType.toLowerCase().includes(q) ||
+        it.description.toLowerCase().includes(q);
+      return matchesCategory && matchesSearch;
+    })
+    .sort((a, b) => {
+      if (sortOption === 'price-low') return a.price - b.price;
+      if (sortOption === 'price-high') return b.price - a.price;
+      if (sortOption === 'name') return a.itemName.localeCompare(b.itemName);
+      const tA = Date.parse(a.createdAt || '') || 0;
+      const tB = Date.parse(b.createdAt || '') || 0;
+      return tB - tA;
+    });
+
+  const selectedItem =
+    filteredItems.find((it) => it.id === selectedItemId) ||
+    visibleItems.find((it) => it.id === selectedItemId) ||
+    filteredItems[0] ||
+    null;
+
+  const totalPages = Math.max(1, Math.ceil(filteredItems.length / ITEMS_PER_PAGE));
+  const safePage = Math.min(currentPage, totalPages);
+  const paginatedItems = filteredItems.slice(
+    (safePage - 1) * ITEMS_PER_PAGE,
+    safePage * ITEMS_PER_PAGE
+  );
+
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [activeTab, searchQuery, sortOption]);
+
+  // Reset purchase quantity when selecting another item
+  useEffect(() => {
+    setPurchaseQty(1);
+  }, [selectedItem?.id]);
+
+  // Active PC currency and purchase eligibility
+  const activeCash = activeCharacter?.characterData.inventory.cash ?? 0;
+  const isOwnedActivePc = Boolean(
+    activeCharacter &&
+      user &&
+      !user.isGuest &&
+      activeCharacter.characterType === 'pc' &&
+      activeCharacter.ownerUserId === user.id
+  );
+
+  const totalCost = selectedItem ? selectedItem.price * purchaseQty : 0;
+  const hasSufficientCash = activeCash >= totalCost;
+
+  const handlePurchase = async () => {
+    if (!activeCampaign || !selectedItem || isPurchasing) return;
+
+    if (!isOwnedActivePc || !activeCharacter) {
+      playModalSfx();
+      showToast(
+        'error',
+        isGm
+          ? 'Purchases are reserved for a player-owned Active Player Character.'
+          : 'Select one of your Player Characters as Active in Player Characters before buying.'
+      );
+      return;
+    }
+
+    if (!selectedItem.isAvailable) {
+      playModalSfx();
+      showToast('error', 'This Marketplace listing is currently disabled.');
+      return;
+    }
+
+    if (!hasSufficientCash) {
+      playModalSfx();
+      showToast(
+        'error',
+        `Insufficient eurobucks! ${activeCharacter.characterName} has ${activeCash.toLocaleString()} eb (${totalCost.toLocaleString()} eb needed).`
+      );
+      return;
+    }
+
+    setIsPurchasing(true);
+    try {
+      const res = await purchaseMarketplaceItemRpc(
+        activeCampaign.id,
+        selectedItem.id,
+        purchaseQty
+      );
+      if (!res.success) {
+        playModalSfx();
+        showToast('error', res.error || 'Marketplace purchase failed.');
+        return;
+      }
+
+      // Immediately refresh active character (refreshes cash, Inventory Manager, and Weapon Stash) + history
+      await Promise.all([refreshActiveCharacter(), loadMarketplaceData()]);
+      playModalSfx();
+      const destLabel = res.isWeapon ? 'Weapon Stash' : 'Inventory Manager';
+      showToast(
+        'success',
+        `PURCHASED ${purchaseQty}x ${selectedItem.itemName.toUpperCase()} for ${activeCharacter.characterName} (${(res.totalPrice ?? totalCost).toLocaleString()} eb). Added to ${destLabel}!`
+      );
+    } catch (err: unknown) {
+      showToast('error', err instanceof Error ? err.message : 'Purchase failed.');
+    } finally {
+      setIsPurchasing(false);
+    }
+  };
+
+  // GM Create / Edit Listing handlers
+  const handleOpenCreateListing = () => {
+    if (!isGm) return;
+    playModalSfx();
+    setListingModalError(null);
+    setEditingListing(null);
+    setIsListingModalOpen(true);
+  };
+
+  const handleOpenEditListing = (item: CampaignMarketplaceItem) => {
+    if (!isGm) return;
+    playModalSfx();
+    setListingModalError(null);
+    setEditingListing(item);
+    setIsListingModalOpen(true);
+  };
+
+  const handleSaveListing = async (input: MarketplaceItemInput, editingId?: string) => {
+    if (!isGm || !activeCampaign || !user || isSavingListing) return;
+    setIsSavingListing(true);
+    setListingModalError(null);
+    try {
+      const res = editingId
+        ? await updateCampaignMarketplaceItem(activeCampaign.id, editingId, input)
+        : await createCampaignMarketplaceItem(activeCampaign.id, user.id, input);
+
+      if (res.error) {
+        setListingModalError(res.error);
+        return;
+      }
+
+      setIsListingModalOpen(false);
+      setEditingListing(null);
+      await loadMarketplaceData();
+      if (res.item) {
+        setSelectedItemId(res.item.id);
+      }
+      playModalSfx();
+      showToast(
+        'success',
+        editingId
+          ? `UPDATED LISTING: ${input.itemName.toUpperCase()}`
+          : `CREATED LISTING: ${input.itemName.toUpperCase()}`
+      );
+    } catch (err: unknown) {
+      setListingModalError(err instanceof Error ? err.message : 'Failed to save listing.');
+    } finally {
+      setIsSavingListing(false);
+    }
+  };
+
+  const handleToggleAvailability = async (item: CampaignMarketplaceItem) => {
+    if (!isGm || !activeCampaign) return;
     playClickSfx();
-    setCredits(prev => prev - item.price);
-    setBuyFeedback(`PURCHASED: ${item.name}! DELIVERED TO STASH.`);
-    setTimeout(() => setBuyFeedback(null), 3000);
+    const res = await toggleCampaignMarketplaceAvailability(
+      activeCampaign.id,
+      item.id,
+      !item.isAvailable
+    );
+    if (res.error) {
+      showToast('error', res.error);
+      return;
+    }
+    await loadMarketplaceData();
+    showToast(
+      'success',
+      `${item.itemName.toUpperCase()} IS NOW ${!item.isAvailable ? 'AVAILABLE' : 'DISABLED'}`
+    );
+  };
+
+  const handleDeleteListing = async (item: CampaignMarketplaceItem) => {
+    if (!isGm || !activeCampaign) return;
+    if (!window.confirm(`Remove listing "${item.itemName}" from ${activeCampaign.name} Marketplace?`)) {
+      return;
+    }
+    playModalSfx();
+    const res = await deleteCampaignMarketplaceItem(activeCampaign.id, item.id);
+    if (!res.success) {
+      showToast('error', res.error || 'Failed to delete listing.');
+      return;
+    }
+    if (selectedItemId === item.id) {
+      setSelectedItemId('');
+    }
+    await loadMarketplaceData();
+    showToast('success', `REMOVED LISTING: ${item.itemName.toUpperCase()}`);
+  };
+
+  const handleImportStreetEconomy = async () => {
+    if (!isGm || !activeCampaign || !user || isImportingCatalog) return;
+    if (
+      !window.confirm(
+        `Import the Cyberpunk RED "The New Street Economy" catalog (${STREET_ECONOMY_CATALOG.length} items) into ${activeCampaign.name}? Existing items with matching names will be skipped.`
+      )
+    ) {
+      return;
+    }
+
+    setIsImportingCatalog(true);
+    try {
+      const res = await importCatalogToCampaign(
+        activeCampaign.id,
+        user.id,
+        STREET_ECONOMY_CATALOG
+      );
+      if (res.error) {
+        playModalSfx();
+        showToast('error', res.error);
+        return;
+      }
+      await loadMarketplaceData();
+      playModalSfx();
+      showToast(
+        'success',
+        `CATALOG SYNCED: ${res.insertedCount} ITEMS ADDED (${res.skippedCount} ALREADY PRESENT)`
+      );
+    } catch (err: unknown) {
+      showToast('error', err instanceof Error ? err.message : 'Failed to import catalog.');
+    } finally {
+      setIsImportingCatalog(false);
+    }
+  };
+
+  const renderItemMedia = (item: CampaignMarketplaceItem, sizeStyle: React.CSSProperties) => {
+    if (item.imageUrl) {
+      return (
+        <img
+          src={item.imageUrl}
+          alt={item.itemName}
+          style={{ width: '100%', height: '100%', objectFit: 'contain' }}
+        />
+      );
+    }
+    const graphicKey = resolveGraphicIdForItem(
+      item.itemName,
+      item.category,
+      item.itemData?.graphicId
+    );
+    return <ItemGraphic id={graphicKey} style={sizeStyle} />;
+  };
+
+  const renderDetailProperties = (item: CampaignMarketplaceItem) => {
+    const d = item.itemData || {};
+    const rows: { label: string; value: string; highlight?: boolean }[] = [];
+
+    if (item.category === 'weapons') {
+      if (d.damage) rows.push({ label: 'DAMAGE', value: d.damage, highlight: true });
+      rows.push({ label: 'WEAPON TYPE', value: d.weaponType || item.itemType });
+      if (d.magazineCapacity !== undefined && d.magazineCapacity !== '') {
+        rows.push({ label: 'MAGAZINE CAPACITY', value: String(d.magazineCapacity) });
+      }
+      if (d.rof !== undefined && d.rof !== '') rows.push({ label: 'ROF', value: String(d.rof) });
+      if (d.range) rows.push({ label: 'RANGE', value: d.range });
+      if (d.caliber) rows.push({ label: 'CALIBER', value: d.caliber });
+      if (d.requirements?.skill) rows.push({ label: 'SKILL', value: d.requirements.skill });
+    } else if (item.category === 'armor') {
+      if (d.stoppingPower !== undefined) {
+        rows.push({ label: 'STOPPING POWER (SP)', value: `SP ${d.stoppingPower}`, highlight: true });
+      }
+      rows.push({ label: 'ARMOR TYPE', value: d.armorType || item.itemType });
+      if (d.armorPenalty !== undefined) {
+        rows.push({ label: 'ARMOR PENALTY', value: String(d.armorPenalty) });
+      }
+    } else if (item.category === 'cyberware') {
+      if (d.humanityLoss !== undefined && d.humanityLoss !== '') {
+        rows.push({ label: 'HUMANITY LOSS', value: `${d.humanityLoss} HL`, highlight: true });
+      }
+      if (d.installationRequirement) {
+        rows.push({ label: 'INSTALLATION REQ.', value: d.installationRequirement });
+      }
+      if (d.cyberwareSlot) {
+        rows.push({ label: 'CYBERWARE SLOT', value: d.cyberwareSlot });
+      }
+      if (d.effect) rows.push({ label: 'EFFECT', value: d.effect });
+    } else if (item.category === 'vehicles') {
+      if (d.topSpeed) rows.push({ label: 'TOP SPEED', value: d.topSpeed, highlight: true });
+      if (d.seats !== undefined && d.seats !== '') rows.push({ label: 'SEATS', value: String(d.seats) });
+      if (d.effect) rows.push({ label: 'FEATURES', value: d.effect });
+    } else {
+      if (d.effect) rows.push({ label: 'EFFECT / UTILITY', value: d.effect, highlight: true });
+      if (d.duration) rows.push({ label: 'DURATION / USES', value: d.duration });
+      if (d.style) rows.push({ label: 'STYLE', value: d.style });
+    }
+
+    if (d.weightKg !== undefined) rows.push({ label: 'WEIGHT', value: `${d.weightKg} kg` });
+    if (d.rarity) rows.push({ label: 'RARITY', value: d.rarity });
+
+    if (d.specs) {
+      for (const [k, v] of Object.entries(d.specs)) {
+        if (v !== undefined && v !== null && String(v).trim()) {
+          const upper = k.toUpperCase();
+          if (!rows.some((r) => r.label === upper)) {
+            rows.push({ label: upper, value: String(v) });
+          }
+        }
+      }
+    }
+
+    if (d.customProperties) {
+      for (const [k, v] of Object.entries(d.customProperties)) {
+        if (v !== undefined && String(v).trim()) {
+          rows.push({ label: k.toUpperCase(), value: String(v) });
+        }
+      }
+    }
+
+    return rows;
   };
 
   return (
@@ -64,7 +458,7 @@ export const MarketplacePage: React.FC<MarketplacePageProps> = ({ onNavigate }) 
           position: 'relative',
           background: 'rgba(8, 8, 12, 0.95)',
           boxShadow: '0 0 25px rgba(255, 0, 60, 0.15), inset 0 0 35px rgba(255, 0, 60, 0.04)',
-          padding: '16px 22px 14px 22px'
+          padding: '16px 22px 14px 22px',
         }}
       >
         <CyberCorner position="tl" />
@@ -72,12 +466,33 @@ export const MarketplacePage: React.FC<MarketplacePageProps> = ({ onNavigate }) 
         <CyberCorner position="bl" />
         <CyberCorner position="br" />
 
-        {/* Top Header with Currency Wallet */}
+        {/* Header Bar */}
+        <div
+          style={{
+            display: 'flex',
+            justifyContent: 'flex-end',
+            alignItems: 'center',
+            gap: '12px',
+            flexWrap: 'wrap',
+            marginBottom: '10px',
+          }}
+        >
+          <UserCrewBadge
+            onClick={() => {
+              playModalSfx();
+              setIsCrewModalOpen(true);
+            }}
+            onHover={playHoverSfx}
+          />
+          <UserProfileMenu onHover={playHoverSfx} onClickSfx={playClickSfx} />
+        </div>
+
         <PageTopHeader
-          title="MARKETPLACE"
-          subtitle="BUY // SELL // UPGRADE"
-          characterName=""
-          progress={83}
+          title="NIGHT MARKET"
+          subtitle={`CAMPAIGN MARKETPLACE // ${activeCampaign?.name.toUpperCase() || 'NO CAMPAIGN'}`}
+          characterName={activeCharacter?.characterName || ''}
+          readOnlyName
+          progress={100}
           onHover={playHoverSfx}
           actionRight={
             <div
@@ -89,531 +504,879 @@ export const MarketplacePage: React.FC<MarketplacePageProps> = ({ onNavigate }) 
                 alignItems: 'center',
                 gap: '8px',
                 clipPath: 'polygon(0 0, calc(100% - 6px) 0, 100% 6px, 100% 100%, 6px 100%, 0 calc(100% - 6px))',
-                boxShadow: '0 0 12px rgba(255, 183, 0, 0.3)'
+                boxShadow: '0 0 12px rgba(255, 183, 0, 0.3)',
               }}
             >
               <span style={{ color: '#ffb700', fontSize: '15px' }}>💳</span>
               <div style={{ display: 'flex', flexDirection: 'column' }}>
                 <span style={{ fontFamily: 'var(--font-mono)', fontSize: '16px', fontWeight: 900, color: '#ffb700', letterSpacing: '1px' }}>
-                  ¥ {credits.toLocaleString()}
+                  {isLoadingActiveCharacter ? '...' : `${activeCash.toLocaleString()} eb`}
                 </span>
-                <span style={{ fontFamily: 'var(--font-mono)', fontSize: '9px', color: 'rgba(255, 255, 255, 0.6)', letterSpacing: '1px' }}>
-                  [CREDITS]
+                <span style={{ fontFamily: 'var(--font-mono)', fontSize: '9px', color: 'rgba(255, 255, 255, 0.65)', letterSpacing: '1px' }}>
+                  {activeCharacter ? `[${activeCharacter.characterName.toUpperCase()}]` : '[NO ACTIVE PC]'}
                 </span>
               </div>
             </div>
           }
         />
 
-        {/* 2-Column Grid: Left Sidebar + Center/Right Marketplace */}
+        {/* Main 2-Column Layout */}
         <main className="cyber-page-layout">
-          {/* Left Sidebar */}
           <CyberSidebar
             activeId="marketplace"
             onNavigate={onNavigate}
             onHover={playHoverSfx}
           />
 
-          {/* Right Main Workstation */}
-          <section style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
-            {/* Top Marketplace Tabs */}
-            <nav
+          <section style={{ display: 'flex', flexDirection: 'column', gap: '14px', minWidth: 0 }}>
+            {/* Top Status & GM/History Toolbar */}
+            <div
               style={{
                 display: 'flex',
                 alignItems: 'center',
-                gap: '6px',
-                borderBottom: '1.5px solid var(--red-border)',
-                paddingBottom: '2px',
-                overflowX: 'auto'
+                justifyContent: 'space-between',
+                flexWrap: 'wrap',
+                gap: '10px',
+                background: 'rgba(12, 12, 20, 0.92)',
+                border: `1px solid ${isOwnedActivePc ? 'rgba(0, 255, 136, 0.45)' : 'rgba(255, 0, 60, 0.35)'}`,
+                padding: '10px 14px',
+                fontFamily: 'var(--font-mono)',
+                fontSize: '12.5px',
               }}
             >
-              {MARKETPLACE_TABS.map((tab) => {
-                const isActive = activeTab === tab.id;
-                return (
-                  <button
-                    key={tab.id}
-                    type="button"
-                    onClick={() => {
-                      playClickSfx();
-                      setActiveTab(tab.id);
-                    }}
-                    onMouseEnter={playHoverSfx}
-                    style={{
-                      padding: '11px 24px',
-                      fontFamily: 'var(--font-display)',
-                      fontSize: '14.5px',
-                      fontWeight: 700,
-                      letterSpacing: '1.5px',
-                      cursor: 'pointer',
-                      textTransform: 'uppercase',
-                      color: isActive ? '#ffffff' : 'var(--red-bright)',
-                      background: isActive
-                        ? 'var(--red-neon)'
-                        : 'linear-gradient(180deg, rgba(255, 0, 60, 0.08) 0%, rgba(10, 10, 15, 0.95) 100%)',
-                      border: '1px solid ' + (isActive ? '#ff3366' : 'rgba(216, 17, 36, 0.4)'),
-                      borderBottom: 'none',
-                      clipPath: 'polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 0 100%)',
-                      boxShadow: isActive ? '0 0 16px rgba(255, 0, 60, 0.65)' : 'none',
-                      transition: 'all 0.2s cubic-bezier(0.2, 0.8, 0.2, 1)',
-                      outline: 'none',
-                      whiteSpace: 'nowrap'
-                    }}
-                  >
-                    {tab.label}
-                  </button>
-                );
-              })}
-            </nav>
-
-            {/* Notification Banner when bought */}
-            {buyFeedback && (
-              <div
-                style={{
-                  background: buyFeedback.includes('INSUFFICIENT') ? 'rgba(255, 0, 60, 0.25)' : 'rgba(0, 204, 85, 0.25)',
-                  border: '1px solid ' + (buyFeedback.includes('INSUFFICIENT') ? 'var(--red-neon)' : '#00ff66'),
-                  color: buyFeedback.includes('INSUFFICIENT') ? '#ff3366' : '#00ff66',
-                  fontFamily: 'var(--font-mono)',
-                  fontSize: '13px',
-                  fontWeight: 700,
-                  padding: '8px 14px',
-                  borderRadius: '2px',
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: '8px'
-                }}
-              >
-                <span>{buyFeedback.includes('INSUFFICIENT') ? '⚠' : '✓'}</span>
-                <span>{buyFeedback}</span>
-              </div>
-            )}
-
-            {/* Marketplace Content Layout: Grid (Left) + Detail & Buy Studio (Right) */}
-            <div className="marketplace-workstation-grid">
-              {/* Product Grid Area */}
-              <div
-                style={{
-                  background: 'rgba(10, 10, 16, 0.92)',
-                  border: '1px solid var(--red-border)',
-                  padding: '14px',
-                  display: 'flex',
-                  flexDirection: 'column',
-                  gap: '12px',
-                  clipPath: 'polygon(0 0, calc(100% - 8px) 0, 100% 8px, 100% 100%, 0 100%)'
-                }}
-              >
-                {/* Search & Sort Controls */}
-                <div style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
-                  <input
-                    type="text"
-                    placeholder="Search items..."
-                    value={searchQuery}
-                    onChange={(e) => setSearchQuery(e.target.value)}
-                    style={{
-                      flex: 1,
-                      background: '#07070b',
-                      border: '1px solid rgba(255, 0, 60, 0.4)',
-                      color: '#ffffff',
-                      fontFamily: 'var(--font-mono)',
-                      fontSize: '13px',
-                      padding: '6px 10px',
-                      borderRadius: '2px',
-                      outline: 'none'
-                    }}
-                  />
-                  <select
-                    value={typeFilter}
-                    onChange={(e) => setTypeFilter(e.target.value)}
-                    style={{
-                      background: '#07070b',
-                      border: '1px solid rgba(255, 0, 60, 0.4)',
-                      color: '#ffffff',
-                      fontFamily: 'var(--font-mono)',
-                      fontSize: '12px',
-                      padding: '6px 8px',
-                      borderRadius: '2px',
-                      outline: 'none',
-                      cursor: 'pointer'
-                    }}
-                  >
-                    <option value="all">All Types</option>
-                    <option value="pistol">Pistol</option>
-                    <option value="smg">SMG</option>
-                    <option value="assault rifle">Assault Rifle</option>
-                    <option value="shotgun">Shotgun</option>
-                    <option value="sniper rifle">Sniper Rifle</option>
-                    <option value="melee">Melee</option>
-                    <option value="vehicle">Vehicle</option>
-                    <option value="consumable">Consumable</option>
-                  </select>
-                  <select
-                    value={sortOption}
-                    onChange={(e) => setSortOption(e.target.value)}
-                    style={{
-                      background: '#07070b',
-                      border: '1px solid rgba(255, 0, 60, 0.4)',
-                      color: '#ffffff',
-                      fontFamily: 'var(--font-mono)',
-                      fontSize: '12px',
-                      padding: '6px 8px',
-                      borderRadius: '2px',
-                      outline: 'none',
-                      cursor: 'pointer'
-                    }}
-                  >
-                    <option value="price-low">Sort by: Price (Low)</option>
-                    <option value="price-high">Sort by: Price (High)</option>
-                    <option value="name">Sort by: Name</option>
-                  </select>
-                </div>
-
-                {/* 4x4 Products Grid */}
-                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '10px' }}>
-                  {filteredItems.map(item => {
-                    const isSelected = selectedItemId === item.id;
-                    return (
-                      <div
-                        key={item.id}
-                        onClick={() => {
-                          playClickSfx();
-                          setSelectedItemId(item.id);
-                        }}
-                        onMouseEnter={playHoverSfx}
-                        style={{
-                          background: isSelected ? 'rgba(255, 0, 60, 0.18)' : 'rgba(15, 15, 22, 0.75)',
-                          border: `1.5px solid ${isSelected ? 'var(--red-neon)' : 'rgba(255, 0, 60, 0.25)'}`,
-                          padding: '8px',
-                          display: 'flex',
-                          flexDirection: 'column',
-                          gap: '6px',
-                          cursor: 'pointer',
-                          position: 'relative',
-                          boxShadow: isSelected ? '0 0 14px rgba(255, 0, 60, 0.5)' : 'none',
-                          transition: 'all 0.15s ease'
-                        }}
-                      >
-                        {/* Top Category Badge */}
-                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                          <span style={{ color: 'var(--red-neon)', fontSize: '11px' }}>
-                            {item.category === 'vehicles' ? '🚗' : item.category === 'consumables' ? '💊' : '🔫'}
-                          </span>
-                        </div>
-
-                        {/* Image Graphic */}
-                        <div style={{ width: '100%', height: '65px', display: 'flex', alignItems: 'center', justifyContent: 'center', background: '#050508', border: '1px solid rgba(255, 0, 60, 0.15)' }}>
-                          <ItemGraphic id={item.id} style={{ width: '85%', height: '85%' }} />
-                        </div>
-
-                        {/* Title & Price */}
-                        <div>
-                          <div style={{ fontFamily: 'var(--font-display)', fontSize: '11.5px', fontWeight: 800, color: '#ffffff', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-                            {item.name}
-                          </div>
-                          <div style={{ fontFamily: 'var(--font-mono)', fontSize: '10px', color: 'rgba(255, 255, 255, 0.6)' }}>
-                            {item.type}
-                          </div>
-                          <div style={{ fontFamily: 'var(--font-mono)', fontSize: '12px', fontWeight: 800, color: 'var(--red-neon)', marginTop: '2px' }}>
-                            ¥ {item.price.toLocaleString()}
-                          </div>
-                        </div>
-                      </div>
-                    );
-                  })}
-                </div>
-
-                {/* Pagination Controls */}
-                <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', gap: '8px', marginTop: '10px' }}>
-                  <button
-                    type="button"
-                    onClick={() => setActivePage(p => Math.max(1, p - 1))}
-                    style={{ background: 'transparent', border: '1px solid rgba(255,0,60,0.3)', color: '#ffffff', padding: '3px 8px', cursor: 'pointer', fontFamily: 'var(--font-mono)' }}
-                  >
-                    &lt;
-                  </button>
-                  {[1, 2, 3, 4, 5].map(p => (
+              <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
+                {isOwnedActivePc && activeCharacter ? (
+                  <>
+                    <span style={{ color: '#00ff88', fontWeight: 800 }}>● PURCHASING AS:</span>
+                    <strong style={{ color: '#ffffff' }}>{activeCharacter.characterName}</strong>
+                    <span style={{ color: '#ffb700', fontWeight: 700 }}>
+                      ({activeCash.toLocaleString()} eb)
+                    </span>
+                  </>
+                ) : isGm ? (
+                  <span style={{ color: '#ff6685', fontWeight: 700 }}>
+                    ★ GM MARKETPLACE CONTROL // MANAGE LISTINGS &amp; INSPECT CAMPAIGN PURCHASES
+                  </span>
+                ) : (
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+                    <span style={{ color: '#ffb700', fontWeight: 700 }}>
+                      ⚠ NO ACTIVE PLAYER CHARACTER SELECTED
+                    </span>
                     <button
-                      key={p}
                       type="button"
-                      onClick={() => setActivePage(p)}
+                      onClick={() => onNavigate('player-characters')}
                       style={{
-                        background: activePage === p ? 'var(--red-neon)' : 'transparent',
-                        border: '1px solid ' + (activePage === p ? '#ff3366' : 'rgba(255,0,60,0.3)'),
-                        color: '#ffffff',
-                        padding: '3px 8px',
-                        cursor: 'pointer',
+                        background: 'rgba(0, 240, 255, 0.14)',
+                        border: '1px solid #00f0ff',
+                        color: '#00f0ff',
                         fontFamily: 'var(--font-mono)',
-                        fontSize: '11px',
-                        fontWeight: activePage === p ? 700 : 400
+                        fontSize: '11.5px',
+                        fontWeight: 700,
+                        padding: '4px 10px',
+                        cursor: 'pointer',
                       }}
                     >
-                      {p}
+                      SELECT ACTIVE PC &rarr;
                     </button>
-                  ))}
-                  <button
-                    type="button"
-                    onClick={() => setActivePage(p => Math.min(5, p + 1))}
-                    style={{ background: 'transparent', border: '1px solid rgba(255,0,60,0.3)', color: '#ffffff', padding: '3px 8px', cursor: 'pointer', fontFamily: 'var(--font-mono)' }}
-                  >
-                    &gt;
-                  </button>
-                </div>
+                  </div>
+                )}
               </div>
 
-              {/* Product Inspection & Purchasing Studio */}
-              {selectedItem && (
-                <div
+              <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
+                <button
+                  type="button"
+                  onClick={() => {
+                    playClickSfx();
+                    loadMarketplaceData();
+                    refreshActiveCharacter();
+                  }}
                   style={{
-                    background: 'rgba(10, 10, 16, 0.95)',
-                    border: '1.5px solid var(--red-border)',
-                    padding: '16px',
-                    display: 'flex',
-                    flexDirection: 'column',
-                    gap: '12px',
-                    position: 'relative',
-                    boxShadow: '0 0 15px rgba(255, 0, 60, 0.2)',
-                    clipPath: 'polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 0 100%)'
+                    background: 'transparent',
+                    border: '1px solid rgba(255, 0, 60, 0.45)',
+                    color: '#e0e0f0',
+                    fontFamily: 'var(--font-mono)',
+                    fontSize: '12px',
+                    padding: '6px 11px',
+                    cursor: 'pointer',
                   }}
                 >
-                  {/* Top Bar: Title & Price Tag */}
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
-                    <div>
-                      <h2 style={{ fontFamily: 'var(--font-display)', fontSize: '20px', fontWeight: 900, color: '#ffffff', letterSpacing: '1.5px', margin: 0 }}>
-                        {selectedItem.name}
-                      </h2>
-                      <span style={{ display: 'inline-block', marginTop: '4px', background: 'var(--red-neon)', color: '#ffffff', fontFamily: 'var(--font-mono)', fontSize: '10px', fontWeight: 800, padding: '2px 6px', letterSpacing: '1px' }}>
-                        {selectedItem.type.toUpperCase()}
-                      </span>
-                    </div>
+                  ↻ REFRESH
+                </button>
 
-                    <div style={{ fontFamily: 'var(--font-mono)', fontSize: '20px', fontWeight: 900, color: 'var(--red-neon)' }}>
-                      ¥ {selectedItem.price.toLocaleString()}
-                    </div>
-                  </div>
+                <button
+                  type="button"
+                  onClick={() => {
+                    playClickSfx();
+                    setShowHistory((v) => !v);
+                  }}
+                  style={{
+                    background: showHistory ? 'rgba(0, 240, 255, 0.2)' : 'rgba(0, 240, 255, 0.08)',
+                    border: '1px solid #00f0ff',
+                    color: '#00f0ff',
+                    fontFamily: 'var(--font-mono)',
+                    fontSize: '12px',
+                    fontWeight: 700,
+                    padding: '6px 12px',
+                    cursor: 'pointer',
+                  }}
+                >
+                  {showHistory
+                    ? '← BACK TO STOREFRONT'
+                    : `📜 PURCHASE HISTORY (${purchases.length})`}
+                </button>
 
-                  {/* High-Res Preview & Buy Button */}
-                  <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
-                    <div
+                {isGm && (
+                  <>
+                    <button
+                      type="button"
+                      disabled={isImportingCatalog}
+                      onClick={handleImportStreetEconomy}
+                      onMouseEnter={playHoverSfx}
                       style={{
-                        width: '100%',
-                        height: '140px',
-                        background: 'radial-gradient(circle at center, rgba(255, 0, 60, 0.2) 0%, #060609 80%)',
-                        border: '1px solid rgba(255, 0, 60, 0.35)',
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                        padding: '10px'
+                        background: 'rgba(255, 183, 0, 0.14)',
+                        border: '1px solid #ffb700',
+                        color: '#ffd166',
+                        fontFamily: 'var(--font-mono)',
+                        fontSize: '12px',
+                        fontWeight: 700,
+                        padding: '6px 12px',
+                        cursor: isImportingCatalog ? 'not-allowed' : 'pointer',
                       }}
                     >
-                      <ItemGraphic id={selectedItem.id} style={{ width: '85%', height: '85%' }} />
-                    </div>
+                      {isImportingCatalog ? 'IMPORTING...' : '📚 SEED STREET ECONOMY'}
+                    </button>
 
                     <button
                       type="button"
-                      onClick={() => handleBuy(selectedItem)}
+                      onClick={handleOpenCreateListing}
                       onMouseEnter={playHoverSfx}
                       style={{
-                        background: 'var(--red-neon)',
+                        background: 'linear-gradient(135deg, var(--red-neon) 0%, #990022 100%)',
                         border: '1.5px solid #ff3366',
                         color: '#ffffff',
                         fontFamily: 'var(--font-display)',
-                        fontSize: '14.5px',
-                        fontWeight: 900,
-                        letterSpacing: '1.5px',
-                        padding: '10px 16px',
+                        fontSize: '12.5px',
+                        fontWeight: 800,
+                        padding: '6px 14px',
                         cursor: 'pointer',
-                        clipPath: 'polygon(0 0, calc(100% - 8px) 0, 100% 8px, 100% 100%, 8px 100%, 0 calc(100% - 8px))',
-                        boxShadow: '0 0 16px rgba(255, 0, 60, 0.55)',
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                        gap: '8px'
+                        letterSpacing: '1px',
                       }}
                     >
-                      <span>🛒</span>
-                      <span>BUY (¥ {selectedItem.price.toLocaleString()})</span>
+                      + CREATE LISTING
+                    </button>
+                  </>
+                )}
+              </div>
+            </div>
+
+            {/* Feedback Banner */}
+            {feedback && (
+              <div
+                style={{
+                  background:
+                    feedback.type === 'error' ? 'rgba(255, 0, 60, 0.2)' : 'rgba(0, 255, 136, 0.14)',
+                  border: `1.5px solid ${feedback.type === 'error' ? '#ff003c' : '#00ff88'}`,
+                  color: feedback.type === 'error' ? '#ff6685' : '#00ff88',
+                  fontFamily: 'var(--font-mono)',
+                  fontSize: '13px',
+                  fontWeight: 700,
+                  padding: '10px 14px',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'space-between',
+                  flexWrap: 'wrap',
+                  gap: '10px',
+                }}
+              >
+                <span>{feedback.type === 'error' ? `⚠ ${feedback.text}` : `✓ ${feedback.text}`}</span>
+                {feedback.type === 'success' && isOwnedActivePc && (
+                  <div style={{ display: 'flex', gap: '8px' }}>
+                    <button
+                      type="button"
+                      onClick={() => onNavigate('inventory')}
+                      style={{ background: 'rgba(0, 240, 255, 0.16)', border: '1px solid #00f0ff', color: '#ffffff', fontFamily: 'var(--font-mono)', fontSize: '11px', fontWeight: 700, padding: '4px 8px', cursor: 'pointer' }}
+                    >
+                      OPEN INVENTORY &rarr;
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => onNavigate('weapon-stash')}
+                      style={{ background: 'rgba(255, 0, 60, 0.2)', border: '1px solid var(--red-neon)', color: '#ffffff', fontFamily: 'var(--font-mono)', fontSize: '11px', fontWeight: 700, padding: '4px 8px', cursor: 'pointer' }}
+                    >
+                      OPEN WEAPON STASH &rarr;
                     </button>
                   </div>
+                )}
+              </div>
+            )}
 
-                  {/* Description */}
-                  <p style={{ fontFamily: 'var(--font-body)', fontSize: '12.5px', lineHeight: '1.5', color: 'rgba(255, 255, 255, 0.85)', margin: 0 }}>
-                    {selectedItem.description}
-                  </p>
+            {itemsError && (
+              <div style={{ background: 'rgba(255, 0, 60, 0.15)', border: '1px solid #ff003c', color: '#ff6685', fontFamily: 'var(--font-mono)', fontSize: '13px', padding: '10px 14px' }}>
+                ⚠ {itemsError}
+              </div>
+            )}
 
-                  {/* Weapon Stats Meters & Requirements */}
-                  <div style={{ display: 'grid', gridTemplateColumns: '1.2fr 1fr', gap: '10px', background: 'rgba(5, 5, 8, 0.6)', padding: '10px', border: '1px solid rgba(255, 0, 60, 0.2)' }}>
-                    {/* Weapon Stats */}
-                    <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
-                      <span style={{ fontFamily: 'var(--font-display)', fontSize: '11px', color: 'var(--red-bright)', letterSpacing: '1px' }}>
-                        WEAPON STATS
-                      </span>
-                      {selectedItem.specs && (
-                        <div style={{ display: 'flex', flexDirection: 'column', gap: '3px', fontFamily: 'var(--font-mono)', fontSize: '11px' }}>
-                          <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                            <span style={{ color: 'rgba(255,255,255,0.7)' }}>DAMAGE</span>
-                            <span style={{ color: '#ff003c', fontWeight: 700 }}>{selectedItem.specs.damage || '4d6'}</span>
-                          </div>
-                          <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                            <span style={{ color: 'rgba(255,255,255,0.7)' }}>RANGE</span>
-                            <span style={{ color: '#ffffff' }}>{selectedItem.specs.range || 'Medium'}</span>
-                          </div>
-                          <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                            <span style={{ color: 'rgba(255,255,255,0.7)' }}>ROF</span>
-                            <span style={{ color: '#ffffff' }}>{selectedItem.specs.rof || 'Semi-Auto'}</span>
-                          </div>
-                          <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                            <span style={{ color: 'rgba(255,255,255,0.7)' }}>MAGAZINE</span>
-                            <span style={{ color: '#ffffff' }}>{selectedItem.specs.magazine || '12'}</span>
-                          </div>
-                          <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                            <span style={{ color: 'rgba(255,255,255,0.7)' }}>CALIBER</span>
-                            <span style={{ color: '#ffffff' }}>{selectedItem.specs.caliber || '9mm'}</span>
-                          </div>
-                          <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                            <span style={{ color: 'rgba(255,255,255,0.7)' }}>WEIGHT</span>
-                            <span style={{ color: '#ffffff' }}>{selectedItem.specs.weight || '1.2 kg'}</span>
-                          </div>
-                        </div>
-                      )}
-                    </div>
+            {showHistory ? (
+              /* PURCHASE HISTORY VIEW */
+              <div
+                style={{
+                  background: 'rgba(10, 10, 16, 0.94)',
+                  border: '1.5px solid rgba(0, 240, 255, 0.45)',
+                  padding: '16px',
+                  display: 'flex',
+                  flexDirection: 'column',
+                  gap: '12px',
+                }}
+              >
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '10px', borderBottom: '1px solid rgba(0, 240, 255, 0.3)', paddingBottom: '10px' }}>
+                  <h2 style={{ fontFamily: 'var(--font-display)', fontSize: '18px', color: '#00f0ff', margin: 0, letterSpacing: '1.2px' }}>
+                    {isGm ? 'CAMPAIGN PURCHASE LOG (ALL OPERATIVES)' : 'YOUR PURCHASE HISTORY'}
+                  </h2>
+                  <span style={{ fontFamily: 'var(--font-mono)', fontSize: '12px', color: '#9b9bb5' }}>
+                    {purchases.length} {purchases.length === 1 ? 'TRANSACTION' : 'TRANSACTIONS'}
+                  </span>
+                </div>
 
-                    {/* Requirements */}
-                    <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
-                      <span style={{ fontFamily: 'var(--font-display)', fontSize: '11px', color: 'var(--red-bright)', letterSpacing: '1px' }}>
-                        REQUIREMENTS
-                      </span>
-                      <div style={{ display: 'flex', flexDirection: 'column', gap: '4px', fontFamily: 'var(--font-mono)', fontSize: '11px', color: '#ffffff' }}>
-                        <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-                          <span style={{ color: 'var(--red-neon)' }}>🎯</span>
-                          <span>{selectedItem.requirements?.skill || 'Handgun'}</span>
-                        </div>
-                        <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-                          <span style={{ color: '#00f0ff' }}>⚡</span>
-                          <span>{selectedItem.requirements?.ref || 8} REF</span>
-                        </div>
-                        <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-                          <span style={{ color: '#ffb700' }}>🔧</span>
-                          <span>{selectedItem.requirements?.tech || 5} TECH</span>
-                        </div>
-                      </div>
-                    </div>
+                {isLoadingPurchases ? (
+                  <div style={{ padding: '32px', textAlign: 'center', fontFamily: 'var(--font-mono)', color: '#00f0ff' }}>
+                    ⚡ LOADING PURCHASE HISTORY...
                   </div>
-
-                  {/* Attachments Summary */}
-                  <div style={{ display: 'flex', flexDirection: 'column', gap: '4px', fontFamily: 'var(--font-mono)', fontSize: '11px' }}>
-                    <span style={{ fontFamily: 'var(--font-display)', fontSize: '11px', color: 'var(--red-bright)', letterSpacing: '1px' }}>
-                      ATTACHMENTS
-                    </span>
-                    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: '4px' }}>
-                      <div style={{ display: 'flex', justifyContent: 'space-between', padding: '3px 6px', background: 'rgba(255,0,60,0.06)' }}>
-                        <span style={{ color: 'rgba(255,255,255,0.6)' }}>Muzzle:</span>
-                        <span style={{ color: '#ffffff' }}>(Empty)</span>
-                      </div>
-                      <div style={{ display: 'flex', justifyContent: 'space-between', padding: '3px 6px', background: 'rgba(255,0,60,0.06)' }}>
-                        <span style={{ color: 'rgba(255,255,255,0.6)' }}>Optics:</span>
-                        <span style={{ color: '#ffffff' }}>(Empty)</span>
-                      </div>
-                      <div style={{ display: 'flex', justifyContent: 'space-between', padding: '3px 6px', background: 'rgba(255,0,60,0.06)' }}>
-                        <span style={{ color: 'rgba(255,255,255,0.6)' }}>Underbarrel:</span>
-                        <span style={{ color: '#ffffff' }}>(Empty)</span>
-                      </div>
-                      <div style={{ display: 'flex', justifyContent: 'space-between', padding: '3px 6px', background: 'rgba(255,0,60,0.06)' }}>
-                        <span style={{ color: 'rgba(255,255,255,0.6)' }}>Magazine:</span>
-                        <span style={{ color: '#00f0ff' }}>Standard</span>
-                      </div>
-                    </div>
+                ) : purchases.length === 0 ? (
+                  <div style={{ padding: '32px', textAlign: 'center', fontFamily: 'var(--font-mono)', color: '#9b9bb5', border: '1px dashed rgba(0, 240, 255, 0.3)' }}>
+                    No marketplace purchases recorded in this campaign yet.
                   </div>
-
-                  {/* Sub-Tabs: DESCRIPTION & COMPATIBLE ATTACHMENTS */}
-                  <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
-                    <div style={{ display: 'flex', gap: '4px', borderBottom: '1px solid rgba(255, 0, 60, 0.3)', paddingBottom: '3px' }}>
-                      <button
-                        type="button"
-                        onClick={() => setDetailSubTab('description')}
-                        style={{
-                          background: detailSubTab === 'description' ? 'rgba(255, 0, 60, 0.25)' : 'transparent',
-                          border: '1px solid ' + (detailSubTab === 'description' ? 'var(--red-neon)' : 'transparent'),
-                          color: detailSubTab === 'description' ? '#ffffff' : 'rgba(255, 255, 255, 0.65)',
-                          fontFamily: 'var(--font-mono)',
-                          fontSize: '11px',
-                          fontWeight: 700,
-                          padding: '3px 8px',
-                          cursor: 'pointer'
-                        }}
-                      >
-                        DESCRIPTION
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => setDetailSubTab('attachments')}
-                        style={{
-                          background: detailSubTab === 'attachments' ? 'rgba(255, 0, 60, 0.25)' : 'transparent',
-                          border: '1px solid ' + (detailSubTab === 'attachments' ? 'var(--red-neon)' : 'transparent'),
-                          color: detailSubTab === 'attachments' ? '#ffffff' : 'rgba(255, 255, 255, 0.65)',
-                          fontFamily: 'var(--font-mono)',
-                          fontSize: '11px',
-                          fontWeight: 700,
-                          padding: '3px 8px',
-                          cursor: 'pointer'
-                        }}
-                      >
-                        COMPATIBLE ATTACHMENTS
-                      </button>
-                    </div>
-
-                    <div style={{ background: 'rgba(5, 5, 8, 0.7)', padding: '8px', border: '1px solid rgba(255, 0, 60, 0.2)' }}>
-                      {detailSubTab === 'description' ? (
-                        <div style={{ display: 'flex', flexDirection: 'column', gap: '3px', fontFamily: 'var(--font-mono)', fontSize: '11px', color: 'rgba(255,255,255,0.85)' }}>
-                          {(selectedItem.detailsBullets || [
-                            '9mm caliber',
-                            'Semi-automatic',
-                            '12 round magazine',
-                            'Reliable, durable, and easy to maintain'
-                          ]).map((b, i) => (
-                            <div key={i} style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-                              <span style={{ color: 'var(--red-neon)' }}>•</span>
-                              <span>{b}</span>
+                ) : (
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+                    {purchases.map((p) => {
+                      const snap = p.itemSnapshot || {};
+                      const dateStr = p.purchasedAt
+                        ? new Date(p.purchasedAt).toLocaleString()
+                        : 'Recent';
+                      return (
+                        <div
+                          key={p.id}
+                          style={{
+                            display: 'grid',
+                            gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))',
+                            gap: '10px',
+                            alignItems: 'center',
+                            background: 'rgba(6, 6, 10, 0.9)',
+                            border: '1px solid rgba(255, 0, 60, 0.25)',
+                            padding: '10px 12px',
+                            fontFamily: 'var(--font-mono)',
+                            fontSize: '12px',
+                          }}
+                        >
+                          <div>
+                            <div style={{ color: '#ffffff', fontWeight: 800 }}>
+                              {p.quantity}x {snap.item_name || 'Item'}
                             </div>
-                          ))}
+                            <div style={{ color: '#8f8fa8', fontSize: '11px' }}>
+                              {snap.item_type || snap.category || 'Gear'}
+                            </div>
+                          </div>
+
+                          <div>
+                            <div style={{ color: '#00f0ff', fontWeight: 700 }}>
+                              PC: {p.characterName || snap.character_name || 'Character'}
+                            </div>
+                            {isGm && (
+                              <div style={{ color: '#9b9bb5', fontSize: '11px' }}>
+                                Buyer: {p.buyerName || p.buyerUserId}
+                              </div>
+                            )}
+                          </div>
+
+                          <div style={{ color: '#ffb700', fontWeight: 800 }}>
+                            -{p.totalPrice.toLocaleString()} eb ({p.unitPrice.toLocaleString()} eb ea)
+                          </div>
+
+                          <div style={{ color: '#8f8fa8', fontSize: '11px', textAlign: 'right' }}>
+                            {dateStr}
+                          </div>
                         </div>
-                      ) : (
-                        <div style={{ display: 'flex', flexDirection: 'column', gap: '3px', fontFamily: 'var(--font-mono)', fontSize: '11px', color: 'rgba(255,255,255,0.85)' }}>
-                          <div>• Muzzle: Suppressor, Compensator, Flash Hider</div>
-                          <div>• Optics: Holographic Sight, Smart Scope</div>
-                          <div>• Magazine: Extended 18-rnd Mag</div>
-                        </div>
-                      )}
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
+            ) : (
+              <>
+                {/* 8 Category Tabs + All */}
+                <nav
+                  style={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: '6px',
+                    borderBottom: '1.5px solid var(--red-border)',
+                    paddingBottom: '4px',
+                    flexWrap: 'wrap',
+                  }}
+                >
+                  <button
+                    type="button"
+                    onClick={() => {
+                      playClickSfx();
+                      setActiveTab('all');
+                    }}
+                    onMouseEnter={playHoverSfx}
+                    style={{
+                      padding: '8px 14px',
+                      fontFamily: 'var(--font-display)',
+                      fontSize: '12.5px',
+                      fontWeight: 800,
+                      letterSpacing: '1px',
+                      cursor: 'pointer',
+                      color: activeTab === 'all' ? '#ffffff' : 'var(--red-bright)',
+                      background: activeTab === 'all' ? 'var(--red-neon)' : 'rgba(255, 0, 60, 0.08)',
+                      border: '1px solid ' + (activeTab === 'all' ? '#ff3366' : 'rgba(216, 17, 36, 0.4)'),
+                      whiteSpace: 'nowrap',
+                    }}
+                  >
+                    ALL ({visibleItems.length})
+                  </button>
+
+                  {MARKETPLACE_CATEGORIES.map((tab) => {
+                    const isActive = activeTab === tab.id;
+                    const count = visibleItems.filter((it) => it.category === tab.id).length;
+                    return (
+                      <button
+                        key={tab.id}
+                        type="button"
+                        onClick={() => {
+                          playClickSfx();
+                          setActiveTab(tab.id);
+                        }}
+                        onMouseEnter={playHoverSfx}
+                        style={{
+                          padding: '8px 12px',
+                          fontFamily: 'var(--font-display)',
+                          fontSize: '12px',
+                          fontWeight: 800,
+                          letterSpacing: '0.9px',
+                          cursor: 'pointer',
+                          color: isActive ? '#ffffff' : 'var(--red-bright)',
+                          background: isActive
+                            ? 'var(--red-neon)'
+                            : 'rgba(255, 0, 60, 0.08)',
+                          border: '1px solid ' + (isActive ? '#ff3366' : 'rgba(216, 17, 36, 0.4)'),
+                          whiteSpace: 'nowrap',
+                        }}
+                      >
+                        {tab.icon} {tab.label} ({count})
+                      </button>
+                    );
+                  })}
+                </nav>
+
+                {/* Storefront Split: Catalog Grid (Left) + Item Detail & Buy/Edit Panel (Right) */}
+                <div className="marketplace-workstation-grid">
+                  {/* Product Catalog Grid */}
+                  <div
+                    style={{
+                      background: 'rgba(10, 10, 16, 0.92)',
+                      border: '1px solid var(--red-border)',
+                      padding: '14px',
+                      display: 'flex',
+                      flexDirection: 'column',
+                      gap: '12px',
+                      clipPath: 'polygon(0 0, calc(100% - 8px) 0, 100% 8px, 100% 100%, 0 100%)',
+                    }}
+                  >
+                    {/* Search & Sort */}
+                    <div style={{ display: 'flex', gap: '8px', alignItems: 'center', flexWrap: 'wrap' }}>
+                      <input
+                        type="text"
+                        placeholder="Search by item name, type, or description..."
+                        value={searchQuery}
+                        onChange={(e) => setSearchQuery(e.target.value)}
+                        style={{
+                          flex: 1,
+                          minWidth: '180px',
+                          background: '#07070b',
+                          border: '1px solid rgba(255, 0, 60, 0.4)',
+                          color: '#ffffff',
+                          fontFamily: 'var(--font-mono)',
+                          fontSize: '12.5px',
+                          padding: '7px 10px',
+                          outline: 'none',
+                        }}
+                      />
+                      <select
+                        value={sortOption}
+                        onChange={(e) =>
+                          setSortOption(e.target.value as 'newest' | 'price-low' | 'price-high' | 'name')
+                        }
+                        style={{
+                          background: '#07070b',
+                          border: '1px solid rgba(255, 0, 60, 0.4)',
+                          color: '#ffffff',
+                          fontFamily: 'var(--font-mono)',
+                          fontSize: '12px',
+                          padding: '7px 8px',
+                          outline: 'none',
+                          cursor: 'pointer',
+                        }}
+                      >
+                        <option value="newest">Sort: Newest</option>
+                        <option value="price-low">Sort: Price (Low → High)</option>
+                        <option value="price-high">Sort: Price (High → Low)</option>
+                        <option value="name">Sort: Name (A → Z)</option>
+                      </select>
                     </div>
+
+                    {isLoadingItems ? (
+                      <div style={{ padding: '44px 16px', textAlign: 'center', fontFamily: 'var(--font-mono)', color: '#00f0ff', border: '1px dashed rgba(0, 240, 255, 0.3)' }}>
+                        ⚡ LOADING NIGHT MARKET INVENTORY...
+                      </div>
+                    ) : filteredItems.length === 0 ? (
+                      <div style={{ padding: '40px 18px', textAlign: 'center', fontFamily: 'var(--font-mono)', color: '#b8b8cb', border: '1px dashed rgba(255, 0, 60, 0.35)', background: 'rgba(6, 6, 10, 0.7)' }}>
+                        <div style={{ fontSize: '26px', marginBottom: '8px', color: 'var(--red-neon)' }}>🛒</div>
+                        <strong style={{ color: '#ffffff', display: 'block', marginBottom: '6px' }}>
+                          NO LISTINGS FOUND
+                        </strong>
+                        <span style={{ fontSize: '12.5px' }}>
+                          {isGm
+                            ? 'Click "+ CREATE LISTING" above to stock the campaign Marketplace with gear, weapons, cyberware, or vehicles.'
+                            : 'No items match your current filter, or the Game Master has not stocked this category yet.'}
+                        </span>
+                      </div>
+                    ) : (
+                      <div
+                        style={{
+                          display: 'grid',
+                          gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%, 195px), 1fr))',
+                          gap: '10px',
+                        }}
+                      >
+                        {paginatedItems.map((item) => {
+                          const isSelected = selectedItem?.id === item.id;
+                          const catMeta = MARKETPLACE_CATEGORIES.find((c) => c.id === item.category);
+                          return (
+                            <div
+                              key={item.id}
+                              onClick={() => {
+                                playClickSfx();
+                                setSelectedItemId(item.id);
+                              }}
+                              onMouseEnter={playHoverSfx}
+                              style={{
+                                background: isSelected
+                                  ? 'rgba(255, 0, 60, 0.18)'
+                                  : 'rgba(15, 15, 22, 0.78)',
+                                border: `1.5px solid ${
+                                  isSelected ? 'var(--red-neon)' : 'rgba(255, 0, 60, 0.28)'
+                                }`,
+                                padding: '10px',
+                                display: 'flex',
+                                flexDirection: 'column',
+                                justifyContent: 'space-between',
+                                gap: '8px',
+                                cursor: 'pointer',
+                                opacity: item.isAvailable ? 1 : 0.6,
+                                boxShadow: isSelected ? '0 0 14px rgba(255, 0, 60, 0.45)' : 'none',
+                                transition: 'all 0.15s ease',
+                              }}
+                            >
+                              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '4px' }}>
+                                <span style={{ fontSize: '12px' }}>{catMeta?.icon || '📦'}</span>
+                                {!item.isAvailable && (
+                                  <span style={{ fontFamily: 'var(--font-mono)', fontSize: '9px', fontWeight: 800, color: '#ffb700', border: '1px solid #ffb700', padding: '1px 5px' }}>
+                                    DISABLED
+                                  </span>
+                                )}
+                              </div>
+
+                              <div
+                                style={{
+                                  width: '100%',
+                                  height: '76px',
+                                  display: 'flex',
+                                  alignItems: 'center',
+                                  justifyContent: 'center',
+                                  background: '#050508',
+                                  border: '1px solid rgba(255, 0, 60, 0.18)',
+                                  overflow: 'hidden',
+                                  padding: '4px',
+                                }}
+                              >
+                                {renderItemMedia(item, { width: '85%', height: '85%' })}
+                              </div>
+
+                              <div style={{ minWidth: 0 }}>
+                                <div
+                                  style={{
+                                    fontFamily: 'var(--font-display)',
+                                    fontSize: '12.5px',
+                                    fontWeight: 800,
+                                    color: '#ffffff',
+                                    overflow: 'hidden',
+                                    textOverflow: 'ellipsis',
+                                    whiteSpace: 'nowrap',
+                                  }}
+                                  title={item.itemName}
+                                >
+                                  {item.itemName}
+                                </div>
+                                <div style={{ fontFamily: 'var(--font-mono)', fontSize: '10.5px', color: '#00f0ff' }}>
+                                  {item.itemType}
+                                </div>
+                                <p
+                                  style={{
+                                    margin: '4px 0',
+                                    fontFamily: 'var(--font-body)',
+                                    fontSize: '12px',
+                                    color: '#b8b8cb',
+                                    lineHeight: 1.3,
+                                    display: '-webkit-box',
+                                    WebkitLineClamp: 2,
+                                    WebkitBoxOrient: 'vertical',
+                                    overflow: 'hidden',
+                                  }}
+                                >
+                                  {item.description || 'No description provided.'}
+                                </p>
+                                <div style={{ fontFamily: 'var(--font-mono)', fontSize: '13px', fontWeight: 800, color: '#ffb700' }}>
+                                  {item.price.toLocaleString()} eb
+                                </div>
+                              </div>
+                            </div>
+                          );
+                        })}
+                      </div>
+                    )}
+
+                    {totalPages > 1 && (
+                      <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', gap: '8px', marginTop: '6px', flexWrap: 'wrap' }}>
+                        <button
+                          type="button"
+                          disabled={safePage <= 1}
+                          onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
+                          style={{
+                            background: 'transparent',
+                            border: '1px solid rgba(255, 0, 60, 0.35)',
+                            color: safePage <= 1 ? '#666678' : '#ffffff',
+                            fontFamily: 'var(--font-mono)',
+                            fontSize: '11.5px',
+                            padding: '4px 10px',
+                            cursor: safePage <= 1 ? 'not-allowed' : 'pointer',
+                          }}
+                        >
+                          &lt; PREV
+                        </button>
+                        <span style={{ fontFamily: 'var(--font-mono)', fontSize: '11.5px', color: '#00f0ff', fontWeight: 700 }}>
+                          PAGE {safePage} / {totalPages} ({filteredItems.length} ITEMS)
+                        </span>
+                        <button
+                          type="button"
+                          disabled={safePage >= totalPages}
+                          onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
+                          style={{
+                            background: 'transparent',
+                            border: '1px solid rgba(255, 0, 60, 0.35)',
+                            color: safePage >= totalPages ? '#666678' : '#ffffff',
+                            fontFamily: 'var(--font-mono)',
+                            fontSize: '11.5px',
+                            padding: '4px 10px',
+                            cursor: safePage >= totalPages ? 'not-allowed' : 'pointer',
+                          }}
+                        >
+                          NEXT &gt;
+                        </button>
+                      </div>
+                    )}
+                  </div>
+
+                  {/* Product Inspection & Purchasing / GM Edit Panel */}
+                  <div
+                    style={{
+                      background: 'rgba(10, 10, 16, 0.95)',
+                      border: '1.5px solid var(--red-border)',
+                      padding: '16px',
+                      display: 'flex',
+                      flexDirection: 'column',
+                      gap: '12px',
+                      boxShadow: '0 0 15px rgba(255, 0, 60, 0.2)',
+                      clipPath: 'polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 0 100%)',
+                    }}
+                  >
+                    {!selectedItem ? (
+                      <div style={{ padding: '48px 16px', textAlign: 'center', fontFamily: 'var(--font-mono)', color: '#8f8fa8', fontSize: '13px' }}>
+                        Select an item from the Marketplace grid to inspect specifications, price, and purchase options.
+                      </div>
+                    ) : (
+                      <>
+                        {/* Title & Price Header */}
+                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '10px', flexWrap: 'wrap' }}>
+                          <div>
+                            <h2 style={{ fontFamily: 'var(--font-display)', fontSize: '20px', fontWeight: 900, color: '#ffffff', letterSpacing: '1.2px', margin: 0 }}>
+                              {selectedItem.itemName}
+                            </h2>
+                            <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap', marginTop: '5px' }}>
+                              <span style={{ background: 'var(--red-neon)', color: '#ffffff', fontFamily: 'var(--font-mono)', fontSize: '10.5px', fontWeight: 800, padding: '2px 7px' }}>
+                                {selectedItem.category.toUpperCase()}
+                              </span>
+                              <span style={{ border: '1px solid #00f0ff', color: '#00f0ff', fontFamily: 'var(--font-mono)', fontSize: '10.5px', fontWeight: 700, padding: '2px 7px' }}>
+                                {selectedItem.itemType.toUpperCase()}
+                              </span>
+                              {!selectedItem.isAvailable && (
+                                <span style={{ border: '1px solid #ffb700', color: '#ffb700', fontFamily: 'var(--font-mono)', fontSize: '10.5px', fontWeight: 800, padding: '2px 7px' }}>
+                                  DISABLED
+                                </span>
+                              )}
+                            </div>
+                          </div>
+
+                          <div style={{ fontFamily: 'var(--font-mono)', fontSize: '20px', fontWeight: 900, color: '#ffb700' }}>
+                            {selectedItem.price.toLocaleString()} eb
+                          </div>
+                        </div>
+
+                        {/* Preview Box */}
+                        <div
+                          style={{
+                            width: '100%',
+                            height: '150px',
+                            background: 'radial-gradient(circle at center, rgba(255, 0, 60, 0.18) 0%, #060609 80%)',
+                            border: '1px solid rgba(255, 0, 60, 0.35)',
+                            display: 'flex',
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                            padding: '10px',
+                            overflow: 'hidden',
+                          }}
+                        >
+                          {renderItemMedia(selectedItem, { width: '85%', height: '85%' })}
+                        </div>
+
+                        {/* Description */}
+                        <p style={{ fontFamily: 'var(--font-body)', fontSize: '14px', lineHeight: 1.5, color: 'rgba(255, 255, 255, 0.88)', margin: 0 }}>
+                          {selectedItem.description || 'No description provided.'}
+                        </p>
+
+                        {/* Category-Specific Technical Specifications */}
+                        <div style={{ background: 'rgba(5, 5, 8, 0.72)', border: '1px solid rgba(255, 0, 60, 0.25)', padding: '12px', display: 'flex', flexDirection: 'column', gap: '8px' }}>
+                          <span style={{ fontFamily: 'var(--font-display)', fontSize: '11.5px', color: 'var(--red-bright)', letterSpacing: '1px' }}>
+                            {selectedItem.category.toUpperCase()} SPECIFICATIONS
+                          </span>
+
+                          <div style={{ display: 'flex', flexDirection: 'column', gap: '5px', fontFamily: 'var(--font-mono)', fontSize: '12px' }}>
+                            {renderDetailProperties(selectedItem).map((row) => (
+                              <div key={row.label} style={{ display: 'flex', justifyContent: 'space-between', gap: '10px', borderBottom: '1px solid rgba(255,255,255,0.05)', paddingBottom: '3px' }}>
+                                <span style={{ color: 'rgba(255,255,255,0.65)' }}>{row.label}</span>
+                                <span style={{ color: row.highlight ? '#00f0ff' : '#ffffff', fontWeight: 700, textAlign: 'right' }}>
+                                  {row.value}
+                                </span>
+                              </div>
+                            ))}
+                          </div>
+
+                          {/* Weapon Attachments */}
+                          {selectedItem.category === 'weapons' &&
+                            Array.isArray(selectedItem.itemData?.availableAttachments) &&
+                            selectedItem.itemData.availableAttachments.length > 0 && (
+                              <div style={{ marginTop: '4px' }}>
+                                <span style={{ fontFamily: 'var(--font-mono)', fontSize: '10.5px', color: '#ff6685', fontWeight: 700, display: 'block', marginBottom: '4px' }}>
+                                  AVAILABLE ATTACHMENTS
+                                </span>
+                                <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap' }}>
+                                  {selectedItem.itemData.availableAttachments.map((att, idx) => (
+                                    <span
+                                      key={`${att}_${idx}`}
+                                      style={{
+                                        fontFamily: 'var(--font-mono)',
+                                        fontSize: '11px',
+                                        color: '#00f0ff',
+                                        background: 'rgba(0, 240, 255, 0.1)',
+                                        border: '1px solid rgba(0, 240, 255, 0.35)',
+                                        padding: '2px 7px',
+                                      }}
+                                    >
+                                      {att}
+                                    </span>
+                                  ))}
+                                </div>
+                              </div>
+                            )}
+                        </div>
+
+                        {/* Player Purchase Action */}
+                        <div style={{ background: 'rgba(14, 14, 22, 0.9)', border: '1px solid rgba(255, 183, 0, 0.35)', padding: '12px', display: 'flex', flexDirection: 'column', gap: '10px' }}>
+                          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '10px', flexWrap: 'wrap', fontFamily: 'var(--font-mono)', fontSize: '12px' }}>
+                            <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                              <span style={{ color: '#b8b8cb' }}>QTY:</span>
+                              <input
+                                type="number"
+                                min={1}
+                                max={99}
+                                value={purchaseQty}
+                                onChange={(e) =>
+                                  setPurchaseQty(Math.max(1, Math.min(99, parseInt(e.target.value, 10) || 1)))
+                                }
+                                style={{
+                                  width: '62px',
+                                  background: '#050508',
+                                  border: '1px solid rgba(255, 0, 60, 0.45)',
+                                  color: '#ffffff',
+                                  fontFamily: 'var(--font-mono)',
+                                  fontSize: '13px',
+                                  fontWeight: 700,
+                                  textAlign: 'center',
+                                  padding: '4px',
+                                }}
+                              />
+                            </div>
+                            <div>
+                              <span style={{ color: '#b8b8cb' }}>TOTAL: </span>
+                              <strong style={{ color: '#ffb700', fontSize: '14px' }}>
+                                {totalCost.toLocaleString()} eb
+                              </strong>
+                            </div>
+                          </div>
+
+                          <button
+                            type="button"
+                            disabled={
+                              isPurchasing ||
+                              !isOwnedActivePc ||
+                              !selectedItem.isAvailable ||
+                              !hasSufficientCash
+                            }
+                            onClick={handlePurchase}
+                            onMouseEnter={playHoverSfx}
+                            style={{
+                              background:
+                                !isOwnedActivePc || !selectedItem.isAvailable || !hasSufficientCash
+                                  ? 'rgba(110, 110, 130, 0.25)'
+                                  : 'var(--red-neon)',
+                              border: `1.5px solid ${
+                                !isOwnedActivePc || !selectedItem.isAvailable || !hasSufficientCash
+                                  ? 'rgba(255, 255, 255, 0.2)'
+                                  : '#ff3366'
+                              }`,
+                              color: '#ffffff',
+                              fontFamily: 'var(--font-display)',
+                              fontSize: '14px',
+                              fontWeight: 900,
+                              letterSpacing: '1.3px',
+                              padding: '11px 16px',
+                              cursor:
+                                isPurchasing ||
+                                !isOwnedActivePc ||
+                                !selectedItem.isAvailable ||
+                                !hasSufficientCash
+                                  ? 'not-allowed'
+                                  : 'pointer',
+                              display: 'flex',
+                              alignItems: 'center',
+                              justifyContent: 'center',
+                              gap: '8px',
+                            }}
+                          >
+                            <span>🛒</span>
+                            <span>
+                              {isPurchasing
+                                ? 'PROCESSING PURCHASE...'
+                                : !isOwnedActivePc
+                                ? isGm
+                                  ? 'PLAYER-OWNED ACTIVE PC REQUIRED TO BUY'
+                                  : 'SELECT AN ACTIVE PC FIRST'
+                                : !selectedItem.isAvailable
+                                ? 'ITEM CURRENTLY UNAVAILABLE'
+                                : !hasSufficientCash
+                                ? `INSUFFICIENT EUROBUCKS (${activeCash.toLocaleString()} eb)`
+                                : `PURCHASE FOR ${activeCharacter?.characterName.toUpperCase()} (${totalCost.toLocaleString()} eb)`}
+                            </span>
+                          </button>
+                        </div>
+
+                        {/* GM Listing Management Controls */}
+                        {isGm && (
+                          <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', paddingTop: '4px', borderTop: '1px solid rgba(255, 0, 60, 0.25)' }}>
+                            <button
+                              type="button"
+                              onClick={() => handleOpenEditListing(selectedItem)}
+                              style={{
+                                flex: 1,
+                                background: 'rgba(255, 183, 0, 0.14)',
+                                border: '1px solid #ffb700',
+                                color: '#ffd166',
+                                fontFamily: 'var(--font-mono)',
+                                fontSize: '12px',
+                                fontWeight: 700,
+                                padding: '8px 10px',
+                                cursor: 'pointer',
+                              }}
+                            >
+                              ✎ EDIT LISTING
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => handleToggleAvailability(selectedItem)}
+                              style={{
+                                flex: 1,
+                                background: 'rgba(0, 240, 255, 0.12)',
+                                border: '1px solid #00f0ff',
+                                color: '#00f0ff',
+                                fontFamily: 'var(--font-mono)',
+                                fontSize: '12px',
+                                fontWeight: 700,
+                                padding: '8px 10px',
+                                cursor: 'pointer',
+                              }}
+                            >
+                              {selectedItem.isAvailable ? '⏸ DISABLE' : '▶ ENABLE'}
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => handleDeleteListing(selectedItem)}
+                              style={{
+                                background: 'rgba(255, 0, 60, 0.16)',
+                                border: '1px solid #ff003c',
+                                color: '#ff6685',
+                                fontFamily: 'var(--font-mono)',
+                                fontSize: '12px',
+                                fontWeight: 700,
+                                padding: '8px 12px',
+                                cursor: 'pointer',
+                              }}
+                            >
+                              ✕ DELETE
+                            </button>
+                          </div>
+                        )}
+                      </>
+                    )}
                   </div>
                 </div>
-              )}
-            </div>
+              </>
+            )}
           </section>
         </main>
-
-        {/* Footer */}
-        <footer
-          style={{
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'space-between',
-            paddingTop: '12px',
-            marginTop: '16px',
-            borderTop: '1px solid var(--red-border)',
-            fontFamily: 'var(--font-mono)',
-            fontSize: '12px',
-            letterSpacing: '2px',
-            color: 'var(--red-bright)'
-          }}
-        >
-          <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-            <span>CYBERPUNK RED</span>
-            <span>//</span>
-            <span>NIGHT CITY MARKETPLACE</span>
-          </div>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-            <span style={{ fontWeight: 700, color: '#ffffff' }}>! NIGHT CITY</span>
-          </div>
-        </footer>
       </div>
+
+      {isGm && activeCampaign && (
+        <MarketplaceListingModal
+          isOpen={isListingModalOpen}
+          campaignId={activeCampaign.id}
+          editingItem={editingListing}
+          defaultCategory={activeTab === 'all' ? 'weapons' : activeTab}
+          isSubmitting={isSavingListing}
+          errorMessage={listingModalError}
+          onClose={() => {
+            setIsListingModalOpen(false);
+            setEditingListing(null);
+            setListingModalError(null);
+          }}
+          onSave={handleSaveListing}
+        />
+      )}
+
+      <CampaignCrewModal
+        isOpen={isCrewModalOpen}
+        onClose={() => setIsCrewModalOpen(false)}
+        onHover={playHoverSfx}
+      />
     </div>
   );
 };

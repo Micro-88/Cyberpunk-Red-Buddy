@@ -27,7 +27,9 @@ export const UserProfileMenu: React.FC<UserProfileMenuProps> = ({
       style={{
         display: 'flex',
         alignItems: 'center',
-        gap: '10px',
+        gap: '8px',
+        flexShrink: 0,
+        whiteSpace: 'nowrap',
       }}
     >
       {/* Static [ Username  PROFILE ICON ] display */}

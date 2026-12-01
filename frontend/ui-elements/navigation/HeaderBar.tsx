@@ -27,6 +27,8 @@ export const HeaderBar: React.FC<HeaderBarProps> = ({
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'space-between',
+        gap: '12px',
+        flexWrap: 'wrap',
         borderBottom: '1px solid var(--red-border)',
         paddingBottom: '10px',
         marginBottom: '16px',
@@ -36,13 +38,13 @@ export const HeaderBar: React.FC<HeaderBarProps> = ({
       <div 
         onClick={onLogoClick} 
         onMouseEnter={onHover}
-        style={{ display: 'flex', alignItems: 'center', cursor: 'pointer' }}
+        style={{ display: 'flex', alignItems: 'center', cursor: 'pointer', flexShrink: 0 }}
       >
         <img
           src={getAssetUrl('/images/logo.png')}
           alt="CYBERPUNK RED"
           style={{
-            height: '58px',
+            height: '54px',
             objectFit: 'contain',
             filter: 'drop-shadow(0 0 10px rgba(255, 0, 60, 0.7))',
             transition: 'filter 0.2s ease'
@@ -51,13 +53,11 @@ export const HeaderBar: React.FC<HeaderBarProps> = ({
       </div>
 
       <div
+        className="cyber-header-tagline"
         style={{
-          display: 'flex',
-          alignItems: 'center',
-          gap: '14px',
           fontFamily: 'var(--font-mono)',
-          fontSize: '14.5px',
-          letterSpacing: '2.5px',
+          fontSize: '13px',
+          letterSpacing: '1.8px',
           color: 'var(--red-bright)',
           fontWeight: 800
         }}
@@ -93,7 +93,7 @@ export const HeaderBar: React.FC<HeaderBarProps> = ({
         <HazardStripes count={5} />
       </div>
 
-      <div style={{ display: 'flex', alignItems: 'center', gap: '14px', flexWrap: 'wrap' }}>
+      <div className="cyber-header-actions">
         <ActiveCampaignPill compact onHover={onHover} />
         <AudioToggle
           enabled={sfxEnabled}

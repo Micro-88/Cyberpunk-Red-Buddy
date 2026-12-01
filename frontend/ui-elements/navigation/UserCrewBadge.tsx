@@ -27,6 +27,8 @@ export const UserCrewBadge: React.FC<UserCrewBadgeProps> = ({ onClick, onHover }
         color: isHovered ? '#ffffff' : '#dedede',
         cursor: 'pointer',
         padding: '6px 12px',
+        whiteSpace: 'nowrap',
+        flexShrink: 0,
         border: `1px solid ${isHovered ? 'var(--red-border)' : 'rgba(255, 0, 60, 0.3)'}`,
         background: isHovered ? 'rgba(255, 0, 60, 0.14)' : 'rgba(10, 10, 16, 0.85)',
         transition: 'all 0.2s ease'

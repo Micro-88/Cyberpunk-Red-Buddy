@@ -127,3 +127,31 @@
     font-size: clamp(16px, 2vw, 20px) !important;
   }
 }
+
+/* Header bar layout: keep right controls on a single line across desktop/laptop widths */
+.cyber-header-tagline {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  white-space: nowrap;
+}
+
+.cyber-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: nowrap;
+  flex-shrink: 0;
+}
+
+@media (max-width: 1520px) {
+  .cyber-header-tagline {
+    display: none !important;
+  }
+}
+
+@media (max-width: 1024px) {
+  .cyber-header-actions {
+    flex-wrap: wrap;
+  }
+}

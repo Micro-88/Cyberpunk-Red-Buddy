@@ -30,6 +30,8 @@ export const AudioToggle: React.FC<AudioToggleProps> = ({ enabled, onToggle, onH
         display: 'flex',
         alignItems: 'center',
         gap: '6px',
+        whiteSpace: 'nowrap',
+        flexShrink: 0,
         boxShadow: enabled && isHovered ? '0 0 8px var(--red-neon)' : 'none',
         transition: 'all 0.2s ease'
       }}

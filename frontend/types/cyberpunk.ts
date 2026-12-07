@@ -6,6 +6,7 @@ export type IconType =
   | 'character'
   | 'inventory'
   | 'weapon'
+  | 'cybernetics'
   | 'map'
   | 'marketplace'
   | 'rules'
@@ -18,6 +19,7 @@ export type IconType =
   | 'diamond'
   | 'user'
   | 'gm_roster'
+  | 'downtime'
   | 'crosshair';
 
 export interface NavItemData {

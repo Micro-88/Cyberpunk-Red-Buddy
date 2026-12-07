@@ -16,9 +16,24 @@ import {
 } from './campaignService';
 import {
   fetchMyActiveCampaignCharacter,
+  fetchPlayerCharactersByOwner,
   setActiveCampaignCharacterRpc,
   updateCampaignCharacterSheet,
 } from './campaignCharacterService';
+import {
+  DatabaseTopicId,
+  OnboardingStoredProgress,
+  PlayerAccessState,
+  computePlayerAccessState,
+  createDefaultOnboardingProgress,
+  readOnboardingProgress,
+  writeOnboardingProgress,
+} from '../../frontend/utils/playerOnboarding';
+import { CharacterDowntimeStateRecord } from '../../frontend/types/downtime';
+import {
+  createDefaultDowntimeState,
+  fetchCharacterDowntimeState,
+} from './downtimeService';
 
 interface CampaignContextType {
   campaigns: CampaignSummary[];
@@ -38,6 +53,28 @@ interface CampaignContextType {
   refreshActiveCharacter: () => Promise<void>;
   setActiveCharacterById: (characterId: string | null) => Promise<{ success: boolean; error?: string }>;
   updateActiveCharacterData: (updatedData: CompleteCharacter) => Promise<{ success: boolean; error?: string }>;
+  playerCharacters: CampaignCharacterRecord[];
+  isLoadingPlayerCharacters: boolean;
+  refreshPlayerCharacters: () => Promise<void>;
+  viewedCharacterId: string | null;
+  setViewedCharacterId: (characterId: string | null) => void;
+  requestedSubmenuCharacterId: string | null;
+  setRequestedSubmenuCharacterId: (characterId: string | null) => void;
+  databaseTopic: DatabaseTopicId;
+  setDatabaseTopic: (topic: DatabaseTopicId) => void;
+  onboardingProgress: OnboardingStoredProgress;
+  markLearnBasicsVisited: () => void;
+  skipLearnBasics: () => void;
+  markPrepareGearVisited: () => void;
+  resetOnboardingProgress: () => void;
+  playerAccessState: PlayerAccessState;
+  activeDowntimeState: CharacterDowntimeStateRecord | null;
+  isLoadingDowntimeState: boolean;
+  refreshActiveDowntimeState: () => Promise<void>;
+  gmRosterInitialTab: 'player_characters' | 'npcs' | 'downtime';
+  setGmRosterInitialTab: (tab: 'player_characters' | 'npcs' | 'downtime') => void;
+  pendingFactionCreateCategory: 'faction' | 'organization' | null;
+  setPendingFactionCreateCategory: (cat: 'faction' | 'organization' | null) => void;
   refreshCampaigns: () => Promise<void>;
   createCampaign: (name: string, description: string) => Promise<CreateCampaignResult>;
   joinCampaign: (joinCode: string) => Promise<JoinCampaignResult>;
@@ -47,7 +84,7 @@ interface CampaignContextType {
 
 const CampaignContext = createContext<CampaignContextType | undefined>(undefined);
 
-const ACTIVE_CAMPAIGN_SESSION_PREFIX = 'cpr_active_campaign_';
+const ACTIVE_CAMPAIGN_STORAGE_PREFIX = 'cpr_active_campaign_';
 
 export const CampaignProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const { user } = useAuth();
@@ -63,8 +100,99 @@ export const CampaignProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   const [isLoadingActiveCharacter, setIsLoadingActiveCharacter] = useState<boolean>(false);
   const [isUpdatingActiveCharacter, setIsUpdatingActiveCharacter] = useState<boolean>(false);
   const [activeCharacterError, setActiveCharacterError] = useState<string | null>(null);
+  const [activeDowntimeState, setActiveDowntimeState] =
+    useState<CharacterDowntimeStateRecord | null>(null);
+  const [isLoadingDowntimeState, setIsLoadingDowntimeState] = useState<boolean>(false);
+
+  const [playerCharacters, setPlayerCharacters] = useState<CampaignCharacterRecord[]>([]);
+  const [isLoadingPlayerCharacters, setIsLoadingPlayerCharacters] = useState<boolean>(false);
+  const [viewedCharacterId, setViewedCharacterId] = useState<string | null>(null);
+  const [requestedSubmenuCharacterId, setRequestedSubmenuCharacterId] = useState<string | null>(null);
+  const [databaseTopic, setDatabaseTopic] = useState<DatabaseTopicId>('rules-intro');
+  const [gmRosterInitialTab, setGmRosterInitialTab] = useState<'player_characters' | 'npcs' | 'downtime'>('player_characters');
+  const [pendingFactionCreateCategory, setPendingFactionCreateCategory] = useState<'faction' | 'organization' | null>(null);
+  const [onboardingProgress, setOnboardingProgress] = useState<OnboardingStoredProgress>(() =>
+    createDefaultOnboardingProgress()
+  );
 
   const displayName = profileDisplayName || user?.username || 'OPERATIVE';
+
+  const loadPlayerCharacters = useCallback(async () => {
+    if (!user || user.isGuest || !activeCampaign) {
+      setPlayerCharacters([]);
+      setIsLoadingPlayerCharacters(false);
+      return;
+    }
+
+    setIsLoadingPlayerCharacters(true);
+    try {
+      const res = await fetchPlayerCharactersByOwner(activeCampaign.id, user.id);
+      if (res.error) {
+        setPlayerCharacters([]);
+      } else {
+        setPlayerCharacters(res.characters);
+      }
+    } catch {
+      setPlayerCharacters([]);
+    } finally {
+      setIsLoadingPlayerCharacters(false);
+    }
+  }, [user?.id, user?.isGuest, activeCampaign?.id]);
+
+  useEffect(() => {
+    setPlayerCharacters([]);
+    setViewedCharacterId(null);
+    setRequestedSubmenuCharacterId(null);
+    loadPlayerCharacters();
+  }, [loadPlayerCharacters]);
+
+  // Sync per-campaign onboarding checklist state from localStorage
+  useEffect(() => {
+    if (!activeCampaign || !user) {
+      setOnboardingProgress(createDefaultOnboardingProgress());
+      return;
+    }
+    setOnboardingProgress(readOnboardingProgress(activeCampaign.id, user.id));
+  }, [activeCampaign?.id, user?.id]);
+
+  const updateStoredOnboarding = useCallback(
+    (updater: (prev: OnboardingStoredProgress) => OnboardingStoredProgress) => {
+      setOnboardingProgress((prev) => {
+        const next = updater(prev);
+        if (activeCampaign && user) {
+          writeOnboardingProgress(activeCampaign.id, user.id, next);
+        }
+        return next;
+      });
+    },
+    [activeCampaign?.id, user?.id]
+  );
+
+  const markLearnBasicsVisited = useCallback(() => {
+    updateStoredOnboarding((prev) =>
+      prev.learnBasicsVisited ? prev : { ...prev, learnBasicsVisited: true }
+    );
+  }, [updateStoredOnboarding]);
+
+  const skipLearnBasics = useCallback(() => {
+    updateStoredOnboarding((prev) =>
+      prev.learnBasicsSkipped ? prev : { ...prev, learnBasicsSkipped: true }
+    );
+  }, [updateStoredOnboarding]);
+
+  const markPrepareGearVisited = useCallback(() => {
+    updateStoredOnboarding((prev) =>
+      prev.prepareGearVisited ? prev : { ...prev, prepareGearVisited: true }
+    );
+  }, [updateStoredOnboarding]);
+
+  const resetOnboardingProgress = useCallback(() => {
+    const fresh = createDefaultOnboardingProgress();
+    setOnboardingProgress(fresh);
+    if (activeCampaign && user) {
+      writeOnboardingProgress(activeCampaign.id, user.id, fresh);
+    }
+  }, [activeCampaign?.id, user?.id]);
 
   const loadActiveCharacter = useCallback(async () => {
     if (!user || user.isGuest || !activeCampaign) {
@@ -81,6 +209,14 @@ export const CampaignProvider: React.FC<{ children: React.ReactNode }> = ({ chil
       if (res.error) {
         setActiveCharacterError(res.error);
         setActiveCharacter(null);
+      } else if (
+        res.character &&
+        activeCampaign.role === 'player' &&
+        (res.character.characterType !== 'pc' || res.character.ownerUserId !== user.id)
+      ) {
+        // Guard: if a character was taken by the GM or transferred away, clear stale player active pointer
+        setActiveCharacter(null);
+        void setActiveCampaignCharacterRpc(activeCampaign.id, null);
       } else {
         setActiveCharacter(res.character);
       }
@@ -90,7 +226,7 @@ export const CampaignProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     } finally {
       setIsLoadingActiveCharacter(false);
     }
-  }, [user?.id, user?.isGuest, activeCampaign?.id]);
+  }, [user?.id, user?.isGuest, activeCampaign?.id, activeCampaign?.role]);
 
   // Clear and re-fetch active character strictly scoped to the newly selected campaign
   useEffect(() => {
@@ -98,6 +234,32 @@ export const CampaignProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     setActiveCharacterError(null);
     loadActiveCharacter();
   }, [loadActiveCharacter]);
+
+  const loadActiveDowntimeState = useCallback(async () => {
+    if (
+      !activeCampaign ||
+      !activeCharacter ||
+      activeCharacter.characterType !== 'pc'
+    ) {
+      setActiveDowntimeState(null);
+      setIsLoadingDowntimeState(false);
+      return;
+    }
+
+    setIsLoadingDowntimeState(true);
+    try {
+      const res = await fetchCharacterDowntimeState(activeCampaign.id, activeCharacter.id);
+      setActiveDowntimeState(res.state);
+    } catch {
+      setActiveDowntimeState(createDefaultDowntimeState(activeCampaign.id, activeCharacter.id));
+    } finally {
+      setIsLoadingDowntimeState(false);
+    }
+  }, [activeCampaign?.id, activeCharacter?.id, activeCharacter?.characterType]);
+
+  useEffect(() => {
+    void loadActiveDowntimeState();
+  }, [loadActiveDowntimeState]);
 
   const setActiveCharacterById = useCallback(
     async (characterId: string | null): Promise<{ success: boolean; error?: string }> => {
@@ -145,6 +307,9 @@ export const CampaignProvider: React.FC<{ children: React.ReactNode }> = ({ chil
       }
       if (res.character) {
         setActiveCharacter(res.character);
+        setPlayerCharacters((prev) =>
+          prev.map((c) => (c.id === res.character!.id ? res.character! : c))
+        );
       }
       return { success: true };
     },
@@ -186,16 +351,18 @@ export const CampaignProvider: React.FC<{ children: React.ReactNode }> = ({ chil
       } else {
         setCampaigns(result.campaigns);
 
-        // Keep activeCampaign synced with latest DB state or restore verified session selection
-        const sessionKey = `${ACTIVE_CAMPAIGN_SESSION_PREFIX}${user.id}`;
-        const savedCampaignId = sessionStorage.getItem(sessionKey);
+        // Keep activeCampaign synced with latest DB state or restore verified persistent selection across refreshes/re-logins
+        const storageKey = `${ACTIVE_CAMPAIGN_STORAGE_PREFIX}${user.id}`;
+        const savedCampaignId =
+          localStorage.getItem(storageKey) || sessionStorage.getItem(storageKey);
 
         setActiveCampaign((prev) => {
           const targetId = prev?.id || savedCampaignId;
           if (!targetId) return null;
           const matched = result.campaigns.find((c) => c.id === targetId) || null;
           if (!matched) {
-            sessionStorage.removeItem(sessionKey);
+            localStorage.removeItem(storageKey);
+            sessionStorage.removeItem(storageKey);
           }
           return matched;
         });
@@ -252,9 +419,14 @@ export const CampaignProvider: React.FC<{ children: React.ReactNode }> = ({ chil
       setEditingCharacter(null);
       setActiveCharacter(null);
       setActiveCharacterError(null);
+      setViewedCharacterId(null);
+      setRequestedSubmenuCharacterId(null);
+      setActiveDowntimeState(null);
       setActiveCampaign(campaign);
       if (user) {
-        sessionStorage.setItem(`${ACTIVE_CAMPAIGN_SESSION_PREFIX}${user.id}`, campaign.id);
+        const storageKey = `${ACTIVE_CAMPAIGN_STORAGE_PREFIX}${user.id}`;
+        localStorage.setItem(storageKey, campaign.id);
+        sessionStorage.setItem(storageKey, campaign.id);
       }
       window.scrollTo({ top: 0, behavior: 'smooth' });
     },
@@ -265,12 +437,24 @@ export const CampaignProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     setEditingCharacter(null);
     setActiveCharacter(null);
     setActiveCharacterError(null);
+    setPlayerCharacters([]);
+    setViewedCharacterId(null);
+    setRequestedSubmenuCharacterId(null);
+    setActiveDowntimeState(null);
     setActiveCampaign(null);
     if (user) {
-      sessionStorage.removeItem(`${ACTIVE_CAMPAIGN_SESSION_PREFIX}${user.id}`);
+      const storageKey = `${ACTIVE_CAMPAIGN_STORAGE_PREFIX}${user.id}`;
+      localStorage.removeItem(storageKey);
+      sessionStorage.removeItem(storageKey);
     }
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }, [user]);
+
+  const playerAccessState = computePlayerAccessState(
+    activeCampaign?.role ?? null,
+    playerCharacters.length,
+    activeCharacter?.id ?? null
+  );
 
   return (
     <CampaignContext.Provider
@@ -292,6 +476,28 @@ export const CampaignProvider: React.FC<{ children: React.ReactNode }> = ({ chil
         refreshActiveCharacter: loadActiveCharacter,
         setActiveCharacterById,
         updateActiveCharacterData,
+        playerCharacters,
+        isLoadingPlayerCharacters,
+        refreshPlayerCharacters: loadPlayerCharacters,
+        viewedCharacterId,
+        setViewedCharacterId,
+        requestedSubmenuCharacterId,
+        setRequestedSubmenuCharacterId,
+        databaseTopic,
+        setDatabaseTopic,
+        onboardingProgress,
+        markLearnBasicsVisited,
+        skipLearnBasics,
+        markPrepareGearVisited,
+        resetOnboardingProgress,
+        playerAccessState,
+        activeDowntimeState,
+        isLoadingDowntimeState,
+        refreshActiveDowntimeState: loadActiveDowntimeState,
+        gmRosterInitialTab,
+        setGmRosterInitialTab,
+        pendingFactionCreateCategory,
+        setPendingFactionCreateCategory,
         refreshCampaigns,
         createCampaign,
         joinCampaign,

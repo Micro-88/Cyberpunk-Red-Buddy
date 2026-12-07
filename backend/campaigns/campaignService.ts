@@ -478,3 +478,39 @@ export async function joinCampaignByCodeRpc(
 
   return { success: true };
 }
+
+export async function updateCampaignSettingsRpc(params: {
+  campaignId: string;
+  name: string;
+  description: string;
+  regenerateJoinCode?: boolean;
+}): Promise<{
+  success: boolean;
+  name?: string;
+  description?: string | null;
+  joinCode?: string | null;
+  error?: string;
+}> {
+  if (!isSupabaseConfigured || !supabase) {
+    return { success: false, error: 'Supabase client is not configured.' };
+  }
+
+  const { data, error } = await supabase.rpc('update_campaign_settings', {
+    p_campaign_id: params.campaignId,
+    p_name: params.name,
+    p_description: params.description,
+    p_regenerate_join_code: Boolean(params.regenerateJoinCode),
+  });
+
+  if (error) {
+    return { success: false, error: error.message || 'Failed to update campaign settings.' };
+  }
+
+  const rec = (data ?? {}) as Record<string, unknown>;
+  return {
+    success: true,
+    name: typeof rec.name === 'string' ? rec.name : params.name,
+    description: typeof rec.description === 'string' ? rec.description : null,
+    joinCode: typeof rec.join_code === 'string' ? rec.join_code : undefined,
+  };
+}

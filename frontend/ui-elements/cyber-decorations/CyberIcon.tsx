@@ -125,6 +125,21 @@ export const CyberIcon: React.FC<CyberIconProps> = ({
           <rect x="44" y="44" width="12" height="12" fill="var(--red-bright)"/>
         </svg>
       );
+    case 'cybernetics':
+      return (
+        <svg viewBox="0 0 100 100" width={size} height={size} style={style}>
+          <rect x="26" y="26" width="48" height="48" fill="none" stroke="var(--red-bright)" strokeWidth="5"/>
+          <rect x="38" y="38" width="24" height="24" fill="var(--cyan)" fillOpacity="0.22" stroke="var(--cyan)" strokeWidth="3.5"/>
+          <path d="M50,26 V10 M38,26 V14 M62,26 V14 M50,74 V90 M38,74 V86 M62,74 V86 M26,50 H10 M26,38 H14 M26,62 H14 M74,50 H90 M74,38 H86 M74,62 H86" stroke="var(--red-bright)" strokeWidth="4"/>
+          <circle cx="50" cy="50" r="5" fill="var(--cyan)"/>
+        </svg>
+      );
+    case 'downtime':
+      return (
+        <svg style={style} className={className} viewBox="0 0 24 24">
+          <path d="M11.99 2C6.47 2 2 6.48 2 12s4.47 10 9.99 10C17.52 22 22 17.52 22 12S17.52 2 11.99 2zM12 20c-4.42 0-8-3.58-8-8s3.58-8 8-8 8 3.58 8 8-3.58 8-8 8zm.5-13H11v6l5.25 3.15.75-1.23-4.5-2.67z"/>
+        </svg>
+      );
     case 'chevron':
       return <span style={{ fontFamily: 'var(--font-mono)', fontSize: size }}>&gt;</span>;
     default:

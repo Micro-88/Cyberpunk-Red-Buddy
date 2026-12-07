@@ -333,7 +333,7 @@ export const NightCityInteractiveMap: React.FC<NightCityInteractiveMapProps> = (
       </div>
 
       {/* Main Map View Area */}
-      <div style={{ position: 'relative', width: '100%', height: 'calc(100vh - 210px)', minHeight: '740px', overflow: 'hidden' }}>
+      <div className="nc-map-viewport">
         <div
           ref={mapContainerRef}
           style={{
@@ -344,24 +344,7 @@ export const NightCityInteractiveMap: React.FC<NightCityInteractiveMapProps> = (
         />
 
         {/* Overlay Telemetry HUD (Bottom Left) */}
-        <div
-          style={{
-            position: 'absolute',
-            bottom: '14px',
-            left: '14px',
-            zIndex: 1000,
-            background: 'rgba(5, 5, 8, 0.94)',
-            border: '1px solid var(--red-border)',
-            padding: '8px 16px',
-            fontFamily: 'var(--font-mono)',
-            fontSize: '12.5px',
-            color: 'var(--red-bright)',
-            display: 'flex',
-            gap: '16px',
-            pointerEvents: 'none',
-            boxShadow: '0 0 14px rgba(255, 0, 60, 0.3)'
-          }}
-        >
+        <div className="nc-map-hud">
           <span>LAT: <strong style={{ color: '#ffffff' }}>{cursorCoords.lat}</strong></span>
           <span>LNG: <strong style={{ color: '#ffffff' }}>{cursorCoords.lng}</strong></span>
           <span>ZOOM: <strong style={{ color: 'var(--red-neon)' }}>{currentZoom}X</strong></span>
@@ -369,22 +352,7 @@ export const NightCityInteractiveMap: React.FC<NightCityInteractiveMapProps> = (
         </div>
 
         {/* Floating District Fast Travel Bar (Top Left) */}
-        <div
-          style={{
-            position: 'absolute',
-            top: '14px',
-            left: '14px',
-            zIndex: 1000,
-            background: 'rgba(5, 5, 8, 0.94)',
-            border: '1px solid var(--red-border)',
-            padding: '8px 10px',
-            display: 'flex',
-            flexDirection: 'column',
-            gap: '5px',
-            maxWidth: '210px',
-            boxShadow: '0 0 15px rgba(255, 0, 60, 0.25)'
-          }}
-        >
+        <div className="nc-map-jump">
           <span style={{ fontFamily: 'var(--font-display)', fontSize: '11px', color: 'var(--red-neon)', fontWeight: 800, letterSpacing: '1px' }}>
             DISTRICT SECTOR JUMP
           </span>

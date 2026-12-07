@@ -5,6 +5,7 @@ interface SkillRowProps {
   skill: SkillEntry;
   statValue: number;
   maxAllowedLevel?: number;
+  description?: string;
   onLevelChange: (newLevel: number) => void;
   onOpenAddSubSkill?: (skill: SkillEntry) => void;
   onDeleteSkill?: (skillId: string) => void;
@@ -15,6 +16,7 @@ export const SkillRow: React.FC<SkillRowProps> = ({
   skill,
   statValue,
   maxAllowedLevel,
+  description,
   onLevelChange,
   onOpenAddSubSkill,
   onDeleteSkill,
@@ -25,13 +27,10 @@ export const SkillRow: React.FC<SkillRowProps> = ({
   return (
     <div
       onMouseEnter={onHover}
+      title={description}
       style={{
-        display: 'grid',
-        gridTemplateColumns: '1fr 50px 48px 52px',
-        alignItems: 'center',
-        padding: '5px 8px',
+        padding: '6px 8px',
         borderBottom: '1px solid rgba(255, 0, 60, 0.12)',
-        fontSize: '15px',
         transition: 'background 0.15s ease'
       }}
       onMouseOver={(e) => {
@@ -41,6 +40,14 @@ export const SkillRow: React.FC<SkillRowProps> = ({
         (e.currentTarget as HTMLDivElement).style.background = 'transparent';
       }}
     >
+      <div
+        style={{
+          display: 'grid',
+          gridTemplateColumns: '1fr 50px 48px 52px',
+          alignItems: 'center',
+          fontSize: '15px',
+        }}
+      >
       <div style={{ display: 'flex', alignItems: 'center', gap: '6px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
         <span
           style={{
@@ -169,6 +176,21 @@ export const SkillRow: React.FC<SkillRowProps> = ({
       >
         {baseValue}
       </div>
+      </div>
+      {description && (
+        <div
+          style={{
+            marginTop: '2px',
+            paddingLeft: '12px',
+            fontFamily: 'var(--font-body)',
+            fontSize: '12.5px',
+            color: 'rgba(255, 255, 255, 0.56)',
+            lineHeight: 1.3,
+          }}
+        >
+          {description}
+        </div>
+      )}
     </div>
   );
 };

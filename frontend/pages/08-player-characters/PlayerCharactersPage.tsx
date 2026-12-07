@@ -26,7 +26,9 @@ export const PlayerCharactersPage: React.FC<PlayerCharactersPageProps> = ({ onNa
     activeCharacterError,
     setActiveCharacterById,
     refreshActiveCharacter,
+    refreshPlayerCharacters,
     setEditingCharacter,
+    setViewedCharacterId,
   } = useCampaign();
   const { playClickSfx, playHoverSfx, playModalSfx } = useCyberAudio();
 
@@ -83,6 +85,7 @@ export const PlayerCharactersPage: React.FC<PlayerCharactersPageProps> = ({ onNa
         setCharacters([]);
       } else {
         setCharacters(res.characters);
+        void refreshPlayerCharacters();
       }
     } catch (err: unknown) {
       setErrorMessage(err instanceof Error ? err.message : 'Unable to load player characters.');
@@ -326,6 +329,7 @@ export const PlayerCharactersPage: React.FC<PlayerCharactersPageProps> = ({ onNa
                       type="button"
                       onClick={() => {
                         playClickSfx();
+                        setEditingCharacter(null);
                         onNavigate('character-creator');
                       }}
                       onMouseEnter={playHoverSfx}
@@ -437,6 +441,7 @@ export const PlayerCharactersPage: React.FC<PlayerCharactersPageProps> = ({ onNa
                       type="button"
                       onClick={() => {
                         playClickSfx();
+                        setEditingCharacter(null);
                         onNavigate('character-creator');
                       }}
                       onMouseEnter={playHoverSfx}
@@ -468,7 +473,10 @@ export const PlayerCharactersPage: React.FC<PlayerCharactersPageProps> = ({ onNa
                       <CharacterSummaryCard
                         key={record.id}
                         record={record}
-                        onView={(r) => setSelectedCharacter(r)}
+                        onView={(r) => {
+                          setViewedCharacterId(r.id);
+                          onNavigate('character-overview');
+                        }}
                         onEdit={handleEditOwnCharacter}
                         isActiveCharacter={activeCharacter?.id === record.id}
                         onSetActive={handleSetActive}

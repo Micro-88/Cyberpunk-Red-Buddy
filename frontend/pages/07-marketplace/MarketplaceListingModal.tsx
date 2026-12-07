@@ -13,6 +13,7 @@ import {
 import { STREET_ECONOMY_CATALOG } from './streetEconomyCatalog';
 import { ItemGraphic } from '../../ui-elements/ItemGraphic';
 import { uploadMarketplaceImage } from '../../../backend/campaigns/marketplaceService';
+import { MARKET_PRICE_CATEGORIES, derivePriceTier } from '../../utils/marketplaceEconomy';
 
 interface MarketplaceListingModalProps {
   isOpen: boolean;
@@ -116,7 +117,10 @@ export const MarketplaceListingModal: React.FC<MarketplaceListingModalProps> = (
       );
       setIsAvailable(editingItem.isAvailable);
       setWeightKg(d.weightKg !== undefined ? String(d.weightKg) : '1.0');
-      setRarity(d.rarity || 'Standard');
+      const matchedTier = MARKET_PRICE_CATEGORIES.find(
+        (c) => c.id === derivePriceTier(editingItem.price, d.rarity)
+      );
+      setRarity(matchedTier ? matchedTier.label : d.rarity || 'Everyday');
 
       setDamage(d.damage || '3D6');
       setWeaponType(d.weaponType || editingItem.itemType || 'Heavy Pistol');
@@ -159,7 +163,7 @@ export const MarketplaceListingModal: React.FC<MarketplaceListingModalProps> = (
       setGraphicId(resolveGraphicIdForItem('', defaultCategory));
       setIsAvailable(true);
       setWeightKg('1.0');
-      setRarity('Standard');
+      setRarity('Premium');
       setDamage('3D6');
       setWeaponType('Heavy Pistol');
       setMagazineCapacity('8');
@@ -656,14 +660,30 @@ export const MarketplaceListingModal: React.FC<MarketplaceListingModalProps> = (
               <input type="number" step="0.1" min={0} value={weightKg} onChange={(e) => setWeightKg(e.target.value)} style={inputStyle} />
             </div>
             <div>
-              <label style={labelStyle}>RARITY</label>
-              <select value={rarity} onChange={(e) => setRarity(e.target.value)} style={inputStyle}>
-                <option value="Common">Common</option>
-                <option value="Standard">Standard</option>
-                <option value="Rare">Rare</option>
-                <option value="Iconic">Iconic</option>
-                <option value="Legendary">Legendary</option>
+              <label style={labelStyle}>PRICE CATEGORY (MARKET TIER)</label>
+              <select
+                value={rarity}
+                onChange={(e) => {
+                  const chosen = e.target.value;
+                  setRarity(chosen);
+                  const meta = MARKET_PRICE_CATEGORIES.find((c) => c.label === chosen);
+                  if (meta && (!editingItem || chosen === 'Super Luxury' ? Number(price) < meta.referencePrice : true)) {
+                    setPrice(String(meta.referencePrice));
+                  }
+                }}
+                style={inputStyle}
+              >
+                {MARKET_PRICE_CATEGORIES.map((cat) => (
+                  <option key={cat.id} value={cat.label}>
+                    {cat.label} ({cat.displayPrice})
+                  </option>
+                ))}
               </select>
+              {rarity === 'Super Luxury' && (
+                <div style={{ fontFamily: 'var(--font-mono)', fontSize: '10px', color: '#ffd27d', marginTop: '3px' }}>
+                  Super Luxury starts at 10,000 eb — enter any higher custom price above.
+                </div>
+              )}
             </div>
             <div>
               <label style={labelStyle}>EXTRA PROPERTIES (Key: Value per line)</label>

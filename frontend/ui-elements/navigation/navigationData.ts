@@ -7,6 +7,7 @@ export const navigationItems: NavItemData[] = [
   { id: 'character', label: 'CHARACTER CREATOR', icon: 'character', modalKey: 'creator' },
   { id: 'inventory', label: 'INVENTORY MANAGER', icon: 'inventory', modalKey: 'inventory' },
   { id: 'weapons', label: 'WEAPON STASH', icon: 'weapon', modalKey: 'weapons' },
+  { id: 'cybernetics', label: 'CYBERNETICS', icon: 'cybernetics', modalKey: 'cybernetics' },
   { id: 'map', label: 'NIGHT CITY MAP', icon: 'map', modalKey: 'map' },
   { id: 'marketplace', label: 'MARKETPLACE', icon: 'marketplace', modalKey: 'marketplace' },
 ];
@@ -17,6 +18,12 @@ export const playerCharactersNavItem: NavItemData = {
   icon: 'character',
 };
 
+export const downtimeNavItem: NavItemData = {
+  id: 'downtime',
+  label: 'DOWNTIME',
+  icon: 'downtime',
+};
+
 export const gmRosterNavItem: NavItemData = {
   id: 'gm-roster',
   label: 'NPCs & PLAYERS',
@@ -25,10 +32,10 @@ export const gmRosterNavItem: NavItemData = {
 
 export function getNavigationItemsForRole(role: CampaignRole | null): NavItemData[] {
   if (role === 'gm') {
-    return [...navigationItems, gmRosterNavItem];
+    return [...navigationItems, gmRosterNavItem, downtimeNavItem];
   }
   if (role === 'player') {
-    return [...navigationItems, playerCharactersNavItem];
+    return [...navigationItems, playerCharactersNavItem, downtimeNavItem];
   }
   return navigationItems;
 }

@@ -3,11 +3,16 @@ import { NavItem } from './NavItem';
 import { NavItemData } from '../../types/cyberpunk';
 import { getAssetUrl } from '../../utils/assets';
 import { ActiveCampaignPill } from './ActiveCampaignPill';
+import { useCampaign } from '../../../backend/campaigns/CampaignContext';
+import { PlayerSidebar } from './PlayerSidebar';
+import { GmSidebar } from './GmSidebar';
+import { useCyberAudio } from '../../audio/useCyberAudio';
 
 interface SidebarNavProps {
   items: NavItemData[];
   activeId: string;
   onSelect: (item: NavItemData) => void;
+  onNavigateRoute?: (routeId: string) => void;
   onHover?: () => void;
 }
 
@@ -15,8 +20,33 @@ export const SidebarNav: React.FC<SidebarNavProps> = ({
   items,
   activeId,
   onSelect,
+  onNavigateRoute,
   onHover
 }) => {
+  const { activeRole } = useCampaign();
+  const { playClickSfx } = useCyberAudio();
+
+  if (activeRole === 'player' && onNavigateRoute) {
+    return (
+      <PlayerSidebar
+        activeId={activeId}
+        onNavigate={onNavigateRoute}
+        onHover={onHover}
+        onClickSfx={playClickSfx}
+      />
+    );
+  }
+
+  if (activeRole === 'gm' && onNavigateRoute) {
+    return (
+      <GmSidebar
+        activeId={activeId}
+        onNavigate={onNavigateRoute}
+        onHover={onHover}
+        onClickSfx={playClickSfx}
+      />
+    );
+  }
   return (
     <aside style={{ display: 'flex', flexDirection: 'column', gap: '16px', height: '100%' }}>
       <nav style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>

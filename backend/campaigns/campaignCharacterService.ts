@@ -227,7 +227,8 @@ function formatSupabaseError(error: { code?: string; message?: string }): string
  */
 export async function createCampaignCharacterRpc(
   campaignId: string,
-  character: CompleteCharacter
+  character: CompleteCharacter,
+  idempotencyKey?: string | null
 ): Promise<{ characterId?: string; error?: string }> {
   if (!isSupabaseConfigured || !supabase) {
     return { error: 'Supabase client is not configured.' };
@@ -251,11 +252,28 @@ export async function createCampaignCharacterRpc(
     return { error: 'Character sheet data could not be serialized to JSON.' };
   }
 
-  const { data, error } = await supabase.rpc('create_campaign_character', {
+  const cleanKey = idempotencyKey?.trim() || null;
+  let { data, error } = await supabase.rpc('create_campaign_character', {
     p_campaign_id: campaignId,
     p_character_name: characterName,
     p_character_data: serialized,
+    ...(cleanKey ? { p_idempotency_key: cleanKey } : {}),
   });
+
+  // Backward compatibility if DB still has 3-arg create_campaign_character before running migration
+  if (
+    error &&
+    cleanKey &&
+    error.message?.toLowerCase().includes('could not find the function')
+  ) {
+    const fallbackRes = await supabase.rpc('create_campaign_character', {
+      p_campaign_id: campaignId,
+      p_character_name: characterName,
+      p_character_data: serialized,
+    });
+    data = fallbackRes.data;
+    error = fallbackRes.error;
+  }
 
   if (error) {
     return { error: formatSupabaseError(error) };
@@ -356,32 +374,67 @@ export async function deleteCampaignNpc(
   campaignId: string,
   characterId: string
 ): Promise<{ success: boolean; error?: string }> {
+  return gmDeleteCampaignCharacterRpc(campaignId, characterId);
+}
+
+/**
+ * Deletes an NPC or Player Character as Campaign GM using the transaction-safe
+ * gm_delete_campaign_character RPC (cleaning active character references), with
+ * safe fallback to direct table delete if the latest SQL migration is not yet applied.
+ */
+export async function gmDeleteCampaignCharacterRpc(
+  campaignId: string,
+  characterId: string
+): Promise<{ success: boolean; error?: string }> {
   if (!isSupabaseConfigured || !supabase) {
     return { success: false, error: 'Supabase client is not configured.' };
   }
   if (!campaignId || !characterId) {
-    return { success: false, error: 'Campaign or NPC identifier is missing.' };
+    return { success: false, error: 'Campaign or character identifier is missing.' };
   }
 
-  const { data, error } = await supabase
-    .from('campaign_characters')
-    .delete()
-    .eq('id', characterId)
-    .eq('campaign_id', campaignId)
-    .select('id');
+  const { data: rpcData, error: rpcErr } = await supabase.rpc('gm_delete_campaign_character', {
+    p_campaign_id: campaignId,
+    p_character_id: characterId,
+  });
 
-  if (error) {
-    return { success: false, error: formatSupabaseError(error) };
+  if (!rpcErr) {
+    if (rpcData && typeof rpcData === 'object' && (rpcData as Record<string, unknown>).error) {
+      return { success: false, error: String((rpcData as Record<string, unknown>).error) };
+    }
+    return { success: true };
   }
 
-  if (!Array.isArray(data) || data.length === 0) {
-    return {
-      success: false,
-      error: 'Unable to delete NPC. Record not found or blocked by campaign RLS permissions.',
-    };
+  // Fallback for environments before running the new migration
+  if (rpcErr.message?.toLowerCase().includes('could not find the function')) {
+    await supabase
+      .from('campaign_member_active_characters')
+      .delete()
+      .eq('campaign_id', campaignId)
+      .eq('character_id', characterId);
+
+    const { data, error } = await supabase
+      .from('campaign_characters')
+      .delete()
+      .eq('id', characterId)
+      .eq('campaign_id', campaignId)
+      .select('id');
+
+    if (error) {
+      return { success: false, error: formatSupabaseError(error) };
+    }
+
+    if (!Array.isArray(data) || data.length === 0) {
+      return {
+        success: false,
+        error: 'Unable to delete character. Record not found or blocked by campaign RLS permissions.',
+      };
+    }
+
+    return { success: true };
   }
 
-  return { success: true };
+  return { success: false, error: formatSupabaseError(rpcErr) };
 }
 
 /**
@@ -771,4 +824,40 @@ export async function transferCampaignCharacterRpc(
   }
 
   return { success: true };
+}
+
+/**
+ * Fetches all characters (both PCs and NPCs) in a campaign for GM management screens.
+ */
+export async function fetchAllCampaignCharactersForGm(
+  campaignId: string,
+  gmUserIds?: string[]
+): Promise<{ characters: CampaignCharacterRecord[]; error?: string }> {
+  if (!isSupabaseConfigured || !supabase) {
+    return { characters: [], error: 'Supabase client is not configured.' };
+  }
+  if (!campaignId) {
+    return { characters: [], error: 'No active campaign selected.' };
+  }
+
+  const { data, error } = await supabase
+    .from('campaign_characters')
+    .select('*')
+    .eq('campaign_id', campaignId);
+
+  if (error) {
+    return { characters: [], error: formatSupabaseError(error) };
+  }
+
+  const gmSet = new Set(gmUserIds || []);
+  const characters = ((data ?? []) as Record<string, unknown>[]).map((row) =>
+    mapCampaignCharacterRow(row, gmSet)
+  );
+
+  characters.sort((a, b) => {
+    if (a.characterType !== b.characterType) return a.characterType === 'pc' ? -1 : 1;
+    return a.characterName.localeCompare(b.characterName);
+  });
+
+  return { characters };
 }

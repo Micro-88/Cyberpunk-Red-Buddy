@@ -1,4 +1,5 @@
 import { CompleteCharacter } from './character';
+import { CyberneticEffectDefinition, HomebrewCyberneticDefinition } from './cybernetics';
 
 export type CampaignRole = 'gm' | 'player';
 
@@ -87,6 +88,9 @@ export interface CampaignMarketplaceItemData {
   humanityLoss?: string | number;
   installationRequirement?: string;
   cyberwareSlot?: string;
+  isHomebrew?: boolean;
+  homebrew?: HomebrewCyberneticDefinition;
+  effects?: CyberneticEffectDefinition[];
   // Vehicles / Consumables / Gear / Clothing / Other
   topSpeed?: string;
   seats?: string | number;

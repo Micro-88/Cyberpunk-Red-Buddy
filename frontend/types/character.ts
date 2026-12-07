@@ -1,4 +1,10 @@
 import { StashWeapon, WeaponClass, WeaponRarity, WeaponSpecs, ItemCategory } from './inventory';
+import {
+  CyberneticEffectDefinition,
+  CyberneticsBodySystem,
+  DynamicSlotTargetKey,
+  HomebrewCyberneticDefinition,
+} from './cybernetics';
 
 export type StatKey = 'INT' | 'REF' | 'DEX' | 'TECH' | 'COOL' | 'WILL' | 'LUCK' | 'MOVE' | 'BODY' | 'EMP';
 
@@ -20,6 +26,7 @@ export interface CoreStats {
   deathSave: number;
   humanity: number;
   maxHumanity: number;
+  therapyRecovered?: number;
   criticalInjuries: string;
   addictions: string;
 }
@@ -32,6 +39,7 @@ export interface CharacterProfile {
   roleAbilityRank: number;
   portraitUrl: string;
   notes: string;
+  fixerHaggleUpgraded?: boolean;
 }
 
 export interface SkillEntry {
@@ -115,12 +123,46 @@ export interface CyberwareOptionSlot {
   installed: boolean;
   humanityLoss: number;
   data: string;
+  bodySystem?: CyberneticsBodySystem;
+  price?: number;
+  armorSp?: number;
+  armorCoverage?: 'none' | 'body' | 'head' | 'both';
+  armorStacking?: 'non_stacking' | 'additive';
+  humanityMode?: 'standard_formula' | 'fixed';
+  slotsConsumed?: number;
+  slotCategory?: DynamicSlotTargetKey;
+  assetId?: string;
+  isHomebrew?: boolean;
+  homebrew?: HomebrewCyberneticDefinition;
+  effects?: CyberneticEffectDefinition[];
 }
 
 export interface FoundationalCyberware {
   installed: boolean;
   name: string;
   data: string;
+  slots: CyberwareOptionSlot[];
+  price?: number;
+  humanityLoss?: number;
+  humanityMode?: 'standard_formula' | 'fixed';
+  assetId?: string;
+  isHomebrew?: boolean;
+  homebrew?: HomebrewCyberneticDefinition;
+  effects?: CyberneticEffectDefinition[];
+}
+
+export interface ExtraCyberwareHousing {
+  id: string;
+  kind: 'cybereye' | 'cyberarm' | 'cyberleg';
+  name: string;
+  data: string;
+  humanityLoss: number;
+  humanityMode?: 'standard_formula' | 'fixed';
+  price: number;
+  assetId?: string;
+  isHomebrew?: boolean;
+  homebrew?: HomebrewCyberneticDefinition;
+  effects?: CyberneticEffectDefinition[];
   slots: CyberwareOptionSlot[];
 }
 
@@ -137,6 +179,7 @@ export interface CyberwareData {
   externalCyberware: CyberwareOptionSlot[];
   fashionware: CyberwareOptionSlot[];
   borgware: CyberwareOptionSlot[];
+  extraHousings?: ExtraCyberwareHousing[];
 }
 
 export interface InventoryGearItem {

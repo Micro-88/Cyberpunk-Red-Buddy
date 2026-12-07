@@ -12,6 +12,8 @@ import {
   stashWeaponToWeaponItem,
   weaponItemToStashWeapon,
 } from '../../utils/characterEquipmentMapper';
+import { LockedFeaturePreview } from '../../ui-elements/characters/LockedFeaturePreview';
+import { PlayerCharacterContextBar } from '../../ui-elements/characters/PlayerCharacterContextBar';
 
 interface WeaponStashPageProps {
   onNavigate: (routeId: string) => void;
@@ -23,10 +25,19 @@ export const WeaponStashPage: React.FC<WeaponStashPageProps> = ({ onNavigate }) 
     activeRole,
     activeCharacter,
     isLoadingActiveCharacter,
+    isLoadingPlayerCharacters,
     activeCharacterError,
     refreshActiveCharacter,
     updateActiveCharacterData,
+    playerAccessState,
+    markPrepareGearVisited,
   } = useCampaign();
+
+  useEffect(() => {
+    if (activeRole === 'player' && activeCharacter) {
+      markPrepareGearVisited();
+    }
+  }, [activeRole, activeCharacter?.id, markPrepareGearVisited]);
 
   const [activeClass, setActiveClass] = useState<WeaponClass>('all');
   const [searchQuery, setSearchQuery] = useState<string>('');
@@ -371,84 +382,116 @@ export const WeaponStashPage: React.FC<WeaponStashPageProps> = ({ onNavigate }) 
               </div>
             )}
 
-            {isLoadingActiveCharacter ? (
-              <div
-                style={{
-                  minHeight: '320px',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  background: 'rgba(10, 10, 16, 0.8)',
-                  border: '1px dashed rgba(0, 240, 255, 0.35)',
-                  fontFamily: 'var(--font-mono)',
-                  color: '#00f0ff',
-                  fontSize: '15px',
-                }}
-              >
-                ⚡ LOADING ACTIVE CHARACTER WEAPON STASH...
-              </div>
-            ) : !activeCharacter ? (
-              <div
-                style={{
-                  minHeight: '340px',
-                  display: 'flex',
-                  flexDirection: 'column',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  textAlign: 'center',
-                  padding: '36px 24px',
-                  gap: '14px',
-                  background: 'rgba(10, 10, 16, 0.88)',
-                  border: '1.5px dashed rgba(255, 0, 60, 0.45)',
-                }}
-              >
-                <div style={{ fontSize: '34px', color: 'var(--red-neon)' }}>⚔</div>
-                <h2
+            {playerAccessState.isFeatureLocked('weapons') ? (
+              isLoadingPlayerCharacters ? (
+                <div
                   style={{
-                    fontFamily: 'var(--font-display)',
-                    fontSize: '22px',
-                    color: '#ffffff',
-                    margin: 0,
-                    letterSpacing: '1.5px',
+                    minHeight: '320px',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    background: 'rgba(10, 10, 16, 0.8)',
+                    border: '1px dashed rgba(0, 240, 255, 0.35)',
+                    fontFamily: 'var(--font-mono)',
+                    color: '#00f0ff',
+                    fontSize: '15px',
                   }}
                 >
-                  NO ACTIVE CHARACTER SELECTED
-                </h2>
-                <p
-                  style={{
-                    fontFamily: 'var(--font-body)',
-                    fontSize: '17px',
-                    color: '#b8b8cb',
-                    maxWidth: '520px',
-                    margin: 0,
-                  }}
-                >
-                  Select an active character in <strong style={{ color: '#00f0ff' }}>{manageRosterLabel}</strong> to view, equip, and customize their campaign Weapon Stash.
-                </p>
-                <button
-                  type="button"
-                  onClick={() => {
-                    playClickSfx();
-                    onNavigate(manageRosterRoute);
-                  }}
-                  onMouseEnter={playHoverSfx}
-                  style={{
-                    marginTop: '6px',
-                    background: 'linear-gradient(135deg, var(--red-neon) 0%, #990022 100%)',
-                    border: '1.5px solid #ff3366',
-                    color: '#ffffff',
-                    fontFamily: 'var(--font-display)',
-                    fontSize: '14px',
-                    fontWeight: 800,
-                    padding: '11px 22px',
-                    cursor: 'pointer',
-                    letterSpacing: '1.4px',
-                  }}
-                >
-                  OPEN {manageRosterLabel} &rarr;
-                </button>
-              </div>
+                  ⚡ VERIFYING OPERATIVE ARSENAL ACCESS...
+                </div>
+              ) : (
+                <LockedFeaturePreview
+                  feature="weapons"
+                  onNavigate={onNavigate}
+                  onHover={playHoverSfx}
+                  onClickSfx={playClickSfx}
+                />
+              )
             ) : (
+              <>
+                <PlayerCharacterContextBar
+                  onNavigate={onNavigate}
+                  onActivated={refreshActiveCharacter}
+                />
+
+                {isLoadingActiveCharacter ? (
+                  <div
+                    style={{
+                      minHeight: '320px',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      background: 'rgba(10, 10, 16, 0.8)',
+                      border: '1px dashed rgba(0, 240, 255, 0.35)',
+                      fontFamily: 'var(--font-mono)',
+                      color: '#00f0ff',
+                      fontSize: '15px',
+                    }}
+                  >
+                    ⚡ LOADING ACTIVE CHARACTER WEAPON STASH...
+                  </div>
+                ) : !activeCharacter ? (
+                  <div
+                    style={{
+                      minHeight: '340px',
+                      display: 'flex',
+                      flexDirection: 'column',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      textAlign: 'center',
+                      padding: '36px 24px',
+                      gap: '14px',
+                      background: 'rgba(10, 10, 16, 0.88)',
+                      border: '1.5px dashed rgba(255, 0, 60, 0.45)',
+                    }}
+                  >
+                    <div style={{ fontSize: '34px', color: 'var(--red-neon)' }}>⚔</div>
+                    <h2
+                      style={{
+                        fontFamily: 'var(--font-display)',
+                        fontSize: '22px',
+                        color: '#ffffff',
+                        margin: 0,
+                        letterSpacing: '1.5px',
+                      }}
+                    >
+                      NO ACTIVE CHARACTER SELECTED
+                    </h2>
+                    <p
+                      style={{
+                        fontFamily: 'var(--font-body)',
+                        fontSize: '17px',
+                        color: '#b8b8cb',
+                        maxWidth: '520px',
+                        margin: 0,
+                      }}
+                    >
+                      Select an active character above or in <strong style={{ color: '#00f0ff' }}>{manageRosterLabel}</strong> to view, equip, and customize their campaign Weapon Stash.
+                    </p>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        playClickSfx();
+                        onNavigate(manageRosterRoute);
+                      }}
+                      onMouseEnter={playHoverSfx}
+                      style={{
+                        marginTop: '6px',
+                        background: 'linear-gradient(135deg, var(--red-neon) 0%, #990022 100%)',
+                        border: '1.5px solid #ff3366',
+                        color: '#ffffff',
+                        fontFamily: 'var(--font-display)',
+                        fontSize: '14px',
+                        fontWeight: 800,
+                        padding: '11px 22px',
+                        cursor: 'pointer',
+                        letterSpacing: '1.4px',
+                      }}
+                    >
+                      OPEN {manageRosterLabel} &rarr;
+                    </button>
+                  </div>
+                ) : (
               <>
                 {/* Active Character Banner */}
                 <div
@@ -1430,6 +1473,8 @@ export const WeaponStashPage: React.FC<WeaponStashPageProps> = ({ onNavigate }) 
                     </div>
                   </div>
                 </div>
+                </>
+              )}
               </>
             )}
           </section>

@@ -1,5 +1,6 @@
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import { CampaignCharacterRecord } from '../../types/campaign';
+import { evaluateCharacterCyberneticEffects } from '../../utils/cyberneticEffectProcessor';
 import { TabNavigation, TabKey } from '../../pages/02-character-creator/TabNavigation';
 import { CharacterProfilePanel } from '../../pages/02-character-creator/CharacterProfilePanel';
 import { CoreStatsPanel } from '../../pages/02-character-creator/CoreStatsPanel';
@@ -31,6 +32,56 @@ interface CharacterSheetViewerProps {
 
 const noop = () => {};
 
+const ConnectionsSummaryBlock: React.FC<{
+  friends: string[];
+  romance: string[];
+  enemies: { id?: string; who: string; whatCausedIt?: string }[];
+}> = ({ friends, romance, enemies }) => {
+  if (friends.length === 0 && romance.length === 0 && enemies.length === 0) {
+    return null;
+  }
+  return (
+    <div
+      style={{
+        border: '1px solid var(--red-border)',
+        background: 'rgba(10, 10, 15, 0.92)',
+        padding: '12px 14px',
+        fontFamily: 'var(--font-mono)',
+        display: 'grid',
+        gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))',
+        gap: '12px',
+      }}
+    >
+      <div>
+        <div style={{ fontSize: '11px', color: '#00ff88', fontWeight: 800, marginBottom: '4px' }}>
+          FRIENDS ({friends.length})
+        </div>
+        {friends.map((f, i) => (
+          <div key={i} style={{ fontSize: '11.5px', color: 'rgba(255,255,255,0.82)' }}>• {f}</div>
+        ))}
+      </div>
+      <div>
+        <div style={{ fontSize: '11px', color: '#ff77aa', fontWeight: 800, marginBottom: '4px' }}>
+          ROMANCE ({romance.length})
+        </div>
+        {romance.map((r, i) => (
+          <div key={i} style={{ fontSize: '11.5px', color: 'rgba(255,255,255,0.82)' }}>• {r}</div>
+        ))}
+      </div>
+      <div>
+        <div style={{ fontSize: '11px', color: '#ff6685', fontWeight: 800, marginBottom: '4px' }}>
+          ENEMIES ({enemies.length})
+        </div>
+        {enemies.map((en, i) => (
+          <div key={en.id || i} style={{ fontSize: '11.5px', color: 'rgba(255,255,255,0.82)' }}>
+            • <strong>{en.who}</strong>{en.whatCausedIt ? ` — ${en.whatCausedIt}` : ''}
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+};
+
 export const CharacterSheetViewer: React.FC<CharacterSheetViewerProps> = ({
   record,
   ownerLabel,
@@ -53,6 +104,7 @@ export const CharacterSheetViewer: React.FC<CharacterSheetViewerProps> = ({
   const [activeTab, setActiveTab] = useState<TabKey>('overview');
   const character = record.characterData;
   const isNpc = record.characterType === 'npc';
+  const cyberEffects = useMemo(() => evaluateCharacterCyberneticEffects(character), [character]);
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
@@ -271,11 +323,52 @@ export const CharacterSheetViewer: React.FC<CharacterSheetViewerProps> = ({
                   letterSpacing: '1px',
                 }}
               >
-                {isDeleting ? 'DELETING...' : '✕ DELETE NPC'}
+                {isDeleting ? 'DELETING...' : isNpc ? '✕ DELETE NPC' : '✕ DELETE PC'}
               </button>
             )}
           </div>
         )}
+      </div>
+
+      {/* Live Cross-System Telemetry Strip (Derived, Weapons, Inventory, Cybernetics) */}
+      <div
+        style={{
+          display: 'grid',
+          gridTemplateColumns: 'repeat(auto-fit, minmax(145px, 1fr))',
+          gap: '8px',
+          fontFamily: 'var(--font-mono)',
+        }}
+      >
+        <div style={{ background: 'rgba(12, 13, 22, 0.92)', border: '1px solid rgba(255, 0, 60, 0.3)', padding: '8px 10px' }}>
+          <div style={{ fontSize: '9.5px', color: 'rgba(255,255,255,0.58)' }}>HIT POINTS</div>
+          <div style={{ fontSize: '15px', fontWeight: 900, color: '#ffffff' }}>
+            {character.stats.currentHp} / {character.stats.maxHp}
+          </div>
+        </div>
+        <div style={{ background: 'rgba(12, 13, 22, 0.92)', border: '1px solid rgba(255, 0, 60, 0.3)', padding: '8px 10px' }}>
+          <div style={{ fontSize: '9.5px', color: 'rgba(255,255,255,0.58)' }}>HUMANITY (LIVE)</div>
+          <div style={{ fontSize: '15px', fontWeight: 900, color: cyberEffects.humanitySummary.cyberpsychosisRisk ? '#ff4d6d' : '#00f0ff' }}>
+            {cyberEffects.humanitySummary.currentHumanity} / {cyberEffects.humanitySummary.effectiveMaxHumanity}
+          </div>
+        </div>
+        <div style={{ background: 'rgba(12, 13, 22, 0.92)', border: '1px solid rgba(0, 240, 255, 0.3)', padding: '8px 10px' }}>
+          <div style={{ fontSize: '9.5px', color: 'rgba(255,255,255,0.58)' }}>ARMOR (BODY / HEAD)</div>
+          <div style={{ fontSize: '15px', fontWeight: 900, color: '#00f0ff' }}>
+            SP {cyberEffects.armorSummary.effectiveBodySp} / {cyberEffects.armorSummary.effectiveHeadSp}
+          </div>
+        </div>
+        <div style={{ background: 'rgba(12, 13, 22, 0.92)', border: '1px solid rgba(255, 255, 255, 0.14)', padding: '8px 10px' }}>
+          <div style={{ fontSize: '9.5px', color: 'rgba(255,255,255,0.58)' }}>WEAPON STASH</div>
+          <div style={{ fontSize: '15px', fontWeight: 900, color: '#ffffff' }}>
+            {character.weapons.length} WEAPON{character.weapons.length === 1 ? '' : 'S'}
+          </div>
+        </div>
+        <div style={{ background: 'rgba(12, 13, 22, 0.92)', border: '1px solid rgba(255, 183, 0, 0.35)', padding: '8px 10px' }}>
+          <div style={{ fontSize: '9.5px', color: 'rgba(255,255,255,0.58)' }}>INVENTORY // CASH</div>
+          <div style={{ fontSize: '14px', fontWeight: 900, color: '#ffb700' }}>
+            {character.inventory.gear.length} ITEMS // {character.inventory.cash.toLocaleString()} eb
+          </div>
+        </div>
       </div>
 
       {/* Interactive Tab Navigation */}
@@ -314,11 +407,12 @@ export const CharacterSheetViewer: React.FC<CharacterSheetViewerProps> = ({
               onUpdateArmor={noop}
             />
             <LifepathPanel lifepath={character.lifepath} onChange={noop} />
-            <CyberwarePanel
-              cyberware={character.cyberware}
-              onChangeCyberware={noop}
-              onChangeFoundational={noop}
+            <ConnectionsSummaryBlock
+              friends={character.lifepath.friends}
+              romance={character.lifepath.tragicLoveAffairs}
+              enemies={character.lifepath.enemies}
             />
+            <CyberwarePanel cyberware={character.cyberware} onChangeCyberware={noop} onChangeFoundational={noop} />
             <InventoryDetailsPanel inventory={character.inventory} onChange={noop} />
           </div>
         )}
@@ -339,7 +433,14 @@ export const CharacterSheetViewer: React.FC<CharacterSheetViewerProps> = ({
         )}
 
         {activeTab === 'lifepath' && (
-          <LifepathPanel lifepath={character.lifepath} onChange={noop} />
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
+            <LifepathPanel lifepath={character.lifepath} onChange={noop} />
+            <ConnectionsSummaryBlock
+              friends={character.lifepath.friends}
+              romance={character.lifepath.tragicLoveAffairs}
+              enemies={character.lifepath.enemies}
+            />
+          </div>
         )}
 
         {activeTab === 'gear_combat' && (

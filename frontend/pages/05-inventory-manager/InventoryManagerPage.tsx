@@ -11,6 +11,8 @@ import {
   gearItemToInventoryItem,
   inventoryItemToGearItem,
 } from '../../utils/characterEquipmentMapper';
+import { LockedFeaturePreview } from '../../ui-elements/characters/LockedFeaturePreview';
+import { PlayerCharacterContextBar } from '../../ui-elements/characters/PlayerCharacterContextBar';
 
 interface InventoryManagerPageProps {
   onNavigate: (routeId: string) => void;
@@ -22,10 +24,19 @@ export const InventoryManagerPage: React.FC<InventoryManagerPageProps> = ({ onNa
     activeRole,
     activeCharacter,
     isLoadingActiveCharacter,
+    isLoadingPlayerCharacters,
     activeCharacterError,
     refreshActiveCharacter,
     updateActiveCharacterData,
+    playerAccessState,
+    markPrepareGearVisited,
   } = useCampaign();
+
+  useEffect(() => {
+    if (activeRole === 'player' && activeCharacter) {
+      markPrepareGearVisited();
+    }
+  }, [activeRole, activeCharacter?.id, markPrepareGearVisited]);
 
   const [activeTab, setActiveTab] = useState<string>('inventory');
   const [selectedCategory, setSelectedCategory] = useState<ItemCategory>('all');
@@ -300,7 +311,7 @@ export const InventoryManagerPage: React.FC<InventoryManagerPageProps> = ({ onNa
             onHover={playHoverSfx}
           />
 
-          <section style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
+          <section style={{ display: 'flex', flexDirection: 'column', gap: '16px', minWidth: 0, maxWidth: '100%' }}>
             {/* Error Banner */}
             {(saveError || activeCharacterError) && (
               <div
@@ -330,84 +341,116 @@ export const InventoryManagerPage: React.FC<InventoryManagerPageProps> = ({ onNa
               </div>
             )}
 
-            {isLoadingActiveCharacter ? (
-              <div
-                style={{
-                  minHeight: '320px',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  background: 'rgba(10, 10, 16, 0.8)',
-                  border: '1px dashed rgba(0, 240, 255, 0.35)',
-                  fontFamily: 'var(--font-mono)',
-                  color: '#00f0ff',
-                  fontSize: '15px',
-                }}
-              >
-                ⚡ LOADING ACTIVE CHARACTER INVENTORY...
-              </div>
-            ) : !activeCharacter ? (
-              <div
-                style={{
-                  minHeight: '340px',
-                  display: 'flex',
-                  flexDirection: 'column',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  textAlign: 'center',
-                  padding: '36px 24px',
-                  gap: '14px',
-                  background: 'rgba(10, 10, 16, 0.88)',
-                  border: '1.5px dashed rgba(255, 0, 60, 0.45)',
-                }}
-              >
-                <div style={{ fontSize: '34px', color: 'var(--red-neon)' }}>🎒</div>
-                <h2
+            {playerAccessState.isFeatureLocked('inventory') ? (
+              isLoadingPlayerCharacters ? (
+                <div
                   style={{
-                    fontFamily: 'var(--font-display)',
-                    fontSize: '22px',
-                    color: '#ffffff',
-                    margin: 0,
-                    letterSpacing: '1.5px',
+                    minHeight: '320px',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    background: 'rgba(10, 10, 16, 0.8)',
+                    border: '1px dashed rgba(0, 240, 255, 0.35)',
+                    fontFamily: 'var(--font-mono)',
+                    color: '#00f0ff',
+                    fontSize: '15px',
                   }}
                 >
-                  NO ACTIVE CHARACTER SELECTED
-                </h2>
-                <p
-                  style={{
-                    fontFamily: 'var(--font-body)',
-                    fontSize: '17px',
-                    color: '#b8b8cb',
-                    maxWidth: '520px',
-                    margin: 0,
-                  }}
-                >
-                  Select an active character in <strong style={{ color: '#00f0ff' }}>{manageRosterLabel}</strong> to view and manage their campaign Inventory.
-                </p>
-                <button
-                  type="button"
-                  onClick={() => {
-                    playClickSfx();
-                    onNavigate(manageRosterRoute);
-                  }}
-                  onMouseEnter={playHoverSfx}
-                  style={{
-                    marginTop: '6px',
-                    background: 'linear-gradient(135deg, var(--red-neon) 0%, #990022 100%)',
-                    border: '1.5px solid #ff3366',
-                    color: '#ffffff',
-                    fontFamily: 'var(--font-display)',
-                    fontSize: '14px',
-                    fontWeight: 800,
-                    padding: '11px 22px',
-                    cursor: 'pointer',
-                    letterSpacing: '1.4px',
-                  }}
-                >
-                  OPEN {manageRosterLabel} &rarr;
-                </button>
-              </div>
+                  ⚡ VERIFYING OPERATIVE INVENTORY ACCESS...
+                </div>
+              ) : (
+                <LockedFeaturePreview
+                  feature="inventory"
+                  onNavigate={onNavigate}
+                  onHover={playHoverSfx}
+                  onClickSfx={playClickSfx}
+                />
+              )
             ) : (
+              <>
+                <PlayerCharacterContextBar
+                  onNavigate={onNavigate}
+                  onActivated={refreshActiveCharacter}
+                />
+
+                {isLoadingActiveCharacter ? (
+                  <div
+                    style={{
+                      minHeight: '320px',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      background: 'rgba(10, 10, 16, 0.8)',
+                      border: '1px dashed rgba(0, 240, 255, 0.35)',
+                      fontFamily: 'var(--font-mono)',
+                      color: '#00f0ff',
+                      fontSize: '15px',
+                    }}
+                  >
+                    ⚡ LOADING ACTIVE CHARACTER INVENTORY...
+                  </div>
+                ) : !activeCharacter ? (
+                  <div
+                    style={{
+                      minHeight: '340px',
+                      display: 'flex',
+                      flexDirection: 'column',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      textAlign: 'center',
+                      padding: '36px 24px',
+                      gap: '14px',
+                      background: 'rgba(10, 10, 16, 0.88)',
+                      border: '1.5px dashed rgba(255, 0, 60, 0.45)',
+                    }}
+                  >
+                    <div style={{ fontSize: '34px', color: 'var(--red-neon)' }}>🎒</div>
+                    <h2
+                      style={{
+                        fontFamily: 'var(--font-display)',
+                        fontSize: '22px',
+                        color: '#ffffff',
+                        margin: 0,
+                        letterSpacing: '1.5px',
+                      }}
+                    >
+                      NO ACTIVE CHARACTER SELECTED
+                    </h2>
+                    <p
+                      style={{
+                        fontFamily: 'var(--font-body)',
+                        fontSize: '17px',
+                        color: '#b8b8cb',
+                        maxWidth: '520px',
+                        margin: 0,
+                      }}
+                    >
+                      Select an active character above or in <strong style={{ color: '#00f0ff' }}>{manageRosterLabel}</strong> to view and manage their campaign Inventory.
+                    </p>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        playClickSfx();
+                        onNavigate(manageRosterRoute);
+                      }}
+                      onMouseEnter={playHoverSfx}
+                      style={{
+                        marginTop: '6px',
+                        background: 'linear-gradient(135deg, var(--red-neon) 0%, #990022 100%)',
+                        border: '1.5px solid #ff3366',
+                        color: '#ffffff',
+                        fontFamily: 'var(--font-display)',
+                        fontSize: '14px',
+                        fontWeight: 800,
+                        padding: '11px 22px',
+                        cursor: 'pointer',
+                        letterSpacing: '1.4px',
+                      }}
+                    >
+                      OPEN {manageRosterLabel} &rarr;
+                    </button>
+                  </div>
+                ) : (
               <>
                 {/* Active Character Banner */}
                 <div
@@ -706,6 +749,7 @@ export const InventoryManagerPage: React.FC<InventoryManagerPageProps> = ({ onNa
                         flexDirection: 'column',
                         gap: '8px',
                         clipPath: 'polygon(0 0, calc(100% - 8px) 0, 100% 8px, 100% 100%, 0 100%)',
+                        minWidth: 0,
                       }}
                     >
                       <div style={{ display: 'flex', alignItems: 'center', gap: '8px', borderBottom: '1px solid rgba(255, 0, 60, 0.25)', paddingBottom: '8px', marginBottom: '4px' }}>
@@ -775,6 +819,7 @@ export const InventoryManagerPage: React.FC<InventoryManagerPageProps> = ({ onNa
                         flexDirection: 'column',
                         gap: '10px',
                         clipPath: 'polygon(0 0, calc(100% - 8px) 0, 100% 8px, 100% 100%, 0 100%)',
+                        minWidth: 0,
                       }}
                     >
                       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', borderBottom: '1px solid rgba(255, 0, 60, 0.25)', paddingBottom: '8px' }}>
@@ -786,8 +831,8 @@ export const InventoryManagerPage: React.FC<InventoryManagerPageProps> = ({ onNa
                         </div>
                       </div>
 
-                      <div style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
-                        <div style={{ position: 'relative', flex: 1 }}>
+                      <div style={{ display: 'flex', gap: '8px', alignItems: 'center', flexWrap: 'wrap' }}>
+                        <div style={{ position: 'relative', flex: '1 1 160px', minWidth: 0 }}>
                           <input
                             type="text"
                             placeholder="Search items..."
@@ -834,9 +879,8 @@ export const InventoryManagerPage: React.FC<InventoryManagerPageProps> = ({ onNa
                       </div>
 
                       <div
+                        className="inventory-item-row"
                         style={{
-                          display: 'grid',
-                          gridTemplateColumns: '1.4fr 1fr 50px 70px 24px',
                           padding: '6px 8px',
                           background: 'rgba(255, 0, 60, 0.1)',
                           fontFamily: 'var(--font-mono)',
@@ -847,13 +891,13 @@ export const InventoryManagerPage: React.FC<InventoryManagerPageProps> = ({ onNa
                         }}
                       >
                         <span>NAME</span>
-                        <span>TYPE</span>
+                        <span className="inventory-item-type-col">TYPE</span>
                         <span style={{ textAlign: 'center' }}>QTY</span>
                         <span style={{ textAlign: 'right' }}>WEIGHT</span>
                         <span></span>
                       </div>
 
-                      <div style={{ display: 'flex', flexDirection: 'column', gap: '3px', maxHeight: '420px', overflowY: 'auto' }}>
+                      <div style={{ display: 'flex', flexDirection: 'column', gap: '3px', maxHeight: '420px', overflowY: 'auto', minWidth: 0 }}>
                         {filteredItems.length === 0 ? (
                           <div
                             style={{
@@ -876,15 +920,13 @@ export const InventoryManagerPage: React.FC<InventoryManagerPageProps> = ({ onNa
                             return (
                               <div
                                 key={item.id}
+                                className="inventory-item-row"
                                 onClick={() => {
                                   playClickSfx();
                                   setSelectedItemId(item.id);
                                 }}
                                 onMouseEnter={playHoverSfx}
                                 style={{
-                                  display: 'grid',
-                                  gridTemplateColumns: '1.4fr 1fr 50px 70px 24px',
-                                  alignItems: 'center',
                                   padding: '7px 8px',
                                   background: isSelected ? 'rgba(255, 0, 60, 0.22)' : 'rgba(15, 15, 22, 0.65)',
                                   border: '1px solid ' + (isSelected ? 'var(--red-neon)' : 'rgba(255, 0, 60, 0.15)'),
@@ -901,7 +943,7 @@ export const InventoryManagerPage: React.FC<InventoryManagerPageProps> = ({ onNa
                                   </span>
                                 </div>
 
-                                <span style={{ fontFamily: 'var(--font-mono)', fontSize: '12px', color: 'rgba(255, 255, 255, 0.7)' }}>
+                                <span className="inventory-item-type-col" style={{ fontFamily: 'var(--font-mono)', fontSize: '12px', color: 'rgba(255, 255, 255, 0.7)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                                   {item.type}
                                 </span>
 
@@ -936,6 +978,7 @@ export const InventoryManagerPage: React.FC<InventoryManagerPageProps> = ({ onNa
                           position: 'relative',
                           boxShadow: '0 0 15px rgba(255, 0, 60, 0.2)',
                           clipPath: 'polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 0 100%)',
+                          minWidth: 0,
                         }}
                       >
                         {selectedItem.isEquipped && (
@@ -988,11 +1031,11 @@ export const InventoryManagerPage: React.FC<InventoryManagerPageProps> = ({ onNa
                               padding: '5px 8px',
                             }}
                           />
-                          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '6px' }}>
+                          <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) minmax(0, 1fr)', gap: '6px' }}>
                             <select
                               value={selectedItem.category}
                               onChange={(e) => handleUpdateSelectedItemField({ category: e.target.value as ItemCategory })}
-                              style={{ background: '#050508', border: '1px solid rgba(255,0,60,0.25)', color: '#d8d8ec', fontFamily: 'var(--font-mono)', fontSize: '11.5px', padding: '4px 6px' }}
+                              style={{ width: '100%', minWidth: 0, boxSizing: 'border-box', background: '#050508', border: '1px solid rgba(255,0,60,0.25)', color: '#d8d8ec', fontFamily: 'var(--font-mono)', fontSize: '11.5px', padding: '4px 6px' }}
                             >
                               <option value="weapons">Weapons</option>
                               <option value="armor">Armor</option>
@@ -1007,7 +1050,7 @@ export const InventoryManagerPage: React.FC<InventoryManagerPageProps> = ({ onNa
                               value={selectedItem.type}
                               onChange={(e) => handleUpdateSelectedItemField({ type: e.target.value })}
                               placeholder="Type"
-                              style={{ background: '#050508', border: '1px solid rgba(255,0,60,0.25)', color: '#d8d8ec', fontFamily: 'var(--font-mono)', fontSize: '11.5px', padding: '4px 6px' }}
+                              style={{ width: '100%', minWidth: 0, boxSizing: 'border-box', background: '#050508', border: '1px solid rgba(255,0,60,0.25)', color: '#d8d8ec', fontFamily: 'var(--font-mono)', fontSize: '11.5px', padding: '4px 6px' }}
                             />
                           </div>
                         </div>
@@ -1019,6 +1062,8 @@ export const InventoryManagerPage: React.FC<InventoryManagerPageProps> = ({ onNa
                           placeholder="Item description / notes..."
                           style={{
                             width: '100%',
+                            minWidth: 0,
+                            boxSizing: 'border-box',
                             background: '#050508',
                             border: '1px solid rgba(255, 0, 60, 0.25)',
                             color: 'rgba(255, 255, 255, 0.88)',
@@ -1031,18 +1076,18 @@ export const InventoryManagerPage: React.FC<InventoryManagerPageProps> = ({ onNa
                         />
 
                         {/* Quantity, Weight, Price */}
-                        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '8px', background: 'rgba(5, 5, 8, 0.6)', padding: '10px', border: '1px solid rgba(255, 0, 60, 0.2)' }}>
-                          <div>
+                        <div className="inventory-metric-row" style={{ background: 'rgba(5, 5, 8, 0.6)', padding: '10px', border: '1px solid rgba(255, 0, 60, 0.2)' }}>
+                          <div style={{ minWidth: 0 }}>
                             <label style={{ display: 'block', fontFamily: 'var(--font-mono)', fontSize: '10px', color: 'var(--red-bright)' }}>QTY</label>
                             <input
                               type="number"
                               min={1}
                               value={selectedItem.qty}
                               onChange={(e) => handleUpdateSelectedItemField({ qty: Math.max(1, parseInt(e.target.value, 10) || 1) })}
-                              style={{ width: '100%', background: '#07070b', border: '1px solid rgba(255,0,60,0.25)', color: '#fff', fontFamily: 'var(--font-mono)', fontSize: '12.5px', padding: '4px 6px' }}
+                              style={{ width: '100%', minWidth: 0, boxSizing: 'border-box', background: '#07070b', border: '1px solid rgba(255,0,60,0.25)', color: '#fff', fontFamily: 'var(--font-mono)', fontSize: '12.5px', padding: '4px 6px' }}
                             />
                           </div>
-                          <div>
+                          <div style={{ minWidth: 0 }}>
                             <label style={{ display: 'block', fontFamily: 'var(--font-mono)', fontSize: '10px', color: 'var(--red-bright)' }}>WEIGHT (kg)</label>
                             <input
                               type="number"
@@ -1050,10 +1095,10 @@ export const InventoryManagerPage: React.FC<InventoryManagerPageProps> = ({ onNa
                               min={0}
                               value={selectedItem.weightKg}
                               onChange={(e) => handleUpdateSelectedItemField({ weightKg: Math.max(0, parseFloat(e.target.value) || 0) })}
-                              style={{ width: '100%', background: '#07070b', border: '1px solid rgba(255,0,60,0.25)', color: '#fff', fontFamily: 'var(--font-mono)', fontSize: '12.5px', padding: '4px 6px' }}
+                              style={{ width: '100%', minWidth: 0, boxSizing: 'border-box', background: '#07070b', border: '1px solid rgba(255,0,60,0.25)', color: '#fff', fontFamily: 'var(--font-mono)', fontSize: '12.5px', padding: '4px 6px' }}
                             />
                           </div>
-                          <div>
+                          <div style={{ minWidth: 0 }}>
                             <label style={{ display: 'block', fontFamily: 'var(--font-mono)', fontSize: '10px', color: 'var(--red-bright)' }}>PRICE (eb)</label>
                             <input
                               type="number"
@@ -1065,13 +1110,13 @@ export const InventoryManagerPage: React.FC<InventoryManagerPageProps> = ({ onNa
                                   price: e.target.value === '' ? undefined : Math.max(0, parseInt(e.target.value, 10) || 0),
                                 })
                               }
-                              style={{ width: '100%', background: '#07070b', border: '1px solid rgba(255,0,60,0.25)', color: '#ffb700', fontFamily: 'var(--font-mono)', fontSize: '12.5px', padding: '4px 6px' }}
+                              style={{ width: '100%', minWidth: 0, boxSizing: 'border-box', background: '#07070b', border: '1px solid rgba(255,0,60,0.25)', color: '#ffb700', fontFamily: 'var(--font-mono)', fontSize: '12.5px', padding: '4px 6px' }}
                             />
                           </div>
                         </div>
 
                         {/* Actions */}
-                        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '8px', marginTop: 'auto' }}>
+                        <div className="inventory-action-row" style={{ marginTop: 'auto' }}>
                           <button
                             type="button"
                             disabled={isSaving}
@@ -1152,7 +1197,7 @@ export const InventoryManagerPage: React.FC<InventoryManagerPageProps> = ({ onNa
                 )}
 
                 {/* Bottom Row: Quick Slots + Loadout Summary + Cash */}
-                <div style={{ display: 'grid', gridTemplateColumns: '1.4fr 1fr 1fr', gap: '16px', marginTop: '6px' }}>
+                <div className="inventory-bottom-grid">
                   {/* Quick Slots */}
                   <div
                     style={{
@@ -1172,7 +1217,7 @@ export const InventoryManagerPage: React.FC<InventoryManagerPageProps> = ({ onNa
                       </h3>
                     </div>
 
-                    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(6, 1fr)', gap: '6px' }}>
+                    <div className="inventory-quickslots-grid">
                       {[0, 1, 2, 3, 4, 5].map((slotIdx) => {
                         const item = items[slotIdx];
                         return (
@@ -1286,6 +1331,8 @@ export const InventoryManagerPage: React.FC<InventoryManagerPageProps> = ({ onNa
                     </div>
                   </div>
                 </div>
+                </>
+              )}
               </>
             )}
           </section>

@@ -6,6 +6,16 @@ import { UserCrewBadge } from '../../ui-elements/navigation/UserCrewBadge';
 import { UserProfileMenu } from '../../ui-elements/navigation/UserProfileMenu';
 import { CampaignCrewModal } from '../../ui-elements/navigation/CampaignCrewModal';
 import { ItemGraphic } from '../../ui-elements/ItemGraphic';
+import { PlayerCharacterContextBar } from '../../ui-elements/characters/PlayerCharacterContextBar';
+import {
+  derivePriceTier,
+  PRICE_TIER_LABELS,
+} from '../../utils/downtimeRules';
+import {
+  calculateFixerPurchaseBreakdown,
+  evaluateFixerPassiveProfile,
+  evaluateMarketplaceAccess,
+} from '../../utils/marketplaceEconomy';
 import {
   MARKETPLACE_CATEGORIES,
   resolveGraphicIdForItem,
@@ -13,6 +23,7 @@ import {
 import { STREET_ECONOMY_CATALOG } from './streetEconomyCatalog';
 import { MarketplaceListingModal } from './MarketplaceListingModal';
 import {
+  CampaignCharacterRecord,
   CampaignMarketplaceItem,
   CampaignMarketplacePurchase,
   MarketplaceCategoryKey,
@@ -21,6 +32,10 @@ import {
 import { useCyberAudio } from '../../audio/useCyberAudio';
 import { useAuth } from '../../../backend/auth/AuthContext';
 import { useCampaign } from '../../../backend/campaigns/CampaignContext';
+import {
+  fetchAllCampaignCharactersForGm,
+  updateCampaignCharacterSheet,
+} from '../../../backend/campaigns/campaignCharacterService';
 import {
   createCampaignMarketplaceItem,
   deleteCampaignMarketplaceItem,
@@ -47,6 +62,8 @@ export const MarketplacePage: React.FC<MarketplacePageProps> = ({ onNavigate }) 
     activeCharacter,
     isLoadingActiveCharacter,
     refreshActiveCharacter,
+    playerCharacters,
+    setEditingCharacter,
   } = useCampaign();
 
   const isGm = activeRole === 'gm';
@@ -66,8 +83,17 @@ export const MarketplacePage: React.FC<MarketplacePageProps> = ({ onNavigate }) 
   const [sortOption, setSortOption] = useState<'newest' | 'price-low' | 'price-high' | 'name'>('newest');
   const [selectedItemId, setSelectedItemId] = useState<string>('');
   const [purchaseQty, setPurchaseQty] = useState<number>(1);
+  const [hideLockedItems, setHideLockedItems] = useState<boolean>(false);
+  const [useFixerHaggle, setUseFixerHaggle] = useState<boolean>(false);
   const [currentPage, setCurrentPage] = useState<number>(1);
   const ITEMS_PER_PAGE = 24;
+
+  // Explicit GM-Assisted Purchase Target (never charges GM active NPC accidentally)
+  const [campaignPcs, setCampaignPcs] = useState<CampaignCharacterRecord[]>([]);
+  const [selectedRecipientPcId, setSelectedRecipientPcId] = useState<string>('');
+  const [gmOverrideModalOpen, setGmOverrideModalOpen] = useState<boolean>(false);
+  const [gmOverrideReason, setGmOverrideReason] = useState<string>('');
+  const [isTogglingHaggleUpgrade, setIsTogglingHaggleUpgrade] = useState<boolean>(false);
 
   const [isPurchasing, setIsPurchasing] = useState(false);
   const [isImportingCatalog, setIsImportingCatalog] = useState(false);
@@ -95,9 +121,12 @@ export const MarketplacePage: React.FC<MarketplacePageProps> = ({ onNavigate }) 
     setIsLoadingPurchases(true);
     setItemsError(null);
     try {
-      const [itemsRes, purchasesRes] = await Promise.all([
+      const [itemsRes, purchasesRes, allCharsRes] = await Promise.all([
         fetchCampaignMarketplaceItems(activeCampaign.id),
         fetchCampaignMarketplacePurchases(activeCampaign.id),
+        isGm
+          ? fetchAllCampaignCharactersForGm(activeCampaign.id)
+          : Promise.resolve({ characters: [] as CampaignCharacterRecord[] }),
       ]);
 
       if (itemsRes.error) {
@@ -110,13 +139,19 @@ export const MarketplacePage: React.FC<MarketplacePageProps> = ({ onNavigate }) 
       if (!purchasesRes.error) {
         setPurchases(purchasesRes.purchases);
       }
+
+      if (isGm) {
+        const pcs = (allCharsRes.characters || []).filter((c) => c.characterType === 'pc');
+        setCampaignPcs(pcs);
+        setSelectedRecipientPcId((prev) => (prev && pcs.some((p) => p.id === prev) ? prev : ''));
+      }
     } catch (err: unknown) {
       setItemsError(err instanceof Error ? err.message : 'Unable to load campaign marketplace.');
     } finally {
       setIsLoadingItems(false);
       setIsLoadingPurchases(false);
     }
-  }, [activeCampaign?.id]);
+  }, [activeCampaign?.id, isGm]);
 
   useEffect(() => {
     setSelectedItemId('');
@@ -126,8 +161,36 @@ export const MarketplacePage: React.FC<MarketplacePageProps> = ({ onNavigate }) 
     refreshActiveCharacter();
   }, [loadMarketplaceData, refreshActiveCharacter]);
 
-  // Players only see available items; GMs see all campaign listings (including disabled ones)
-  const visibleItems = items.filter((it) => isGm || it.isAvailable);
+  // Purchasing Recipient: GM selects an explicit Player Character; Player uses their active owned PC
+  const explicitGmRecipientPc = isGm
+    ? campaignPcs.find((p) => p.id === selectedRecipientPcId) || null
+    : null;
+
+  const purchasingCharacter = isGm ? explicitGmRecipientPc : activeCharacter;
+
+  const isOwnedActivePc = Boolean(
+    activeCharacter &&
+      user &&
+      !user.isGuest &&
+      activeCharacter.characterType === 'pc' &&
+      activeCharacter.ownerUserId === user.id
+  );
+
+  const hasValidPurchaseTarget = isGm ? Boolean(explicitGmRecipientPc) : isOwnedActivePc;
+
+  // All available items are shown to Players (with locked badges on higher Fixer tiers unless hidden)
+  const visibleItems = items.filter((it) => {
+    if (!isGm && !it.isAvailable) return false;
+    if (hideLockedItems && purchasingCharacter) {
+      const access = evaluateMarketplaceAccess(
+        purchasingCharacter.characterData,
+        it.price,
+        it.itemData?.rarity
+      );
+      if (!access.allowed) return false;
+    }
+    return true;
+  });
 
   const filteredItems = visibleItems
     .filter((it) => {
@@ -171,28 +234,73 @@ export const MarketplacePage: React.FC<MarketplacePageProps> = ({ onNavigate }) 
     setPurchaseQty(1);
   }, [selectedItem?.id]);
 
-  // Active PC currency and purchase eligibility
-  const activeCash = activeCharacter?.characterData.inventory.cash ?? 0;
-  const isOwnedActivePc = Boolean(
-    activeCharacter &&
-      user &&
-      !user.isGuest &&
-      activeCharacter.characterType === 'pc' &&
-      activeCharacter.ownerUserId === user.id
-  );
+  // Recipient currency, Fixer passives, and tier eligibility evaluation
+  const activeCash = purchasingCharacter?.characterData.inventory.cash ?? 0;
+  const passiveProfile = evaluateFixerPassiveProfile(purchasingCharacter?.characterData);
 
-  const totalCost = selectedItem ? selectedItem.price * purchaseQty : 0;
+  const purchaseBreakdown = selectedItem
+    ? calculateFixerPurchaseBreakdown({
+        unitPrice: selectedItem.price,
+        paidQuantity: purchaseQty,
+        passiveProfile,
+        applyHaggle: passiveProfile.isFixer && useFixerHaggle,
+      })
+    : null;
+
+  const totalCost = purchaseBreakdown ? purchaseBreakdown.finalCostEb : 0;
   const hasSufficientCash = activeCash >= totalCost;
 
-  const handlePurchase = async () => {
+  const selectedAccess = selectedItem
+    ? evaluateMarketplaceAccess(
+        purchasingCharacter?.characterData,
+        selectedItem.price,
+        selectedItem.itemData?.rarity
+      )
+    : null;
+
+  const isSelectedTierAllowed = selectedAccess ? selectedAccess.allowed : false;
+  const selectedPriceTier = selectedItem
+    ? derivePriceTier(selectedItem.price, selectedItem.itemData?.rarity)
+    : 'everyday';
+
+  const handleToggleRecipientHaggleUpgrade = async () => {
+    if (!isGm || !activeCampaign || !explicitGmRecipientPc || isTogglingHaggleUpgrade) return;
+    playClickSfx();
+    setIsTogglingHaggleUpgrade(true);
+    const nextVal = !Boolean(explicitGmRecipientPc.characterData.profile.fixerHaggleUpgraded);
+    const updatedData = {
+      ...explicitGmRecipientPc.characterData,
+      profile: {
+        ...explicitGmRecipientPc.characterData.profile,
+        fixerHaggleUpgraded: nextVal,
+      },
+    };
+    const res = await updateCampaignCharacterSheet(
+      activeCampaign.id,
+      explicitGmRecipientPc.id,
+      updatedData
+    );
+    setIsTogglingHaggleUpgrade(false);
+    if (res.error) {
+      showToast('error', res.error);
+      return;
+    }
+    await Promise.all([loadMarketplaceData(), refreshActiveCharacter()]);
+    showToast(
+      'success',
+      `${explicitGmRecipientPc.characterName}: Fixer Haggle passive set to ${nextVal ? '20% UPGRADED' : '10% NORMAL'}.`
+    );
+  };
+
+  const executePurchase = async (withGmOverride: boolean, reasonText?: string) => {
     if (!activeCampaign || !selectedItem || isPurchasing) return;
 
-    if (!isOwnedActivePc || !activeCharacter) {
+    if (!hasValidPurchaseTarget || !purchasingCharacter) {
       playModalSfx();
       showToast(
         'error',
         isGm
-          ? 'Purchases are reserved for a player-owned Active Player Character.'
+          ? 'Select a Player Character recipient first — GM-assisted purchases never charge your active NPC.'
           : 'Select one of your Player Characters as Active in Player Characters before buying.'
       );
       return;
@@ -204,11 +312,21 @@ export const MarketplacePage: React.FC<MarketplacePageProps> = ({ onNavigate }) 
       return;
     }
 
+    if (!isSelectedTierAllowed && !(isGm && withGmOverride)) {
+      playModalSfx();
+      showToast(
+        'error',
+        selectedAccess?.reason ||
+          `Restricted item: requires Fixer Role Ability Rank ${selectedAccess?.requiredFixerRank || 3}+.`
+      );
+      return;
+    }
+
     if (!hasSufficientCash) {
       playModalSfx();
       showToast(
         'error',
-        `Insufficient eurobucks! ${activeCharacter.characterName} has ${activeCash.toLocaleString()} eb (${totalCost.toLocaleString()} eb needed).`
+        `Insufficient eurobucks! ${purchasingCharacter.characterName} has ${activeCash.toLocaleString()} eb (${totalCost.toLocaleString()} eb needed).`
       );
       return;
     }
@@ -218,7 +336,13 @@ export const MarketplacePage: React.FC<MarketplacePageProps> = ({ onNavigate }) 
       const res = await purchaseMarketplaceItemRpc(
         activeCampaign.id,
         selectedItem.id,
-        purchaseQty
+        purchaseQty,
+        {
+          targetCharacterId: isGm ? purchasingCharacter.id : undefined,
+          useHaggle: passiveProfile.isFixer && useFixerHaggle,
+          gmOverride: isGm && withGmOverride,
+          overrideReason: reasonText,
+        }
       );
       if (!res.success) {
         playModalSfx();
@@ -226,19 +350,29 @@ export const MarketplacePage: React.FC<MarketplacePageProps> = ({ onNavigate }) 
         return;
       }
 
-      // Immediately refresh active character (refreshes cash, Inventory Manager, and Weapon Stash) + history
+      setGmOverrideModalOpen(false);
+      setGmOverrideReason('');
       await Promise.all([refreshActiveCharacter(), loadMarketplaceData()]);
       playModalSfx();
       const destLabel = res.isWeapon ? 'Weapon Stash' : 'Inventory Manager';
+      const bonusNote =
+        (res.bonusQuantity ?? 0) > 0
+          ? ` (+${res.bonusQuantity} free bonus → ${res.deliveredQuantity} total)`
+          : '';
+      const overrideNote = res.gmOverrideUsed ? ' [GM OVERRIDE LOGGED]' : '';
       showToast(
         'success',
-        `PURCHASED ${purchaseQty}x ${selectedItem.itemName.toUpperCase()} for ${activeCharacter.characterName} (${(res.totalPrice ?? totalCost).toLocaleString()} eb). Added to ${destLabel}!`
+        `PURCHASED ${purchaseQty}x ${selectedItem.itemName.toUpperCase()}${bonusNote} for ${purchasingCharacter.characterName} (${(res.totalPrice ?? totalCost).toLocaleString()} eb). Added to ${destLabel}!${overrideNote}`
       );
     } catch (err: unknown) {
       showToast('error', err instanceof Error ? err.message : 'Purchase failed.');
     } finally {
       setIsPurchasing(false);
     }
+  };
+
+  const handlePurchase = async () => {
+    await executePurchase(false);
   };
 
   // GM Create / Edit Listing handlers
@@ -529,6 +663,53 @@ export const MarketplacePage: React.FC<MarketplacePageProps> = ({ onNavigate }) 
           />
 
           <section style={{ display: 'flex', flexDirection: 'column', gap: '14px', minWidth: 0 }}>
+            {/* Progressive Access & Active Character Context Guidance (Browsing Always Open) */}
+            {!isGm && playerCharacters.length === 0 && (
+              <div
+                style={{
+                  background: 'rgba(0, 240, 255, 0.08)',
+                  border: '1px solid rgba(0, 240, 255, 0.45)',
+                  padding: '10px 14px',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'space-between',
+                  flexWrap: 'wrap',
+                  gap: '10px',
+                  fontFamily: 'var(--font-mono)',
+                  fontSize: '12px',
+                }}
+              >
+                <span style={{ color: '#d8f9ff' }}>
+                  👁 <strong style={{ color: '#00f0ff' }}>BROWSING NIGHT MARKET:</strong> Inspect gear, weapons, and prices now — create a character when you are ready to make purchases.
+                </span>
+                <button
+                  type="button"
+                  onClick={() => {
+                    playClickSfx();
+                    setEditingCharacter(null);
+                    onNavigate('character-creator');
+                  }}
+                  style={{
+                    background: 'var(--red-neon)',
+                    border: '1px solid #ff3366',
+                    color: '#ffffff',
+                    fontFamily: 'var(--font-display)',
+                    fontSize: '11.5px',
+                    fontWeight: 800,
+                    padding: '5px 12px',
+                    cursor: 'pointer',
+                  }}
+                >
+                  + CREATE CHARACTER TO BUY
+                </button>
+              </div>
+            )}
+
+            <PlayerCharacterContextBar
+              onNavigate={onNavigate}
+              onActivated={refreshActiveCharacter}
+            />
+
             {/* Top Status & GM/History Toolbar */}
             <div
               style={{
@@ -544,19 +725,74 @@ export const MarketplacePage: React.FC<MarketplacePageProps> = ({ onNavigate }) 
                 fontSize: '12.5px',
               }}
             >
-              <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
-                {isOwnedActivePc && activeCharacter ? (
+              <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap', flex: '1 1 280px' }}>
+                {isGm ? (
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap', width: '100%' }}>
+                    <span style={{ color: '#ff6685', fontWeight: 800 }}>
+                      ★ GM ASSISTED BUY FOR:
+                    </span>
+                    <select
+                      aria-label="Select Player Character Recipient"
+                      value={selectedRecipientPcId}
+                      onChange={(e) => setSelectedRecipientPcId(e.target.value)}
+                      style={{
+                        flex: '1 1 220px',
+                        maxWidth: '100%',
+                        background: '#050508',
+                        border: `1.5px solid ${explicitGmRecipientPc ? '#00ff88' : '#ffb700'}`,
+                        color: '#ffffff',
+                        fontFamily: 'var(--font-mono)',
+                        fontSize: '12px',
+                        padding: '6px 10px',
+                      }}
+                    >
+                      <option value="">-- Select Player Character Recipient --</option>
+                      {campaignPcs.map((pc) => (
+                        <option key={pc.id} value={pc.id}>
+                          {pc.characterName} ({pc.characterData.profile.role || 'Edgerunner'} R{pc.characterData.profile.roleAbilityRank ?? 4}) — {(pc.characterData.inventory.cash ?? 0).toLocaleString()} eb
+                        </option>
+                      ))}
+                    </select>
+                    {explicitGmRecipientPc && (
+                      <span style={{ color: '#ffb700', fontWeight: 800 }}>
+                        {activeCash.toLocaleString()} eb
+                      </span>
+                    )}
+                    {explicitGmRecipientPc && passiveProfile.isFixer && (
+                      <button
+                        type="button"
+                        disabled={isTogglingHaggleUpgrade}
+                        onClick={() => void handleToggleRecipientHaggleUpgrade()}
+                        style={{
+                          background: passiveProfile.isHaggleUpgraded
+                            ? 'rgba(0, 255, 136, 0.16)'
+                            : 'rgba(255, 183, 0, 0.14)',
+                          border: `1px solid ${passiveProfile.isHaggleUpgraded ? '#00ff88' : '#ffb700'}`,
+                          color: passiveProfile.isHaggleUpgraded ? '#00ff88' : '#ffd27d',
+                          fontFamily: 'var(--font-mono)',
+                          fontSize: '10.5px',
+                          fontWeight: 800,
+                          padding: '5px 9px',
+                          cursor: isTogglingHaggleUpgrade ? 'wait' : 'pointer',
+                        }}
+                      >
+                        {passiveProfile.isHaggleUpgraded
+                          ? '★ HAGGLE: 20% UPGRADED'
+                          : '☆ HAGGLE: 10% NORMAL (CLICK TO UPGRADE)'}
+                      </button>
+                    )}
+                  </div>
+                ) : isOwnedActivePc && activeCharacter ? (
                   <>
                     <span style={{ color: '#00ff88', fontWeight: 800 }}>● PURCHASING AS:</span>
                     <strong style={{ color: '#ffffff' }}>{activeCharacter.characterName}</strong>
+                    <span style={{ color: '#b8b8cb', fontSize: '11.5px' }}>
+                      [{activeCharacter.characterData.profile.role || 'Edgerunner'} R{activeCharacter.characterData.profile.roleAbilityRank ?? 4}]
+                    </span>
                     <span style={{ color: '#ffb700', fontWeight: 700 }}>
                       ({activeCash.toLocaleString()} eb)
                     </span>
                   </>
-                ) : isGm ? (
-                  <span style={{ color: '#ff6685', fontWeight: 700 }}>
-                    ★ GM MARKETPLACE CONTROL // MANAGE LISTINGS &amp; INSPECT CAMPAIGN PURCHASES
-                  </span>
                 ) : (
                   <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
                     <span style={{ color: '#ffb700', fontWeight: 700 }}>
@@ -669,6 +905,48 @@ export const MarketplacePage: React.FC<MarketplacePageProps> = ({ onNavigate }) 
               </div>
             </div>
 
+            <div
+              style={{
+                background: 'rgba(0, 240, 255, 0.08)',
+                border: '1px solid rgba(0, 240, 255, 0.4)',
+                padding: '9px 14px',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+                flexWrap: 'wrap',
+                gap: '10px',
+                fontFamily: 'var(--font-mono)',
+                fontSize: '12px',
+              }}
+            >
+              <span style={{ color: '#d0f7ff' }}>
+                <strong style={{ color: '#00f0ff' }}>MARKET ACCESS RULES:</strong>{' '}
+                <strong>Cheap → Premium (≤100 eb)</strong> are open to all. Higher tiers require Fixer Rank:{' '}
+                <strong>Expensive (R3)</strong> • <strong>Very Expensive (R5)</strong> •{' '}
+                <strong>Luxury (R7)</strong> • <strong>Super Luxury (R9)</strong>.
+              </span>
+              {purchasingCharacter && (
+                <label
+                  style={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: '6px',
+                    cursor: 'pointer',
+                    color: '#ffd27d',
+                    fontSize: '11.5px',
+                  }}
+                >
+                  <input
+                    type="checkbox"
+                    checked={hideLockedItems}
+                    onChange={(e) => setHideLockedItems(e.target.checked)}
+                    style={{ accentColor: '#ffb700' }}
+                  />
+                  <span>Hide Locked Items</span>
+                </label>
+              )}
+            </div>
+
             {/* Feedback Banner */}
             {feedback && (
               <div
@@ -774,6 +1052,21 @@ export const MarketplacePage: React.FC<MarketplacePageProps> = ({ onNavigate }) 
                             <div style={{ color: '#8f8fa8', fontSize: '11px' }}>
                               {snap.item_type || snap.category || 'Gear'}
                             </div>
+                            {Boolean((snap as Record<string, unknown>).gm_override) && (
+                              <span
+                                style={{
+                                  display: 'inline-block',
+                                  marginTop: '3px',
+                                  fontSize: '9.5px',
+                                  fontWeight: 800,
+                                  color: '#ffb700',
+                                  border: '1px solid #ffb700',
+                                  padding: '1px 5px',
+                                }}
+                              >
+                                GM OVERRIDE
+                              </span>
+                            )}
                           </div>
 
                           <div>
@@ -952,6 +1245,13 @@ export const MarketplacePage: React.FC<MarketplacePageProps> = ({ onNavigate }) 
                         {paginatedItems.map((item) => {
                           const isSelected = selectedItem?.id === item.id;
                           const catMeta = MARKETPLACE_CATEGORIES.find((c) => c.id === item.category);
+                          const accessCheck = purchasingCharacter
+                            ? evaluateMarketplaceAccess(
+                                purchasingCharacter.characterData,
+                                item.price,
+                                item.itemData?.rarity
+                              )
+                            : evaluateMarketplaceAccess(null, item.price, item.itemData?.rarity);
                           return (
                             <div
                               key={item.id}
@@ -978,13 +1278,20 @@ export const MarketplacePage: React.FC<MarketplacePageProps> = ({ onNavigate }) 
                                 transition: 'all 0.15s ease',
                               }}
                             >
-                              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '4px' }}>
+                              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '4px', flexWrap: 'wrap' }}>
                                 <span style={{ fontSize: '12px' }}>{catMeta?.icon || '📦'}</span>
-                                {!item.isAvailable && (
-                                  <span style={{ fontFamily: 'var(--font-mono)', fontSize: '9px', fontWeight: 800, color: '#ffb700', border: '1px solid #ffb700', padding: '1px 5px' }}>
-                                    DISABLED
-                                  </span>
-                                )}
+                                <div style={{ display: 'flex', gap: '4px', alignItems: 'center' }}>
+                                  {accessCheck.isRestrictedTier && !accessCheck.allowed && (
+                                    <span style={{ fontFamily: 'var(--font-mono)', fontSize: '9px', fontWeight: 800, color: '#ff96ab', border: '1px solid rgba(255,0,60,0.6)', padding: '1px 5px' }}>
+                                      🔒 FIXER R{accessCheck.requiredFixerRank}
+                                    </span>
+                                  )}
+                                  {!item.isAvailable && (
+                                    <span style={{ fontFamily: 'var(--font-mono)', fontSize: '9px', fontWeight: 800, color: '#ffb700', border: '1px solid #ffb700', padding: '1px 5px' }}>
+                                      DISABLED
+                                    </span>
+                                  )}
+                                </div>
                               </div>
 
                               <div
@@ -1119,6 +1426,21 @@ export const MarketplacePage: React.FC<MarketplacePageProps> = ({ onNavigate }) 
                               <span style={{ border: '1px solid #00f0ff', color: '#00f0ff', fontFamily: 'var(--font-mono)', fontSize: '10.5px', fontWeight: 700, padding: '2px 7px' }}>
                                 {selectedItem.itemType.toUpperCase()}
                               </span>
+                              <span
+                                style={{
+                                  border: `1px solid ${isSelectedTierAllowed ? '#00ff88' : '#ffb700'}`,
+                                  color: isSelectedTierAllowed ? '#00ff88' : '#ffb700',
+                                  fontFamily: 'var(--font-mono)',
+                                  fontSize: '10.5px',
+                                  fontWeight: 700,
+                                  padding: '2px 7px',
+                                }}
+                              >
+                                {PRICE_TIER_LABELS[selectedPriceTier].toUpperCase()}
+                                {selectedAccess?.requiredFixerRank
+                                  ? ` • FIXER R${selectedAccess.requiredFixerRank}+`
+                                  : ''}
+                              </span>
                               {!selectedItem.isAvailable && (
                                 <span style={{ border: '1px solid #ffb700', color: '#ffb700', fontFamily: 'var(--font-mono)', fontSize: '10.5px', fontWeight: 800, padding: '2px 7px' }}>
                                   DISABLED
@@ -1200,11 +1522,19 @@ export const MarketplacePage: React.FC<MarketplacePageProps> = ({ onNavigate }) 
                             )}
                         </div>
 
-                        {/* Player Purchase Action */}
+                        {/* Player / GM-Assisted Purchase Action */}
                         <div style={{ background: 'rgba(14, 14, 22, 0.9)', border: '1px solid rgba(255, 183, 0, 0.35)', padding: '12px', display: 'flex', flexDirection: 'column', gap: '10px' }}>
+                          {isGm && (
+                            <div style={{ fontFamily: 'var(--font-mono)', fontSize: '11.5px', color: explicitGmRecipientPc ? '#00ff88' : '#ffb700' }}>
+                              {explicitGmRecipientPc
+                                ? `✓ Recipient: ${explicitGmRecipientPc.characterName} (${explicitGmRecipientPc.characterData.profile.role || 'Edgerunner'} R${explicitGmRecipientPc.characterData.profile.roleAbilityRank ?? 4} • ${activeCash.toLocaleString()} eb)`
+                                : '⚠ Select a Player Character recipient in the bar above before confirming purchase.'}
+                            </div>
+                          )}
+
                           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '10px', flexWrap: 'wrap', fontFamily: 'var(--font-mono)', fontSize: '12px' }}>
                             <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                              <span style={{ color: '#b8b8cb' }}>QTY:</span>
+                              <span style={{ color: '#b8b8cb' }}>PAID QTY:</span>
                               <input
                                 type="number"
                                 min={1}
@@ -1227,30 +1557,66 @@ export const MarketplacePage: React.FC<MarketplacePageProps> = ({ onNavigate }) 
                               />
                             </div>
                             <div>
-                              <span style={{ color: '#b8b8cb' }}>TOTAL: </span>
+                              <span style={{ color: '#b8b8cb' }}>FINAL COST: </span>
                               <strong style={{ color: '#ffb700', fontSize: '14px' }}>
                                 {totalCost.toLocaleString()} eb
                               </strong>
                             </div>
                           </div>
 
+                          {/* Fixer Passive Toggle & Itemized Breakdown */}
+                          {passiveProfile.isFixer && purchaseBreakdown && (
+                            <div style={{ background: 'rgba(255, 230, 0, 0.06)', border: '1px solid rgba(255, 230, 0, 0.35)', padding: '9px 10px', display: 'flex', flexDirection: 'column', gap: '6px', fontFamily: 'var(--font-mono)', fontSize: '11.5px' }}>
+                              <label style={{ display: 'flex', alignItems: 'center', gap: '8px', cursor: 'pointer', color: '#ffe600', fontWeight: 700 }}>
+                                <input
+                                  type="checkbox"
+                                  checked={useFixerHaggle}
+                                  onChange={(e) => setUseFixerHaggle(e.target.checked)}
+                                  style={{ accentColor: '#ffe600' }}
+                                />
+                                <span>
+                                  Apply Fixer Haggle ({passiveProfile.haggleDiscountPercent}% {passiveProfile.isHaggleUpgraded ? 'Upgraded' : 'Normal'})
+                                </span>
+                              </label>
+                              <div style={{ display: 'grid', gridTemplateColumns: '1fr auto', gap: '2px 10px', fontSize: '11px', color: '#d0d0e4' }}>
+                                <span>Original Price ({purchaseBreakdown.paidItemsCount} × {purchaseBreakdown.unitPrice.toLocaleString()} eb):</span>
+                                <strong style={{ color: '#ffffff' }}>{purchaseBreakdown.originalPrice.toLocaleString()} eb</strong>
+                                <span>Haggle Discount ({purchaseBreakdown.haggleDiscountPercent}%):</span>
+                                <strong style={{ color: '#00ff88' }}>-{purchaseBreakdown.discountAmount.toLocaleString()} eb</strong>
+                                <span>Paid Items / Bulk Bonus Items:</span>
+                                <strong style={{ color: '#00f0ff' }}>
+                                  {purchaseBreakdown.paidItemsCount} paid + {purchaseBreakdown.bonusItemsCount} free = {purchaseBreakdown.totalDeliveredItems} items
+                                </strong>
+                                <span>Final EB Cost:</span>
+                                <strong style={{ color: '#ffb700' }}>{purchaseBreakdown.finalCostEb.toLocaleString()} eb</strong>
+                              </div>
+                            </div>
+                          )}
+
                           <button
                             type="button"
                             disabled={
                               isPurchasing ||
-                              !isOwnedActivePc ||
+                              !hasValidPurchaseTarget ||
                               !selectedItem.isAvailable ||
+                              !isSelectedTierAllowed ||
                               !hasSufficientCash
                             }
                             onClick={handlePurchase}
                             onMouseEnter={playHoverSfx}
                             style={{
                               background:
-                                !isOwnedActivePc || !selectedItem.isAvailable || !hasSufficientCash
+                                !hasValidPurchaseTarget ||
+                                !selectedItem.isAvailable ||
+                                !isSelectedTierAllowed ||
+                                !hasSufficientCash
                                   ? 'rgba(110, 110, 130, 0.25)'
                                   : 'var(--red-neon)',
                               border: `1.5px solid ${
-                                !isOwnedActivePc || !selectedItem.isAvailable || !hasSufficientCash
+                                !hasValidPurchaseTarget ||
+                                !selectedItem.isAvailable ||
+                                !isSelectedTierAllowed ||
+                                !hasSufficientCash
                                   ? 'rgba(255, 255, 255, 0.2)'
                                   : '#ff3366'
                               }`,
@@ -1262,8 +1628,9 @@ export const MarketplacePage: React.FC<MarketplacePageProps> = ({ onNavigate }) 
                               padding: '11px 16px',
                               cursor:
                                 isPurchasing ||
-                                !isOwnedActivePc ||
+                                !hasValidPurchaseTarget ||
                                 !selectedItem.isAvailable ||
+                                !isSelectedTierAllowed ||
                                 !hasSufficientCash
                                   ? 'not-allowed'
                                   : 'pointer',
@@ -1277,17 +1644,47 @@ export const MarketplacePage: React.FC<MarketplacePageProps> = ({ onNavigate }) 
                             <span>
                               {isPurchasing
                                 ? 'PROCESSING PURCHASE...'
-                                : !isOwnedActivePc
+                                : !hasValidPurchaseTarget
                                 ? isGm
-                                  ? 'PLAYER-OWNED ACTIVE PC REQUIRED TO BUY'
+                                  ? 'SELECT PLAYER CHARACTER RECIPIENT ABOVE'
                                   : 'SELECT AN ACTIVE PC FIRST'
                                 : !selectedItem.isAvailable
                                 ? 'ITEM CURRENTLY UNAVAILABLE'
+                                : !isSelectedTierAllowed
+                                ? `LOCKED — REQUIRES FIXER RANK ${selectedAccess?.requiredFixerRank || 3}+`
                                 : !hasSufficientCash
                                 ? `INSUFFICIENT EUROBUCKS (${activeCash.toLocaleString()} eb)`
-                                : `PURCHASE FOR ${activeCharacter?.characterName.toUpperCase()} (${totalCost.toLocaleString()} eb)`}
+                                : `PURCHASE FOR ${purchasingCharacter?.characterName.toUpperCase()} (${totalCost.toLocaleString()} eb)`}
                             </span>
                           </button>
+
+                          {/* Explicit GM Override when recipient lacks Fixer rank */}
+                          {isGm &&
+                            hasValidPurchaseTarget &&
+                            selectedItem.isAvailable &&
+                            !isSelectedTierAllowed && (
+                              <button
+                                type="button"
+                                disabled={isPurchasing || !hasSufficientCash}
+                                onClick={() => {
+                                  playModalSfx();
+                                  setGmOverrideReason('');
+                                  setGmOverrideModalOpen(true);
+                                }}
+                                style={{
+                                  background: 'rgba(255, 183, 0, 0.16)',
+                                  border: '1.5px solid #ffb700',
+                                  color: '#ffd27d',
+                                  fontFamily: 'var(--font-mono)',
+                                  fontSize: '12px',
+                                  fontWeight: 800,
+                                  padding: '9px 14px',
+                                  cursor: isPurchasing || !hasSufficientCash ? 'not-allowed' : 'pointer',
+                                }}
+                              >
+                                🛡 AUTHORIZE GM OVERRIDE PURCHASE ({totalCost.toLocaleString()} eb)
+                              </button>
+                            )}
                         </div>
 
                         {/* GM Listing Management Controls */}
@@ -1370,6 +1767,109 @@ export const MarketplacePage: React.FC<MarketplacePageProps> = ({ onNavigate }) 
           }}
           onSave={handleSaveListing}
         />
+      )}
+
+      {/* GM Override Confirmation Dialog */}
+      {isGm && gmOverrideModalOpen && selectedItem && purchasingCharacter && (
+        <div
+          style={{
+            position: 'fixed',
+            inset: 0,
+            background: 'rgba(2, 2, 6, 0.88)',
+            zIndex: 1350,
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            padding: '16px',
+          }}
+        >
+          <div
+            style={{
+              width: 'min(100%, 500px)',
+              background: '#0a0a10',
+              border: '1.5px solid #ffb700',
+              boxShadow: '0 0 28px rgba(255, 183, 0, 0.28)',
+              padding: '22px',
+              display: 'flex',
+              flexDirection: 'column',
+              gap: '12px',
+            }}
+          >
+            <h3 style={{ fontFamily: 'var(--font-display)', fontSize: '18px', color: '#ffb700', margin: 0 }}>
+              🛡 CONFIRM GM MARKETPLACE OVERRIDE
+            </h3>
+            <div style={{ fontFamily: 'var(--font-mono)', fontSize: '12px', color: '#e6e6f2', lineHeight: 1.55 }}>
+              <div>
+                ITEM: <strong style={{ color: '#ffffff' }}>{purchaseQty}× {selectedItem.itemName}</strong> ({PRICE_TIER_LABELS[selectedPriceTier]})
+              </div>
+              <div>
+                RECIPIENT: <strong style={{ color: '#00f0ff' }}>{purchasingCharacter.characterName}</strong>
+              </div>
+              <div>
+                RESTRICTION BYPASSED: <strong style={{ color: '#ff96ab' }}>{selectedAccess?.reason}</strong>
+              </div>
+              <div>
+                COST: <strong style={{ color: '#ffb700' }}>{totalCost.toLocaleString()} eb</strong>
+              </div>
+            </div>
+
+            <label style={{ display: 'flex', flexDirection: 'column', gap: '5px', fontFamily: 'var(--font-mono)', fontSize: '11px', color: '#a8a8be' }}>
+              OVERRIDE AUDIT NOTE (optional)
+              <input
+                type="text"
+                value={gmOverrideReason}
+                onChange={(e) => setGmOverrideReason(e.target.value)}
+                placeholder="e.g. Story reward / Black market contact deal"
+                style={{
+                  width: '100%',
+                  boxSizing: 'border-box',
+                  background: '#050508',
+                  border: '1px solid rgba(255, 183, 0, 0.45)',
+                  color: '#ffffff',
+                  fontFamily: 'var(--font-mono)',
+                  fontSize: '12.5px',
+                  padding: '8px 10px',
+                }}
+              />
+            </label>
+
+            <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '10px', flexWrap: 'wrap' }}>
+              <button
+                type="button"
+                disabled={isPurchasing}
+                onClick={() => setGmOverrideModalOpen(false)}
+                style={{
+                  background: 'transparent',
+                  border: '1px solid rgba(255,255,255,0.3)',
+                  color: '#d4d4e4',
+                  fontFamily: 'var(--font-mono)',
+                  fontSize: '12px',
+                  padding: '8px 14px',
+                  cursor: 'pointer',
+                }}
+              >
+                CANCEL
+              </button>
+              <button
+                type="button"
+                disabled={isPurchasing}
+                onClick={() => void executePurchase(true, gmOverrideReason)}
+                style={{
+                  background: '#ffb700',
+                  border: 'none',
+                  color: '#050508',
+                  fontFamily: 'var(--font-display)',
+                  fontSize: '12.5px',
+                  fontWeight: 900,
+                  padding: '8px 16px',
+                  cursor: isPurchasing ? 'wait' : 'pointer',
+                }}
+              >
+                {isPurchasing ? 'AUTHORIZING...' : 'CONFIRM OVERRIDE & PURCHASE'}
+              </button>
+            </div>
+          </div>
+        </div>
       )}
 
       <CampaignCrewModal

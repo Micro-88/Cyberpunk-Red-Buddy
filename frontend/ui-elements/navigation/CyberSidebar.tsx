@@ -5,6 +5,9 @@ import { getAssetUrl } from '../../utils/assets';
 import { useAuth } from '../../../backend/auth/AuthContext';
 import { useCampaign } from '../../../backend/campaigns/CampaignContext';
 import { ActiveCampaignPill } from './ActiveCampaignPill';
+import { PlayerSidebar } from './PlayerSidebar';
+import { GmSidebar } from './GmSidebar';
+import { useCyberAudio } from '../../audio/useCyberAudio';
 
 interface CyberSidebarProps {
   activeId: string;
@@ -19,6 +22,30 @@ export const CyberSidebar: React.FC<CyberSidebarProps> = ({
 }) => {
   const { user, signOut } = useAuth();
   const { activeRole } = useCampaign();
+  const { playClickSfx } = useCyberAudio();
+
+  if (activeRole === 'player') {
+    return (
+      <PlayerSidebar
+        activeId={activeId}
+        onNavigate={onNavigate}
+        onHover={onHover}
+        onClickSfx={playClickSfx}
+      />
+    );
+  }
+
+  if (activeRole === 'gm') {
+    return (
+      <GmSidebar
+        activeId={activeId}
+        onNavigate={onNavigate}
+        onHover={onHover}
+        onClickSfx={playClickSfx}
+      />
+    );
+  }
+
   const roleNavItems = getNavigationItemsForRole(activeRole);
   return (
     <aside style={{ display: 'flex', flexDirection: 'column', gap: '14px', height: '100%' }}>

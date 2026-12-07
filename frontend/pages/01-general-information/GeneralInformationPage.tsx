@@ -14,35 +14,48 @@ import { quickAccessItems } from './QuickAccess/quickAccessData';
 import { LatestUpdatesPanel } from './LatestUpdates/LatestUpdatesPanel';
 import { updatesItems } from './LatestUpdates/updatesData';
 import { modalDatabase } from './KnowledgeModals/modalData';
+import { GettingStartedDashboard } from './GettingStartedDashboard';
+import { PlayerCampaignDashboard } from './PlayerCampaignDashboard';
+import { GmCampaignDashboard } from './GmCampaignDashboard';
 import { useCyberAudio } from '../../audio/useCyberAudio';
 import { NavItemData, QuickAccessItemData, UpdateItemData } from '../../types/cyberpunk';
 
 import './GeneralInformationPage.css';
 
 interface GeneralInformationPageProps {
+  initialMode?: 'home' | 'getting-started';
+  onNavigateTab?: (targetId: string) => void;
   onNavigateCharacterCreator?: () => void;
   onNavigateMap?: () => void;
   onNavigateInventory?: () => void;
   onNavigateWeaponStash?: () => void;
+  onNavigateCybernetics?: () => void;
   onNavigateMarketplace?: () => void;
   onNavigateFactions?: () => void;
   onNavigatePlayerCharacters?: () => void;
   onNavigateGmRoster?: () => void;
+  onNavigateDowntime?: () => void;
 }
 
 export const GeneralInformationPage: React.FC<GeneralInformationPageProps> = ({ 
+  initialMode = 'home',
+  onNavigateTab,
   onNavigateCharacterCreator, 
   onNavigateMap,
   onNavigateInventory,
   onNavigateWeaponStash,
+  onNavigateCybernetics,
   onNavigateMarketplace,
   onNavigateFactions,
   onNavigatePlayerCharacters,
-  onNavigateGmRoster
+  onNavigateGmRoster,
+  onNavigateDowntime
 }) => {
-  const { activeRole } = useCampaign();
+  const { activeRole, playerCharacters, isLoadingPlayerCharacters } = useCampaign();
   const roleNavItems = getNavigationItemsForRole(activeRole);
-  const [activeNavId, setActiveNavId] = useState<string>('general');
+  const [activeNavId, setActiveNavId] = useState<string>(
+    initialMode === 'getting-started' ? 'getting-started' : 'general'
+  );
   const [isCrewModalOpen, setIsCrewModalOpen] = useState<boolean>(false);
   const [modalState, setModalState] = useState<{
     isOpen: boolean;
@@ -94,6 +107,10 @@ export const GeneralInformationPage: React.FC<GeneralInformationPageProps> = ({
       onNavigateWeaponStash?.();
       return;
     }
+    if (item.id === 'cybernetics') {
+      onNavigateCybernetics?.();
+      return;
+    }
     if (item.id === 'marketplace') {
       onNavigateMarketplace?.();
       return;
@@ -104,6 +121,10 @@ export const GeneralInformationPage: React.FC<GeneralInformationPageProps> = ({
     }
     if (item.id === 'gm-roster') {
       onNavigateGmRoster?.();
+      return;
+    }
+    if (item.id === 'downtime') {
+      onNavigateDowntime?.();
       return;
     }
     const key = item.modalKey || item.id;
@@ -457,26 +478,73 @@ export const GeneralInformationPage: React.FC<GeneralInformationPageProps> = ({
           <aside className="dashboard-sidebar-left">
             <SidebarNav
               items={roleNavItems}
-              activeId={activeNavId}
+              activeId={initialMode === 'getting-started' ? 'getting-started' : activeNavId}
               onSelect={handleNavSelect}
+              onNavigateRoute={onNavigateTab}
               onHover={playHoverSfx}
             />
           </aside>
 
           <section className="dashboard-center-content">
-            <HeroBanner onClick={handleHeroClick} onHover={playHoverSfx} />
-            <div className="dashboard-middle-grid">
-              <QuickAccessPanel
-                items={quickAccessItems}
-                onSelect={handleQuickAccessSelect}
+            {activeRole === 'player' ? (
+              initialMode === 'getting-started' ? (
+                <GettingStartedDashboard
+                  onNavigate={(targetId) => onNavigateTab?.(targetId)}
+                  onHover={playHoverSfx}
+                  onClickSfx={playClickSfx}
+                />
+              ) : isLoadingPlayerCharacters ? (
+                <div
+                  style={{
+                    minHeight: '320px',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    background: 'rgba(10, 10, 16, 0.85)',
+                    border: '1px dashed rgba(0, 240, 255, 0.35)',
+                    fontFamily: 'var(--font-mono)',
+                    color: '#00f0ff',
+                    fontSize: '14px',
+                  }}
+                >
+                  ⚡ SYNCING CAMPAIGN OPERATIVE TERMINAL...
+                </div>
+              ) : playerCharacters.length === 0 ? (
+                <GettingStartedDashboard
+                  onNavigate={(targetId) => onNavigateTab?.(targetId)}
+                  onHover={playHoverSfx}
+                  onClickSfx={playClickSfx}
+                />
+              ) : (
+                <PlayerCampaignDashboard
+                  onNavigate={(targetId) => onNavigateTab?.(targetId)}
+                  onHover={playHoverSfx}
+                  onClickSfx={playClickSfx}
+                />
+              )
+            ) : activeRole === 'gm' ? (
+              <GmCampaignDashboard
+                onNavigate={(targetId) => onNavigateTab?.(targetId)}
                 onHover={playHoverSfx}
+                onClickSfx={playClickSfx}
               />
-              <LatestUpdatesPanel
-                items={updatesItems}
-                onSelect={handleUpdateSelect}
-                onHover={playHoverSfx}
-              />
-            </div>
+            ) : (
+              <>
+                <HeroBanner onClick={handleHeroClick} onHover={playHoverSfx} />
+                <div className="dashboard-middle-grid">
+                  <QuickAccessPanel
+                    items={quickAccessItems}
+                    onSelect={handleQuickAccessSelect}
+                    onHover={playHoverSfx}
+                  />
+                  <LatestUpdatesPanel
+                    items={updatesItems}
+                    onSelect={handleUpdateSelect}
+                    onHover={playHoverSfx}
+                  />
+                </div>
+              </>
+            )}
           </section>
         </main>
 

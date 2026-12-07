@@ -4,6 +4,10 @@ import { useCyberAudio } from '../../audio/useCyberAudio';
 import { getAssetUrl } from '../../utils/assets';
 import { HazardStripes } from '../../ui-elements/cyber-decorations/HazardStripes';
 import { CyberCorner } from '../../ui-elements/cyber-decorations/CyberCorner';
+import { CyberModal } from '../../ui-elements/modals/CyberModal';
+import { LatestUpdatesPanel } from '../01-general-information/LatestUpdates/LatestUpdatesPanel';
+import { updatesItems } from '../01-general-information/LatestUpdates/updatesData';
+import { UpdateItemData } from '../../types/cyberpunk';
 
 interface LandingPageProps {
   onAuthenticated: () => void;
@@ -21,6 +25,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onAuthenticated }) => 
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [infoMessage, setInfoMessage] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [selectedUpdate, setSelectedUpdate] = useState<UpdateItemData | null>(null);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -153,19 +158,21 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onAuthenticated }) => 
         </div>
       </div>
 
-      {/* Main Terminal Frame */}
-      <div
-        style={{
-          width: 'min(94vw, 580px)',
-          marginTop: '48px',
-          background: 'rgba(12, 12, 18, 0.94)',
-          border: '1.5px solid var(--red-border)',
-          boxShadow: '0 0 35px rgba(255, 0, 60, 0.25), inset 0 0 25px rgba(0, 0, 0, 0.9)',
-          position: 'relative',
-          clipPath: 'polygon(0 0, calc(100% - 18px) 0, 100% 18px, 100% 100%, 18px 100%, 0 calc(100% - 18px))',
-          padding: '2px'
-        }}
-      >
+      {/* Responsive Desktop Side-by-Side / Mobile Stacked Container */}
+      <div className="landing-auth-grid">
+        {/* Main Terminal Frame (Login / Register) */}
+        <div
+          style={{
+            width: '100%',
+            background: 'rgba(12, 12, 18, 0.94)',
+            border: '1.5px solid var(--red-border)',
+            boxShadow: '0 0 35px rgba(255, 0, 60, 0.25), inset 0 0 25px rgba(0, 0, 0, 0.9)',
+            position: 'relative',
+            clipPath: 'polygon(0 0, calc(100% - 18px) 0, 100% 18px, 100% 100%, 18px 100%, 0 calc(100% - 18px))',
+            padding: '2px',
+            boxSizing: 'border-box',
+          }}
+        >
         <CyberCorner position="tl" />
         <CyberCorner position="tr" />
         <CyberCorner position="bl" />
@@ -578,6 +585,38 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onAuthenticated }) => 
           )}
         </div>
       </div>
+
+        {/* Latest Update Logs Panel beside Login on Desktop, below on Mobile */}
+        <LatestUpdatesPanel
+          items={updatesItems}
+          onSelect={(item) => {
+            playClickSfx();
+            setSelectedUpdate(item);
+          }}
+          onHover={playHoverSfx}
+        />
+      </div>
+
+      <CyberModal
+        isOpen={Boolean(selectedUpdate)}
+        title={selectedUpdate ? `PATCH LOG // ${selectedUpdate.date}` : 'PATCH LOG'}
+        onClose={() => setSelectedUpdate(null)}
+        onHover={playHoverSfx}
+      >
+        {selectedUpdate && (
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+            <div style={{ fontFamily: 'var(--font-mono)', fontSize: '12px', color: 'var(--red-bright)' }}>
+              DEPLOY DATE: {selectedUpdate.date}
+            </div>
+            <h3 style={{ fontFamily: 'var(--font-display)', fontSize: '18px', color: '#ffffff', margin: 0 }}>
+              {selectedUpdate.title}
+            </h3>
+            <p style={{ fontFamily: 'var(--font-body)', fontSize: '15px', lineHeight: 1.6, color: '#d6d6ea', margin: 0 }}>
+              {selectedUpdate.summary}
+            </p>
+          </div>
+        )}
+      </CyberModal>
     </div>
   );
 };

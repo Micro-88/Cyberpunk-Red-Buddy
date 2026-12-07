@@ -2,6 +2,8 @@ import React from 'react';
 import { CyberCorner } from '../../ui-elements/cyber-decorations/CyberCorner';
 import { NavItem } from '../../ui-elements/navigation/NavItem';
 import { ActiveCampaignPill } from '../../ui-elements/navigation/ActiveCampaignPill';
+import { PlayerSidebar } from '../../ui-elements/navigation/PlayerSidebar';
+import { GmSidebar } from '../../ui-elements/navigation/GmSidebar';
 import { NightCityInteractiveMap } from './NightCityInteractiveMap';
 
 import { getNavigationItemsForRole } from '../../ui-elements/navigation/navigationData';
@@ -138,121 +140,149 @@ export const NightCityMapPage: React.FC<NightCityMapPageProps> = ({
         {/* 2-Column Layout */}
         <main className="cyber-page-layout">
           {/* Left Sidebar */}
-          <aside style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
-            {/* Logo */}
-            <div
-              onClick={onNavigateHome}
-              onMouseEnter={playHoverSfx}
-              style={{ display: 'flex', alignItems: 'center', cursor: 'pointer', marginBottom: '4px' }}
-            >
-              <img
-                src={getAssetUrl('/images/logo.png')}
-                alt="CYBERPUNK RED"
-                style={{
-                  height: '48px',
-                  objectFit: 'contain',
-                  filter: 'drop-shadow(0 0 8px rgba(255, 0, 60, 0.6))',
-                  transition: 'filter 0.2s ease'
-                }}
-              />
-            </div>
-
-            {/* Nav Menu */}
-            <nav style={{ display: 'flex', flexDirection: 'column', gap: '9px' }}>
-              {roleNavItems.map(item => (
-                <NavItem
-                  key={item.id}
-                  id={item.id}
-                  label={item.label}
-                  icon={item.icon}
-                  isActive={item.id === 'map'}
-                  onClick={() => handleNavSelect(item)}
-                  onHover={playHoverSfx}
-                />
-              ))}
-            </nav>
-
-            {/* Active Campaign Switcher */}
-            <ActiveCampaignPill onHover={playHoverSfx} onClickSfx={playClickSfx} />
-
-            {/* Skyline container */}
-            <div
-              style={{
-                border: '1px solid var(--red-border)',
-                position: 'relative',
-                background: '#060608',
-                overflow: 'hidden',
-                display: 'flex',
-                flexDirection: 'column',
-                boxShadow: 'inset 0 0 20px rgba(0, 0, 0, 0.8), 0 0 10px rgba(255, 0, 60, 0.15)'
+          {activeRole === 'player' ? (
+            <PlayerSidebar
+              activeId="map"
+              onNavigate={(targetId) => {
+                if (onNavigateTab) {
+                  onNavigateTab(targetId);
+                } else {
+                  onNavigateHome();
+                }
               }}
-            >
-              <img
-                src={getAssetUrl('/images/skyline.jpg')}
-                alt="Night City Skyline"
-                style={{
-                  width: '100%',
-                  height: '320px',
-                  objectFit: 'cover',
-                  objectPosition: 'center',
-                  display: 'block',
-                  filter: 'contrast(1.1) brightness(0.95)'
-                }}
-              />
+              onHover={playHoverSfx}
+              onClickSfx={playClickSfx}
+            />
+          ) : activeRole === 'gm' ? (
+            <GmSidebar
+              activeId="map"
+              onNavigate={(targetId) => {
+                if (onNavigateTab) {
+                  onNavigateTab(targetId);
+                } else {
+                  onNavigateHome();
+                }
+              }}
+              onHover={playHoverSfx}
+              onClickSfx={playClickSfx}
+            />
+          ) : (
+            <aside style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
+              {/* Logo */}
+              <div
+                onClick={onNavigateHome}
+                onMouseEnter={playHoverSfx}
+                style={{ display: 'flex', alignItems: 'center', cursor: 'pointer', marginBottom: '4px' }}
+              >
+                <img
+                  src={getAssetUrl('/images/logo.png')}
+                  alt="CYBERPUNK RED"
+                  style={{
+                    height: '48px',
+                    objectFit: 'contain',
+                    filter: 'drop-shadow(0 0 8px rgba(255, 0, 60, 0.6))',
+                    transition: 'filter 0.2s ease'
+                  }}
+                />
+              </div>
 
+              {/* Nav Menu */}
+              <nav style={{ display: 'flex', flexDirection: 'column', gap: '9px' }}>
+                {roleNavItems.map(item => (
+                  <NavItem
+                    key={item.id}
+                    id={item.id}
+                    label={item.label}
+                    icon={item.icon}
+                    isActive={item.id === 'map'}
+                    onClick={() => handleNavSelect(item)}
+                    onHover={playHoverSfx}
+                  />
+                ))}
+              </nav>
+
+              {/* Active Campaign Switcher */}
+              <ActiveCampaignPill onHover={playHoverSfx} onClickSfx={playClickSfx} />
+
+              {/* Skyline container */}
               <div
                 style={{
-                  position: 'absolute',
-                  bottom: '36px',
-                  left: '14px',
-                  right: '14px',
-                  pointerEvents: 'none'
+                  border: '1px solid var(--red-border)',
+                  position: 'relative',
+                  background: '#060608',
+                  overflow: 'hidden',
+                  display: 'flex',
+                  flexDirection: 'column',
+                  boxShadow: 'inset 0 0 20px rgba(0, 0, 0, 0.8), 0 0 10px rgba(255, 0, 60, 0.15)'
                 }}
               >
+                <img
+                  src={getAssetUrl('/images/skyline.jpg')}
+                  alt="Night City Skyline"
+                  style={{
+                    width: '100%',
+                    height: '320px',
+                    objectFit: 'cover',
+                    objectPosition: 'center',
+                    display: 'block',
+                    filter: 'contrast(1.1) brightness(0.95)'
+                  }}
+                />
+
                 <div
                   style={{
-                    fontFamily: 'var(--font-display)',
-                    fontSize: '24px',
-                    fontWeight: 900,
-                    color: 'var(--red-neon)',
-                    letterSpacing: '2.5px',
-                    lineHeight: '1.1',
-                    textTransform: 'uppercase',
-                    textShadow: '0 0 12px rgba(255, 0, 60, 0.9), 2px 2px 0px #000000',
-                    transform: 'rotate(-4deg)'
+                    position: 'absolute',
+                    bottom: '36px',
+                    left: '14px',
+                    right: '14px',
+                    pointerEvents: 'none'
                   }}
                 >
-                  NIGHT
-                  <br />
-                  CITY
-                  <br />
-                  SURVEILLANCE
+                  <div
+                    style={{
+                      fontFamily: 'var(--font-display)',
+                      fontSize: '24px',
+                      fontWeight: 900,
+                      color: 'var(--red-neon)',
+                      letterSpacing: '2.5px',
+                      lineHeight: '1.1',
+                      textTransform: 'uppercase',
+                      textShadow: '0 0 12px rgba(255, 0, 60, 0.9), 2px 2px 0px #000000',
+                      transform: 'rotate(-4deg)'
+                    }}
+                  >
+                    NIGHT
+                    <br />
+                    CITY
+                    <br />
+                    SURVEILLANCE
+                  </div>
+                </div>
+
+                <div
+                  style={{
+                    position: 'absolute',
+                    bottom: 0,
+                    left: 0,
+                    right: 0,
+                    padding: '6px 10px',
+                    background: 'rgba(3, 3, 5, 0.9)',
+                    borderTop: '1px solid rgba(255, 0, 60, 0.4)',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'space-between',
+                    fontFamily: 'var(--font-mono)',
+                    fontSize: '9.5px',
+                    color: 'var(--red-bright)',
+                    letterSpacing: '1px'
+                  }}
+                >
+                  <span>&gt;&gt;&gt; SAT-FEED ACTIVE</span>
+                  <span>GPS // ON</span>
                 </div>
               </div>
-
-              <div
-                style={{
-                  position: 'absolute',
-                  bottom: 0,
-                  left: 0,
-                  right: 0,
-                  padding: '6px 10px',
-                  background: 'rgba(3, 3, 5, 0.9)',
-                  borderTop: '1px solid rgba(255, 0, 60, 0.4)',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'space-between',
-                  fontFamily: 'var(--font-mono)',
-                  fontSize: '9.5px',
-                  color: 'var(--red-bright)',
-                  letterSpacing: '1px'
-                }}
-              >
-                <span>&gt;&gt;&gt; SAT-FEED ACTIVE</span>
-                <span>GPS // ON</span>
-              </div>
-            </div>
-          </aside>
+            </aside>
+          )}
 
           {/* Right Main Map Area */}
           <section
@@ -262,7 +292,8 @@ export const NightCityMapPage: React.FC<NightCityMapPageProps> = ({
               boxShadow: '0 0 20px rgba(255, 0, 60, 0.15)',
               display: 'flex',
               flexDirection: 'column',
-              overflow: 'hidden'
+              overflow: 'hidden',
+              minWidth: 0,
             }}
           >
             <NightCityInteractiveMap

@@ -1,10 +1,11 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { useCampaign } from '../../../backend/campaigns/CampaignContext';
 import {
-  deleteCampaignNpc,
+  fetchAllCampaignCharactersForGm,
   fetchCampaignMembersWithProfiles,
   fetchCampaignNpcs,
   fetchPlayerCharactersByOwner,
+  gmDeleteCampaignCharacterRpc,
   transferCampaignCharacterRpc,
 } from '../../../backend/campaigns/campaignCharacterService';
 import {
@@ -20,12 +21,13 @@ import { UserProfileMenu } from '../../ui-elements/navigation/UserProfileMenu';
 import { CampaignCrewModal } from '../../ui-elements/navigation/CampaignCrewModal';
 import { CharacterSummaryCard } from '../../ui-elements/characters/CharacterSummaryCard';
 import { CharacterSheetViewer } from '../../ui-elements/characters/CharacterSheetViewer';
+import { GmDowntimeManagementPanel } from './GmDowntimeManagementPanel';
 
 interface GmRosterPageProps {
   onNavigate: (routeId: string) => void;
 }
 
-type RosterTab = 'player_characters' | 'npcs';
+type RosterTab = 'player_characters' | 'npcs' | 'downtime';
 
 export const GmRosterPage: React.FC<GmRosterPageProps> = ({ onNavigate }) => {
   const {
@@ -36,10 +38,16 @@ export const GmRosterPage: React.FC<GmRosterPageProps> = ({ onNavigate }) => {
     activeCharacterError,
     setActiveCharacterById,
     refreshActiveCharacter,
+    refreshActiveDowntimeState,
+    gmRosterInitialTab,
   } = useCampaign();
   const { playClickSfx, playHoverSfx, playModalSfx } = useCyberAudio();
 
-  const [activeTab, setActiveTab] = useState<RosterTab>('player_characters');
+  const [activeTab, setActiveTab] = useState<RosterTab>(gmRosterInitialTab || 'player_characters');
+
+  useEffect(() => {
+    setActiveTab(gmRosterInitialTab);
+  }, [gmRosterInitialTab]);
   const [isCrewModalOpen, setIsCrewModalOpen] = useState(false);
   const [activeToast, setActiveToast] = useState<string | null>(null);
 
@@ -51,6 +59,11 @@ export const GmRosterPage: React.FC<GmRosterPageProps> = ({ onNavigate }) => {
 
   const [selectedPlayer, setSelectedPlayer] = useState<CampaignMemberRecord | null>(null);
   const [playerCharacters, setPlayerCharacters] = useState<CampaignCharacterRecord[]>([]);
+  const [allPcs, setAllPcs] = useState<CampaignCharacterRecord[]>([]);
+  const [isLoadingAllPcs, setIsLoadingAllPcs] = useState(false);
+  const [pcViewMode, setPcViewMode] = useState<'by_player' | 'all_pcs'>('by_player');
+  const [pcSearchQuery, setPcSearchQuery] = useState('');
+  const [pcOwnerFilter, setPcOwnerFilter] = useState<string>('ALL');
   const [isLoadingPlayerChars, setIsLoadingPlayerChars] = useState(false);
   const [playerCharsError, setPlayerCharsError] = useState<string | null>(null);
   const [selectedPlayerChar, setSelectedPlayerChar] = useState<CampaignCharacterRecord | null>(null);
@@ -58,6 +71,7 @@ export const GmRosterPage: React.FC<GmRosterPageProps> = ({ onNavigate }) => {
   // NPCs tab state
   const [npcs, setNpcs] = useState<CampaignCharacterRecord[]>([]);
   const [npcSearchQuery, setNpcSearchQuery] = useState('');
+  const [npcRoleFilter, setNpcRoleFilter] = useState<string>('ALL');
   const [isLoadingNpcs, setIsLoadingNpcs] = useState(false);
   const [npcsError, setNpcsError] = useState<string | null>(null);
   const [selectedNpc, setSelectedNpc] = useState<CampaignCharacterRecord | null>(null);
@@ -72,6 +86,7 @@ export const GmRosterPage: React.FC<GmRosterPageProps> = ({ onNavigate }) => {
   } | null>(null);
   const [isTransferring, setIsTransferring] = useState(false);
   const [transferError, setTransferError] = useState<string | null>(null);
+  const [confirmDeleteChar, setConfirmDeleteChar] = useState<CampaignCharacterRecord | null>(null);
 
   const showActiveToast = (msg: string) => {
     setActiveToast(msg);
@@ -98,15 +113,43 @@ export const GmRosterPage: React.FC<GmRosterPageProps> = ({ onNavigate }) => {
     }
   };
 
+  const handleActivateAndNavigate = async (record: CampaignCharacterRecord, nextRoute: string) => {
+    const res = await setActiveCharacterById(record.id);
+    if (res.success) {
+      playClickSfx();
+      onNavigate(nextRoute);
+    } else if (res.error) {
+      setNpcsError(res.error);
+    }
+  };
+
+  const npcRoles = Array.from(
+    new Set(npcs.map((n) => (n.characterData.profile.role || '').trim()).filter(Boolean))
+  ).sort();
+
   const normalizedNpcSearch = npcSearchQuery.trim().toLowerCase();
-  const filteredNpcs = normalizedNpcSearch
-    ? npcs.filter((npc) => {
-        const nameMatch = npc.characterName.toLowerCase().includes(normalizedNpcSearch);
-        const roleMatch = (npc.characterData.profile.role || '').toLowerCase().includes(normalizedNpcSearch);
-        const handleMatch = (npc.characterData.profile.handle || '').toLowerCase().includes(normalizedNpcSearch);
-        return nameMatch || roleMatch || handleMatch;
-      })
-    : npcs;
+  const filteredNpcs = npcs.filter((npc) => {
+    const roleVal = (npc.characterData.profile.role || '').trim();
+    if (npcRoleFilter !== 'ALL' && roleVal !== npcRoleFilter) return false;
+    if (!normalizedNpcSearch) return true;
+    const nameMatch = npc.characterName.toLowerCase().includes(normalizedNpcSearch);
+    const roleMatch = roleVal.toLowerCase().includes(normalizedNpcSearch);
+    const handleMatch = (npc.characterData.profile.handle || '').toLowerCase().includes(normalizedNpcSearch);
+    return nameMatch || roleMatch || handleMatch;
+  });
+
+  const normalizedPcSearch = pcSearchQuery.trim().toLowerCase();
+  const filteredAllPcs = allPcs.filter((pc) => {
+    if (pcOwnerFilter !== 'ALL' && pc.ownerUserId !== pcOwnerFilter) return false;
+    if (!normalizedPcSearch) return true;
+    const roleVal = (pc.characterData.profile.role || '').toLowerCase();
+    const handleVal = (pc.characterData.profile.handle || '').toLowerCase();
+    return (
+      pc.characterName.toLowerCase().includes(normalizedPcSearch) ||
+      roleVal.includes(normalizedPcSearch) ||
+      handleVal.includes(normalizedPcSearch)
+    );
+  });
 
   const loadMembers = useCallback(async () => {
     if (!activeCampaign) return;
@@ -175,13 +218,30 @@ export const GmRosterPage: React.FC<GmRosterPageProps> = ({ onNavigate }) => {
     [activeCampaign?.id]
   );
 
+  const loadAllCampaignPcs = useCallback(async () => {
+    if (!activeCampaign) return;
+    setIsLoadingAllPcs(true);
+    try {
+      const res = await fetchAllCampaignCharactersForGm(activeCampaign.id);
+      if (!res.error) {
+        setAllPcs(res.characters.filter((c) => c.characterType === 'pc'));
+      }
+    } finally {
+      setIsLoadingAllPcs(false);
+    }
+  }, [activeCampaign?.id]);
+
   // Reset all selections when switching campaigns
   useEffect(() => {
     setSelectedPlayer(null);
     setPlayerCharacters([]);
+    setAllPcs([]);
     setSelectedPlayerChar(null);
     setSelectedNpc(null);
     setNpcSearchQuery('');
+    setNpcRoleFilter('ALL');
+    setPcSearchQuery('');
+    setPcOwnerFilter('ALL');
     setNpcs([]);
     setPlayers([]);
     setPlayersError(null);
@@ -203,13 +263,21 @@ export const GmRosterPage: React.FC<GmRosterPageProps> = ({ onNavigate }) => {
         setIsLoadingPlayers(false);
 
         setIsLoadingNpcs(true);
-        const npcRes = await fetchCampaignNpcs(activeCampaign.id, gms);
+        setIsLoadingAllPcs(true);
+        const [npcRes, allCharsRes] = await Promise.all([
+          fetchCampaignNpcs(activeCampaign.id, gms),
+          fetchAllCampaignCharactersForGm(activeCampaign.id),
+        ]);
         if (npcRes.error) {
           setNpcsError(npcRes.error);
         } else {
           setNpcs(npcRes.npcs);
         }
+        if (!allCharsRes.error) {
+          setAllPcs(allCharsRes.characters.filter((c) => c.characterType === 'pc'));
+        }
         setIsLoadingNpcs(false);
+        setIsLoadingAllPcs(false);
       })();
     }
   }, [activeCampaign?.id]);
@@ -265,6 +333,7 @@ export const GmRosterPage: React.FC<GmRosterPageProps> = ({ onNavigate }) => {
 
       await Promise.all([
         loadNpcs(),
+        loadAllCampaignPcs(),
         selectedPlayer && selectedPlayer.userId === giveRecipientId
           ? loadCharactersForPlayer(selectedPlayer)
           : Promise.resolve(),
@@ -281,10 +350,12 @@ export const GmRosterPage: React.FC<GmRosterPageProps> = ({ onNavigate }) => {
   };
 
   const handleOpenTakeModal = (pc: CampaignCharacterRecord) => {
-    if (!selectedPlayer) return;
+    const owner =
+      selectedPlayer || players.find((p) => p.userId === pc.ownerUserId);
+    if (!owner) return;
     playModalSfx();
     setTransferError(null);
-    setTakeModalPc({ record: pc, owner: selectedPlayer });
+    setTakeModalPc({ record: pc, owner });
   };
 
   const handleConfirmTakeFromPlayer = async () => {
@@ -311,6 +382,7 @@ export const GmRosterPage: React.FC<GmRosterPageProps> = ({ onNavigate }) => {
 
       await Promise.all([
         loadCharactersForPlayer(ownerRecord),
+        loadAllCampaignPcs(),
         loadNpcs(),
         activeCharacter?.id === takenId ? refreshActiveCharacter() : Promise.resolve(),
       ]);
@@ -324,29 +396,42 @@ export const GmRosterPage: React.FC<GmRosterPageProps> = ({ onNavigate }) => {
     }
   };
 
-  const handleDeleteNpc = async (npc: CampaignCharacterRecord) => {
+  const handleDeleteNpc = (character: CampaignCharacterRecord) => {
     if (!activeCampaign || deletingNpcId) return;
-    if (!window.confirm(`Delete NPC "${npc.characterName}" from ${activeCampaign.name}? This action cannot be undone.`)) {
-      return;
-    }
+    playModalSfx();
+    setConfirmDeleteChar(character);
+  };
 
-    setDeletingNpcId(npc.id);
+  const handleConfirmDeleteCharacter = async () => {
+    if (!activeCampaign || !confirmDeleteChar || deletingNpcId) return;
+    const target = confirmDeleteChar;
+    setDeletingNpcId(target.id);
     setNpcsError(null);
+    setPlayerCharsError(null);
     try {
-      const res = await deleteCampaignNpc(activeCampaign.id, npc.id);
+      const res = await gmDeleteCampaignCharacterRpc(activeCampaign.id, target.id);
       if (!res.success) {
-        setNpcsError(res.error || 'Failed to delete NPC.');
+        const msg = res.error || `Failed to delete ${target.characterType.toUpperCase()}.`;
+        if (target.characterType === 'npc') setNpcsError(msg);
+        else setPlayerCharsError(msg);
       } else {
-        if (selectedNpc?.id === npc.id) {
-          setSelectedNpc(null);
-        }
-        if (activeCharacter?.id === npc.id) {
+        setConfirmDeleteChar(null);
+        if (selectedNpc?.id === target.id) setSelectedNpc(null);
+        if (selectedPlayerChar?.id === target.id) setSelectedPlayerChar(null);
+        if (activeCharacter?.id === target.id) {
           await refreshActiveCharacter();
         }
-        await loadNpcs();
+        await Promise.all([
+          loadNpcs(),
+          loadAllCampaignPcs(),
+          selectedPlayer ? loadCharactersForPlayer(selectedPlayer) : Promise.resolve(),
+        ]);
+        showActiveToast(`✕ DELETED ${target.characterType.toUpperCase()}: "${target.characterName.toUpperCase()}"`);
       }
     } catch (err: unknown) {
-      setNpcsError(err instanceof Error ? err.message : 'Unable to delete NPC.');
+      const msg = err instanceof Error ? err.message : 'Unable to delete character.';
+      if (target.characterType === 'npc') setNpcsError(msg);
+      else setPlayerCharsError(msg);
     } finally {
       setDeletingNpcId(null);
     }
@@ -601,6 +686,36 @@ export const GmRosterPage: React.FC<GmRosterPageProps> = ({ onNavigate }) => {
               >
                 ★ NPCs ({npcs.length})
               </button>
+
+              <button
+                type="button"
+                onClick={() => {
+                  playClickSfx();
+                  setActiveTab('downtime');
+                }}
+                onMouseEnter={playHoverSfx}
+                style={{
+                  padding: '11px 22px',
+                  fontFamily: 'var(--font-display)',
+                  fontSize: '14px',
+                  fontWeight: 800,
+                  letterSpacing: '1.4px',
+                  cursor: 'pointer',
+                  textTransform: 'uppercase',
+                  color: activeTab === 'downtime' ? '#ffffff' : '#00ff88',
+                  background:
+                    activeTab === 'downtime'
+                      ? 'var(--red-neon)'
+                      : 'rgba(0, 255, 136, 0.08)',
+                  border:
+                    '1px solid ' +
+                    (activeTab === 'downtime' ? '#ff3366' : 'rgba(0, 255, 136, 0.45)'),
+                  borderBottom: 'none',
+                  clipPath: 'polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 0 100%)',
+                }}
+              >
+                ⏳ DOWNTIME MANAGEMENT
+              </button>
             </nav>
 
             {/* ── TAB 1: PLAYER CHARACTERS (Player List -> Player's Characters -> Read-Only Sheet) ── */}
@@ -703,23 +818,43 @@ export const GmRosterPage: React.FC<GmRosterPageProps> = ({ onNavigate }) => {
                 </div>
 
                 {/* Level 3: Player Character Sheet (GM View & Edit) */}
-                {selectedPlayerChar && selectedPlayer ? (
-                  <CharacterSheetViewer
-                    record={selectedPlayerChar}
-                    ownerLabel={`${selectedPlayer.displayName || selectedPlayer.username} (@${selectedPlayer.username})`}
-                    onBack={() => setSelectedPlayerChar(null)}
-                    backLabel={`← BACK TO ${(selectedPlayer.displayName || selectedPlayer.username).toUpperCase()}'S CHARACTERS`}
-                    onEdit={handleEditCharacter}
-                    editLabel="✎ EDIT CHARACTER"
-                    onTakeFromPlayer={handleOpenTakeModal}
-                    isTransferring={isTransferring}
-                    isActiveCharacter={activeCharacter?.id === selectedPlayerChar.id}
-                    onSetActive={handleSetActive}
-                    onClearActive={handleClearActive}
-                    isSettingActive={isUpdatingActiveCharacter}
-                    onHover={playHoverSfx}
-                    onClickSfx={playClickSfx}
-                  />
+                {selectedPlayerChar ? (
+                  (() => {
+                    const sheetOwner =
+                      selectedPlayer ||
+                      players.find((p) => p.userId === selectedPlayerChar.ownerUserId);
+                    const ownerName = sheetOwner
+                      ? sheetOwner.displayName || sheetOwner.username
+                      : 'Player';
+                    return (
+                      <CharacterSheetViewer
+                        record={selectedPlayerChar}
+                        ownerLabel={
+                          sheetOwner
+                            ? `${ownerName} (@${sheetOwner.username})`
+                            : 'PLAYER CHARACTER'
+                        }
+                        onBack={() => setSelectedPlayerChar(null)}
+                        backLabel={
+                          selectedPlayer
+                            ? `← BACK TO ${ownerName.toUpperCase()}'S CHARACTERS`
+                            : '← BACK TO ALL CAMPAIGN PCs'
+                        }
+                        onEdit={handleEditCharacter}
+                        editLabel="✎ EDIT CHARACTER"
+                        onTakeFromPlayer={handleOpenTakeModal}
+                        isTransferring={isTransferring}
+                        onDelete={handleDeleteNpc}
+                        isDeleting={deletingNpcId === selectedPlayerChar.id}
+                        isActiveCharacter={activeCharacter?.id === selectedPlayerChar.id}
+                        onSetActive={handleSetActive}
+                        onClearActive={handleClearActive}
+                        isSettingActive={isUpdatingActiveCharacter}
+                        onHover={playHoverSfx}
+                        onClickSfx={playClickSfx}
+                      />
+                    );
+                  })()
                 ) : selectedPlayer ? (
                   /* Level 2: Selected Player's Characters */
                   <div style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
@@ -809,36 +944,209 @@ export const GmRosterPage: React.FC<GmRosterPageProps> = ({ onNavigate }) => {
                         }}
                       >
                         {playerCharacters.map((charRecord) => (
-                          <CharacterSummaryCard
-                            key={charRecord.id}
-                            record={charRecord}
-                            onView={(r) => setSelectedPlayerChar(r)}
-                            onEdit={handleEditCharacter}
-                            isActiveCharacter={activeCharacter?.id === charRecord.id}
-                            onSetActive={handleSetActive}
-                            onClearActive={handleClearActive}
-                            isSettingActive={isUpdatingActiveCharacter}
-                            onHover={playHoverSfx}
-                            onClickSfx={playClickSfx}
-                          />
+                          <div key={charRecord.id} style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
+                            <CharacterSummaryCard
+                              record={charRecord}
+                              onView={(r) => setSelectedPlayerChar(r)}
+                              onEdit={handleEditCharacter}
+                              onDelete={handleDeleteNpc}
+                              isDeleting={deletingNpcId === charRecord.id}
+                              isActiveCharacter={activeCharacter?.id === charRecord.id}
+                              onSetActive={handleSetActive}
+                              onClearActive={handleClearActive}
+                              isSettingActive={isUpdatingActiveCharacter}
+                              onHover={playHoverSfx}
+                              onClickSfx={playClickSfx}
+                            />
+                            <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap' }}>
+                              <button
+                                type="button"
+                                onClick={() => void handleActivateAndNavigate(charRecord, 'inventory')}
+                                style={{ background: 'rgba(0, 240, 255, 0.1)', border: '1px solid rgba(0, 240, 255, 0.45)', color: '#00f0ff', fontFamily: 'var(--font-mono)', fontSize: '10.5px', fontWeight: 700, padding: '4px 9px', cursor: 'pointer' }}
+                              >
+                                🎒 MANAGE INVENTORY
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => void handleActivateAndNavigate(charRecord, 'weapon-stash')}
+                                style={{ background: 'rgba(255, 0, 60, 0.1)', border: '1px solid rgba(255, 0, 60, 0.45)', color: '#ff6685', fontFamily: 'var(--font-mono)', fontSize: '10.5px', fontWeight: 700, padding: '4px 9px', cursor: 'pointer' }}
+                              >
+                                ⌖ WEAPONS
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => void handleActivateAndNavigate(charRecord, 'cybernetics')}
+                                style={{ background: 'rgba(0, 255, 136, 0.1)', border: '1px solid rgba(0, 255, 136, 0.45)', color: '#00ff88', fontFamily: 'var(--font-mono)', fontSize: '10.5px', fontWeight: 700, padding: '4px 9px', cursor: 'pointer' }}
+                              >
+                                ◈ CYBERNETICS
+                              </button>
+                            </div>
+                          </div>
                         ))}
                       </div>
                     )}
                   </div>
                 ) : (
-                  /* Level 1: Player List */
+                  /* Level 1: Player List + All Campaign PCs Directory */
                   <div style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
-                    <h2
-                      style={{
-                        fontFamily: 'var(--font-display)',
-                        fontSize: '18px',
-                        color: '#ffffff',
-                        margin: 0,
-                        letterSpacing: '1.2px',
-                      }}
-                    >
-                      PLAYER LIST ({players.length})
-                    </h2>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '10px' }}>
+                      <h2
+                        style={{
+                          fontFamily: 'var(--font-display)',
+                          fontSize: '18px',
+                          color: '#ffffff',
+                          margin: 0,
+                          letterSpacing: '1.2px',
+                        }}
+                      >
+                        {pcViewMode === 'by_player'
+                          ? `PLAYER LIST (${players.length})`
+                          : `ALL CAMPAIGN PCs (${filteredAllPcs.length})`}
+                      </h2>
+
+                      <div style={{ display: 'flex', gap: '6px' }}>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            playClickSfx();
+                            setPcViewMode('by_player');
+                          }}
+                          style={{
+                            background: pcViewMode === 'by_player' ? '#00f0ff' : 'rgba(12, 12, 20, 0.9)',
+                            border: '1px solid rgba(0, 240, 255, 0.5)',
+                            color: pcViewMode === 'by_player' ? '#050508' : '#00f0ff',
+                            fontFamily: 'var(--font-mono)',
+                            fontSize: '11px',
+                            fontWeight: 800,
+                            padding: '6px 11px',
+                            cursor: 'pointer',
+                          }}
+                        >
+                          BY PLAYER ({players.length})
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            playClickSfx();
+                            setPcViewMode('all_pcs');
+                            void loadAllCampaignPcs();
+                          }}
+                          style={{
+                            background: pcViewMode === 'all_pcs' ? '#00f0ff' : 'rgba(12, 12, 20, 0.9)',
+                            border: '1px solid rgba(0, 240, 255, 0.5)',
+                            color: pcViewMode === 'all_pcs' ? '#050508' : '#00f0ff',
+                            fontFamily: 'var(--font-mono)',
+                            fontSize: '11px',
+                            fontWeight: 800,
+                            padding: '6px 11px',
+                            cursor: 'pointer',
+                          }}
+                        >
+                          ALL PCs ({allPcs.length})
+                        </button>
+                      </div>
+                    </div>
+
+                    {pcViewMode === 'all_pcs' ? (
+                      <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+                        <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap' }}>
+                          <input
+                            type="text"
+                            value={pcSearchQuery}
+                            onChange={(e) => setPcSearchQuery(e.target.value)}
+                            placeholder="Search all PCs by name, role, or handle..."
+                            style={{
+                              flex: '1 1 220px',
+                              background: '#050508',
+                              border: '1px solid rgba(0, 240, 255, 0.45)',
+                              color: '#ffffff',
+                              fontFamily: 'var(--font-mono)',
+                              fontSize: '12.5px',
+                              padding: '7px 11px',
+                            }}
+                          />
+                          <select
+                            value={pcOwnerFilter}
+                            onChange={(e) => setPcOwnerFilter(e.target.value)}
+                            style={{
+                              background: '#050508',
+                              border: '1px solid rgba(0, 240, 255, 0.45)',
+                              color: '#00f0ff',
+                              fontFamily: 'var(--font-mono)',
+                              fontSize: '12px',
+                              padding: '7px 11px',
+                            }}
+                          >
+                            <option value="ALL">OWNER: ALL PLAYERS</option>
+                            {players.map((p) => (
+                              <option key={p.userId} value={p.userId}>
+                                {p.displayName || p.username}
+                              </option>
+                            ))}
+                          </select>
+                        </div>
+
+                        {isLoadingAllPcs ? (
+                          <div style={{ padding: '32px', textAlign: 'center', fontFamily: 'var(--font-mono)', color: '#00f0ff' }}>
+                            ⚡ LOADING ALL PLAYER CHARACTERS...
+                          </div>
+                        ) : filteredAllPcs.length === 0 ? (
+                          <div style={{ padding: '28px', textAlign: 'center', fontFamily: 'var(--font-mono)', color: '#9c9cb4', border: '1px dashed rgba(0, 240, 255, 0.35)' }}>
+                            No Player Characters match the current filter.
+                          </div>
+                        ) : (
+                          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%, 330px), 1fr))', gap: '16px' }}>
+                            {filteredAllPcs.map((pc) => {
+                              const owner = players.find((p) => p.userId === pc.ownerUserId);
+                              return (
+                                <div key={pc.id} style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
+                                  <div style={{ fontFamily: 'var(--font-mono)', fontSize: '10.5px', color: '#00f0ff', paddingLeft: '2px' }}>
+                                    PLAYER: {owner ? owner.displayName || owner.username : 'Unknown'}
+                                  </div>
+                                  <CharacterSummaryCard
+                                    record={pc}
+                                    onView={(r) => setSelectedPlayerChar(r)}
+                                    onEdit={handleEditCharacter}
+                                    onDelete={handleDeleteNpc}
+                                    isDeleting={deletingNpcId === pc.id}
+                                    isActiveCharacter={activeCharacter?.id === pc.id}
+                                    onSetActive={handleSetActive}
+                                    onClearActive={handleClearActive}
+                                    isSettingActive={isUpdatingActiveCharacter}
+                                    onHover={playHoverSfx}
+                                    onClickSfx={playClickSfx}
+                                  />
+                                  <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap' }}>
+                                    <button
+                                      type="button"
+                                      onClick={() => void handleActivateAndNavigate(pc, 'inventory')}
+                                      style={{ background: 'rgba(0, 240, 255, 0.1)', border: '1px solid rgba(0, 240, 255, 0.45)', color: '#00f0ff', fontFamily: 'var(--font-mono)', fontSize: '10.5px', fontWeight: 700, padding: '4px 9px', cursor: 'pointer' }}
+                                    >
+                                      🎒 INVENTORY
+                                    </button>
+                                    <button
+                                      type="button"
+                                      onClick={() => void handleActivateAndNavigate(pc, 'weapon-stash')}
+                                      style={{ background: 'rgba(255, 0, 60, 0.1)', border: '1px solid rgba(255, 0, 60, 0.45)', color: '#ff6685', fontFamily: 'var(--font-mono)', fontSize: '10.5px', fontWeight: 700, padding: '4px 9px', cursor: 'pointer' }}
+                                    >
+                                      ⌖ WEAPONS
+                                    </button>
+                                    <button
+                                      type="button"
+                                      onClick={() => void handleActivateAndNavigate(pc, 'cybernetics')}
+                                      style={{ background: 'rgba(0, 255, 136, 0.1)', border: '1px solid rgba(0, 255, 136, 0.45)', color: '#00ff88', fontFamily: 'var(--font-mono)', fontSize: '10.5px', fontWeight: 700, padding: '4px 9px', cursor: 'pointer' }}
+                                    >
+                                      ◈ CYBERNETICS
+                                    </button>
+                                  </div>
+                                </div>
+                              );
+                            })}
+                          </div>
+                        )}
+                      </div>
+                    ) : (
+                      <>
 
                     {playersError && (
                       <div
@@ -964,6 +1272,8 @@ export const GmRosterPage: React.FC<GmRosterPageProps> = ({ onNavigate }) => {
                         ))}
                       </div>
                     )}
+                      </>
+                    )}
                   </div>
                 )}
               </div>
@@ -1054,6 +1364,27 @@ export const GmRosterPage: React.FC<GmRosterPageProps> = ({ onNavigate }) => {
                             </button>
                           )}
                         </div>
+
+                        <select
+                          value={npcRoleFilter}
+                          onChange={(e) => setNpcRoleFilter(e.target.value)}
+                          aria-label="Filter NPCs by role"
+                          style={{
+                            background: '#050508',
+                            border: '1px solid rgba(255, 0, 60, 0.45)',
+                            color: '#ff96ab',
+                            fontFamily: 'var(--font-mono)',
+                            fontSize: '12px',
+                            padding: '7px 10px',
+                          }}
+                        >
+                          <option value="ALL">ROLE: ALL</option>
+                          {npcRoles.map((role) => (
+                            <option key={role} value={role}>
+                              {role}
+                            </option>
+                          ))}
+                        </select>
                       </div>
 
                       <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap' }}>
@@ -1245,26 +1576,63 @@ export const GmRosterPage: React.FC<GmRosterPageProps> = ({ onNavigate }) => {
                         }}
                       >
                         {filteredNpcs.map((npc) => (
-                          <CharacterSummaryCard
-                            key={npc.id}
-                            record={npc}
-                            onView={(r) => setSelectedNpc(r)}
-                            onEdit={handleEditCharacter}
-                            onDelete={handleDeleteNpc}
-                            isDeleting={deletingNpcId === npc.id}
-                            isActiveCharacter={activeCharacter?.id === npc.id}
-                            onSetActive={handleSetActive}
-                            onClearActive={handleClearActive}
-                            isSettingActive={isUpdatingActiveCharacter}
-                            onHover={playHoverSfx}
-                            onClickSfx={playClickSfx}
-                          />
+                          <div key={npc.id} style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
+                            <CharacterSummaryCard
+                              record={npc}
+                              onView={(r) => setSelectedNpc(r)}
+                              onEdit={handleEditCharacter}
+                              onDelete={handleDeleteNpc}
+                              isDeleting={deletingNpcId === npc.id}
+                              isActiveCharacter={activeCharacter?.id === npc.id}
+                              onSetActive={handleSetActive}
+                              onClearActive={handleClearActive}
+                              isSettingActive={isUpdatingActiveCharacter}
+                              onHover={playHoverSfx}
+                              onClickSfx={playClickSfx}
+                            />
+                            <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap' }}>
+                              <button
+                                type="button"
+                                onClick={() => void handleActivateAndNavigate(npc, 'inventory')}
+                                style={{ background: 'rgba(0, 240, 255, 0.1)', border: '1px solid rgba(0, 240, 255, 0.45)', color: '#00f0ff', fontFamily: 'var(--font-mono)', fontSize: '10.5px', fontWeight: 700, padding: '4px 9px', cursor: 'pointer' }}
+                              >
+                                🎒 INVENTORY
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => void handleActivateAndNavigate(npc, 'weapon-stash')}
+                                style={{ background: 'rgba(255, 0, 60, 0.1)', border: '1px solid rgba(255, 0, 60, 0.45)', color: '#ff6685', fontFamily: 'var(--font-mono)', fontSize: '10.5px', fontWeight: 700, padding: '4px 9px', cursor: 'pointer' }}
+                              >
+                                ⌖ WEAPONS
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => void handleActivateAndNavigate(npc, 'cybernetics')}
+                                style={{ background: 'rgba(0, 255, 136, 0.1)', border: '1px solid rgba(0, 255, 136, 0.45)', color: '#00ff88', fontFamily: 'var(--font-mono)', fontSize: '10.5px', fontWeight: 700, padding: '4px 9px', cursor: 'pointer' }}
+                              >
+                                ◈ CYBERNETICS
+                              </button>
+                            </div>
+                          </div>
                         ))}
                       </div>
                     )}
                   </>
                 )}
               </div>
+            )}
+
+            {/* ── TAB 3: DOWNTIME MANAGEMENT ── */}
+            {activeTab === 'downtime' && activeCampaign && (
+              <GmDowntimeManagementPanel
+                campaignId={activeCampaign.id}
+                campaignName={activeCampaign.name}
+                members={players}
+                gmUserIds={gmUserIds}
+                onRefreshParentActiveDowntime={refreshActiveDowntimeState}
+                onHover={playHoverSfx}
+                onClickSfx={playClickSfx}
+              />
             )}
           </section>
         </main>
@@ -1561,6 +1929,78 @@ export const GmRosterPage: React.FC<GmRosterPageProps> = ({ onNavigate }) => {
                 }}
               >
                 {isTransferring ? 'CONVERTING...' : 'CONFIRM CONVERT TO NPC'}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+      {/* Modal: Confirm Delete Character (PC or NPC) */}
+      {confirmDeleteChar && (
+        <div
+          style={{
+            position: 'fixed',
+            inset: 0,
+            background: 'rgba(2, 2, 6, 0.85)',
+            zIndex: 1300,
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            padding: '16px',
+          }}
+        >
+          <div
+            style={{
+              width: 'min(100%, 480px)',
+              background: '#0a0a10',
+              border: '1.5px solid var(--red-neon)',
+              boxShadow: '0 0 32px rgba(255, 0, 60, 0.3)',
+              padding: '22px',
+              display: 'flex',
+              flexDirection: 'column',
+              gap: '14px',
+            }}
+          >
+            <h3 style={{ fontFamily: 'var(--font-display)', fontSize: '19px', fontWeight: 900, color: '#ff4d6d', margin: 0 }}>
+              ✕ DELETE {confirmDeleteChar.characterType === 'npc' ? 'CAMPAIGN NPC' : 'PLAYER CHARACTER'}
+            </h3>
+            <p style={{ fontFamily: 'var(--font-body)', fontSize: '15px', color: '#e6e6f2', margin: 0, lineHeight: 1.5 }}>
+              Permanently delete <strong style={{ color: '#ffffff' }}>{confirmDeleteChar.characterName}</strong> from{' '}
+              <strong>{activeCampaign?.name}</strong>? All character stats, inventory, weapons, and cybernetics will be removed. Active character selections pointing to this record will be cleared.
+            </p>
+            <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '10px', flexWrap: 'wrap' }}>
+              <button
+                type="button"
+                disabled={Boolean(deletingNpcId)}
+                onClick={() => setConfirmDeleteChar(null)}
+                style={{
+                  background: 'transparent',
+                  border: '1px solid rgba(255, 255, 255, 0.3)',
+                  color: '#d4d4e4',
+                  fontFamily: 'var(--font-mono)',
+                  fontSize: '12.5px',
+                  fontWeight: 700,
+                  padding: '8px 14px',
+                  cursor: deletingNpcId ? 'not-allowed' : 'pointer',
+                }}
+              >
+                CANCEL
+              </button>
+              <button
+                type="button"
+                disabled={Boolean(deletingNpcId)}
+                onClick={() => void handleConfirmDeleteCharacter()}
+                style={{
+                  background: 'var(--red-neon)',
+                  border: '1.5px solid #ff3366',
+                  color: '#ffffff',
+                  fontFamily: 'var(--font-display)',
+                  fontSize: '13px',
+                  fontWeight: 800,
+                  padding: '8px 18px',
+                  cursor: deletingNpcId ? 'not-allowed' : 'pointer',
+                }}
+              >
+                {deletingNpcId ? 'DELETING...' : 'CONFIRM DELETE'}
               </button>
             </div>
           </div>

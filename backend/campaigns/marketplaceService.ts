@@ -362,17 +362,32 @@ export interface PurchaseMarketplaceResult {
   newCash?: number;
   totalPrice?: number;
   isWeapon?: boolean;
+  paidQuantity?: number;
+  bonusQuantity?: number;
+  deliveredQuantity?: number;
+  haggleDiscountPercent?: number;
+  discountAmount?: number;
+  gmOverrideUsed?: boolean;
   error?: string;
+}
+
+export interface PurchaseMarketplaceOptions {
+  targetCharacterId?: string;
+  useHaggle?: boolean;
+  gmOverride?: boolean;
+  overrideReason?: string;
 }
 
 /**
  * Executes an atomic marketplace purchase through Supabase RPC purchase_marketplace_item.
- * Never passes client prices or cash balances — authoritative values live in PostgreSQL.
+ * Server validates campaign membership, Fixer tier access, Fixer Haggle/bulk passives,
+ * optional GM Override audit logging, and authoritative DB pricing.
  */
 export async function purchaseMarketplaceItemRpc(
   campaignId: string,
   itemId: string,
-  quantity: number = 1
+  quantity: number = 1,
+  options: PurchaseMarketplaceOptions = {}
 ): Promise<PurchaseMarketplaceResult> {
   if (!isSupabaseConfigured || !supabase) {
     return { success: false, error: 'Supabase client is not configured.' };
@@ -382,12 +397,34 @@ export async function purchaseMarketplaceItemRpc(
   }
 
   const safeQty = Math.max(1, Math.min(99, Math.floor(quantity || 1)));
+  const hasExtendedOptions = Boolean(
+    options.targetCharacterId || options.useHaggle || options.gmOverride
+  );
 
-  const { data, error } = await supabase.rpc('purchase_marketplace_item', {
+  let { data, error } = await supabase.rpc('purchase_marketplace_item', {
     p_campaign_id: campaignId,
     p_item_id: itemId,
     p_quantity: safeQty,
+    p_target_character_id: options.targetCharacterId || null,
+    p_use_haggle: Boolean(options.useHaggle),
+    p_gm_override: Boolean(options.gmOverride),
+    p_override_reason: options.overrideReason?.trim() || null,
   });
+
+  // Backward fallback ONLY for standard self-purchases on unmigrated 3-arg RPC DBs
+  if (
+    error &&
+    !hasExtendedOptions &&
+    error.message?.toLowerCase().includes('could not find the function')
+  ) {
+    const fallbackRes = await supabase.rpc('purchase_marketplace_item', {
+      p_campaign_id: campaignId,
+      p_item_id: itemId,
+      p_quantity: safeQty,
+    });
+    data = fallbackRes.data;
+    error = fallbackRes.error;
+  }
 
   if (error) {
     return { success: false, error: formatMarketplaceError(error) };
@@ -406,6 +443,14 @@ export async function purchaseMarketplaceItemRpc(
       newCash: typeof rec.new_cash === 'number' ? rec.new_cash : Number(rec.new_cash ?? 0),
       totalPrice: typeof rec.total_price === 'number' ? rec.total_price : Number(rec.total_price ?? 0),
       isWeapon: Boolean(rec.is_weapon),
+      paidQuantity: typeof rec.paid_quantity === 'number' ? rec.paid_quantity : safeQty,
+      bonusQuantity: typeof rec.bonus_quantity === 'number' ? rec.bonus_quantity : 0,
+      deliveredQuantity:
+        typeof rec.delivered_quantity === 'number' ? rec.delivered_quantity : safeQty,
+      haggleDiscountPercent:
+        typeof rec.haggle_discount_percent === 'number' ? rec.haggle_discount_percent : 0,
+      discountAmount: typeof rec.discount_amount === 'number' ? rec.discount_amount : 0,
+      gmOverrideUsed: Boolean(rec.gm_override_used),
     };
   }
 

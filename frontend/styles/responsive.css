@@ -3,15 +3,20 @@
 /* Fluid Page Layouts across UltraWide (3440/2560), Desktop (1080p), Laptops (1366/1280) and Tablets */
 .cyber-page-layout {
   display: grid;
-  grid-template-columns: clamp(240px, 18vw, 300px) 1fr;
+  grid-template-columns: clamp(240px, 18vw, 300px) minmax(0, 1fr);
   gap: clamp(14px, 1.4vw, 22px);
   width: 100%;
+  max-width: 100%;
   align-items: stretch;
+}
+
+.cyber-page-layout > * {
+  min-width: 0;
 }
 
 @media (max-width: 1200px) {
   .cyber-page-layout {
-    grid-template-columns: clamp(210px, 22vw, 260px) 1fr;
+    grid-template-columns: clamp(210px, 22vw, 260px) minmax(0, 1fr);
     gap: 14px;
   }
 }
@@ -40,20 +45,26 @@
 /* Inventory Workstation Grid */
 .inventory-workstation-grid {
   display: grid;
-  grid-template-columns: 240px 1.4fr 1.3fr;
+  grid-template-columns: minmax(190px, 235px) minmax(0, 1.35fr) minmax(0, 1.25fr);
   gap: 16px;
+  width: 100%;
+  min-width: 0;
+}
+
+.inventory-workstation-grid > * {
+  min-width: 0;
 }
 
 @media (max-width: 1400px) {
   .inventory-workstation-grid {
-    grid-template-columns: 210px 1.3fr 1.2fr;
+    grid-template-columns: minmax(175px, 210px) minmax(0, 1.25fr) minmax(0, 1.15fr);
     gap: 14px;
   }
 }
 
 @media (max-width: 1180px) {
   .inventory-workstation-grid {
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   }
   .inventory-workstation-grid > :first-child {
     grid-column: span 2;
@@ -62,23 +73,101 @@
 
 @media (max-width: 860px) {
   .inventory-workstation-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
   .inventory-workstation-grid > :first-child {
     grid-column: span 1;
   }
 }
 
+.inventory-item-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) 44px 66px 20px;
+  align-items: center;
+  gap: 6px;
+}
+
+@media (max-width: 600px) {
+  .inventory-item-row {
+    grid-template-columns: minmax(0, 1.5fr) 40px 58px 18px;
+  }
+  .inventory-item-type-col {
+    display: none !important;
+  }
+}
+
+.inventory-bottom-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) minmax(0, 1fr);
+  gap: 16px;
+  margin-top: 6px;
+  width: 100%;
+  min-width: 0;
+}
+
+.inventory-bottom-grid > * {
+  min-width: 0;
+}
+
+@media (max-width: 1180px) {
+  .inventory-bottom-grid {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+  .inventory-bottom-grid > :first-child {
+    grid-column: span 2;
+  }
+}
+
+@media (max-width: 720px) {
+  .inventory-bottom-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .inventory-bottom-grid > :first-child {
+    grid-column: span 1;
+  }
+}
+
+.inventory-quickslots-grid {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 6px;
+}
+
+@media (max-width: 560px) {
+  .inventory-quickslots-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.inventory-metric-row,
+.inventory-action-row {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+@media (max-width: 480px) {
+  .inventory-metric-row,
+  .inventory-action-row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
 /* Weapon Stash Workstation Grid */
 .weapons-workstation-grid {
   display: grid;
-  grid-template-columns: 1.35fr 1.25fr;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1.25fr);
   gap: 18px;
+  min-width: 0;
+}
+
+.weapons-workstation-grid > * {
+  min-width: 0;
 }
 
 @media (max-width: 1280px) {
   .weapons-workstation-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     gap: 20px;
   }
 }
@@ -86,13 +175,18 @@
 /* Marketplace Workstation Grid */
 .marketplace-workstation-grid {
   display: grid;
-  grid-template-columns: 1.45fr 1.15fr;
+  grid-template-columns: minmax(0, 1.45fr) minmax(0, 1.15fr);
   gap: 18px;
+  min-width: 0;
+}
+
+.marketplace-workstation-grid > * {
+  min-width: 0;
 }
 
 @media (max-width: 1280px) {
   .marketplace-workstation-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     gap: 20px;
   }
 }
@@ -153,5 +247,143 @@
 @media (max-width: 1024px) {
   .cyber-header-actions {
     flex-wrap: wrap;
+  }
+}
+
+/* ============================================================
+   CYBERNETICS SYSTEM HUD RESPONSIVE LAYOUT
+   ============================================================ */
+.cybernetics-hud-grid {
+  display: grid;
+  grid-template-columns: 66px minmax(0, 1.8fr) 66px minmax(310px, 0.95fr);
+  gap: 14px;
+  align-items: stretch;
+}
+
+.cybernetics-anatomy-grid {
+  display: grid;
+  grid-template-columns: minmax(210px, 1fr) minmax(200px, 260px) minmax(210px, 1fr);
+  gap: 12px;
+  align-items: stretch;
+}
+
+.cybernetics-market-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+  gap: 12px;
+}
+
+@media (max-width: 1320px) {
+  .cybernetics-hud-grid {
+    grid-template-columns: 56px minmax(0, 1fr) 56px;
+  }
+  .cybernetics-inspector-col {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 1024px) {
+  .cybernetics-hud-grid {
+    grid-template-columns: 1fr;
+  }
+  .cybernetics-gauge-vertical {
+    display: none !important;
+  }
+  .cybernetics-gauge-compact {
+    display: grid !important;
+  }
+  .cybernetics-anatomy-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+  .cybernetics-center-stage {
+    grid-column: 1 / -1;
+    order: -1;
+  }
+}
+
+@media (max-width: 640px) {
+  .cybernetics-anatomy-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ============================================================
+   HYBRID CHARACTER CREATOR 3-PANEL LAYOUT
+   ============================================================ */
+.creator-hybrid-grid {
+  display: grid;
+  grid-template-columns: 238px minmax(0, 1fr) 308px;
+  gap: 16px;
+  align-items: start;
+}
+
+.creator-nav-list {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.creator-overview-toggle-btn {
+  display: none;
+}
+
+.creator-overview-body {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+@media (max-width: 1260px) {
+  .creator-hybrid-grid {
+    grid-template-columns: 215px minmax(0, 1fr);
+  }
+  .creator-overview-col {
+    grid-column: 1 / -1;
+    order: -1;
+  }
+  .creator-overview-toggle-btn {
+    display: inline-flex;
+  }
+  .creator-overview-body.is-collapsed {
+    display: none;
+  }
+}
+
+@media (max-width: 860px) {
+  .creator-hybrid-grid {
+    grid-template-columns: 1fr;
+  }
+  .creator-nav-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+    gap: 6px;
+  }
+  .creator-nav-sub {
+    display: none;
+  }
+}
+
+/* ============================================================
+   LANDING / LOGIN + LATEST UPDATE LOGS SPLIT LAYOUT
+   ============================================================ */
+.landing-auth-grid {
+  width: min(96vw, 1080px);
+  max-width: 100%;
+  margin-top: 52px;
+  display: grid;
+  grid-template-columns: minmax(0, 1.12fr) minmax(0, 0.88fr);
+  gap: 20px;
+  align-items: stretch;
+  box-sizing: border-box;
+}
+
+.landing-auth-grid > * {
+  min-width: 0;
+}
+
+@media (max-width: 960px) {
+  .landing-auth-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
   }
 }

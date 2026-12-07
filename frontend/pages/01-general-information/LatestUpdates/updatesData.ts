@@ -2,6 +2,12 @@ import { UpdateItemData } from '../../../types/cyberpunk';
 
 export const updatesItems: UpdateItemData[] = [
   {
+    id: 'patch-v1.8',
+    date: '2026-12-07',
+    title: 'Weekly Update: Marketplace & Map Navigation, Fixer Passives, Trauma Team & 8-Tier Economy',
+    summary: 'Restored top-level Marketplace & Night City Interactive Map navigation, Latest Update Logs on login, GM-assisted Marketplace purchases with explicit overrides, stacked Fixer Haggle (10%/20%) + 5+1 bulk bonus, standardized 8 market price categories (Cheap to Super Luxury 10,000+ eb) with Fixer rank gating, idempotent character creation, responsive Inventory fixes, and Trauma Team coverage with Exec Rank 6/8 sponsorship and 4-Downtime monthly billing.'
+  },
+  {
     id: 'patch-v1.7',
     date: '2026-12-01',
     title: 'Night Market Marketplace, Street Economy Catalog, GM Tools & Character Transfers',

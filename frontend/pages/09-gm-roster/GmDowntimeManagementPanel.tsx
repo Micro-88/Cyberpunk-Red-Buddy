@@ -11,7 +11,6 @@ import {
   RoleAbilitySubmissionRecord,
 } from '../../types/downtime';
 import { getEffectiveRoleAndRank } from '../../utils/downtimeRules';
-import { fetchAllCampaignCharactersForGm } from '../../../backend/campaigns/campaignCharacterService';
 import {
   fetchGmDowntimeManagementBundle,
   gmBulkSetAllDowntimeStatusRpc,
@@ -24,7 +23,7 @@ interface GmDowntimeManagementPanelProps {
   campaignId: string;
   campaignName: string;
   members: CampaignMemberRecord[];
-  gmUserIds: string[];
+  eligiblePcs: CampaignCharacterRecord[];
   onRefreshParentActiveDowntime?: () => Promise<void>;
   onHover?: () => void;
   onClickSfx?: () => void;
@@ -36,13 +35,12 @@ export const GmDowntimeManagementPanel: React.FC<GmDowntimeManagementPanelProps>
   campaignId,
   campaignName,
   members,
-  gmUserIds,
+  eligiblePcs,
   onRefreshParentActiveDowntime,
   onHover,
   onClickSfx,
 }) => {
   const [subView, setSubView] = useState<SubView>('roster');
-  const [eligiblePcs, setEligiblePcs] = useState<CampaignCharacterRecord[]>([]);
   const [statesByCharId, setStatesByCharId] = useState<
     Record<string, CharacterDowntimeStateRecord>
   >({});
@@ -88,18 +86,7 @@ export const GmDowntimeManagementPanel: React.FC<GmDowntimeManagementPanelProps>
     setIsLoading(true);
     setErrorMsg(null);
     try {
-      const [charsRes, dtRes] = await Promise.all([
-        fetchAllCampaignCharactersForGm(campaignId, gmUserIds),
-        fetchGmDowntimeManagementBundle(campaignId),
-      ]);
-      if (charsRes.error) {
-        setErrorMsg(charsRes.error);
-      }
-      // Strictly exclude NPCs unless converted into PCs
-      const pcsOnly = (charsRes.characters || []).filter(
-        (c) => c.characterType === 'pc'
-      );
-      setEligiblePcs(pcsOnly);
+      const dtRes = await fetchGmDowntimeManagementBundle(campaignId);
       setStatesByCharId(dtRes.statesByCharacterId);
       setSubmissions(dtRes.submissions);
       setHistory(dtRes.history);
@@ -113,7 +100,7 @@ export const GmDowntimeManagementPanel: React.FC<GmDowntimeManagementPanelProps>
     } finally {
       setIsLoading(false);
     }
-  }, [campaignId, gmUserIds]);
+  }, [campaignId]);
 
   useEffect(() => {
     void loadData();

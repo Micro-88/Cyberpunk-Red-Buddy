@@ -29,6 +29,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   // Initialize session
   useEffect(() => {
     let mounted = true;
+    let unsubscribeAuthListener: (() => void) | null = null;
 
     const initAuth = async () => {
       try {
@@ -61,10 +62,11 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
               setUser(null);
             }
           });
-
-          return () => {
+          if (mounted) {
+            unsubscribeAuthListener = () => authListener.subscription.unsubscribe();
+          } else {
             authListener.subscription.unsubscribe();
-          };
+          }
         } else {
           // Check local storage for mock user session
           const savedMockUser = localStorage.getItem(LOCAL_STORAGE_USER_KEY);
@@ -88,6 +90,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
     return () => {
       mounted = false;
+      unsubscribeAuthListener?.();
     };
   }, []);
 

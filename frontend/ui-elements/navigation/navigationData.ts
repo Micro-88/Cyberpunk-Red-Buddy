@@ -6,10 +6,11 @@ export const navigationItems: NavItemData[] = [
   { id: 'factions', label: 'FACTIONS', icon: 'factions', modalKey: 'factions' },
   { id: 'character', label: 'CHARACTER CREATOR', icon: 'character', modalKey: 'creator' },
   { id: 'inventory', label: 'INVENTORY MANAGER', icon: 'inventory', modalKey: 'inventory' },
+  { id: 'vehicles-lifestyle', label: 'VEHICLES & LIFESTYLE', icon: 'inventory' },
   { id: 'weapons', label: 'WEAPON STASH', icon: 'weapon', modalKey: 'weapons' },
   { id: 'cybernetics', label: 'CYBERNETICS', icon: 'cybernetics', modalKey: 'cybernetics' },
   { id: 'map', label: 'NIGHT CITY MAP', icon: 'map', modalKey: 'map' },
-  { id: 'marketplace', label: 'MARKETPLACE', icon: 'marketplace', modalKey: 'marketplace' },
+  { id: 'marketplace', label: '24 HOUR MARKET', icon: 'marketplace', modalKey: 'marketplace' },
 ];
 
 export const playerCharactersNavItem: NavItemData = {

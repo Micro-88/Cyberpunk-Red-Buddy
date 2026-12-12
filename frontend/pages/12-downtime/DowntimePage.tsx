@@ -1,5 +1,8 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { useQueryClient } from '@tanstack/react-query';
+import { useAuth } from '../../../backend/auth/AuthContext';
 import { useCampaign } from '../../../backend/campaigns/CampaignContext';
+import { campaignQueryKeys } from '../../../backend/campaigns/campaignQueryKeys';
 import { useCyberAudio } from '../../audio/useCyberAudio';
 import { CyberCorner } from '../../ui-elements/cyber-decorations/CyberCorner';
 import { CyberSidebar } from '../../ui-elements/navigation/CyberSidebar';
@@ -18,6 +21,7 @@ import {
   getEffectiveRoleAndRank,
 } from '../../utils/downtimeRules';
 import {
+  CharacterDowntimeStateRecord,
   DowntimeActivityHistoryRecord,
   FixerDeferredPaymentRecord,
   FixerGigBonusRecord,
@@ -30,6 +34,7 @@ import {
 import { CampaignMarketplaceItem } from '../../types/campaign';
 import { fetchCampaignMarketplaceItems } from '../../../backend/campaigns/marketplaceService';
 import {
+  createDefaultDowntimeState,
   enterCyberneticsDowntimeRpc,
   fetchCharacterDowntimeBundle,
   finishOrCancelCyberneticsDowntimeRpc,
@@ -39,7 +44,7 @@ import {
   submitDowntimeRoleAbilityRpc,
 } from '../../../backend/campaigns/downtimeService';
 import { FixerMarketplacePanel } from './FixerMarketplacePanel';
-import { fetchTraumaTeamBundle } from '../../../backend/campaigns/traumaTeamService';
+import { fetchCharacterTraumaTeamSubscription } from '../../../backend/campaigns/traumaTeamService';
 import { CharacterTraumaTeamSubscription } from '../../types/traumaTeam';
 import { computeCyclesRemaining, evaluateExecCompanySponsorship } from '../../utils/traumaTeamRules';
 
@@ -60,8 +65,12 @@ export const DowntimePage: React.FC<DowntimePageProps> = ({ onNavigate }) => {
     isUpdatingActiveCharacter,
     refreshActiveCharacter,
     activeDowntimeState,
+    activeDowntimeStateError,
+    isLoadingDowntimeState,
     refreshActiveDowntimeState,
   } = useCampaign();
+  const { user } = useAuth();
+  const queryClient = useQueryClient();
   const { playClickSfx, playHoverSfx, playModalSfx } = useCyberAudio();
 
   const [isCrewModalOpen, setIsCrewModalOpen] = useState(false);
@@ -100,13 +109,18 @@ export const DowntimePage: React.FC<DowntimePageProps> = ({ onNavigate }) => {
     activeCampaign && activeCharacter && activeCharacter.characterType === 'pc'
   );
 
-  const loadDowntimeBundle = useCallback(async () => {
+  const loadDowntimeBundle = useCallback(async (
+    state: CharacterDowntimeStateRecord,
+    stateError?: string
+  ) => {
     if (!activeCampaign || !activeCharacter || activeCharacter.characterType !== 'pc') {
       setHistory([]);
       setSubmissions([]);
       setDeferredPayments([]);
       setSuperLuxuryLock(null);
       setGigBonuses([]);
+      setTraumaSub(null);
+      setIsLoadingBundle(false);
       return;
     }
 
@@ -114,20 +128,18 @@ export const DowntimePage: React.FC<DowntimePageProps> = ({ onNavigate }) => {
     setBundleError(null);
     try {
       const [bundleRes, mktRes, ttRes] = await Promise.all([
-        fetchCharacterDowntimeBundle(activeCampaign.id, activeCharacter.id),
+        fetchCharacterDowntimeBundle(activeCampaign.id, activeCharacter.id, state),
         fetchCampaignMarketplaceItems(activeCampaign.id),
-        fetchTraumaTeamBundle(activeCampaign.id, activeCharacter.id),
+        fetchCharacterTraumaTeamSubscription(activeCampaign.id, activeCharacter.id),
       ]);
-      if (bundleRes.error) {
-        setBundleError(bundleRes.error);
-      }
+      setBundleError(bundleRes.error || ttRes.error || stateError || null);
       setHistory(bundleRes.history);
       setSubmissions(bundleRes.submissions);
       setDeferredPayments(bundleRes.deferredPayments);
       setSuperLuxuryLock(bundleRes.superLuxuryLock);
       setGigBonuses(bundleRes.gigBonuses);
       setCatalogItems(mktRes.items || []);
-      setTraumaSub(ttRes.subscription || null);
+      setTraumaSub(ttRes.subscription);
     } catch (err: unknown) {
       setBundleError(err instanceof Error ? err.message : 'Unable to load downtime telemetry.');
     } finally {
@@ -139,8 +151,19 @@ export const DowntimePage: React.FC<DowntimePageProps> = ({ onNavigate }) => {
     setHustleResult(null);
     setTherapyResult(null);
     setRevisingSubId(null);
-    void loadDowntimeBundle();
-  }, [loadDowntimeBundle]);
+    if (isLoadingDowntimeState) return;
+    void loadDowntimeBundle(
+      activeDowntimeState ??
+        createDefaultDowntimeState(activeCampaign?.id ?? '', activeCharacter?.id ?? ''),
+      activeDowntimeStateError ?? undefined
+    );
+  }, [
+    activeCampaign?.id,
+    activeCharacter?.id,
+    isLoadingDowntimeState,
+    activeDowntimeStateError,
+    loadDowntimeBundle,
+  ]);
 
   const roleMeta = useMemo(
     () => getEffectiveRoleAndRank(activeCharacter?.characterData),
@@ -157,6 +180,9 @@ export const DowntimePage: React.FC<DowntimePageProps> = ({ onNavigate }) => {
 
   const dtStatus = activeDowntimeState?.status ?? 'locked';
   const currentCycle = activeDowntimeState?.cycleNumber ?? 0;
+  const currentDowntimeState =
+    activeDowntimeState ??
+    createDefaultDowntimeState(activeCampaign?.id ?? '', activeCharacter?.id ?? '');
   const isAvailable = dtStatus === 'available';
   const isCyberInstallMode = dtStatus === 'cybernetics_install';
   const currentCash = Math.max(0, Number(activeCharacter?.characterData.inventory?.cash ?? 0));
@@ -169,8 +195,23 @@ export const DowntimePage: React.FC<DowntimePageProps> = ({ onNavigate }) => {
     await Promise.all([
       refreshActiveCharacter(),
       refreshActiveDowntimeState(),
-      loadDowntimeBundle(),
     ]);
+    const refreshedDowntime = activeCampaign && activeCharacter
+      ? queryClient.getQueryData<{
+          state: CharacterDowntimeStateRecord;
+          error?: string;
+        }>(
+          campaignQueryKeys.downtimeState(
+            activeCampaign.id,
+            activeCharacter.id,
+            user?.id ?? ''
+          )
+        )
+      : undefined;
+    await loadDowntimeBundle(
+      refreshedDowntime?.state ?? currentDowntimeState,
+      refreshedDowntime?.error ?? activeDowntimeStateError ?? undefined
+    );
   };
 
   const handleRollHustle = async () => {
@@ -244,7 +285,7 @@ export const DowntimePage: React.FC<DowntimePageProps> = ({ onNavigate }) => {
         return;
       }
       setRevisingSubId(null);
-      await loadDowntimeBundle();
+      await loadDowntimeBundle(currentDowntimeState, activeDowntimeStateError ?? undefined);
       showToast('success', 'Revision submitted to GM (no additional downtime consumed).');
     } finally {
       setIsBusy(false);

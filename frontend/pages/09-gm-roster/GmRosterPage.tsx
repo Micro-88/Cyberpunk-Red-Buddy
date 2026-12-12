@@ -3,7 +3,6 @@ import { useCampaign } from '../../../backend/campaigns/CampaignContext';
 import {
   fetchAllCampaignCharactersForGm,
   fetchCampaignMembersWithProfiles,
-  fetchCampaignNpcs,
   fetchPlayerCharactersByOwner,
   gmDeleteCampaignCharacterRpc,
   transferCampaignCharacterRpc,
@@ -22,12 +21,13 @@ import { CampaignCrewModal } from '../../ui-elements/navigation/CampaignCrewModa
 import { CharacterSummaryCard } from '../../ui-elements/characters/CharacterSummaryCard';
 import { CharacterSheetViewer } from '../../ui-elements/characters/CharacterSheetViewer';
 import { GmDowntimeManagementPanel } from './GmDowntimeManagementPanel';
+import { GmImprovementPointManagementPanel } from './GmImprovementPointManagementPanel';
 
 interface GmRosterPageProps {
   onNavigate: (routeId: string) => void;
 }
 
-type RosterTab = 'player_characters' | 'npcs' | 'downtime';
+type RosterTab = 'player_characters' | 'npcs' | 'downtime' | 'ip_management';
 
 export const GmRosterPage: React.FC<GmRosterPageProps> = ({ onNavigate }) => {
   const {
@@ -173,25 +173,35 @@ export const GmRosterPage: React.FC<GmRosterPageProps> = ({ onNavigate }) => {
     }
   }, [activeCampaign?.id]);
 
-  const loadNpcs = useCallback(async (knownGmIds?: string[]) => {
+  const loadCampaignCharacters = useCallback(async (knownGmIds: string[]) => {
     if (!activeCampaign) return;
     setIsLoadingNpcs(true);
+    setIsLoadingAllPcs(true);
     setNpcsError(null);
+    setPlayerCharsError(null);
     try {
-      const res = await fetchCampaignNpcs(activeCampaign.id, knownGmIds ?? gmUserIds);
+      const res = await fetchAllCampaignCharactersForGm(activeCampaign.id, knownGmIds);
       if (res.error) {
         setNpcsError(res.error);
+        setPlayerCharsError(res.error);
         setNpcs([]);
+        setAllPcs([]);
       } else {
-        setNpcs(res.npcs);
+        setNpcs(res.characters.filter((character) => character.characterType === 'npc'));
+        setAllPcs(res.characters.filter((character) => character.characterType === 'pc'));
       }
     } catch (err: unknown) {
-      setNpcsError(err instanceof Error ? err.message : 'Unable to load campaign NPCs.');
+      const message =
+        err instanceof Error ? err.message : 'Unable to load campaign characters.';
+      setNpcsError(message);
+      setPlayerCharsError(message);
       setNpcs([]);
+      setAllPcs([]);
     } finally {
       setIsLoadingNpcs(false);
+      setIsLoadingAllPcs(false);
     }
-  }, [activeCampaign?.id, gmUserIds]);
+  }, [activeCampaign?.id]);
 
   const loadCharactersForPlayer = useCallback(
     async (player: CampaignMemberRecord) => {
@@ -218,19 +228,6 @@ export const GmRosterPage: React.FC<GmRosterPageProps> = ({ onNavigate }) => {
     [activeCampaign?.id]
   );
 
-  const loadAllCampaignPcs = useCallback(async () => {
-    if (!activeCampaign) return;
-    setIsLoadingAllPcs(true);
-    try {
-      const res = await fetchAllCampaignCharactersForGm(activeCampaign.id);
-      if (!res.error) {
-        setAllPcs(res.characters.filter((c) => c.characterType === 'pc'));
-      }
-    } finally {
-      setIsLoadingAllPcs(false);
-    }
-  }, [activeCampaign?.id]);
-
   // Reset all selections when switching campaigns
   useEffect(() => {
     setSelectedPlayer(null);
@@ -247,6 +244,7 @@ export const GmRosterPage: React.FC<GmRosterPageProps> = ({ onNavigate }) => {
     setPlayersError(null);
     setPlayerCharsError(null);
     setNpcsError(null);
+    setGmUserIds([]);
 
     if (activeCampaign) {
       (async () => {
@@ -262,25 +260,10 @@ export const GmRosterPage: React.FC<GmRosterPageProps> = ({ onNavigate }) => {
         }
         setIsLoadingPlayers(false);
 
-        setIsLoadingNpcs(true);
-        setIsLoadingAllPcs(true);
-        const [npcRes, allCharsRes] = await Promise.all([
-          fetchCampaignNpcs(activeCampaign.id, gms),
-          fetchAllCampaignCharactersForGm(activeCampaign.id),
-        ]);
-        if (npcRes.error) {
-          setNpcsError(npcRes.error);
-        } else {
-          setNpcs(npcRes.npcs);
-        }
-        if (!allCharsRes.error) {
-          setAllPcs(allCharsRes.characters.filter((c) => c.characterType === 'pc'));
-        }
-        setIsLoadingNpcs(false);
-        setIsLoadingAllPcs(false);
+        await loadCampaignCharacters(gms);
       })();
     }
-  }, [activeCampaign?.id]);
+  }, [activeCampaign?.id, loadCampaignCharacters]);
 
   const handleSelectPlayer = (player: CampaignMemberRecord) => {
     playClickSfx();
@@ -332,8 +315,7 @@ export const GmRosterPage: React.FC<GmRosterPageProps> = ({ onNavigate }) => {
       setSelectedNpc(null);
 
       await Promise.all([
-        loadNpcs(),
-        loadAllCampaignPcs(),
+        loadCampaignCharacters(gmUserIds),
         selectedPlayer && selectedPlayer.userId === giveRecipientId
           ? loadCharactersForPlayer(selectedPlayer)
           : Promise.resolve(),
@@ -382,8 +364,7 @@ export const GmRosterPage: React.FC<GmRosterPageProps> = ({ onNavigate }) => {
 
       await Promise.all([
         loadCharactersForPlayer(ownerRecord),
-        loadAllCampaignPcs(),
-        loadNpcs(),
+        loadCampaignCharacters(gmUserIds),
         activeCharacter?.id === takenId ? refreshActiveCharacter() : Promise.resolve(),
       ]);
 
@@ -422,8 +403,7 @@ export const GmRosterPage: React.FC<GmRosterPageProps> = ({ onNavigate }) => {
           await refreshActiveCharacter();
         }
         await Promise.all([
-          loadNpcs(),
-          loadAllCampaignPcs(),
+          loadCampaignCharacters(gmUserIds),
           selectedPlayer ? loadCharactersForPlayer(selectedPlayer) : Promise.resolve(),
         ]);
         showActiveToast(`✕ DELETED ${target.characterType.toUpperCase()}: "${target.characterName.toUpperCase()}"`);
@@ -715,6 +695,36 @@ export const GmRosterPage: React.FC<GmRosterPageProps> = ({ onNavigate }) => {
                 }}
               >
                 ⏳ DOWNTIME MANAGEMENT
+              </button>
+
+              <button
+                type="button"
+                onClick={() => {
+                  playClickSfx();
+                  setActiveTab('ip_management');
+                }}
+                onMouseEnter={playHoverSfx}
+                style={{
+                  padding: '11px 22px',
+                  fontFamily: 'var(--font-display)',
+                  fontSize: '14px',
+                  fontWeight: 800,
+                  letterSpacing: '1.4px',
+                  cursor: 'pointer',
+                  textTransform: 'uppercase',
+                  color: activeTab === 'ip_management' ? '#ffffff' : '#f5cb4b',
+                  background:
+                    activeTab === 'ip_management'
+                      ? 'var(--red-neon)'
+                      : 'rgba(245, 203, 75, 0.08)',
+                  border:
+                    '1px solid ' +
+                    (activeTab === 'ip_management' ? '#ff3366' : 'rgba(245, 203, 75, 0.45)'),
+                  borderBottom: 'none',
+                  clipPath: 'polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 0 100%)',
+                }}
+              >
+                ◈ IP MANAGEMENT
               </button>
             </nav>
 
@@ -1029,7 +1039,7 @@ export const GmRosterPage: React.FC<GmRosterPageProps> = ({ onNavigate }) => {
                           onClick={() => {
                             playClickSfx();
                             setPcViewMode('all_pcs');
-                            void loadAllCampaignPcs();
+                            void loadCampaignCharacters(gmUserIds);
                           }}
                           style={{
                             background: pcViewMode === 'all_pcs' ? '#00f0ff' : 'rgba(12, 12, 20, 0.9)',
@@ -1392,7 +1402,7 @@ export const GmRosterPage: React.FC<GmRosterPageProps> = ({ onNavigate }) => {
                           type="button"
                           onClick={() => {
                             playClickSfx();
-                            loadNpcs();
+                            loadCampaignCharacters(gmUserIds);
                           }}
                           disabled={isLoadingNpcs}
                           onMouseEnter={playHoverSfx}
@@ -1628,10 +1638,19 @@ export const GmRosterPage: React.FC<GmRosterPageProps> = ({ onNavigate }) => {
                 campaignId={activeCampaign.id}
                 campaignName={activeCampaign.name}
                 members={players}
-                gmUserIds={gmUserIds}
+                eligiblePcs={allPcs}
                 onRefreshParentActiveDowntime={refreshActiveDowntimeState}
                 onHover={playHoverSfx}
                 onClickSfx={playClickSfx}
+              />
+            )}
+
+            {activeTab === 'ip_management' && activeCampaign && (
+              <GmImprovementPointManagementPanel
+                campaignId={activeCampaign.id}
+                members={players}
+                gmUserIds={gmUserIds}
+                characters={[...allPcs, ...npcs]}
               />
             )}
           </section>

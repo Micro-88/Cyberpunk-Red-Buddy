@@ -3,12 +3,16 @@ import { CyberCorner } from '../../ui-elements/cyber-decorations/CyberCorner';
 import { CyberSidebar } from '../../ui-elements/navigation/CyberSidebar';
 import { PageTopHeader } from '../../ui-elements/navigation/PageTopHeader';
 import { ItemGraphic } from '../../ui-elements/ItemGraphic';
-import { WEAPON_CLASSES, AVAILABLE_ATTACHMENTS } from './weaponStashData';
+import { WEAPON_CLASSES } from './weaponStashData';
 import { PRESET_WEAPONS } from '../02-character-creator/characterRulesData';
-import { StashWeapon, WeaponClass, WeaponAttachment, WeaponRarity } from '../../types/inventory';
+import { StashWeapon, WeaponClass, WeaponRarity } from '../../types/inventory';
+import { InventoryGearItem } from '../../types/character';
 import { useCyberAudio } from '../../audio/useCyberAudio';
 import { useCampaign } from '../../../backend/campaigns/CampaignContext';
 import {
+  getArmorStoppingPower,
+  inferInventoryCategory,
+  inferArmorSlot,
   stashWeaponToWeaponItem,
   weaponItemToStashWeapon,
 } from '../../utils/characterEquipmentMapper';
@@ -46,7 +50,6 @@ export const WeaponStashPage: React.FC<WeaponStashPageProps> = ({ onNavigate }) 
   const [weapons, setWeapons] = useState<StashWeapon[]>([]);
   const [selectedWeaponId, setSelectedWeaponId] = useState<string>('');
   const [editingSubTab, setEditingSubTab] = useState<'attachments' | 'stats' | 'mods' | 'details'>('attachments');
-  const [attachmentSlotFilter, setAttachmentSlotFilter] = useState<'muzzle' | 'optics' | 'underbarrel' | 'siderail' | 'magazine'>('muzzle');
   const [isSavedRecently, setIsSavedRecently] = useState<boolean>(false);
   const [isSaving, setIsSaving] = useState<boolean>(false);
   const [saveError, setSaveError] = useState<string | null>(null);
@@ -62,11 +65,6 @@ export const WeaponStashPage: React.FC<WeaponStashPageProps> = ({ onNavigate }) 
   const [newWeaponWeight, setNewWeaponWeight] = useState('1.5');
   const [newWeaponRarity, setNewWeaponRarity] = useState<WeaponRarity>('Standard');
   const [newWeaponNotes, setNewWeaponNotes] = useState('');
-
-  // Ensure active character data is fresh from Supabase when opening Weapon Stash
-  useEffect(() => {
-    refreshActiveCharacter();
-  }, [refreshActiveCharacter]);
 
   // Reset UI filters & sync weapons whenever activeCharacter changes
   useEffect(() => {
@@ -153,40 +151,6 @@ export const WeaponStashPage: React.FC<WeaponStashPageProps> = ({ onNavigate }) 
     playClickSfx();
     const next = weapons.map((w) =>
       w.id === id ? { ...w, status: (w.status === 'Equipped' ? 'Stashed' : 'Equipped') as 'Equipped' | 'Stashed' } : w
-    );
-    await persistWeapons(next);
-  };
-
-  const handleInstallAttachment = async (attachment: WeaponAttachment) => {
-    if (!selectedWeapon) return;
-    playClickSfx();
-    const next = weapons.map((w) =>
-      w.id === selectedWeapon.id
-        ? {
-            ...w,
-            attachments: {
-              ...w.attachments,
-              [attachment.slot]: attachment.name,
-            },
-          }
-        : w
-    );
-    await persistWeapons(next);
-  };
-
-  const handleRemoveAttachment = async (slot: 'muzzle' | 'optics' | 'underbarrel' | 'siderail' | 'magazine') => {
-    if (!selectedWeapon) return;
-    playClickSfx();
-    const next = weapons.map((w) =>
-      w.id === selectedWeapon.id
-        ? {
-            ...w,
-            attachments: {
-              ...w.attachments,
-              [slot]: undefined,
-            },
-          }
-        : w
     );
     await persistWeapons(next);
   };
@@ -278,6 +242,84 @@ export const WeaponStashPage: React.FC<WeaponStashPageProps> = ({ onNavigate }) 
   const handleSaveChanges = async () => {
     playModalSfx();
     await persistWeapons(weapons, true);
+  };
+
+  const ownedArmor = activeCharacter?.characterData.inventory.gear.filter(
+    (item) => inferInventoryCategory(item) === 'armor'
+  ) ?? [];
+  const getCurrentArmorItemId = (slot: 'head' | 'body'): string => {
+    const armor = activeCharacter?.characterData.armor[slot];
+    if (!armor) return '';
+    const record = ownedArmor.find(
+      (item) =>
+        (armor.itemId ? item.id === armor.itemId : item.item.toLowerCase() === armor.name.toLowerCase()) &&
+        inferArmorSlot(item) === slot
+    );
+    if (record) return record.id;
+    return armor.name && armor.name.toLowerCase() !== 'none' ? '__existing_armor__' : '';
+  };
+
+  const handleEquipArmor = async (slot: 'head' | 'body', itemId: string) => {
+    if (!activeCharacter || isSaving) return;
+    const selected = itemId
+      ? ownedArmor.find((item) => item.id === itemId && inferArmorSlot(item) === slot)
+      : undefined;
+    if (itemId && !selected) {
+      setSaveError('Choose an owned armor item for the selected slot.');
+      return;
+    }
+
+    const currentArmor = activeCharacter.characterData.armor[slot];
+    const nextGear: InventoryGearItem[] = activeCharacter.characterData.inventory.gear.map((item) => {
+      const isCurrentItem = currentArmor.itemId
+        ? item.id === currentArmor.itemId
+        : item.item.toLowerCase() === currentArmor.name.toLowerCase();
+      if (selected?.id === item.id) {
+        return { ...item, isEquipped: true, armorSlot: slot };
+      }
+      if (isCurrentItem || item.armorSlot === slot) {
+        return { ...item, isEquipped: false, armorSlot: undefined };
+      }
+      return item;
+    });
+
+    const nextArmorItem = selected
+      ? {
+          name: selected.item,
+          sp: getArmorStoppingPower(selected) ?? 0,
+          penalty:
+            selected.armorPenalty ??
+            (currentArmor.itemId === selected.id ? currentArmor.penalty : 0),
+          itemId: selected.id,
+        }
+      : { name: 'None', sp: 0, penalty: 0 };
+
+    setIsSaving(true);
+    setSaveError(null);
+    try {
+      const updatedCharacterData = {
+        ...activeCharacter.characterData,
+        armor: {
+          ...activeCharacter.characterData.armor,
+          [slot]: nextArmorItem,
+        },
+        inventory: {
+          ...activeCharacter.characterData.inventory,
+          gear: nextGear,
+        },
+      };
+      const result = await updateActiveCharacterData(updatedCharacterData);
+      if (!result.success) {
+        setSaveError(result.error || 'Failed to save armor loadout.');
+        return;
+      }
+      setIsSavedRecently(true);
+      setTimeout(() => setIsSavedRecently(false), 2200);
+    } catch (error: unknown) {
+      setSaveError(error instanceof Error ? error.message : 'Failed to save armor loadout.');
+    } finally {
+      setIsSaving(false);
+    }
   };
 
   const totalWeightKg = weapons.reduce((acc, w) => acc + (w.weightKg || 0), 0);
@@ -780,6 +822,101 @@ export const WeaponStashPage: React.FC<WeaponStashPageProps> = ({ onNavigate }) 
                   })}
                 </nav>
 
+                <section
+                  aria-label="Armor loadout"
+                  style={{
+                    background: 'rgba(10, 10, 16, 0.92)',
+                    border: '1px solid var(--red-border)',
+                    padding: '14px',
+                    display: 'flex',
+                    flexDirection: 'column',
+                    gap: '10px',
+                  }}
+                >
+                  <div>
+                    <h2 style={{ margin: 0, color: '#fff', fontFamily: 'var(--font-display)', fontSize: '15px', letterSpacing: '1px' }}>
+                      ARMOR LOADOUT
+                    </h2>
+                    <p style={{ margin: '4px 0 0', color: '#a8a8c2', fontFamily: 'var(--font-body)', fontSize: '13px' }}>
+                      Equip only armor already owned by {activeCharacter.characterName}. Body and head armor are managed independently.
+                    </p>
+                  </div>
+                  <div className="armor-loadout-grid">
+                    {(['body', 'head'] as const).map((slot) => {
+                      const equipped = activeCharacter.characterData.armor[slot];
+                      const slotItems = ownedArmor.filter((item) => inferArmorSlot(item) === slot);
+                      const equippedRecord = ownedArmor.find(
+                        (item) =>
+                          (equipped.itemId ? item.id === equipped.itemId : item.item.toLowerCase() === equipped.name.toLowerCase()) &&
+                          inferArmorSlot(item) === slot
+                      );
+                      const currentItemValue = getCurrentArmorItemId(slot);
+                      const displayedSp = equippedRecord
+                        ? getArmorStoppingPower(equippedRecord) ?? 'not recorded'
+                        : equipped.sp;
+                      const displayedPenalty = equippedRecord
+                        ? equippedRecord.armorPenalty ?? 'not recorded'
+                        : equipped.penalty;
+                      return (
+                        <label
+                          key={slot}
+                          style={{
+                            display: 'flex',
+                            flexDirection: 'column',
+                            gap: '8px',
+                            padding: '12px',
+                            background: '#07070b',
+                            border: '1px solid rgba(255, 0, 60, 0.28)',
+                            color: '#d8d8ec',
+                            fontFamily: 'var(--font-mono)',
+                            fontSize: '11px',
+                          }}
+                        >
+                          <span style={{ color: 'var(--red-bright)', fontWeight: 800, letterSpacing: '1px' }}>
+                            {slot.toUpperCase()} ARMOR
+                          </span>
+                          <span>
+                            {equipped.name || 'None'} · SP {displayedSp} · Penalty {displayedPenalty}
+                          </span>
+                          <select
+                            aria-label={`Select ${slot} armor`}
+                            value={currentItemValue}
+                            disabled={isSaving}
+                            onChange={(event) => {
+                              playClickSfx();
+                              void handleEquipArmor(slot, event.target.value);
+                            }}
+                            style={{
+                              width: '100%',
+                              background: '#050508',
+                              border: '1px solid rgba(255, 0, 60, 0.4)',
+                              color: '#fff',
+                              padding: '8px',
+                              fontFamily: 'var(--font-mono)',
+                              fontSize: '12px',
+                            }}
+                          >
+                            <option value="">Unequipped</option>
+                            {currentItemValue === '__existing_armor__' && (
+                              <option value="__existing_armor__" disabled>
+                                {equipped.name} (existing sheet item)
+                              </option>
+                            )}
+                            {slotItems.map((item) => (
+                              <option key={item.id} value={item.id}>
+                                {item.item} (SP {getArmorStoppingPower(item) ?? 'not recorded'})
+                              </option>
+                            ))}
+                          </select>
+                          {slotItems.length === 0 && (
+                            <span style={{ color: '#8f8fa8' }}>No owned armor for this slot.</span>
+                          )}
+                        </label>
+                      );
+                    })}
+                  </div>
+                </section>
+
                 {/* Stash Content Area */}
                 <div className="weapons-workstation-grid">
                   {/* Left Column: Table & Filters */}
@@ -1204,103 +1341,72 @@ export const WeaponStashPage: React.FC<WeaponStashPageProps> = ({ onNavigate }) 
                       {editingSubTab === 'attachments' && (
                         <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
                           <span style={{ fontFamily: 'var(--font-display)', fontSize: '11px', color: 'var(--red-bright)', letterSpacing: '1px' }}>
-                            ATTACHMENTS SLOTS
+                            ATTACHMENTS // READ ONLY
                           </span>
-
-                          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(5, 1fr)', gap: '6px' }}>
+                          <p style={{ margin: 0, color: '#a8a8c2', fontFamily: 'var(--font-body)', fontSize: '13px', lineHeight: 1.45 }}>
+                            Attachment changes are disabled until campaign catalog-backed compatibility data is available. Existing character data is preserved.
+                          </p>
+                          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(100px, 1fr))', gap: '6px' }}>
                             {[
                               { slot: 'muzzle' as const, label: 'Muzzle' },
                               { slot: 'optics' as const, label: 'Optics' },
                               { slot: 'underbarrel' as const, label: 'Underbarrel' },
                               { slot: 'siderail' as const, label: 'Side Rail' },
                               { slot: 'magazine' as const, label: 'Magazine' },
-                            ].map((s) => {
-                              const installed = selectedWeapon.attachments[s.slot];
-                              const isFilterActive = attachmentSlotFilter === s.slot;
+                            ].map(({ slot, label }) => {
+                              const storedAttachment = selectedWeapon.attachments[slot];
+                              const isCatalogCompatible = Boolean(
+                                storedAttachment &&
+                                selectedWeapon.mods.some(
+                                  (mod) => mod.toLowerCase() === storedAttachment.toLowerCase()
+                                )
+                              );
                               return (
                                 <div
-                                  key={s.slot}
-                                  onClick={() => {
-                                    playClickSfx();
-                                    setAttachmentSlotFilter(s.slot);
-                                  }}
+                                  key={slot}
                                   style={{
-                                    background: isFilterActive ? 'rgba(255, 0, 60, 0.2)' : '#07070b',
-                                    border: '1px solid ' + (installed ? 'var(--red-neon)' : isFilterActive ? '#00f0ff' : 'rgba(255, 0, 60, 0.25)'),
-                                    padding: '6px 4px',
+                                    background: '#07070b',
+                                    border: `1px solid ${isCatalogCompatible ? 'var(--red-neon)' : 'rgba(255, 0, 60, 0.25)'}`,
+                                    padding: '7px 5px',
                                     display: 'flex',
                                     flexDirection: 'column',
                                     alignItems: 'center',
                                     textAlign: 'center',
-                                    cursor: 'pointer',
-                                    transition: 'all 0.15s ease',
                                   }}
                                 >
                                   <span style={{ fontFamily: 'var(--font-mono)', fontSize: '10px', color: 'var(--red-bright)', fontWeight: 700 }}>
-                                    {s.label}
+                                    {label}
                                   </span>
-                                  <span style={{ fontFamily: 'var(--font-body)', fontSize: '10.5px', color: installed ? '#ffffff' : 'rgba(255,255,255,0.4)', marginTop: '2px', fontWeight: installed ? 700 : 400 }}>
-                                    {installed ? installed : '(Empty)'}
+                                  <span style={{ fontFamily: 'var(--font-body)', fontSize: '10.5px', color: isCatalogCompatible ? '#fff' : '#8f8fa8', marginTop: '2px' }}>
+                                    {isCatalogCompatible ? storedAttachment : 'No verified attachment'}
                                   </span>
-                                  {installed && (
-                                    <button
-                                      type="button"
-                                      onClick={(e) => {
-                                        e.stopPropagation();
-                                        handleRemoveAttachment(s.slot);
-                                      }}
-                                      style={{
-                                        marginTop: '4px',
-                                        background: 'transparent',
-                                        border: 'none',
-                                        color: '#ff3366',
-                                        fontSize: '9px',
-                                        cursor: 'pointer',
-                                      }}
-                                    >
-                                      [REMOVE]
-                                    </button>
-                                  )}
                                 </div>
                               );
                             })}
                           </div>
-
-                          <div style={{ marginTop: '4px', background: 'rgba(5, 5, 8, 0.7)', border: '1px solid rgba(255, 0, 60, 0.2)', padding: '8px' }}>
-                            <span style={{ fontFamily: 'var(--font-display)', fontSize: '10.5px', color: 'var(--red-neon)', letterSpacing: '1px', display: 'block', marginBottom: '6px' }}>
-                              AVAILABLE ATTACHMENTS ({attachmentSlotFilter.toUpperCase()})
-                            </span>
-                            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(130px, 1fr))', gap: '6px' }}>
-                              {AVAILABLE_ATTACHMENTS.filter((att) => att.slot === attachmentSlotFilter).map((att) => {
-                                const isInstalled = selectedWeapon.attachments[att.slot] === att.name;
-                                return (
-                                  <button
-                                    key={att.id}
-                                    type="button"
-                                    onClick={() => handleInstallAttachment(att)}
+                          {selectedWeapon.mods.length > 0 && (
+                            <div style={{ marginTop: '4px', background: 'rgba(5, 5, 8, 0.7)', border: '1px solid rgba(255, 0, 60, 0.2)', padding: '8px' }}>
+                              <span style={{ fontFamily: 'var(--font-display)', fontSize: '10.5px', color: 'var(--red-neon)', letterSpacing: '1px', display: 'block', marginBottom: '6px' }}>
+                                COMPATIBILITY DATA
+                              </span>
+                              <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px' }}>
+                                {selectedWeapon.mods.map((mod) => (
+                                  <span
+                                    key={mod}
                                     style={{
-                                      background: isInstalled ? 'rgba(0, 240, 255, 0.2)' : 'rgba(255, 0, 60, 0.08)',
-                                      border: '1px solid ' + (isInstalled ? '#00f0ff' : 'rgba(255, 0, 60, 0.3)'),
-                                      color: '#ffffff',
-                                      padding: '5px',
-                                      textAlign: 'left',
-                                      cursor: 'pointer',
-                                      display: 'flex',
-                                      flexDirection: 'column',
-                                      gap: '2px',
+                                      border: '1px solid rgba(0, 240, 255, 0.35)',
+                                      color: '#b7f9ff',
+                                      fontFamily: 'var(--font-mono)',
+                                      fontSize: '10px',
+                                      padding: '4px 6px',
                                     }}
                                   >
-                                    <span style={{ fontFamily: 'var(--font-mono)', fontSize: '11px', fontWeight: 700 }}>
-                                      {att.name}
-                                    </span>
-                                    <span style={{ fontFamily: 'var(--font-mono)', fontSize: '9.5px', color: '#00f0ff' }}>
-                                      {att.perk} {isInstalled && '✓'}
-                                    </span>
-                                  </button>
-                                );
-                              })}
+                                    {mod}
+                                  </span>
+                                ))}
+                              </div>
                             </div>
-                          </div>
+                          )}
                         </div>
                       )}
 

@@ -6,6 +6,8 @@ import { pickRandomEntry, rerollAllLifepathFields } from '../characterCreatorUti
 interface LifepathSectionProps {
   lifepath: LifepathData;
   roleName: string;
+  isProgressionLocked?: boolean;
+  isIpEditable?: boolean;
   onChangeLifepath: (updated: Partial<LifepathData>) => void;
   onBack: () => void;
   onContinue: () => void;
@@ -95,6 +97,8 @@ const FIELD_CONFIG: Record<
 export const LifepathSection: React.FC<LifepathSectionProps> = ({
   lifepath,
   roleName,
+  isProgressionLocked = false,
+  isIpEditable = true,
   onChangeLifepath,
   onBack,
   onContinue,
@@ -663,13 +667,23 @@ export const LifepathSection: React.FC<LifepathSectionProps> = ({
             <label style={{ display: 'block', fontSize: '11px', color: 'var(--red-bright)', marginBottom: '3px', fontWeight: 700 }}>
               Improvement Points (IP)
             </label>
-            <input
-              type="number"
-              min={0}
-              value={lifepath.improvementPoints}
-              onChange={(e) => onChangeLifepath({ improvementPoints: Math.max(0, parseInt(e.target.value, 10) || 0) })}
-              style={{ width: '100%', background: '#07070c', border: '1px solid rgba(255,255,255,0.2)', color: '#00f0ff', padding: '6px 8px', fontSize: '12.5px', fontWeight: 700, boxSizing: 'border-box' }}
-            />
+            {isProgressionLocked ? (
+              <div style={{ width: '100%', background: '#07070c', border: '1px solid rgba(255,255,255,0.2)', color: '#00f0ff', padding: '7px 8px', fontSize: '12px', boxSizing: 'border-box' }}>
+                Managed in Character Progression
+              </div>
+            ) : !isIpEditable ? (
+              <div style={{ width: '100%', background: '#07070c', border: '1px solid rgba(255,255,255,0.2)', color: '#a7a7b8', padding: '7px 8px', fontSize: '12px', boxSizing: 'border-box' }}>
+                New Player Characters start with 0 IP; the GM can award IP later.
+              </div>
+            ) : (
+              <input
+                type="number"
+                min={0}
+                value={lifepath.improvementPoints}
+                onChange={(e) => onChangeLifepath({ improvementPoints: Math.max(0, parseInt(e.target.value, 10) || 0) })}
+                style={{ width: '100%', background: '#07070c', border: '1px solid rgba(255,255,255,0.2)', color: '#00f0ff', padding: '6px 8px', fontSize: '12.5px', fontWeight: 700, boxSizing: 'border-box' }}
+              />
+            )}
           </div>
           <div>
             <label style={{ display: 'block', fontSize: '11px', color: 'var(--red-bright)', marginBottom: '3px', fontWeight: 700 }}>

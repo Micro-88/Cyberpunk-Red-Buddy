@@ -154,14 +154,37 @@ export const CampaignCrewModal: React.FC<CampaignCrewModalProps> = ({
           >
             {members.map((member) => {
               const isGm = member.role === 'gm';
-              // Players display their active PC profile when available; GM ALWAYS keeps account profile
-              const playerActivePc =
-                !isGm
-                  ? member.activeCharacter ||
-                    (user?.id === member.userId && activeRole === 'player' && activeCharacter?.characterType === 'pc'
-                      ? activeCharacter
-                      : null)
+              // Players display their active PC summary when available; GM ALWAYS keeps account profile
+              const ownActiveSummary =
+                !isGm &&
+                user?.id === member.userId &&
+                activeRole === 'player' &&
+                activeCharacter?.characterType === 'pc'
+                  ? {
+                      characterId: activeCharacter.id,
+                      characterName: activeCharacter.characterName,
+                      role: activeCharacter.characterData.profile.role || 'Active Operative',
+                      handle: activeCharacter.characterData.profile.handle || '',
+                      portraitUrl: activeCharacter.characterData.profile.portraitUrl || '',
+                      currentHp: activeCharacter.characterData.stats.currentHp ?? null,
+                      maxHp: activeCharacter.characterData.stats.maxHp ?? null,
+                    }
                   : null;
+
+              const memberActiveSummary =
+                !isGm && member.activeCrewCharacter
+                  ? member.activeCrewCharacter
+                  : !isGm && member.activeCharacter
+                  ? {
+                      characterId: member.activeCharacter.id,
+                      characterName: member.activeCharacter.characterName,
+                      role: member.activeCharacter.characterData.profile.role || 'Active Operative',
+                      handle: member.activeCharacter.characterData.profile.handle || '',
+                      portraitUrl: member.activeCharacter.characterData.profile.portraitUrl || '',
+                      currentHp: member.activeCharacter.characterData.stats.currentHp ?? null,
+                      maxHp: member.activeCharacter.characterData.stats.maxHp ?? null,
+                    }
+                  : ownActiveSummary;
 
               const joinedDate = member.joinedAt
                 ? new Date(member.joinedAt).toLocaleDateString('en-US', {
@@ -171,9 +194,6 @@ export const CampaignCrewModal: React.FC<CampaignCrewModalProps> = ({
                   })
                 : null;
 
-              const charProfile = playerActivePc?.characterData.profile;
-              const charStats = playerActivePc?.characterData.stats;
-
               return (
                 <div
                   key={`${member.campaignId}-${member.userId}`}
@@ -182,7 +202,7 @@ export const CampaignCrewModal: React.FC<CampaignCrewModalProps> = ({
                     border: `1px solid ${
                       isGm
                         ? 'rgba(255, 0, 60, 0.55)'
-                        : playerActivePc
+                        : memberActiveSummary
                         ? 'rgba(0, 255, 136, 0.5)'
                         : 'rgba(0, 240, 255, 0.35)'
                     }`,
@@ -197,8 +217,8 @@ export const CampaignCrewModal: React.FC<CampaignCrewModalProps> = ({
                     style={{
                       width: '52px',
                       height: '52px',
-                      borderRadius: playerActivePc ? '4px' : '50%',
-                      border: `2px solid ${isGm ? 'var(--red-neon)' : playerActivePc ? '#00ff88' : '#00f0ff'}`,
+                      borderRadius: memberActiveSummary ? '4px' : '50%',
+                      border: `2px solid ${isGm ? 'var(--red-neon)' : memberActiveSummary ? '#00ff88' : '#00f0ff'}`,
                       background: '#050509',
                       display: 'flex',
                       alignItems: 'center',
@@ -207,11 +227,11 @@ export const CampaignCrewModal: React.FC<CampaignCrewModalProps> = ({
                       flexShrink: 0,
                     }}
                   >
-                    {playerActivePc ? (
-                      charProfile?.portraitUrl ? (
+                    {memberActiveSummary ? (
+                      memberActiveSummary.portraitUrl ? (
                         <img
-                          src={charProfile.portraitUrl}
-                          alt={playerActivePc.characterName}
+                          src={memberActiveSummary.portraitUrl}
+                          alt={memberActiveSummary.characterName}
                           style={{ width: '100%', height: '100%', objectFit: 'cover' }}
                         />
                       ) : (
@@ -258,8 +278,8 @@ export const CampaignCrewModal: React.FC<CampaignCrewModalProps> = ({
                           whiteSpace: 'nowrap',
                         }}
                       >
-                        {playerActivePc
-                          ? playerActivePc.characterName
+                        {memberActiveSummary
+                          ? memberActiveSummary.characterName
                           : member.displayName || member.username}
                       </span>
 
@@ -279,12 +299,14 @@ export const CampaignCrewModal: React.FC<CampaignCrewModalProps> = ({
                       </span>
                     </div>
 
-                    {playerActivePc ? (
+                    {memberActiveSummary ? (
                       <div style={{ display: 'flex', flexDirection: 'column', gap: '2px', marginTop: '3px' }}>
                         <div style={{ fontFamily: 'var(--font-mono)', fontSize: '12px', color: '#00ff88', fontWeight: 700 }}>
-                          {charProfile?.role || 'Active Operative'}
-                          {charProfile?.handle ? ` // "${charProfile.handle}"` : ''}
-                          {charStats ? ` • HP ${charStats.currentHp}/${charStats.maxHp}` : ''}
+                          {memberActiveSummary.role || 'Active Operative'}
+                          {memberActiveSummary.handle ? ` // "${memberActiveSummary.handle}"` : ''}
+                          {memberActiveSummary.currentHp !== null && memberActiveSummary.maxHp !== null
+                            ? ` • HP ${memberActiveSummary.currentHp}/${memberActiveSummary.maxHp}`
+                            : ''}
                         </div>
                         <div style={{ fontFamily: 'var(--font-mono)', fontSize: '11.5px', color: '#9b9bb5' }}>
                           Player: <strong style={{ color: '#00f0ff' }}>{member.username}</strong>

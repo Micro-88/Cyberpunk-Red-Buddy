@@ -19,7 +19,7 @@ body {
   font-size: 16px;
   line-height: 1.55;
   min-height: 100vh;
-  overflow-x: hidden;
+  overflow-x: clip;
   position: relative;
   background-image: 
     radial-gradient(circle at 50% 15%, rgba(255, 0, 60, 0.09) 0%, transparent 65%),

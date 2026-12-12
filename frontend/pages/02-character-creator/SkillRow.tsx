@@ -6,6 +6,7 @@ interface SkillRowProps {
   statValue: number;
   maxAllowedLevel?: number;
   description?: string;
+  readOnly?: boolean;
   onLevelChange: (newLevel: number) => void;
   onOpenAddSubSkill?: (skill: SkillEntry) => void;
   onDeleteSkill?: (skillId: string) => void;
@@ -17,6 +18,7 @@ export const SkillRow: React.FC<SkillRowProps> = ({
   statValue,
   maxAllowedLevel,
   description,
+  readOnly = false,
   onLevelChange,
   onOpenAddSubSkill,
   onDeleteSkill,
@@ -68,7 +70,7 @@ export const SkillRow: React.FC<SkillRowProps> = ({
         </span>
 
         {/* "+" button for expandable base skills */}
-        {skill.canAddSubSkill && onOpenAddSubSkill && (
+        {!readOnly && skill.canAddSubSkill && onOpenAddSubSkill && (
           <button
             type="button"
             onClick={(e) => {
@@ -95,7 +97,7 @@ export const SkillRow: React.FC<SkillRowProps> = ({
         )}
 
         {/* "✕" delete button for custom added sub-skills */}
-        {skill.isCustom && onDeleteSkill && (
+        {!readOnly && skill.isCustom && onDeleteSkill && (
           <button
             type="button"
             onClick={(e) => {
@@ -129,6 +131,7 @@ export const SkillRow: React.FC<SkillRowProps> = ({
           min={0}
           max={maxAllowedLevel !== undefined ? maxAllowedLevel : 10}
           value={skill.level}
+          readOnly={readOnly}
           onChange={(e) => {
             const val = parseInt(e.target.value, 10);
             const targetVal = isNaN(val) ? 0 : val;
@@ -146,7 +149,8 @@ export const SkillRow: React.FC<SkillRowProps> = ({
             textAlign: 'center',
             padding: '2px 0',
             borderRadius: '2px',
-            outline: 'none'
+            outline: 'none',
+            opacity: readOnly ? 0.75 : 1,
           }}
         />
       </div>

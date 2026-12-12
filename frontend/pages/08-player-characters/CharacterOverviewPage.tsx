@@ -1,5 +1,6 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useCampaign } from '../../../backend/campaigns/CampaignContext';
+import { fetchCharacterProgression } from '../../../backend/campaigns/characterProgressionService';
 import { useCyberAudio } from '../../audio/useCyberAudio';
 import { CyberCorner } from '../../ui-elements/cyber-decorations/CyberCorner';
 import { CyberSidebar } from '../../ui-elements/navigation/CyberSidebar';
@@ -54,6 +55,40 @@ export const CharacterOverviewPage: React.FC<CharacterOverviewPageProps> = ({
     null;
 
   const isViewedActive = Boolean(viewedChar && activeCharacter?.id === viewedChar.id);
+  const [progressionBalance, setProgressionBalance] = useState<{
+    characterId: string;
+    availableIp?: number;
+    error?: string;
+    loading: boolean;
+  } | null>(null);
+
+  useEffect(() => {
+    let isCurrent = true;
+    if (!activeCampaign || !viewedChar) {
+      setProgressionBalance(null);
+      return () => {
+        isCurrent = false;
+      };
+    }
+
+    setProgressionBalance({ characterId: viewedChar.id, loading: true });
+    void fetchCharacterProgression(activeCampaign.id, viewedChar.id).then((result) => {
+      if (!isCurrent) return;
+      setProgressionBalance({
+        characterId: viewedChar.id,
+        availableIp: result.progression?.availableIp,
+        error: result.error,
+        loading: false,
+      });
+    });
+
+    return () => {
+      isCurrent = false;
+    };
+  }, [activeCampaign?.id, viewedChar?.id]);
+
+  const viewedCharacterBalance =
+    progressionBalance?.characterId === viewedChar?.id ? progressionBalance : null;
 
   const showToast = (msg: string) => {
     setToastMsg(msg);
@@ -337,6 +372,45 @@ export const CharacterOverviewPage: React.FC<CharacterOverviewPageProps> = ({
                 }}
               >
                 ✎ EDIT CHARACTER
+              </button>
+
+              <button
+                type="button"
+                disabled={!viewedChar || viewedCharacterBalance?.loading}
+                onClick={() => {
+                  if (!viewedChar) return;
+                  playClickSfx();
+                  setViewedCharacterId(viewedChar.id);
+                  onNavigate('character-progression');
+                }}
+                onMouseEnter={playHoverSfx}
+                aria-label={`Open Improvement Point progression for ${viewedChar.characterName}`}
+                style={{
+                  background:
+                    viewedCharacterBalance?.availableIp && viewedCharacterBalance.availableIp > 0
+                      ? 'rgba(0, 255, 136, 0.15)'
+                      : 'rgba(255, 255, 255, 0.05)',
+                  border: `1px solid ${
+                    viewedCharacterBalance?.availableIp && viewedCharacterBalance.availableIp > 0
+                      ? '#00ff88'
+                      : 'rgba(255, 255, 255, 0.25)'
+                  }`,
+                  color:
+                    viewedCharacterBalance?.availableIp && viewedCharacterBalance.availableIp > 0
+                      ? '#00ff88'
+                      : '#c8c8dc',
+                  fontFamily: 'var(--font-mono)',
+                  fontSize: '12px',
+                  fontWeight: 700,
+                  padding: '9px 14px',
+                  cursor: viewedCharacterBalance?.loading ? 'wait' : 'pointer',
+                }}
+              >
+                {viewedCharacterBalance?.loading
+                  ? 'LOADING IP...'
+                  : viewedCharacterBalance?.error
+                  ? 'IP BALANCE UNAVAILABLE →'
+                  : `UNUSED IMPROVEMENT POINTS: ${viewedCharacterBalance?.availableIp ?? '—'} IP →`}
               </button>
 
               <button

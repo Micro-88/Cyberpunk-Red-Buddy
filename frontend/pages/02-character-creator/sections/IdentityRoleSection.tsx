@@ -7,6 +7,8 @@ interface IdentityRoleSectionProps {
   profile: CharacterProfile;
   creationMethod: CreationMethod;
   isEditingExisting: boolean;
+  isProgressionLocked?: boolean;
+  isRoleAbilityRankLocked?: boolean;
   onChangeProfile: (updated: Partial<CharacterProfile>) => void;
   onSyncRoleBuild?: (roleName: string) => void;
   onContinue: () => void;
@@ -30,6 +32,8 @@ export const IdentityRoleSection: React.FC<IdentityRoleSectionProps> = ({
   profile,
   creationMethod,
   isEditingExisting,
+  isProgressionLocked = false,
+  isRoleAbilityRankLocked = false,
   onChangeProfile,
   onSyncRoleBuild,
   onContinue,
@@ -39,6 +43,7 @@ export const IdentityRoleSection: React.FC<IdentityRoleSectionProps> = ({
   const selectedRoleInfo = CYBERPUNK_ROLES.find(
     (r) => r.name.toLowerCase() === profile.role.toLowerCase()
   );
+  const roleRankLocked = isProgressionLocked || isRoleAbilityRankLocked;
 
   const handlePortraitUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -304,12 +309,14 @@ export const IdentityRoleSection: React.FC<IdentityRoleSectionProps> = ({
               <button
                 key={role.id}
                 type="button"
+                disabled={roleRankLocked}
                 onClick={() => handleSelectRole(role.name)}
                 onMouseEnter={onHover}
                 style={{
                   textAlign: 'left',
                   padding: '10px',
-                  cursor: 'pointer',
+                  cursor: roleRankLocked ? 'not-allowed' : 'pointer',
+                  opacity: isProgressionLocked ? 0.7 : 1,
                   background: isSelected
                     ? 'linear-gradient(135deg, rgba(255, 0, 60, 0.22), rgba(14, 15, 24, 0.96))'
                     : 'rgba(7, 8, 13, 0.9)',
@@ -378,6 +385,7 @@ export const IdentityRoleSection: React.FC<IdentityRoleSectionProps> = ({
             </span>
             <button
               type="button"
+              disabled={isProgressionLocked}
               onClick={() =>
                 onChangeProfile({ roleAbilityRank: Math.max(0, (profile.roleAbilityRank || 0) - 1) })
               }
@@ -387,7 +395,7 @@ export const IdentityRoleSection: React.FC<IdentityRoleSectionProps> = ({
                 background: 'rgba(255, 0, 60, 0.14)',
                 border: '1px solid var(--red-border)',
                 color: '#ffffff',
-                cursor: 'pointer',
+                cursor: isProgressionLocked ? 'not-allowed' : 'pointer',
                 fontWeight: 800,
               }}
             >
@@ -397,7 +405,8 @@ export const IdentityRoleSection: React.FC<IdentityRoleSectionProps> = ({
               type="number"
               min={0}
               max={10}
-              value={profile.roleAbilityRank}
+              value={isRoleAbilityRankLocked && !isProgressionLocked ? 4 : profile.roleAbilityRank}
+              readOnly={roleRankLocked}
               onChange={(e) =>
                 onChangeProfile({
                   roleAbilityRank: Math.max(0, Math.min(10, parseInt(e.target.value, 10) || 0)),
@@ -413,10 +422,12 @@ export const IdentityRoleSection: React.FC<IdentityRoleSectionProps> = ({
                 fontWeight: 800,
                 textAlign: 'center',
                 padding: '4px',
+                opacity: roleRankLocked ? 0.75 : 1,
               }}
             />
             <button
               type="button"
+              disabled={roleRankLocked}
               onClick={() =>
                 onChangeProfile({ roleAbilityRank: Math.min(10, (profile.roleAbilityRank || 0) + 1) })
               }
@@ -426,7 +437,7 @@ export const IdentityRoleSection: React.FC<IdentityRoleSectionProps> = ({
                 background: 'rgba(255, 0, 60, 0.14)',
                 border: '1px solid var(--red-border)',
                 color: '#ffffff',
-                cursor: 'pointer',
+                cursor: roleRankLocked ? 'not-allowed' : 'pointer',
                 fontWeight: 800,
               }}
             >

@@ -4,6 +4,7 @@ import {
   CampaignCharacterType,
   CampaignMemberRecord,
   CampaignRole,
+  CrewActiveCharacterSummary,
 } from '../../frontend/types/campaign';
 import { CompleteCharacter } from '../../frontend/types/character';
 import { DEFAULT_CHARACTER } from '../../frontend/pages/02-character-creator/characterRulesData';
@@ -727,6 +728,44 @@ export async function fetchCampaignCrewWithActiveCharacters(
     return membersResult;
   }
 
+  // Primary path: read-only crew summary RPC lets ALL campaign players see active PC display cards
+  // strictly inside Your Crew without relaxing campaign_characters RLS or exposing character sheets.
+  const { data: crewSummaryRows, error: crewSummaryErr } = await supabase.rpc(
+    'get_campaign_crew_active_characters',
+    { p_campaign_id: campaignId }
+  );
+
+  if (!crewSummaryErr && Array.isArray(crewSummaryRows)) {
+    const summaryByUser: Record<string, CrewActiveCharacterSummary> = {};
+    for (const raw of crewSummaryRows as Record<string, unknown>[]) {
+      const uid = typeof raw.user_id === 'string' ? raw.user_id : '';
+      const cid = typeof raw.character_id === 'string' ? raw.character_id : '';
+      if (!uid || !cid) continue;
+      summaryByUser[uid] = {
+        characterId: cid,
+        characterName: String(raw.character_name ?? 'Active Operative'),
+        role: String(raw.role ?? 'Edgerunner'),
+        handle: String(raw.handle ?? ''),
+        portraitUrl: String(raw.portrait_url ?? ''),
+        currentHp: typeof raw.current_hp === 'number' ? raw.current_hp : null,
+        maxHp: typeof raw.max_hp === 'number' ? raw.max_hp : null,
+      };
+    }
+
+    const enrichedMembers = membersResult.members.map((member) => {
+      if (member.role !== 'player') {
+        return { ...member, activeCharacter: null, activeCrewCharacter: null };
+      }
+      return {
+        ...member,
+        activeCrewCharacter: summaryByUser[member.userId] || null,
+      };
+    });
+
+    return { members: enrichedMembers };
+  }
+
+  // Fallback path for environments before running weekly_update_migration.sql
   // Fetch active character links for members of this campaign
   const { data: activeRows, error: activeErr } = await supabase
     .from('campaign_member_active_characters')

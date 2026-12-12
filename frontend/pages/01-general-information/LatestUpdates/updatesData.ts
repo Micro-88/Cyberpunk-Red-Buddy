@@ -2,10 +2,25 @@ import { UpdateItemData } from '../../../types/cyberpunk';
 
 export const updatesItems: UpdateItemData[] = [
   {
+    id: 'patch-v1.9',
+    date: '2026-12-12',
+    title: '24 Hour Market, Character Progression (IP), Vehicles & Lifestyle & Crew Updates',
+    summary:
+      '• Launched the campaign-scoped 24 Hour Market with timed stock refreshes, GM rerolls, Street Drugs/food rows, and GM Core Rulebook catalog seeding.\n' +
+      '• Added Character Progression for spending Improvement Points (Skills, Role Abilities, Multiclassing, IP history) plus a GM IP Management panel and Creator progression locks.\n' +
+      '• Introduced Vehicles & Lifestyle management, unified Inventory/Weapon Stash gear & owned head/body armor equipping, and read-only Your Crew active PC visibility for all members.\n' +
+      '• Added global navbar & breadcrumbs, scrollable sticky sidebars, restyled Latest Updates, React Query caching, lazy route splitting, map cursor throttling, and disabled maintenance mode.'
+  },
+  {
     id: 'patch-v1.8',
     date: '2026-12-07',
-    title: 'Weekly Update: Marketplace & Map Navigation, Fixer Passives, Trauma Team & 8-Tier Economy',
-    summary: 'Restored top-level Marketplace & Night City Interactive Map navigation, Latest Update Logs on login, GM-assisted Marketplace purchases with explicit overrides, stacked Fixer Haggle (10%/20%) + 5+1 bulk bonus, standardized 8 market price categories (Cheap to Super Luxury 10,000+ eb) with Fixer rank gating, idempotent character creation, responsive Inventory fixes, and Trauma Team coverage with Exec Rank 6/8 sponsorship and 4-Downtime monthly billing.'
+    title: 'Major UI Redesign, Downtime, Cybernetics HUD, Hybrid Factions, Trauma Team & Fixer Economy',
+    summary:
+      '• Complete Player & GM UI Redesign: Launched redesigned sidebars, Player & GM Command Dashboards, Getting Started onboarding, Night City Database, dedicated Character Overview/Sheet pages, 3-panel hybrid Character Creator, Campaign Settings, and login Latest Updates panel.\n' +
+      '• Downtime System: Added Hustle jobs, Role Ability downtime submissions & GM approval/revision queue, Therapy & Humanity recovery, cyberware installation downtime, and GM Downtime cycle controls.\n' +
+      '• Cybernetics Anatomy HUD: Built the interactive body-slot Cybernetics workstation with official/homebrew catalogs, surgical install/remove/storage, resale, and automatic stat effect processing.\n' +
+      '• Hybrid Factions & Organizations: Added campaign-scoped faction management supporting global defaults, customizable campaign copies, custom-created entries, and restore-to-default.\n' +
+      '• Trauma Team, 8-Tier Economy & GM Tools: Added Trauma Team plans with Exec Rank 6/8 sponsorship and 4-Downtime billing, 8 standardized price tiers with Fixer rank gating, stacked 10%/20% Haggle + 5+1 bulk bonus, GM-assisted Marketplace purchases/overrides, restored Map & Marketplace navigation, responsive Inventory fixes, and idempotent character creation.'
   },
   {
     id: 'patch-v1.7',

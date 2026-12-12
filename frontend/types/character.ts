@@ -78,6 +78,7 @@ export interface ArmorItem {
   name: string;
   sp: number;
   penalty: number;
+  itemId?: string;
 }
 
 export interface ArmorSection {
@@ -193,6 +194,9 @@ export interface InventoryGearItem {
   weightKg?: number;
   price?: number;
   isEquipped?: boolean;
+  armorSlot?: 'head' | 'body';
+  armorSp?: number;
+  armorPenalty?: number;
   rarity?: WeaponRarity;
   specs?: WeaponSpecs;
   mods?: string[];

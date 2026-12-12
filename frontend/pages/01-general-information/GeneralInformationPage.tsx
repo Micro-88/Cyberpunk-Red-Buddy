@@ -3,7 +3,6 @@ import { HeaderBar } from '../../ui-elements/navigation/HeaderBar';
 import { SidebarNav } from '../../ui-elements/navigation/SidebarNav';
 import { BottomBar } from '../../ui-elements/navigation/BottomBar';
 import { CyberModal } from '../../ui-elements/modals/CyberModal';
-import { CampaignCrewModal } from '../../ui-elements/navigation/CampaignCrewModal';
 import { CyberCorner } from '../../ui-elements/cyber-decorations/CyberCorner';
 import { getNavigationItemsForRole } from '../../ui-elements/navigation/navigationData';
 import { useCampaign } from '../../../backend/campaigns/CampaignContext';
@@ -56,7 +55,6 @@ export const GeneralInformationPage: React.FC<GeneralInformationPageProps> = ({
   const [activeNavId, setActiveNavId] = useState<string>(
     initialMode === 'getting-started' ? 'getting-started' : 'general'
   );
-  const [isCrewModalOpen, setIsCrewModalOpen] = useState<boolean>(false);
   const [modalState, setModalState] = useState<{
     isOpen: boolean;
     title: string;
@@ -127,6 +125,10 @@ export const GeneralInformationPage: React.FC<GeneralInformationPageProps> = ({
       onNavigateDowntime?.();
       return;
     }
+    if (item.id === 'vehicles-lifestyle') {
+      onNavigateTab?.('vehicles-lifestyle');
+      return;
+    }
     const key = item.modalKey || item.id;
     if (modalDatabase[key]) {
       openModal(modalDatabase[key].title, modalDatabase[key].content);
@@ -136,19 +138,6 @@ export const GeneralInformationPage: React.FC<GeneralInformationPageProps> = ({
         <p>Telemetry, tactical archives, and operational rules for {item.label}.</p>
       );
     }
-  };
-
-  // Logo click
-  const handleLogoClick = () => {
-    if (modalDatabase.about) {
-      openModal(modalDatabase.about.title, modalDatabase.about.content);
-    }
-  };
-
-  // Crew profile click -> opens live Campaign Crew Modal
-  const handleCrewClick = () => {
-    playModalSfx();
-    setIsCrewModalOpen(true);
   };
 
   // Hero click
@@ -400,7 +389,7 @@ export const GeneralInformationPage: React.FC<GeneralInformationPageProps> = ({
             <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '8px' }}>
               <span style={{ fontSize: '18px' }}>🛒</span>
               <h4 style={{ fontFamily: 'var(--font-display)', fontSize: '16px', color: '#00f0ff', margin: 0 }}>
-                NIGHT CITY MARKETPLACE
+                24 HOUR MARKET
               </h4>
             </div>
             <p style={{ margin: 0, fontSize: '15px', color: '#c5c5dc', lineHeight: 1.55 }}>
@@ -467,8 +456,6 @@ export const GeneralInformationPage: React.FC<GeneralInformationPageProps> = ({
         <CyberCorner position="br" />
 
         <HeaderBar
-          onLogoClick={handleLogoClick}
-          onCrewClick={handleCrewClick}
           onHover={playHoverSfx}
           sfxEnabled={sfxEnabled}
           onToggleAudio={toggleAudio}
@@ -560,14 +547,6 @@ export const GeneralInformationPage: React.FC<GeneralInformationPageProps> = ({
         {modalState.content}
       </CyberModal>
 
-      <CampaignCrewModal
-        isOpen={isCrewModalOpen}
-        onClose={() => {
-          playClickSfx();
-          setIsCrewModalOpen(false);
-        }}
-        onHover={playHoverSfx}
-      />
     </div>
   );
 };

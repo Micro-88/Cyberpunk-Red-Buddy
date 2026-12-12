@@ -20,6 +20,12 @@ export const NightCityInteractiveMap: React.FC<NightCityInteractiveMapProps> = (
   const mapRef = useRef<L.Map | null>(null);
   const tileLayerRef = useRef<L.TileLayer | null>(null);
   const markerLayerGroupRef = useRef<L.LayerGroup | null>(null);
+  const cursorUpdateTimerRef = useRef<number | null>(null);
+  const pendingCursorCoordsRef = useRef<{ lat: string; lng: string }>({
+    lat: '0.723034',
+    lng: '-0.759817',
+  });
+  const lastCursorUpdateAtRef = useRef<number>(0);
 
   const [activeLayer, setActiveLayer] = useState<MapLayerType>('default');
   const [selectedCategory, setSelectedCategory] = useState<POICategory | 'all'>('all');
@@ -107,10 +113,19 @@ export const NightCityInteractiveMap: React.FC<NightCityInteractiveMapProps> = (
 
     // 5. Track Mouse Movement for Telemetry
     map.on('mousemove', (e: L.LeafletMouseEvent) => {
-      setCursorCoords({
+      pendingCursorCoordsRef.current = {
         lat: e.latlng.lat.toFixed(6),
         lng: e.latlng.lng.toFixed(6)
-      });
+      };
+      if (cursorUpdateTimerRef.current !== null) return;
+
+      const elapsed = performance.now() - lastCursorUpdateAtRef.current;
+      const delay = Math.max(0, 100 - elapsed);
+      cursorUpdateTimerRef.current = window.setTimeout(() => {
+        cursorUpdateTimerRef.current = null;
+        lastCursorUpdateAtRef.current = performance.now();
+        setCursorCoords(pendingCursorCoordsRef.current);
+      }, delay);
     });
 
     // 6. Track Zoom
@@ -119,6 +134,10 @@ export const NightCityInteractiveMap: React.FC<NightCityInteractiveMapProps> = (
     });
 
     return () => {
+      if (cursorUpdateTimerRef.current !== null) {
+        window.clearTimeout(cursorUpdateTimerRef.current);
+        cursorUpdateTimerRef.current = null;
+      }
       map.remove();
       mapRef.current = null;
     };

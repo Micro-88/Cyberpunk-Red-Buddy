@@ -6,16 +6,18 @@ import { CyberIcon } from '../cyber-decorations/CyberIcon';
 interface UserProfileMenuProps {
   onHover?: () => void;
   onClickSfx?: () => void;
+  isInGlobalNavbar?: boolean;
 }
 
 export const UserProfileMenu: React.FC<UserProfileMenuProps> = ({
   onHover,
   onClickSfx,
+  isInGlobalNavbar = false,
 }) => {
   const { user, signOut } = useAuth();
   const { displayName } = useCampaign();
 
-  if (!user) return null;
+  if (!user || !isInGlobalNavbar) return null;
 
   const handleLogout = async () => {
     onClickSfx?.();

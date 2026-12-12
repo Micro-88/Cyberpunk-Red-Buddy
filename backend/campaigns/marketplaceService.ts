@@ -6,6 +6,7 @@ import {
   MarketplaceCategoryKey,
   MarketplaceItemInput,
 } from '../../frontend/types/campaign';
+import { CoreRulebookCatalogItem } from '../../frontend/pages/07-marketplace/coreRulebookMarketplaceCatalog';
 
 const VALID_MARKETPLACE_CATEGORIES: MarketplaceCategoryKey[] = [
   'weapons',
@@ -85,6 +86,12 @@ function formatMarketplaceError(error: { code?: string; message?: string }): str
   if (lower.includes('could not find the function') && lower.includes('purchase_marketplace_item')) {
     return 'Marketplace purchase RPC is not installed on Supabase yet. Please run backend/database/marketplace_and_gm_tools_migration.sql in Supabase SQL Editor.';
   }
+  if (
+    lower.includes('could not find the function') &&
+    lower.includes('seed_campaign_marketplace_catalog')
+  ) {
+    return 'Marketplace catalog seeding is not installed on Supabase yet. Please run backend/database/marketplace_catalog_seed_migration.sql in Supabase SQL Editor.';
+  }
   return msg;
 }
 
@@ -96,6 +103,7 @@ function mapMarketplaceRow(row: Record<string, unknown>): CampaignMarketplaceIte
 
   const category = inferMarketplaceCategory(rawItemData.category, row.item_type);
   const priceNum = Number(row.price);
+  const sourcePriceNum = Number(row.source_price);
 
   return {
     id: String(row.id ?? ''),
@@ -105,6 +113,7 @@ function mapMarketplaceRow(row: Record<string, unknown>): CampaignMarketplaceIte
     category,
     description: typeof row.description === 'string' ? row.description : '',
     price: Number.isFinite(priceNum) ? Math.max(0, priceNum) : 0,
+    sourcePrice: Number.isFinite(sourcePriceNum) ? Math.max(0, sourcePriceNum) : undefined,
     itemData: {
       ...rawItemData,
       category,
@@ -352,6 +361,113 @@ export async function importCatalogToCampaign(
   }
 
   return { insertedCount: rows.length, skippedCount };
+}
+
+export interface SeedMarketplaceCatalogResult {
+  insertedCount: number;
+  skippedCount: number;
+  failedCount: number;
+  importedCategories: string[];
+  error?: string;
+}
+
+export async function seedMarketplaceCatalogToCampaign(
+  campaignId: string,
+  catalogItems: CoreRulebookCatalogItem[]
+): Promise<SeedMarketplaceCatalogResult> {
+  if (!isSupabaseConfigured || !supabase) {
+    return {
+      insertedCount: 0,
+      skippedCount: 0,
+      failedCount: catalogItems.length,
+      importedCategories: [],
+      error: 'Supabase client is not configured.',
+    };
+  }
+  if (!campaignId) {
+    return {
+      insertedCount: 0,
+      skippedCount: 0,
+      failedCount: 0,
+      importedCategories: [],
+      error: 'No active campaign selected.',
+    };
+  }
+  if (catalogItems.length === 0) {
+    return {
+      insertedCount: 0,
+      skippedCount: 0,
+      failedCount: 0,
+      importedCategories: [],
+      error: 'No catalog items were selected.',
+    };
+  }
+
+  const items = catalogItems.map((item) => ({
+    sourceId: item.sourceId,
+    seedCategory: item.seedCategory,
+    itemName: item.itemName,
+    itemType: item.itemType,
+    category: item.category,
+    description: item.description,
+    price: item.price,
+    itemData: item.itemData,
+    imageUrl: item.imageUrl,
+    isAvailable: item.isAvailable,
+  }));
+  const { data, error } = await supabase.rpc('seed_campaign_marketplace_catalog', {
+    p_campaign_id: campaignId,
+    p_items: items,
+  });
+
+  if (error) {
+    return {
+      insertedCount: 0,
+      skippedCount: 0,
+      failedCount: catalogItems.length,
+      importedCategories: [],
+      error: formatMarketplaceError(error),
+    };
+  }
+  if (!data || typeof data !== 'object' || Array.isArray(data)) {
+    return {
+      insertedCount: 0,
+      skippedCount: 0,
+      failedCount: catalogItems.length,
+      importedCategories: [],
+      error: 'Marketplace catalog import returned an invalid response.',
+    };
+  }
+
+  const result = data as Record<string, unknown>;
+  const insertedCount = Number(result.inserted_count);
+  const skippedCount = Number(result.skipped_count);
+  const failedCount = Number(result.failed_count);
+  const importedCategories = Array.isArray(result.imported_categories)
+    ? result.imported_categories.filter(
+        (category): category is string => typeof category === 'string'
+      )
+    : [];
+
+  if (
+    !Number.isInteger(insertedCount) ||
+    !Number.isInteger(skippedCount) ||
+    !Number.isInteger(failedCount) ||
+    insertedCount < 0 ||
+    skippedCount < 0 ||
+    failedCount < 0 ||
+    insertedCount + skippedCount + failedCount !== catalogItems.length
+  ) {
+    return {
+      insertedCount: 0,
+      skippedCount: 0,
+      failedCount: catalogItems.length,
+      importedCategories: [],
+      error: 'Marketplace catalog import returned invalid item counts.',
+    };
+  }
+
+  return { insertedCount, skippedCount, failedCount, importedCategories };
 }
 
 export interface PurchaseMarketplaceResult {

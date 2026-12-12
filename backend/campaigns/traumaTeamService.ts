@@ -62,6 +62,30 @@ function mapSubscriptionRow(row: Record<string, unknown>): CharacterTraumaTeamSu
   };
 }
 
+export async function fetchCharacterTraumaTeamSubscription(
+  campaignId: string,
+  characterId: string
+): Promise<{ subscription: CharacterTraumaTeamSubscription | null; error?: string }> {
+  if (!isSupabaseConfigured || !supabase || !campaignId || !characterId) {
+    return { subscription: null };
+  }
+
+  const { data, error } = await supabase
+    .from('character_trauma_team_subscriptions')
+    .select('*')
+    .eq('campaign_id', campaignId)
+    .eq('character_id', characterId)
+    .maybeSingle();
+
+  if (error) {
+    return { subscription: null, error: formatTraumaError(error) };
+  }
+
+  return {
+    subscription: data ? mapSubscriptionRow(data as Record<string, unknown>) : null,
+  };
+}
+
 function mapNotificationRow(row: Record<string, unknown>): TraumaTeamNotificationRecord {
   return {
     id: String(row.id ?? ''),

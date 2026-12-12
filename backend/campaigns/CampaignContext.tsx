@@ -1,4 +1,5 @@
-import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
+import React, { createContext, useContext, useState, useEffect, useCallback, useMemo, useRef } from 'react';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useAuth } from '../auth/AuthContext';
 import {
   CampaignCharacterRecord,
@@ -20,6 +21,7 @@ import {
   setActiveCampaignCharacterRpc,
   updateCampaignCharacterSheet,
 } from './campaignCharacterService';
+import { campaignQueryKeys } from './campaignQueryKeys';
 import {
   DatabaseTopicId,
   OnboardingStoredProgress,
@@ -30,10 +32,7 @@ import {
   writeOnboardingProgress,
 } from '../../frontend/utils/playerOnboarding';
 import { CharacterDowntimeStateRecord } from '../../frontend/types/downtime';
-import {
-  createDefaultDowntimeState,
-  fetchCharacterDowntimeState,
-} from './downtimeService';
+import { fetchCharacterDowntimeState } from './downtimeService';
 
 interface CampaignContextType {
   campaigns: CampaignSummary[];
@@ -69,10 +68,11 @@ interface CampaignContextType {
   resetOnboardingProgress: () => void;
   playerAccessState: PlayerAccessState;
   activeDowntimeState: CharacterDowntimeStateRecord | null;
+  activeDowntimeStateError: string | null;
   isLoadingDowntimeState: boolean;
   refreshActiveDowntimeState: () => Promise<void>;
-  gmRosterInitialTab: 'player_characters' | 'npcs' | 'downtime';
-  setGmRosterInitialTab: (tab: 'player_characters' | 'npcs' | 'downtime') => void;
+  gmRosterInitialTab: 'player_characters' | 'npcs' | 'downtime' | 'ip_management';
+  setGmRosterInitialTab: (tab: 'player_characters' | 'npcs' | 'downtime' | 'ip_management') => void;
   pendingFactionCreateCategory: 'faction' | 'organization' | null;
   setPendingFactionCreateCategory: (cat: 'faction' | 'organization' | null) => void;
   refreshCampaigns: () => Promise<void>;
@@ -96,55 +96,123 @@ export const CampaignProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   const [campaignsError, setCampaignsError] = useState<string | null>(null);
   const [editingCharacter, setEditingCharacter] = useState<CampaignCharacterRecord | null>(null);
 
-  const [activeCharacter, setActiveCharacter] = useState<CampaignCharacterRecord | null>(null);
-  const [isLoadingActiveCharacter, setIsLoadingActiveCharacter] = useState<boolean>(false);
   const [isUpdatingActiveCharacter, setIsUpdatingActiveCharacter] = useState<boolean>(false);
-  const [activeCharacterError, setActiveCharacterError] = useState<string | null>(null);
-  const [activeDowntimeState, setActiveDowntimeState] =
-    useState<CharacterDowntimeStateRecord | null>(null);
-  const [isLoadingDowntimeState, setIsLoadingDowntimeState] = useState<boolean>(false);
+  const [activeCharacterActionError, setActiveCharacterActionError] = useState<string | null>(null);
 
-  const [playerCharacters, setPlayerCharacters] = useState<CampaignCharacterRecord[]>([]);
-  const [isLoadingPlayerCharacters, setIsLoadingPlayerCharacters] = useState<boolean>(false);
   const [viewedCharacterId, setViewedCharacterId] = useState<string | null>(null);
   const [requestedSubmenuCharacterId, setRequestedSubmenuCharacterId] = useState<string | null>(null);
   const [databaseTopic, setDatabaseTopic] = useState<DatabaseTopicId>('rules-intro');
-  const [gmRosterInitialTab, setGmRosterInitialTab] = useState<'player_characters' | 'npcs' | 'downtime'>('player_characters');
+  const [gmRosterInitialTab, setGmRosterInitialTab] = useState<
+    'player_characters' | 'npcs' | 'downtime' | 'ip_management'
+  >('player_characters');
   const [pendingFactionCreateCategory, setPendingFactionCreateCategory] = useState<'faction' | 'organization' | null>(null);
   const [onboardingProgress, setOnboardingProgress] = useState<OnboardingStoredProgress>(() =>
     createDefaultOnboardingProgress()
   );
 
-  const displayName = profileDisplayName || user?.username || 'OPERATIVE';
+  const queryClient = useQueryClient();
+  const queryUserId = user?.id ?? '';
+  const queryCampaignId = activeCampaign?.id ?? '';
+  const playerCharactersKey = campaignQueryKeys.playerCharacters(queryCampaignId, queryUserId);
+  const activeCharacterKey = campaignQueryKeys.activeCharacter(
+    queryCampaignId,
+    queryUserId,
+    activeCampaign?.role ?? ''
+  );
+  const previousUserIdRef = useRef<string | null>(user?.id ?? null);
 
-  const loadPlayerCharacters = useCallback(async () => {
-    if (!user || user.isGuest || !activeCampaign) {
-      setPlayerCharacters([]);
-      setIsLoadingPlayerCharacters(false);
-      return;
-    }
-
-    setIsLoadingPlayerCharacters(true);
-    try {
+  const playerCharactersQuery = useQuery({
+    queryKey: playerCharactersKey,
+    enabled: Boolean(user && !user.isGuest && activeCampaign),
+    staleTime: 30_000,
+    retry: false,
+    queryFn: async () => {
+      if (!user || user.isGuest || !activeCampaign) return [];
       const res = await fetchPlayerCharactersByOwner(activeCampaign.id, user.id);
-      if (res.error) {
-        setPlayerCharacters([]);
-      } else {
-        setPlayerCharacters(res.characters);
+      if (res.error) throw new Error(res.error);
+      return res.characters;
+    },
+  });
+  const playerCharacters = playerCharactersQuery.isError ? [] : playerCharactersQuery.data ?? [];
+  const isLoadingPlayerCharacters = playerCharactersQuery.isLoading;
+
+  const activeCharacterQuery = useQuery({
+    queryKey: activeCharacterKey,
+    enabled: Boolean(user && !user.isGuest && activeCampaign),
+    staleTime: 5_000,
+    retry: false,
+    queryFn: async () => {
+      if (!user || user.isGuest || !activeCampaign) return null;
+      const res = await fetchMyActiveCampaignCharacter(activeCampaign.id, user.id);
+      if (res.error) throw new Error(res.error);
+      if (
+        res.character &&
+        activeCampaign.role === 'player' &&
+        (res.character.characterType !== 'pc' || res.character.ownerUserId !== user.id)
+      ) {
+        const clearRes = await setActiveCampaignCharacterRpc(activeCampaign.id, null);
+        if (!clearRes.success) {
+          throw new Error(clearRes.error || 'Unable to clear the unavailable active character.');
+        }
+        return null;
       }
-    } catch {
-      setPlayerCharacters([]);
-    } finally {
-      setIsLoadingPlayerCharacters(false);
-    }
-  }, [user?.id, user?.isGuest, activeCampaign?.id]);
+      return res.character;
+    },
+  });
+  const activeCharacter = activeCharacterQuery.isError ? null : activeCharacterQuery.data ?? null;
+  const isLoadingActiveCharacter = activeCharacterQuery.isLoading;
+  const activeCharacterError =
+    activeCharacterActionError ??
+    (activeCharacterQuery.error instanceof Error ? activeCharacterQuery.error.message : null);
+
+  const downtimeStateKey = campaignQueryKeys.downtimeState(
+    queryCampaignId,
+    activeCharacter?.id ?? '',
+    queryUserId
+  );
+  const activeDowntimeQuery = useQuery({
+    queryKey: downtimeStateKey,
+    enabled: Boolean(activeCampaign && activeCharacter?.characterType === 'pc'),
+    staleTime: 5_000,
+    retry: false,
+    queryFn: async () => {
+      if (!activeCampaign || !activeCharacter || activeCharacter.characterType !== 'pc') {
+        return null;
+      }
+      const res = await fetchCharacterDowntimeState(activeCampaign.id, activeCharacter.id);
+      return res;
+    },
+  });
+  const activeDowntimeState = activeDowntimeQuery.isError
+    ? null
+    : activeDowntimeQuery.data?.state ?? null;
+  const activeDowntimeStateError =
+    activeDowntimeQuery.data?.error ??
+    (activeDowntimeQuery.error instanceof Error ? activeDowntimeQuery.error.message : null);
+  const isLoadingDowntimeState = activeDowntimeQuery.isLoading;
 
   useEffect(() => {
-    setPlayerCharacters([]);
+    const currentUserId = user?.id ?? null;
+    const previousUserId = previousUserIdRef.current;
+    if (previousUserId && previousUserId !== currentUserId) {
+      queryClient.removeQueries({
+        predicate: (query) =>
+          query.queryKey[0] === 'campaign' && query.queryKey.includes(previousUserId),
+      });
+    }
+    previousUserIdRef.current = currentUserId;
+  }, [queryClient, user?.id]);
+
+  const displayName = profileDisplayName || user?.username || 'OPERATIVE';
+
+  useEffect(() => {
     setViewedCharacterId(null);
     setRequestedSubmenuCharacterId(null);
-    loadPlayerCharacters();
-  }, [loadPlayerCharacters]);
+  }, [user?.id, user?.isGuest, activeCampaign?.id]);
+
+  const refreshPlayerCharacters = useCallback(async () => {
+    await playerCharactersQuery.refetch();
+  }, [playerCharactersQuery.refetch]);
 
   // Sync per-campaign onboarding checklist state from localStorage
   useEffect(() => {
@@ -194,72 +262,14 @@ export const CampaignProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     }
   }, [activeCampaign?.id, user?.id]);
 
-  const loadActiveCharacter = useCallback(async () => {
-    if (!user || user.isGuest || !activeCampaign) {
-      setActiveCharacter(null);
-      setActiveCharacterError(null);
-      setIsLoadingActiveCharacter(false);
-      return;
-    }
+  const refreshActiveCharacter = useCallback(async () => {
+    setActiveCharacterActionError(null);
+    await activeCharacterQuery.refetch();
+  }, [activeCharacterQuery.refetch]);
 
-    setIsLoadingActiveCharacter(true);
-    setActiveCharacterError(null);
-    try {
-      const res = await fetchMyActiveCampaignCharacter(activeCampaign.id, user.id);
-      if (res.error) {
-        setActiveCharacterError(res.error);
-        setActiveCharacter(null);
-      } else if (
-        res.character &&
-        activeCampaign.role === 'player' &&
-        (res.character.characterType !== 'pc' || res.character.ownerUserId !== user.id)
-      ) {
-        // Guard: if a character was taken by the GM or transferred away, clear stale player active pointer
-        setActiveCharacter(null);
-        void setActiveCampaignCharacterRpc(activeCampaign.id, null);
-      } else {
-        setActiveCharacter(res.character);
-      }
-    } catch (err: unknown) {
-      setActiveCharacterError(err instanceof Error ? err.message : 'Unable to retrieve active character.');
-      setActiveCharacter(null);
-    } finally {
-      setIsLoadingActiveCharacter(false);
-    }
-  }, [user?.id, user?.isGuest, activeCampaign?.id, activeCampaign?.role]);
-
-  // Clear and re-fetch active character strictly scoped to the newly selected campaign
-  useEffect(() => {
-    setActiveCharacter(null);
-    setActiveCharacterError(null);
-    loadActiveCharacter();
-  }, [loadActiveCharacter]);
-
-  const loadActiveDowntimeState = useCallback(async () => {
-    if (
-      !activeCampaign ||
-      !activeCharacter ||
-      activeCharacter.characterType !== 'pc'
-    ) {
-      setActiveDowntimeState(null);
-      setIsLoadingDowntimeState(false);
-      return;
-    }
-
-    setIsLoadingDowntimeState(true);
-    try {
-      const res = await fetchCharacterDowntimeState(activeCampaign.id, activeCharacter.id);
-      setActiveDowntimeState(res.state);
-    } catch {
-      setActiveDowntimeState(createDefaultDowntimeState(activeCampaign.id, activeCharacter.id));
-    } finally {
-      setIsLoadingDowntimeState(false);
-    }
-  }, [activeCampaign?.id, activeCharacter?.id, activeCharacter?.characterType]);
-
-  useEffect(() => {
-    void loadActiveDowntimeState();
-  }, [loadActiveDowntimeState]);
+  const refreshActiveDowntimeState = useCallback(async () => {
+    await activeDowntimeQuery.refetch();
+  }, [activeDowntimeQuery.refetch]);
 
   const setActiveCharacterById = useCallback(
     async (characterId: string | null): Promise<{ success: boolean; error?: string }> => {
@@ -271,24 +281,24 @@ export const CampaignProvider: React.FC<{ children: React.ReactNode }> = ({ chil
       }
 
       setIsUpdatingActiveCharacter(true);
-      setActiveCharacterError(null);
+      setActiveCharacterActionError(null);
       try {
         const res = await setActiveCampaignCharacterRpc(activeCampaign.id, characterId);
         if (!res.success) {
-          setActiveCharacterError(res.error || 'Failed to update active character.');
+          setActiveCharacterActionError(res.error || 'Failed to update active character.');
           return { success: false, error: res.error };
         }
-        await loadActiveCharacter();
+        await activeCharacterQuery.refetch();
         return { success: true };
       } catch (err: unknown) {
         const msg = err instanceof Error ? err.message : 'Failed to update active character.';
-        setActiveCharacterError(msg);
+        setActiveCharacterActionError(msg);
         return { success: false, error: msg };
       } finally {
         setIsUpdatingActiveCharacter(false);
       }
     },
-    [activeCampaign?.id, user?.id, user?.isGuest, loadActiveCharacter]
+    [activeCampaign?.id, user?.id, user?.isGuest, activeCharacterQuery.refetch]
   );
 
   const updateActiveCharacterData = useCallback(
@@ -306,14 +316,19 @@ export const CampaignProvider: React.FC<{ children: React.ReactNode }> = ({ chil
         return { success: false, error: res.error };
       }
       if (res.character) {
-        setActiveCharacter(res.character);
-        setPlayerCharacters((prev) =>
-          prev.map((c) => (c.id === res.character!.id ? res.character! : c))
+        const updatedCharacter = res.character;
+        queryClient.setQueryData(activeCharacterKey, updatedCharacter);
+        queryClient.setQueryData<CampaignCharacterRecord[]>(
+          playerCharactersKey,
+          (previousCharacters) =>
+            previousCharacters?.map((character) =>
+              character.id === updatedCharacter.id ? updatedCharacter : character
+            )
         );
       }
       return { success: true };
     },
-    [activeCampaign?.id, activeCharacter]
+    [activeCampaign?.id, activeCharacter, activeCharacterKey, playerCharactersKey, queryClient]
   );
 
   const loadCampaignsForUser = useCallback(async () => {
@@ -417,11 +432,9 @@ export const CampaignProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   const enterCampaign = useCallback(
     (campaign: CampaignSummary) => {
       setEditingCharacter(null);
-      setActiveCharacter(null);
-      setActiveCharacterError(null);
+      setActiveCharacterActionError(null);
       setViewedCharacterId(null);
       setRequestedSubmenuCharacterId(null);
-      setActiveDowntimeState(null);
       setActiveCampaign(campaign);
       if (user) {
         const storageKey = `${ACTIVE_CAMPAIGN_STORAGE_PREFIX}${user.id}`;
@@ -435,12 +448,9 @@ export const CampaignProvider: React.FC<{ children: React.ReactNode }> = ({ chil
 
   const exitCampaign = useCallback(() => {
     setEditingCharacter(null);
-    setActiveCharacter(null);
-    setActiveCharacterError(null);
-    setPlayerCharacters([]);
+    setActiveCharacterActionError(null);
     setViewedCharacterId(null);
     setRequestedSubmenuCharacterId(null);
-    setActiveDowntimeState(null);
     setActiveCampaign(null);
     if (user) {
       const storageKey = `${ACTIVE_CAMPAIGN_STORAGE_PREFIX}${user.id}`;
@@ -450,61 +460,106 @@ export const CampaignProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }, [user]);
 
-  const playerAccessState = computePlayerAccessState(
-    activeCampaign?.role ?? null,
-    playerCharacters.length,
-    activeCharacter?.id ?? null
+  const playerAccessState = useMemo(
+    () =>
+      computePlayerAccessState(
+        activeCampaign?.role ?? null,
+        playerCharacters.length,
+        activeCharacter?.id ?? null
+      ),
+    [activeCampaign?.role, playerCharacters.length, activeCharacter?.id]
+  );
+
+  const campaignContextValue = useMemo<CampaignContextType>(
+    () => ({
+      campaigns,
+      activeCampaign,
+      activeRole: activeCampaign?.role ?? null,
+      displayName,
+      isLoadingCampaigns,
+      campaignsError,
+      editingCharacter,
+      setEditingCharacter,
+      editingNpc: editingCharacter,
+      setEditingNpc: setEditingCharacter,
+      activeCharacter,
+      isLoadingActiveCharacter,
+      isUpdatingActiveCharacter,
+      activeCharacterError,
+      refreshActiveCharacter,
+      setActiveCharacterById,
+      updateActiveCharacterData,
+      playerCharacters,
+      isLoadingPlayerCharacters,
+      refreshPlayerCharacters,
+      viewedCharacterId,
+      setViewedCharacterId,
+      requestedSubmenuCharacterId,
+      setRequestedSubmenuCharacterId,
+      databaseTopic,
+      setDatabaseTopic,
+      onboardingProgress,
+      markLearnBasicsVisited,
+      skipLearnBasics,
+      markPrepareGearVisited,
+      resetOnboardingProgress,
+      playerAccessState,
+      activeDowntimeState,
+      activeDowntimeStateError,
+      isLoadingDowntimeState,
+      refreshActiveDowntimeState,
+      gmRosterInitialTab,
+      setGmRosterInitialTab,
+      pendingFactionCreateCategory,
+      setPendingFactionCreateCategory,
+      refreshCampaigns,
+      createCampaign,
+      joinCampaign,
+      enterCampaign,
+      exitCampaign,
+    }),
+    [
+      campaigns,
+      activeCampaign,
+      displayName,
+      isLoadingCampaigns,
+      campaignsError,
+      editingCharacter,
+      activeCharacter,
+      isLoadingActiveCharacter,
+      isUpdatingActiveCharacter,
+      activeCharacterError,
+      refreshActiveCharacter,
+      setActiveCharacterById,
+      updateActiveCharacterData,
+      playerCharacters,
+      isLoadingPlayerCharacters,
+      refreshPlayerCharacters,
+      viewedCharacterId,
+      requestedSubmenuCharacterId,
+      databaseTopic,
+      onboardingProgress,
+      markLearnBasicsVisited,
+      skipLearnBasics,
+      markPrepareGearVisited,
+      resetOnboardingProgress,
+      playerAccessState,
+      activeDowntimeState,
+      activeDowntimeStateError,
+      isLoadingDowntimeState,
+      refreshActiveDowntimeState,
+      gmRosterInitialTab,
+      pendingFactionCreateCategory,
+      refreshCampaigns,
+      createCampaign,
+      joinCampaign,
+      enterCampaign,
+      exitCampaign,
+    ]
   );
 
   return (
-    <CampaignContext.Provider
-      value={{
-        campaigns,
-        activeCampaign,
-        activeRole: activeCampaign?.role ?? null,
-        displayName,
-        isLoadingCampaigns,
-        campaignsError,
-        editingCharacter,
-        setEditingCharacter,
-        editingNpc: editingCharacter,
-        setEditingNpc: setEditingCharacter,
-        activeCharacter,
-        isLoadingActiveCharacter,
-        isUpdatingActiveCharacter,
-        activeCharacterError,
-        refreshActiveCharacter: loadActiveCharacter,
-        setActiveCharacterById,
-        updateActiveCharacterData,
-        playerCharacters,
-        isLoadingPlayerCharacters,
-        refreshPlayerCharacters: loadPlayerCharacters,
-        viewedCharacterId,
-        setViewedCharacterId,
-        requestedSubmenuCharacterId,
-        setRequestedSubmenuCharacterId,
-        databaseTopic,
-        setDatabaseTopic,
-        onboardingProgress,
-        markLearnBasicsVisited,
-        skipLearnBasics,
-        markPrepareGearVisited,
-        resetOnboardingProgress,
-        playerAccessState,
-        activeDowntimeState,
-        isLoadingDowntimeState,
-        refreshActiveDowntimeState: loadActiveDowntimeState,
-        gmRosterInitialTab,
-        setGmRosterInitialTab,
-        pendingFactionCreateCategory,
-        setPendingFactionCreateCategory,
-        refreshCampaigns,
-        createCampaign,
-        joinCampaign,
-        enterCampaign,
-        exitCampaign,
-      }}
-    >
+    <CampaignContext.Provider value={campaignContextValue}>
       {children}
     </CampaignContext.Provider>
   );

@@ -5,16 +5,18 @@ interface ActiveCampaignPillProps {
   onHover?: () => void;
   onClickSfx?: () => void;
   compact?: boolean;
+  isInGlobalNavbar?: boolean;
 }
 
 export const ActiveCampaignPill: React.FC<ActiveCampaignPillProps> = ({
   onHover,
   onClickSfx,
   compact = false,
+  isInGlobalNavbar = false,
 }) => {
   const { activeCampaign, activeRole, exitCampaign } = useCampaign();
 
-  if (!activeCampaign) return null;
+  if (!activeCampaign || !isInGlobalNavbar) return null;
 
   const isGm = activeRole === 'gm';
 

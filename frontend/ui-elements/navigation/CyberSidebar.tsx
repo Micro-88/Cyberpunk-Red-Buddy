@@ -2,9 +2,7 @@ import React from 'react';
 import { NavItem } from './NavItem';
 import { getNavigationItemsForRole } from './navigationData';
 import { getAssetUrl } from '../../utils/assets';
-import { useAuth } from '../../../backend/auth/AuthContext';
 import { useCampaign } from '../../../backend/campaigns/CampaignContext';
-import { ActiveCampaignPill } from './ActiveCampaignPill';
 import { PlayerSidebar } from './PlayerSidebar';
 import { GmSidebar } from './GmSidebar';
 import { useCyberAudio } from '../../audio/useCyberAudio';
@@ -20,7 +18,6 @@ export const CyberSidebar: React.FC<CyberSidebarProps> = ({
   onNavigate,
   onHover
 }) => {
-  const { user, signOut } = useAuth();
   const { activeRole } = useCampaign();
   const { playClickSfx } = useCyberAudio();
 
@@ -48,25 +45,7 @@ export const CyberSidebar: React.FC<CyberSidebarProps> = ({
 
   const roleNavItems = getNavigationItemsForRole(activeRole);
   return (
-    <aside style={{ display: 'flex', flexDirection: 'column', gap: '14px', height: '100%' }}>
-      {/* Logo */}
-      <div
-        onClick={() => onNavigate('general')}
-        onMouseEnter={onHover}
-        style={{ display: 'flex', alignItems: 'center', cursor: 'pointer', marginBottom: '4px' }}
-      >
-        <img
-          src={getAssetUrl('/images/logo.png')}
-          alt="CYBERPUNK RED"
-          style={{
-            height: '48px',
-            objectFit: 'contain',
-            filter: 'drop-shadow(0 0 8px rgba(255, 0, 60, 0.6))',
-            transition: 'filter 0.2s ease'
-          }}
-        />
-      </div>
-
+    <aside className="cyber-sidebar-scroll" style={{ gap: '14px' }}>
       {/* Nav Menu */}
       <nav style={{ display: 'flex', flexDirection: 'column', gap: '9px' }}>
         {roleNavItems.map(item => (
@@ -81,48 +60,6 @@ export const CyberSidebar: React.FC<CyberSidebarProps> = ({
           />
         ))}
       </nav>
-
-      {/* Active Campaign Switcher */}
-      <ActiveCampaignPill onHover={onHover} />
-
-      {/* Operative Account Pill */}
-      {user && (
-        <div
-          style={{
-            background: 'rgba(255, 0, 60, 0.08)',
-            border: '1px solid rgba(255, 0, 60, 0.35)',
-            padding: '8px 10px',
-            fontFamily: 'var(--font-mono)',
-            fontSize: '11px',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'space-between',
-            gap: '6px'
-          }}
-        >
-          <div style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-            <span style={{ color: '#888899', display: 'block', fontSize: '9px' }}>LINKED OPERATIVE:</span>
-            <span style={{ color: '#00f0ff', fontWeight: 700 }}>{user.username.toUpperCase()}</span>
-          </div>
-          <button
-            type="button"
-            onClick={() => signOut()}
-            title="Disconnect"
-            style={{
-              background: 'none',
-              border: 'none',
-              color: 'var(--red-bright)',
-              cursor: 'pointer',
-              fontSize: '11px',
-              padding: '2px 4px',
-              fontFamily: 'var(--font-mono)',
-              textDecoration: 'underline'
-            }}
-          >
-            EXIT
-          </button>
-        </div>
-      )}
 
       {/* Skyline with NEVER FADE AWAY (matching the Design Inspire images) */}
       <div

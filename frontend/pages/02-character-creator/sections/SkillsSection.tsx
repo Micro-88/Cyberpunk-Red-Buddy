@@ -15,6 +15,7 @@ interface SkillsSectionProps {
   roleName: string;
   creationMethod: CreationMethod;
   isEditingExisting: boolean;
+  isProgressionLocked?: boolean;
   onSkillChange: (skillId: string, newLevel: number) => void;
   onSkillAdd: (newSkill: SkillEntry) => void;
   onSkillDelete: (skillId: string) => void;
@@ -31,6 +32,7 @@ export const SkillsSection: React.FC<SkillsSectionProps> = ({
   roleName,
   creationMethod,
   isEditingExisting,
+  isProgressionLocked = false,
   onSkillChange,
   onSkillAdd,
   onSkillDelete,
@@ -176,12 +178,14 @@ export const SkillsSection: React.FC<SkillsSectionProps> = ({
               SKILLS
             </h2>
             <p style={{ margin: 0, fontFamily: 'var(--font-body)', fontSize: '14.5px', color: 'rgba(255,255,255,0.72)' }}>
-              Allocate starting skill ranks (86-point budget; skills marked <strong style={{ color: '#ffcc00' }}>x2</strong> cost 2 points per rank).
+              {isProgressionLocked
+                ? 'Skill ranks are managed in Character Progression for saved Player Characters.'
+                : <>Allocate starting skill ranks (86-point budget; skills marked <strong style={{ color: '#ffcc00' }}>x2</strong> cost 2 points per rank).</>}
             </p>
           </div>
 
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
-            <div
+            {!isProgressionLocked && <div
               style={{
                 padding: '6px 12px',
                 border: `1px solid ${
@@ -207,9 +211,9 @@ export const SkillsSection: React.FC<SkillsSectionProps> = ({
             >
               PTS: {totalSkillPoints} / {STARTING_SKILL_BUDGET} (
               {remainingPoints >= 0 ? `${remainingPoints} LEFT` : `${Math.abs(remainingPoints)} OVER`})
-            </div>
+            </div>}
 
-            {!isEditingExisting && creationMethod === 'streetrat' && onRerollSkills && (
+            {!isProgressionLocked && !isEditingExisting && creationMethod === 'streetrat' && onRerollSkills && (
               <button
                 type="button"
                 onClick={() => onRerollSkills('streetrat')}
@@ -229,7 +233,7 @@ export const SkillsSection: React.FC<SkillsSectionProps> = ({
               </button>
             )}
 
-            {!isEditingExisting && creationMethod === 'edgerunner' && onRerollSkills && (
+            {!isProgressionLocked && !isEditingExisting && creationMethod === 'edgerunner' && onRerollSkills && (
               <button
                 type="button"
                 onClick={() => onRerollSkills('edgerunner')}
@@ -249,7 +253,7 @@ export const SkillsSection: React.FC<SkillsSectionProps> = ({
               </button>
             )}
 
-            {onClearSkills && (
+            {!isProgressionLocked && onClearSkills && (
               <button
                 type="button"
                 onClick={onClearSkills}
@@ -484,9 +488,10 @@ export const SkillsSection: React.FC<SkillsSectionProps> = ({
                           SKILL_DESCRIPTIONS[skill.id] ||
                           (skill.isCustom ? 'Custom character specialty skill.' : undefined)
                         }
+                        readOnly={isProgressionLocked}
                         onLevelChange={(lvl) => handleSafeSkillChange(skill.id, lvl)}
-                        onOpenAddSubSkill={handleOpenAddDialog}
-                        onDeleteSkill={onSkillDelete}
+                        onOpenAddSubSkill={isProgressionLocked ? undefined : handleOpenAddDialog}
+                        onDeleteSkill={isProgressionLocked ? undefined : onSkillDelete}
                         onHover={onHover}
                       />
                     );

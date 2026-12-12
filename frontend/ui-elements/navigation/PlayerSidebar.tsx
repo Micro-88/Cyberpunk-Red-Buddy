@@ -1,7 +1,5 @@
 import React, { useState } from 'react';
-import { useAuth } from '../../../backend/auth/AuthContext';
 import { useCampaign } from '../../../backend/campaigns/CampaignContext';
-import { ActiveCampaignPill } from './ActiveCampaignPill';
 import { getAssetUrl } from '../../utils/assets';
 import { DatabaseTopicId } from '../../utils/playerOnboarding';
 
@@ -43,7 +41,6 @@ export const PlayerSidebar: React.FC<PlayerSidebarProps> = ({
   onHover,
   onClickSfx,
 }) => {
-  const { user, signOut } = useAuth();
   const {
     playerCharacters,
     activeCharacter,
@@ -94,7 +91,7 @@ export const PlayerSidebar: React.FC<PlayerSidebarProps> = ({
 
   const handleSubmenuAction = (
     characterId: string,
-    target: 'overview' | 'sheet' | 'inventory' | 'cybernetics' | 'weapons' | 'marketplace'
+    target: 'overview' | 'sheet' | 'progression' | 'inventory' | 'cybernetics' | 'weapons' | 'marketplace' | 'vehicles-lifestyle'
   ) => {
     onClickSfx?.();
     if (target === 'overview') {
@@ -107,6 +104,11 @@ export const PlayerSidebar: React.FC<PlayerSidebarProps> = ({
       onNavigate('character-sheet');
       return;
     }
+    if (target === 'progression') {
+      setViewedCharacterId(characterId);
+      onNavigate('character-progression');
+      return;
+    }
     // Management tools operate against active character; set requested ID cleanly without auto-switching
     setRequestedSubmenuCharacterId(characterId);
     if (target === 'inventory') {
@@ -117,6 +119,8 @@ export const PlayerSidebar: React.FC<PlayerSidebarProps> = ({
       onNavigate('weapon-stash');
     } else if (target === 'marketplace') {
       onNavigate('marketplace');
+    } else if (target === 'vehicles-lifestyle') {
+      onNavigate('vehicles-lifestyle');
     }
   };
 
@@ -147,27 +151,7 @@ export const PlayerSidebar: React.FC<PlayerSidebarProps> = ({
   const isDashboardActive = activeId === 'home' || activeId === 'general';
 
   return (
-    <aside style={{ display: 'flex', flexDirection: 'column', gap: '12px', height: '100%' }}>
-      {/* Logo */}
-      <div
-        onClick={() => {
-          onClickSfx?.();
-          onNavigate('home');
-        }}
-        onMouseEnter={onHover}
-        style={{ display: 'flex', alignItems: 'center', cursor: 'pointer', marginBottom: '2px' }}
-      >
-        <img
-          src={getAssetUrl('/images/logo.png')}
-          alt="CYBERPUNK RED"
-          style={{
-            height: '46px',
-            objectFit: 'contain',
-            filter: 'drop-shadow(0 0 8px rgba(255, 0, 60, 0.6))',
-          }}
-        />
-      </div>
-
+    <aside className="cyber-sidebar-scroll" style={{ gap: '12px' }}>
       {/* A. DASHBOARD */}
       <div style={{ display: 'flex', flexDirection: 'column', gap: '5px' }}>
         <button
@@ -608,7 +592,8 @@ export const PlayerSidebar: React.FC<PlayerSidebarProps> = ({
                 { id: 'inventory', label: 'Inventory Manager', locked: true },
                 { id: 'cybernetics', label: 'Cybernetics', locked: true },
                 { id: 'weapons', label: 'Weapon Stash', locked: true },
-                { id: 'marketplace', label: 'Marketplace (Browse)', locked: false },
+                { id: 'vehicles-lifestyle', label: 'Vehicles & Lifestyle', locked: true },
+                { id: 'marketplace', label: '24 Hour Market (Browse)', locked: false },
               ].map((tool) => {
                 const isActive = activeId === tool.id || (tool.id === 'weapons' && activeId === 'weapon-stash');
                 return (
@@ -667,7 +652,9 @@ export const PlayerSidebar: React.FC<PlayerSidebarProps> = ({
             {playerCharacters.map((char) => {
               const isActive = activeCharacter?.id === char.id;
               const isViewed =
-                (activeId === 'character-overview' || activeId === 'character-sheet') &&
+                (activeId === 'character-overview' ||
+                  activeId === 'character-sheet' ||
+                  activeId === 'character-progression') &&
                 viewedCharacterId === char.id;
               const isExpanded = Boolean(expandedCharacterIds[char.id]);
               const roleName = char.characterData?.profile?.role || 'Edgerunner';
@@ -822,7 +809,7 @@ export const PlayerSidebar: React.FC<PlayerSidebarProps> = ({
                     </button>
                   </div>
 
-                  {/* 6-Item Character Submenu */}
+                  {/* Character Submenu */}
                   {isExpanded && (
                     <div
                       style={{
@@ -837,18 +824,22 @@ export const PlayerSidebar: React.FC<PlayerSidebarProps> = ({
                       {[
                         { key: 'overview' as const, label: 'Character Overview', icon: '◈' },
                         { key: 'sheet' as const, label: 'Character Sheet', icon: '📄' },
+                        { key: 'progression' as const, label: 'Character Progression', icon: '⬆' },
                         { key: 'inventory' as const, label: 'Inventory Manager', icon: '🎒' },
                         { key: 'cybernetics' as const, label: 'Cybernetics', icon: '🦾' },
                         { key: 'weapons' as const, label: 'Weapon Stash', icon: '⚔' },
+                        { key: 'vehicles-lifestyle' as const, label: 'Vehicles & Lifestyle', icon: '🚗' },
                         { key: 'marketplace' as const, label: 'Marketplace', icon: '🛒' },
                       ].map((sub) => {
                         const subActive =
                           (sub.key === 'overview' && activeId === 'character-overview' && viewedCharacterId === char.id) ||
                           (sub.key === 'sheet' && activeId === 'character-sheet' && viewedCharacterId === char.id) ||
+                          (sub.key === 'progression' && activeId === 'character-progression' && viewedCharacterId === char.id) ||
                           (isActive &&
                             ((sub.key === 'inventory' && activeId === 'inventory') ||
                               (sub.key === 'cybernetics' && activeId === 'cybernetics') ||
                               (sub.key === 'weapons' && (activeId === 'weapon-stash' || activeId === 'weapons')) ||
+                              (sub.key === 'vehicles-lifestyle' && activeId === 'vehicles-lifestyle') ||
                               (sub.key === 'marketplace' && activeId === 'marketplace')));
 
                         return (
@@ -994,7 +985,7 @@ export const PlayerSidebar: React.FC<PlayerSidebarProps> = ({
       >
         <span style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
           <span>🛒</span>
-          <span>MARKETPLACE</span>
+          <span>24 HOUR MARKET</span>
         </span>
         <span style={{ fontFamily: 'var(--font-mono)', fontSize: '9.5px', color: '#ffb700' }}>
           SHOP
@@ -1079,51 +1070,6 @@ export const PlayerSidebar: React.FC<PlayerSidebarProps> = ({
         </span>
       </button>
 
-      {/* Campaign Switcher */}
-      <ActiveCampaignPill onHover={onHover} onClickSfx={onClickSfx} />
-
-      {/* Operative Account Pill */}
-      {user && (
-        <div
-          style={{
-            background: 'rgba(255, 0, 60, 0.08)',
-            border: '1px solid rgba(255, 0, 60, 0.35)',
-            padding: '8px 10px',
-            fontFamily: 'var(--font-mono)',
-            fontSize: '11px',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'space-between',
-            gap: '6px',
-          }}
-        >
-          <div style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-            <span style={{ color: '#888899', display: 'block', fontSize: '9px' }}>
-              LINKED OPERATIVE:
-            </span>
-            <span style={{ color: '#00f0ff', fontWeight: 700 }}>
-              {user.username.toUpperCase()}
-            </span>
-          </div>
-          <button
-            type="button"
-            onClick={() => signOut()}
-            title="Disconnect"
-            style={{
-              background: 'none',
-              border: 'none',
-              color: 'var(--red-bright)',
-              cursor: 'pointer',
-              fontSize: '11px',
-              padding: '2px 4px',
-              fontFamily: 'var(--font-mono)',
-              textDecoration: 'underline',
-            }}
-          >
-            EXIT
-          </button>
-        </div>
-      )}
     </aside>
   );
 };

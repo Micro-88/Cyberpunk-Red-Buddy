@@ -186,7 +186,8 @@ export async function fetchCampaignDowntimeStates(
 
 export async function fetchCharacterDowntimeBundle(
   campaignId: string,
-  characterId: string
+  characterId: string,
+  state: CharacterDowntimeStateRecord
 ): Promise<{
   state: CharacterDowntimeStateRecord;
   history: DowntimeActivityHistoryRecord[];
@@ -197,7 +198,7 @@ export async function fetchCharacterDowntimeBundle(
   error?: string;
 }> {
   const empty = {
-    state: createDefaultDowntimeState(campaignId, characterId),
+    state,
     history: [],
     submissions: [],
     deferredPayments: [],
@@ -208,8 +209,7 @@ export async function fetchCharacterDowntimeBundle(
     return empty;
   }
 
-  const [stateRes, histRes, subRes, defRes, luxRes, gigRes] = await Promise.all([
-    fetchCharacterDowntimeState(campaignId, characterId),
+  const [histRes, subRes, defRes, luxRes, gigRes] = await Promise.all([
     supabase
       .from('downtime_activity_history')
       .select('*')
@@ -245,7 +245,6 @@ export async function fetchCharacterDowntimeBundle(
   ]);
 
   const firstErr =
-    stateRes.error ||
     (histRes.error ? formatDowntimeError(histRes.error) : undefined) ||
     (subRes.error ? formatDowntimeError(subRes.error) : undefined);
 
@@ -262,7 +261,7 @@ export async function fetchCharacterDowntimeBundle(
     : null;
 
   return {
-    state: stateRes.state,
+    state,
     history: ((histRes.data ?? []) as Record<string, unknown>[]).map(mapHistoryRow),
     submissions: ((subRes.data ?? []) as Record<string, unknown>[]).map(mapSubmissionRow),
     deferredPayments: ((defRes.data ?? []) as Record<string, unknown>[]).map((r) => ({

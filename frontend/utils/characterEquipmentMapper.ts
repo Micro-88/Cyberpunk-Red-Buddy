@@ -86,12 +86,55 @@ const VALID_CATEGORIES: ItemCategory[] = [
   'consumables',
   'tools',
   'clothing',
+  'ammunition',
+  'vehicles',
+  'gear',
+  'other',
   'misc',
 ];
 
+export function inferInventoryCategory(g: InventoryGearItem): ItemCategory {
+  const text = `${g.type || ''} ${g.item}`.toLowerCase();
+  if (/\b(ammo|ammunition)\b/.test(text)) return 'ammunition';
+  if (/\b(vehicle|motorcycle|motorbike|groundcar|aerodyne|rotorcraft|gyrocopter)\b/.test(text)) {
+    return 'vehicles';
+  }
+  if (g.category && g.category !== 'misc' && g.category !== 'gear' && VALID_CATEGORIES.includes(g.category)) {
+    return g.category;
+  }
+  if (/\b(armor|armour|armorjack|helmet|body armor|head armor|flak jacket)\b|\[SP\s*\d+\]/i.test(`${text} ${g.notes}`)) {
+    return 'armor';
+  }
+  if (/\b(cyberware|cybernetic|implant)\b|\[HL\s*[\d.]+\]/i.test(`${text} ${g.notes}`)) {
+    return 'cyberware';
+  }
+  if (/\b(consumable|pharmaceutical|medication)\b/.test(text)) return 'consumables';
+  if (/\b(clothing|fashion|apparel)\b/.test(text)) return 'clothing';
+  if (g.category === 'gear') return 'gear';
+  if (g.category && VALID_CATEGORIES.includes(g.category)) return g.category;
+  return 'misc';
+}
+
+export function inferArmorSlot(g: InventoryGearItem): 'head' | 'body' | null {
+  if (g.armorSlot) return g.armorSlot;
+  const text = `${g.type || ''} ${g.item}`.toLowerCase();
+  if (/\b(head|helmet|helm|mask)\b/.test(text)) return 'head';
+  if (/\b(body|jacket|armorjack|armor jack|vest|torso|flak)\b/.test(text)) return 'body';
+  return null;
+}
+
+export function getArmorStoppingPower(g: InventoryGearItem): number | null {
+  if (typeof g.armorSp === 'number') return g.armorSp;
+  const sources = [g.notes, g.specs?.damage || ''];
+  for (const source of sources) {
+    const match = source.match(/\bSP\s*[:=]?\s*(\d+)\b/i);
+    if (match) return Number(match[1]);
+  }
+  return null;
+}
+
 export function gearItemToInventoryItem(g: InventoryGearItem): InventoryItem {
-  const category: ItemCategory =
-    g.category && VALID_CATEGORIES.includes(g.category) ? g.category : 'misc';
+  const category = inferInventoryCategory(g);
 
   return {
     id: g.id,
@@ -102,6 +145,9 @@ export function gearItemToInventoryItem(g: InventoryGearItem): InventoryItem {
     weightKg: typeof g.weightKg === 'number' ? g.weightKg : 0.5,
     price: typeof g.price === 'number' ? g.price : undefined,
     isEquipped: Boolean(g.isEquipped),
+    armorSlot: g.armorSlot,
+    armorSp: g.armorSp,
+    armorPenalty: g.armorPenalty,
     rarity: g.rarity || 'Standard',
     description: g.notes || '',
     specs: g.specs ? { ...g.specs } : undefined,
@@ -122,6 +168,9 @@ export function inventoryItemToGearItem(item: InventoryItem): InventoryGearItem 
     weightKg: item.weightKg,
     price: item.price,
     isEquipped: item.isEquipped,
+    armorSlot: item.armorSlot,
+    armorSp: item.armorSp,
+    armorPenalty: item.armorPenalty,
     rarity: item.rarity,
     specs: item.specs ? { ...item.specs } : undefined,
     mods: item.mods ? [...item.mods] : [],

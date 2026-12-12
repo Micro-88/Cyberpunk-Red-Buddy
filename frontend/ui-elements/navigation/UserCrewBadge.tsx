@@ -3,14 +3,24 @@ import React, { useState } from 'react';
 interface UserCrewBadgeProps {
   onClick: () => void;
   onHover?: () => void;
+  isInGlobalNavbar?: boolean;
+  disabled?: boolean;
 }
 
-export const UserCrewBadge: React.FC<UserCrewBadgeProps> = ({ onClick, onHover }) => {
+export const UserCrewBadge: React.FC<UserCrewBadgeProps> = ({
+  onClick,
+  onHover,
+  isInGlobalNavbar = false,
+  disabled = false,
+}) => {
   const [isHovered, setIsHovered] = useState(false);
+
+  if (!isInGlobalNavbar) return null;
 
   return (
     <button
       type="button"
+      disabled={disabled}
       onClick={onClick}
       onMouseEnter={() => {
         setIsHovered(true);
@@ -25,7 +35,8 @@ export const UserCrewBadge: React.FC<UserCrewBadgeProps> = ({ onClick, onHover }
         fontSize: '13px',
         letterSpacing: '1.5px',
         color: isHovered ? '#ffffff' : '#dedede',
-        cursor: 'pointer',
+        cursor: disabled ? 'not-allowed' : 'pointer',
+        opacity: disabled ? 0.55 : 1,
         padding: '6px 12px',
         whiteSpace: 'nowrap',
         flexShrink: 0,

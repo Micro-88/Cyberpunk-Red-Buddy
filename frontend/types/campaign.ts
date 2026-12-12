@@ -29,6 +29,16 @@ export interface JoinCampaignResult {
   error?: string;
 }
 
+export interface CrewActiveCharacterSummary {
+  characterId: string;
+  characterName: string;
+  role: string;
+  handle: string;
+  portraitUrl: string;
+  currentHp: number | null;
+  maxHp: number | null;
+}
+
 export interface CampaignMemberRecord {
   userId: string;
   campaignId: string;
@@ -39,6 +49,7 @@ export interface CampaignMemberRecord {
   joinedAt: string | null;
   createdAt: string | null;
   activeCharacter?: CampaignCharacterRecord | null;
+  activeCrewCharacter?: CrewActiveCharacterSummary | null;
 }
 
 export interface CampaignCharacterRecord {
@@ -64,6 +75,8 @@ export type MarketplaceCategoryKey =
 
 export interface CampaignMarketplaceItemData {
   category?: MarketplaceCategoryKey;
+  catalogSourceId?: string;
+  catalogSeedCategory?: string;
   graphicId?: string;
   rarity?: string;
   weightKg?: number;
@@ -110,6 +123,7 @@ export interface CampaignMarketplaceItem {
   category: MarketplaceCategoryKey;
   description: string;
   price: number;
+  sourcePrice?: number;
   itemData: CampaignMarketplaceItemData;
   imageUrl: string | null;
   isAvailable: boolean;

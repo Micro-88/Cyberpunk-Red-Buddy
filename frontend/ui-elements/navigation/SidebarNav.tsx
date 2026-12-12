@@ -48,7 +48,7 @@ export const SidebarNav: React.FC<SidebarNavProps> = ({
     );
   }
   return (
-    <aside style={{ display: 'flex', flexDirection: 'column', gap: '16px', height: '100%' }}>
+    <aside className="cyber-sidebar-scroll" style={{ gap: '16px' }}>
       <nav style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
         {items.map(item => (
           <NavItem

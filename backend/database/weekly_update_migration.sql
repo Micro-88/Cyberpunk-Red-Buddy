@@ -243,6 +243,7 @@ $$;
 -- ============================================================================
 -- SECTION 3: GM CHARACTER DELETE & TRANSFER OWNERSHIP RPCS
 -- ============================================================================
+DROP FUNCTION IF EXISTS public.gm_delete_campaign_character(uuid, uuid);
 CREATE OR REPLACE FUNCTION public.gm_delete_campaign_character(
   p_campaign_id uuid,
   p_character_id uuid
@@ -278,6 +279,7 @@ BEGIN
 END;
 $$;
 
+DROP FUNCTION IF EXISTS public.transfer_campaign_character(uuid, uuid, uuid);
 CREATE OR REPLACE FUNCTION public.transfer_campaign_character(
   p_campaign_id uuid,
   p_character_id uuid,
@@ -408,6 +410,7 @@ BEGIN
 END;
 $$;
 
+DROP FUNCTION IF EXISTS public._tier_haggle_dv(text);
 CREATE OR REPLACE FUNCTION public._tier_haggle_dv(p_tier text)
 RETURNS integer
 LANGUAGE sql
@@ -426,6 +429,8 @@ AS $$
   END;
 $$;
 
+DROP FUNCTION IF EXISTS public._is_fixer_rank_eligible_for_tier(integer, text);
+DROP FUNCTION IF EXISTS public._fixer_min_rank_for_tier(text);
 CREATE OR REPLACE FUNCTION public._fixer_min_rank_for_tier(p_tier text)
 RETURNS integer
 LANGUAGE sql
@@ -455,6 +460,7 @@ AS $$
   END;
 $$;
 
+DROP FUNCTION IF EXISTS public._is_character_eligible_for_tier(jsonb, text);
 CREATE OR REPLACE FUNCTION public._is_character_eligible_for_tier(p_char_data jsonb, p_tier text)
 RETURNS boolean
 LANGUAGE plpgsql
@@ -922,6 +928,7 @@ END;
 $function$;
 
 -- Also align Fixer Sourcing Checkout RPC with stacked Haggle (10%/20%) + Bulk 5->+1 bonus + 8-tier progression
+DROP FUNCTION IF EXISTS public.checkout_fixer_marketplace(uuid, uuid, jsonb, boolean, boolean);
 CREATE OR REPLACE FUNCTION public.checkout_fixer_marketplace(
   p_campaign_id uuid,
   p_character_id uuid,
@@ -1432,6 +1439,7 @@ CREATE POLICY "Owners and GM view Trauma Team billing logs"
     )
   );
 
+DROP FUNCTION IF EXISTS public.ensure_campaign_trauma_team_plans(uuid);
 CREATE OR REPLACE FUNCTION public.ensure_campaign_trauma_team_plans(p_campaign_id uuid)
 RETURNS SETOF public.campaign_trauma_team_plans
 LANGUAGE plpgsql
@@ -1468,6 +1476,7 @@ BEGIN
 END;
 $$;
 
+DROP FUNCTION IF EXISTS public.upsert_campaign_trauma_team_plan(uuid, text, text, integer, text, text, text, integer, boolean);
 CREATE OR REPLACE FUNCTION public.upsert_campaign_trauma_team_plan(
   p_campaign_id uuid,
   p_plan_key text,
@@ -1519,6 +1528,7 @@ BEGIN
 END;
 $$;
 
+DROP FUNCTION IF EXISTS public.sync_exec_trauma_team_coverage(uuid, uuid);
 CREATE OR REPLACE FUNCTION public.sync_exec_trauma_team_coverage(
   p_campaign_id uuid,
   p_character_id uuid
@@ -1605,6 +1615,7 @@ BEGIN
 END;
 $$;
 
+DROP FUNCTION IF EXISTS public.purchase_trauma_team_subscription(uuid, uuid, text);
 CREATE OR REPLACE FUNCTION public.purchase_trauma_team_subscription(
   p_campaign_id uuid,
   p_character_id uuid,
@@ -1708,6 +1719,7 @@ BEGIN
 END;
 $$;
 
+DROP FUNCTION IF EXISTS public.cancel_trauma_team_subscription(uuid, uuid);
 CREATE OR REPLACE FUNCTION public.cancel_trauma_team_subscription(
   p_campaign_id uuid,
   p_character_id uuid
@@ -1764,6 +1776,7 @@ END;
 $$;
 
 -- Upgrade gm_set_downtime_status to process idempotent Trauma Team Monthly (4-Downtime) Billing
+DROP FUNCTION IF EXISTS public.gm_set_downtime_status(uuid, uuid[], text);
 CREATE OR REPLACE FUNCTION public.gm_set_downtime_status(
   p_campaign_id uuid,
   p_character_ids uuid[],
@@ -2009,6 +2022,67 @@ GRANT SELECT ON TABLE public.character_trauma_team_subscriptions TO authenticate
 GRANT SELECT ON TABLE public.trauma_team_notifications TO authenticated;
 GRANT SELECT ON TABLE public.trauma_team_billing_logs TO authenticated;
 
+-- ============================================================================
+-- SECTION 6: YOUR CREW ACTIVE CHARACTER DISPLAY SUMMARY RPC
+-- ============================================================================
+-- Exposes ONLY read-only display summary fields (name, role, handle, portrait, HP)
+-- for players' active PCs inside the "Your Crew" popup without relaxing
+-- campaign_characters RLS or exposing character sheets, inventory, stats, or cash.
+DROP FUNCTION IF EXISTS public.get_campaign_crew_active_characters(uuid);
+CREATE OR REPLACE FUNCTION public.get_campaign_crew_active_characters(p_campaign_id uuid)
+RETURNS TABLE (
+  user_id uuid,
+  character_id uuid,
+  character_name text,
+  role text,
+  handle text,
+  portrait_url text,
+  current_hp integer,
+  max_hp integer
+)
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = public, pg_temp
+AS $$
+DECLARE
+  v_uid uuid := auth.uid();
+BEGIN
+  IF v_uid IS NULL OR NOT public._is_user_campaign_member(p_campaign_id, v_uid) THEN
+    RAISE EXCEPTION 'Campaign membership required to view crew active characters.';
+  END IF;
+
+  RETURN QUERY
+  SELECT
+    ac.user_id,
+    cc.id AS character_id,
+    cc.character_name,
+    COALESCE(NULLIF(trim(cc.character_data->'profile'->>'role'), ''), 'Edgerunner') AS role,
+    COALESCE(NULLIF(trim(cc.character_data->'profile'->>'handle'), ''), '') AS handle,
+    COALESCE(NULLIF(trim(cc.character_data->'profile'->>'portraitUrl'), ''), '') AS portrait_url,
+    CASE
+      WHEN COALESCE(cc.character_data->'stats'->>'currentHp', '') ~ '^-?[0-9]+$'
+        THEN (cc.character_data->'stats'->>'currentHp')::integer
+      ELSE NULL
+    END AS current_hp,
+    CASE
+      WHEN COALESCE(cc.character_data->'stats'->>'maxHp', '') ~ '^-?[0-9]+$'
+        THEN (cc.character_data->'stats'->>'maxHp')::integer
+      ELSE NULL
+    END AS max_hp
+  FROM public.campaign_member_active_characters ac
+  JOIN public.campaign_members cm
+    ON cm.campaign_id = ac.campaign_id
+   AND cm.user_id = ac.user_id
+  JOIN public.campaign_characters cc
+    ON cc.id = ac.character_id
+   AND cc.campaign_id = ac.campaign_id
+  WHERE ac.campaign_id = p_campaign_id
+    AND lower(trim(COALESCE(cm.role, ''))) = 'player'
+    AND lower(trim(COALESCE(cc.character_type, ''))) = 'pc';
+END;
+$$;
+
+GRANT EXECUTE ON FUNCTION public.get_campaign_crew_active_characters(uuid) TO authenticated;
 GRANT EXECUTE ON FUNCTION public.create_campaign_character(uuid, text, jsonb, uuid) TO authenticated;
 GRANT EXECUTE ON FUNCTION public.gm_delete_campaign_character(uuid, uuid) TO authenticated;
 GRANT EXECUTE ON FUNCTION public.transfer_campaign_character(uuid, uuid, uuid) TO authenticated;

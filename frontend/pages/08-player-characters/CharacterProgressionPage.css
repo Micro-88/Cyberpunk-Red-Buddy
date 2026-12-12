@@ -1,0 +1,534 @@
+.progression-page {
+  box-sizing: border-box;
+  min-height: 100vh;
+  padding: 12px 18px;
+  width: 100%;
+}
+
+.progression-shell {
+  background: rgba(8, 8, 12, 0.96);
+  border: 1.5px solid var(--red-border);
+  box-shadow: 0 0 25px rgba(255, 0, 60, 0.15), inset 0 0 35px rgba(255, 0, 60, 0.04);
+  padding: 16px 22px 20px;
+  position: relative;
+}
+
+.progression-header {
+  align-items: center;
+  border-bottom: 1.5px solid var(--red-border);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  justify-content: space-between;
+  margin-bottom: 16px;
+  padding-bottom: 12px;
+}
+
+.progression-header h1 {
+  color: #00f0ff;
+  font-family: var(--font-display);
+  font-size: 26px;
+  font-weight: 900;
+  letter-spacing: 2px;
+  margin: 0;
+}
+
+.progression-header p {
+  color: var(--red-bright);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 1.2px;
+  margin: 4px 0 0;
+}
+
+.progression-content {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+}
+
+.progression-character-select {
+  align-items: center;
+  background: rgba(12, 12, 20, 0.9);
+  border: 1px solid rgba(0, 240, 255, 0.35);
+  color: #00f0ff;
+  display: flex;
+  flex-wrap: wrap;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  gap: 10px;
+  justify-content: space-between;
+  padding: 9px 12px;
+}
+
+.progression-character-select select,
+.progression-multiclass-card select,
+.progression-section-heading input {
+  background: #08090e;
+  border: 1px solid rgba(0, 240, 255, 0.45);
+  color: #fff;
+  font-family: var(--font-mono);
+  min-height: 36px;
+  padding: 7px 10px;
+}
+
+.progression-character-card {
+  align-items: center;
+  background: linear-gradient(120deg, rgba(0, 240, 255, 0.08), rgba(12, 13, 22, 0.96) 65%);
+  border: 1px solid rgba(0, 240, 255, 0.4);
+  display: flex;
+  gap: 14px;
+  min-width: 0;
+  padding: 14px;
+}
+
+.progression-character-card img,
+.progression-avatar {
+  border: 2px solid #00f0ff;
+  flex: 0 0 64px;
+  height: 64px;
+  object-fit: cover;
+  width: 64px;
+}
+
+.progression-avatar {
+  align-items: center;
+  background: rgba(255, 0, 60, 0.14);
+  color: #fff;
+  display: flex;
+  font-family: var(--font-display);
+  font-size: 20px;
+  font-weight: 900;
+  justify-content: center;
+}
+
+.progression-character-identity {
+  min-width: 0;
+}
+
+.progression-character-identity > span {
+  color: #00f0ff;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 1px;
+}
+
+.progression-character-identity h2 {
+  color: #fff;
+  font-family: var(--font-display);
+  font-size: 21px;
+  margin: 3px 0 6px;
+  overflow-wrap: anywhere;
+}
+
+.progression-character-identity button {
+  background: transparent;
+  border: 0;
+  color: #a7eefa;
+  cursor: pointer;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  padding: 0;
+}
+
+.progression-summary-grid {
+  display: grid;
+  gap: 10px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.progression-stat {
+  background: rgba(10, 10, 18, 0.94);
+  border: 1px solid rgba(255, 0, 60, 0.32);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+  padding: 12px 14px;
+}
+
+.progression-stat span {
+  color: #ff6685;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 1px;
+}
+
+.progression-stat strong {
+  color: #fff;
+  font-family: var(--font-display);
+  font-size: 22px;
+  overflow-wrap: anywhere;
+}
+
+.progression-stat-available {
+  border-color: #00ff88;
+  box-shadow: inset 0 0 18px rgba(0, 255, 136, 0.06);
+}
+
+.progression-stat-available span,
+.progression-stat-available strong {
+  color: #00ff88;
+}
+
+.progression-tabs,
+.progression-filter-row {
+  border-bottom: 1px solid rgba(255, 0, 60, 0.4);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.progression-tabs button,
+.progression-filter-row button {
+  background: rgba(0, 240, 255, 0.06);
+  border: 1px solid rgba(0, 240, 255, 0.3);
+  color: #a7eefa;
+  cursor: pointer;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 700;
+  padding: 9px 11px;
+}
+
+.progression-tabs button.active,
+.progression-filter-row button.active {
+  background: rgba(255, 0, 60, 0.85);
+  border-color: #ff6685;
+  color: #fff;
+}
+
+.progression-section {
+  background: rgba(10, 10, 18, 0.78);
+  border: 1px solid rgba(255, 0, 60, 0.3);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+  padding: 14px;
+}
+
+.progression-section > h2,
+.progression-section-heading h2 {
+  color: #fff;
+  font-family: var(--font-display);
+  font-size: 17px;
+  letter-spacing: 1px;
+  margin: 0;
+}
+
+.progression-section-heading {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  justify-content: space-between;
+}
+
+.progression-section-heading p {
+  color: #aaaabc;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  line-height: 1.5;
+  margin: 4px 0 0;
+}
+
+.progression-section-heading input {
+  max-width: 260px;
+  width: 100%;
+}
+
+.progression-filter-row {
+  border: 0;
+}
+
+.progression-filter-row button {
+  padding: 7px 9px;
+}
+
+.progression-card-grid {
+  display: grid;
+  gap: 10px;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr));
+}
+
+.progression-item-card {
+  background: rgba(5, 6, 11, 0.92);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  justify-content: space-between;
+  min-width: 0;
+  padding: 12px;
+}
+
+.progression-item-category {
+  color: #00f0ff;
+  font-family: var(--font-mono);
+  font-size: 9px;
+  letter-spacing: 0.8px;
+}
+
+.progression-item-card h3 {
+  color: #fff;
+  font-family: var(--font-display);
+  font-size: 16px;
+  margin: 5px 0;
+  overflow-wrap: anywhere;
+}
+
+.progression-item-card p {
+  color: #a9a9bb;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  line-height: 1.5;
+  margin: 5px 0 0;
+}
+
+.progression-item-card p strong {
+  color: #00ff88;
+}
+
+.progression-item-card .progression-ability {
+  color: #00f0ff;
+  font-size: 11px;
+}
+
+.progression-item-card .progression-role-description {
+  color: #d3d3de;
+  font-family: var(--font-body);
+  font-size: 12px;
+}
+
+.progression-item-action {
+  align-items: center;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: space-between;
+  padding-top: 9px;
+}
+
+.progression-item-action span {
+  color: #ffcb55;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.progression-item-action button,
+.progression-primary-action {
+  background: rgba(0, 255, 136, 0.12);
+  border: 1px solid #00ff88;
+  color: #00ff88;
+  cursor: pointer;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 800;
+  padding: 8px 10px;
+}
+
+.progression-item-action button:disabled,
+.progression-primary-action:disabled {
+  border-color: rgba(255, 255, 255, 0.2);
+  color: #737383;
+  cursor: not-allowed;
+  background: rgba(255, 255, 255, 0.04);
+}
+
+.progression-multiclass-card {
+  background: rgba(5, 6, 11, 0.92);
+  border: 1px solid rgba(0, 240, 255, 0.35);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 14px;
+}
+
+.progression-multiclass-card > p,
+.progression-multiclass-card label {
+  color: #bdbdce;
+  font-family: var(--font-mono);
+  font-size: 11px;
+}
+
+.progression-multiclass-card label {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.progression-role-preview {
+  border-left: 2px solid #00f0ff;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 4px 0 4px 12px;
+}
+
+.progression-role-preview h3 {
+  color: #fff;
+  font-family: var(--font-display);
+  margin: 0;
+}
+
+.progression-role-preview p,
+.progression-role-preview span,
+.progression-role-preview strong {
+  color: #c8c8d8;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  line-height: 1.5;
+  margin: 0;
+}
+
+.progression-role-preview strong {
+  color: #00f0ff;
+}
+
+.progression-primary-action {
+  align-self: flex-start;
+  background: rgba(255, 0, 60, 0.18);
+  border-color: #ff3366;
+  color: #fff;
+  padding: 10px 14px;
+}
+
+.progression-requirement,
+.progression-empty,
+.progression-loading,
+.progression-notice,
+.progression-error {
+  background: rgba(12, 12, 20, 0.9);
+  border: 1px solid rgba(255, 183, 0, 0.45);
+  color: #ffd27d;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  line-height: 1.6;
+  padding: 12px;
+}
+
+.progression-requirement span {
+  display: block;
+  margin-top: 6px;
+}
+
+.progression-loading {
+  color: #00f0ff;
+  border-color: rgba(0, 240, 255, 0.4);
+}
+
+.progression-notice {
+  border-color: #00ff88;
+  color: #00ff88;
+}
+
+.progression-error {
+  border-color: #ff3366;
+  color: #ff8099;
+}
+
+.progression-history-list {
+  display: flex;
+  flex-direction: column;
+}
+
+.progression-history-row {
+  align-items: center;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  justify-content: space-between;
+  padding: 11px 4px;
+}
+
+.progression-history-row > div:first-child {
+  min-width: 0;
+}
+
+.progression-history-row span,
+.progression-history-row small {
+  color: #9999ae;
+  font-family: var(--font-mono);
+  font-size: 9px;
+}
+
+.progression-history-row h3 {
+  color: #fff;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  margin: 4px 0;
+  overflow-wrap: anywhere;
+}
+
+.progression-history-amount {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  text-align: right;
+}
+
+.progression-history-amount strong {
+  font-family: var(--font-mono);
+  font-size: 12px;
+}
+
+.progression-history-amount strong.earned {
+  color: #00ff88;
+}
+
+.progression-history-amount strong.spent {
+  color: #ff6685;
+}
+
+@media (max-width: 760px) {
+  .progression-page {
+    padding: 8px;
+  }
+
+  .progression-shell {
+    padding: 12px;
+  }
+
+  .progression-header h1 {
+    font-size: 21px;
+  }
+
+  .progression-summary-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .progression-stat {
+    align-items: center;
+    flex-direction: row;
+    justify-content: space-between;
+  }
+
+  .progression-stat strong {
+    font-size: 18px;
+  }
+
+  .progression-tabs button {
+    flex: 1 1 45%;
+  }
+
+  .progression-section {
+    padding: 10px;
+  }
+
+  .progression-character-card img,
+  .progression-avatar {
+    flex-basis: 52px;
+    height: 52px;
+    width: 52px;
+  }
+
+  .progression-history-amount {
+    text-align: left;
+  }
+}

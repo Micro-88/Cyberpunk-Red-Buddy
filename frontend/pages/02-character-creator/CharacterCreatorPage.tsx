@@ -406,6 +406,20 @@ export const CharacterCreatorPage: React.FC<CharacterCreatorPageProps> = ({
     try {
       const normalizedChar: CompleteCharacter = {
         ...character,
+        profile: {
+          ...character.profile,
+          roleAbilityRank:
+            !isEditingExisting && activeRole === 'player'
+              ? 4
+              : character.profile.roleAbilityRank,
+        },
+        lifepath: {
+          ...character.lifepath,
+          improvementPoints:
+            !isEditingExisting && activeRole === 'player'
+              ? 0
+              : character.lifepath.improvementPoints,
+        },
         lastModified: new Date().toISOString(),
       };
 
@@ -786,6 +800,10 @@ export const CharacterCreatorPage: React.FC<CharacterCreatorPageProps> = ({
                   profile={character.profile}
                   creationMethod={creationMethod}
                   isEditingExisting={isEditingExisting}
+                  isProgressionLocked={isEditingPc}
+                  isRoleAbilityRankLocked={
+                    isEditingPc || (!isEditingExisting && activeRole === 'player')
+                  }
                   onChangeProfile={(up) =>
                     setCharacter((prev) => ({ ...prev, profile: { ...prev.profile, ...up } }))
                   }
@@ -827,6 +845,7 @@ export const CharacterCreatorPage: React.FC<CharacterCreatorPageProps> = ({
                   roleName={character.profile.role}
                   creationMethod={creationMethod}
                   isEditingExisting={isEditingExisting}
+                  isProgressionLocked={isEditingPc}
                   onSkillChange={handleSkillChange}
                   onSkillAdd={handleSkillAdd}
                   onSkillDelete={handleSkillDelete}
@@ -848,6 +867,8 @@ export const CharacterCreatorPage: React.FC<CharacterCreatorPageProps> = ({
                 <LifepathSection
                   lifepath={character.lifepath}
                   roleName={character.profile.role}
+                  isProgressionLocked={isEditingPc}
+                  isIpEditable={isEditingNpc || isGmNpcCreate}
                   onChangeLifepath={(up) =>
                     setCharacter((prev) => ({
                       ...prev,

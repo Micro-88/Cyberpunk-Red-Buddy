@@ -3,25 +3,121 @@ import { useAuth } from '../../backend/auth/AuthContext';
 import { useCampaign } from '../../backend/campaigns/CampaignContext';
 import { Scanlines } from '../ui-elements/cyber-decorations/Scanlines';
 import { Vignette } from '../ui-elements/cyber-decorations/Vignette';
+import { GlobalAuthenticatedNavbar } from '../ui-elements/navigation/GlobalAuthenticatedNavbar';
+import { CharacterBreadcrumbs } from '../ui-elements/navigation/CharacterBreadcrumbs';
 
-import { LandingPage } from '../pages/00-landing-page/LandingPage';
-import { CampaignDashboardPage } from '../pages/00-campaign-dashboard/CampaignDashboardPage';
-import { GeneralInformationPage } from '../pages/01-general-information/GeneralInformationPage';
-import { NightCityDatabasePage } from '../pages/01-general-information/NightCityDatabasePage';
-import { CharacterCreatorPage } from '../pages/02-character-creator/CharacterCreatorPage';
-import { NightCityMapPage } from '../pages/03-night-city-map/NightCityMapPage';
-import { FactionsPage } from '../pages/04-factions/FactionsPage';
-import { InventoryManagerPage } from '../pages/05-inventory-manager/InventoryManagerPage';
-import { WeaponStashPage } from '../pages/06-weapon-stash/WeaponStashPage';
-import { MarketplacePage } from '../pages/07-marketplace/MarketplacePage';
-import { PlayerCharactersPage } from '../pages/08-player-characters/PlayerCharactersPage';
-import { CharacterOverviewPage } from '../pages/08-player-characters/CharacterOverviewPage';
-import { CharacterSheetPage } from '../pages/08-player-characters/CharacterSheetPage';
-import { GmRosterPage } from '../pages/09-gm-roster/GmRosterPage';
-import { CyberneticsPage } from '../pages/10-cybernetics/CyberneticsPage';
-import { PlayerSettingsPage } from '../pages/11-settings/PlayerSettingsPage';
-import { DowntimePage } from '../pages/12-downtime/DowntimePage';
-import { TraumaTeamPage } from '../pages/13-trauma-team/TraumaTeamPage';
+const LandingPage = React.lazy(() =>
+  import('../pages/00-landing-page/LandingPage').then((module) => ({ default: module.LandingPage }))
+);
+const CampaignDashboardPage = React.lazy(() =>
+  import('../pages/00-campaign-dashboard/CampaignDashboardPage').then((module) => ({
+    default: module.CampaignDashboardPage,
+  }))
+);
+const GeneralInformationPage = React.lazy(() =>
+  import('../pages/01-general-information/GeneralInformationPage').then((module) => ({
+    default: module.GeneralInformationPage,
+  }))
+);
+const NightCityDatabasePage = React.lazy(() =>
+  import('../pages/01-general-information/NightCityDatabasePage').then((module) => ({
+    default: module.NightCityDatabasePage,
+  }))
+);
+const CharacterCreatorPage = React.lazy(() =>
+  import('../pages/02-character-creator/CharacterCreatorPage').then((module) => ({
+    default: module.CharacterCreatorPage,
+  }))
+);
+const NightCityMapPage = React.lazy(() =>
+  import('../pages/03-night-city-map/NightCityMapPage').then((module) => ({
+    default: module.NightCityMapPage,
+  }))
+);
+const FactionsPage = React.lazy(() =>
+  import('../pages/04-factions/FactionsPage').then((module) => ({ default: module.FactionsPage }))
+);
+const InventoryManagerPage = React.lazy(() =>
+  import('../pages/05-inventory-manager/InventoryManagerPage').then((module) => ({
+    default: module.InventoryManagerPage,
+  }))
+);
+const WeaponStashPage = React.lazy(() =>
+  import('../pages/06-weapon-stash/WeaponStashPage').then((module) => ({
+    default: module.WeaponStashPage,
+  }))
+);
+const TwentyFourHourMarketPage = React.lazy(() =>
+  import('../pages/07-marketplace/TwentyFourHourMarketPage').then((module) => ({
+    default: module.TwentyFourHourMarketPage,
+  }))
+);
+const PlayerCharactersPage = React.lazy(() =>
+  import('../pages/08-player-characters/PlayerCharactersPage').then((module) => ({
+    default: module.PlayerCharactersPage,
+  }))
+);
+const CharacterOverviewPage = React.lazy(() =>
+  import('../pages/08-player-characters/CharacterOverviewPage').then((module) => ({
+    default: module.CharacterOverviewPage,
+  }))
+);
+const CharacterSheetPage = React.lazy(() =>
+  import('../pages/08-player-characters/CharacterSheetPage').then((module) => ({
+    default: module.CharacterSheetPage,
+  }))
+);
+const CharacterProgressionPage = React.lazy(() =>
+  import('../pages/08-player-characters/CharacterProgressionPage').then((module) => ({
+    default: module.CharacterProgressionPage,
+  }))
+);
+const GmRosterPage = React.lazy(() =>
+  import('../pages/09-gm-roster/GmRosterPage').then((module) => ({ default: module.GmRosterPage }))
+);
+const CyberneticsPage = React.lazy(() =>
+  import('../pages/10-cybernetics/CyberneticsPage').then((module) => ({
+    default: module.CyberneticsPage,
+  }))
+);
+const PlayerSettingsPage = React.lazy(() =>
+  import('../pages/11-settings/PlayerSettingsPage').then((module) => ({
+    default: module.PlayerSettingsPage,
+  }))
+);
+const DowntimePage = React.lazy(() =>
+  import('../pages/12-downtime/DowntimePage').then((module) => ({ default: module.DowntimePage }))
+);
+const TraumaTeamPage = React.lazy(() =>
+  import('../pages/13-trauma-team/TraumaTeamPage').then((module) => ({
+    default: module.TraumaTeamPage,
+  }))
+);
+const VehiclesLifestylePage = React.lazy(() =>
+  import('../pages/14-vehicles-lifestyle/VehiclesLifestylePage').then((module) => ({
+    default: module.VehiclesLifestylePage,
+  }))
+);
+
+const RouteLoadingFallback: React.FC = () => (
+  <div
+    role="status"
+    aria-live="polite"
+    style={{
+      minHeight: '40vh',
+      display: 'flex',
+      alignItems: 'center',
+      justifyContent: 'center',
+      color: 'var(--red-bright)',
+      fontFamily: 'var(--font-mono)',
+      fontSize: '13px',
+      letterSpacing: '2px',
+      fontWeight: 700,
+    }}
+  >
+    LOADING SUBSYSTEM...
+  </div>
+);
 
 export type PageRoute =
   | 'home'
@@ -30,6 +126,7 @@ export type PageRoute =
   | 'character-creator'
   | 'character-overview'
   | 'character-sheet'
+  | 'character-progression'
   | 'map'
   | 'inventory'
   | 'weapon-stash'
@@ -40,6 +137,7 @@ export type PageRoute =
   | 'gm-roster'
   | 'downtime'
   | 'trauma-team'
+  | 'vehicles-lifestyle'
   | 'settings';
 
 export const AppRouter: React.FC = () => {
@@ -53,6 +151,7 @@ export const AppRouter: React.FC = () => {
     if (window.location.hash === '#character-creator') return 'character-creator';
     if (window.location.hash === '#character-overview') return 'character-overview';
     if (window.location.hash === '#character-sheet') return 'character-sheet';
+    if (window.location.hash === '#character-progression') return 'character-progression';
     if (window.location.hash === '#map') return 'map';
     if (window.location.hash === '#inventory') return 'inventory';
     if (window.location.hash === '#weapon-stash') return 'weapon-stash';
@@ -63,6 +162,7 @@ export const AppRouter: React.FC = () => {
     if (window.location.hash === '#gm-roster') return 'gm-roster';
     if (window.location.hash === '#downtime') return 'downtime';
     if (window.location.hash === '#trauma-team') return 'trauma-team';
+    if (window.location.hash === '#vehicles-lifestyle') return 'vehicles-lifestyle';
     if (window.location.hash === '#settings') return 'settings';
     return 'home';
   });
@@ -89,6 +189,8 @@ export const AppRouter: React.FC = () => {
         setCurrentPage('character-overview');
       } else if (window.location.hash === '#character-sheet') {
         setCurrentPage('character-sheet');
+      } else if (window.location.hash === '#character-progression') {
+        setCurrentPage('character-progression');
       } else if (window.location.hash === '#map') {
         setCurrentPage('map');
       } else if (window.location.hash === '#inventory') {
@@ -109,6 +211,8 @@ export const AppRouter: React.FC = () => {
         setCurrentPage('downtime');
       } else if (window.location.hash === '#trauma-team') {
         setCurrentPage('trauma-team');
+      } else if (window.location.hash === '#vehicles-lifestyle') {
+        setCurrentPage('vehicles-lifestyle');
       } else if (window.location.hash === '#settings') {
         setCurrentPage('settings');
       } else {
@@ -122,6 +226,12 @@ export const AppRouter: React.FC = () => {
 
   const navigateTo = (page: PageRoute) => {
     if (page === 'gm-roster' && activeCampaign && activeRole !== 'gm') {
+      setCurrentPage('home');
+      window.location.hash = '#home';
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      return;
+    }
+    if (page === 'character-progression' && activeRole !== 'player') {
       setCurrentPage('home');
       window.location.hash = '#home';
       window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -142,6 +252,13 @@ export const AppRouter: React.FC = () => {
     }
   }, [activeCampaign?.id, activeRole, currentPage]);
 
+  useEffect(() => {
+    if (activeCampaign && activeRole !== 'player' && currentPage === 'character-progression') {
+      setCurrentPage('home');
+      window.location.hash = '#home';
+    }
+  }, [activeCampaign?.id, activeRole, currentPage]);
+
   const handleGenericNavigate = (targetId: string) => {
     if (targetId === 'getting-started') {
       navigateTo('getting-started');
@@ -155,6 +272,8 @@ export const AppRouter: React.FC = () => {
       navigateTo('character-overview');
     } else if (targetId === 'character-sheet') {
       navigateTo('character-sheet');
+    } else if (targetId === 'character-progression') {
+      navigateTo('character-progression');
     } else if (targetId === 'map') {
       navigateTo('map');
     } else if (targetId === 'inventory') {
@@ -173,6 +292,8 @@ export const AppRouter: React.FC = () => {
       navigateTo('downtime');
     } else if (targetId === 'trauma-team') {
       navigateTo('trauma-team');
+    } else if (targetId === 'vehicles-lifestyle' || targetId === 'vehicles') {
+      navigateTo('vehicles-lifestyle');
     } else if (targetId === 'settings') {
       navigateTo('settings');
     } else {
@@ -210,7 +331,9 @@ export const AppRouter: React.FC = () => {
       <>
         <Scanlines />
         <Vignette />
-        <LandingPage onAuthenticated={() => navigateTo('home')} />
+        <React.Suspense fallback={<RouteLoadingFallback />}>
+          <LandingPage onAuthenticated={() => navigateTo('home')} />
+        </React.Suspense>
       </>
     );
   }
@@ -221,7 +344,10 @@ export const AppRouter: React.FC = () => {
       <div className="app-container">
         <Scanlines />
         <Vignette />
-        <CampaignDashboardPage />
+        <GlobalAuthenticatedNavbar onNavigate={handleGenericNavigate} />
+        <React.Suspense fallback={<RouteLoadingFallback />}>
+          <CampaignDashboardPage />
+        </React.Suspense>
       </div>
     );
   }
@@ -232,62 +358,73 @@ export const AppRouter: React.FC = () => {
       {/* CRT Scanlines & Vignette Cyberpunk Atmosphere */}
       <Scanlines />
       <Vignette />
+      <GlobalAuthenticatedNavbar onNavigate={handleGenericNavigate} />
+      <CharacterBreadcrumbs
+        currentPage={currentPage}
+        onNavigate={handleGenericNavigate}
+      />
 
       {/* Page Routing */}
-      {currentPage === 'factions' ? (
-        <FactionsPage onNavigate={handleGenericNavigate} />
-      ) : currentPage === 'night-city-db' ? (
-        <NightCityDatabasePage onNavigate={handleGenericNavigate} />
-      ) : currentPage === 'character-creator' ? (
-        <CharacterCreatorPage
-          onNavigateHome={() => navigateTo('home')}
-          onNavigateMap={() => navigateTo('map')}
-          onNavigateTab={handleGenericNavigate}
-        />
-      ) : currentPage === 'character-overview' && activeRole === 'player' ? (
-        <CharacterOverviewPage onNavigate={handleGenericNavigate} />
-      ) : currentPage === 'character-sheet' && activeRole === 'player' ? (
-        <CharacterSheetPage onNavigate={handleGenericNavigate} />
-      ) : currentPage === 'map' ? (
-        <NightCityMapPage
-          onNavigateHome={() => navigateTo('home')}
-          onNavigateCharacterCreator={() => navigateTo('character-creator')}
-          onNavigateTab={handleGenericNavigate}
-        />
-      ) : currentPage === 'inventory' ? (
-        <InventoryManagerPage onNavigate={handleGenericNavigate} />
-      ) : currentPage === 'weapon-stash' ? (
-        <WeaponStashPage onNavigate={handleGenericNavigate} />
-      ) : currentPage === 'cybernetics' ? (
-        <CyberneticsPage onNavigate={handleGenericNavigate} />
-      ) : currentPage === 'marketplace' ? (
-        <MarketplacePage onNavigate={handleGenericNavigate} />
-      ) : currentPage === 'settings' ? (
-        <PlayerSettingsPage onNavigate={handleGenericNavigate} />
-      ) : currentPage === 'downtime' ? (
-        <DowntimePage onNavigate={handleGenericNavigate} />
-      ) : currentPage === 'trauma-team' ? (
-        <TraumaTeamPage onNavigate={handleGenericNavigate} />
-      ) : currentPage === 'player-characters' && activeRole === 'player' ? (
-        <PlayerCharactersPage onNavigate={handleGenericNavigate} />
-      ) : currentPage === 'gm-roster' && activeRole === 'gm' ? (
-        <GmRosterPage onNavigate={handleGenericNavigate} />
-      ) : (
-        <GeneralInformationPage
-          initialMode={currentPage === 'getting-started' ? 'getting-started' : 'home'}
-          onNavigateTab={handleGenericNavigate}
-          onNavigateFactions={() => navigateTo('factions')}
-          onNavigateCharacterCreator={() => navigateTo('character-creator')}
-          onNavigateMap={() => navigateTo('map')}
-          onNavigateInventory={() => navigateTo('inventory')}
-          onNavigateWeaponStash={() => navigateTo('weapon-stash')}
-          onNavigateCybernetics={() => navigateTo('cybernetics')}
-          onNavigateMarketplace={() => navigateTo('marketplace')}
-          onNavigatePlayerCharacters={() => navigateTo('player-characters')}
-          onNavigateGmRoster={() => navigateTo('gm-roster')}
-          onNavigateDowntime={() => navigateTo('downtime')}
-        />
-      )}
+      <React.Suspense fallback={<RouteLoadingFallback />}>
+        {currentPage === 'factions' ? (
+          <FactionsPage onNavigate={handleGenericNavigate} />
+        ) : currentPage === 'night-city-db' ? (
+          <NightCityDatabasePage onNavigate={handleGenericNavigate} />
+        ) : currentPage === 'character-creator' ? (
+          <CharacterCreatorPage
+            onNavigateHome={() => navigateTo('home')}
+            onNavigateMap={() => navigateTo('map')}
+            onNavigateTab={handleGenericNavigate}
+          />
+        ) : currentPage === 'character-overview' && activeRole === 'player' ? (
+          <CharacterOverviewPage onNavigate={handleGenericNavigate} />
+        ) : currentPage === 'character-sheet' && activeRole === 'player' ? (
+          <CharacterSheetPage onNavigate={handleGenericNavigate} />
+        ) : currentPage === 'character-progression' && activeRole === 'player' ? (
+          <CharacterProgressionPage onNavigate={handleGenericNavigate} />
+        ) : currentPage === 'map' ? (
+          <NightCityMapPage
+            onNavigateHome={() => navigateTo('home')}
+            onNavigateCharacterCreator={() => navigateTo('character-creator')}
+            onNavigateTab={handleGenericNavigate}
+          />
+        ) : currentPage === 'inventory' ? (
+          <InventoryManagerPage onNavigate={handleGenericNavigate} />
+        ) : currentPage === 'weapon-stash' ? (
+          <WeaponStashPage onNavigate={handleGenericNavigate} />
+        ) : currentPage === 'cybernetics' ? (
+          <CyberneticsPage onNavigate={handleGenericNavigate} />
+        ) : currentPage === 'marketplace' ? (
+          <TwentyFourHourMarketPage onNavigate={handleGenericNavigate} />
+        ) : currentPage === 'settings' ? (
+          <PlayerSettingsPage onNavigate={handleGenericNavigate} />
+        ) : currentPage === 'downtime' ? (
+          <DowntimePage onNavigate={handleGenericNavigate} />
+        ) : currentPage === 'trauma-team' ? (
+          <TraumaTeamPage onNavigate={handleGenericNavigate} />
+        ) : currentPage === 'vehicles-lifestyle' ? (
+          <VehiclesLifestylePage onNavigate={handleGenericNavigate} />
+        ) : currentPage === 'player-characters' && activeRole === 'player' ? (
+          <PlayerCharactersPage onNavigate={handleGenericNavigate} />
+        ) : currentPage === 'gm-roster' && activeRole === 'gm' ? (
+          <GmRosterPage onNavigate={handleGenericNavigate} />
+        ) : (
+          <GeneralInformationPage
+            initialMode={currentPage === 'getting-started' ? 'getting-started' : 'home'}
+            onNavigateTab={handleGenericNavigate}
+            onNavigateFactions={() => navigateTo('factions')}
+            onNavigateCharacterCreator={() => navigateTo('character-creator')}
+            onNavigateMap={() => navigateTo('map')}
+            onNavigateInventory={() => navigateTo('inventory')}
+            onNavigateWeaponStash={() => navigateTo('weapon-stash')}
+            onNavigateCybernetics={() => navigateTo('cybernetics')}
+            onNavigateMarketplace={() => navigateTo('marketplace')}
+            onNavigatePlayerCharacters={() => navigateTo('player-characters')}
+            onNavigateGmRoster={() => navigateTo('gm-roster')}
+            onNavigateDowntime={() => navigateTo('downtime')}
+          />
+        )}
+      </React.Suspense>
     </div>
   );
 };

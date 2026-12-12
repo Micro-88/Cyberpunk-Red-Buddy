@@ -496,7 +496,7 @@ export const PlayerCampaignDashboard: React.FC<PlayerCampaignDashboardProps> = (
           { label: 'Core Rules & Combat', sub: '1D10 DVs, Roles, Cyberware', action: () => openDb('rules-intro') },
           { label: 'Factions & Orgs', sub: 'Megacorps, Gangs, Nomads', action: () => onNavigate('factions') },
           { label: 'Night City Map', sub: 'Interactive District Atlas', action: () => onNavigate('map') },
-          { label: 'Night Marketplace', sub: 'Gear, Weapons & Chrome', action: () => onNavigate('marketplace') },
+          { label: '24 Hour Market', sub: 'Campaign stock that refreshes every day', action: () => onNavigate('marketplace') },
         ].map((item) => (
           <button
             key={item.label}

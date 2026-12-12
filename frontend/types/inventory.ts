@@ -6,6 +6,10 @@ export type ItemCategory =
   | 'consumables'
   | 'tools'
   | 'clothing'
+  | 'ammunition'
+  | 'vehicles'
+  | 'gear'
+  | 'other'
   | 'misc';
 
 export type WeaponClass =
@@ -39,6 +43,9 @@ export interface InventoryItem {
   weightKg: number;
   price?: number;
   isEquipped?: boolean;
+  armorSlot?: 'head' | 'body';
+  armorSp?: number;
+  armorPenalty?: number;
   rarity?: WeaponRarity;
   description: string;
   specs?: WeaponSpecs;

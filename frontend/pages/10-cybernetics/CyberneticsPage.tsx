@@ -187,20 +187,27 @@ export const CyberneticsPage: React.FC<CyberneticsPageProps> = ({ onNavigate }) 
   const loadCyberneticsData = useCallback(async () => {
     if (!activeCampaign) return;
     setIsLoadingCatalog(true);
-    const catRes = await fetchCyberneticsMarketplaceCatalog(activeCampaign.id);
-    setCatalogItems(catRes.items || []);
-    setIsLoadingCatalog(false);
-
-    if (targetRecord?.id) {
-      const stateRes = await fetchCharacterCyberneticsState(activeCampaign.id, targetRecord.id);
-      if (stateRes.error) {
-        setStateError(stateRes.error);
-      } else {
-        setStateError(null);
-      }
+    try {
+      const stateRequest: Promise<{
+        assets: CyberneticAssetRecord[];
+        error?: string;
+      }> = targetRecord?.id
+        ? fetchCharacterCyberneticsState(activeCampaign.id, targetRecord.id)
+        : Promise.resolve({ assets: [] });
+      const [catRes, stateRes] = await Promise.all([
+        fetchCyberneticsMarketplaceCatalog(activeCampaign.id),
+        stateRequest,
+      ]);
+      setCatalogItems(catRes.items);
       setAssets(stateRes.assets);
-    } else {
-      setAssets([]);
+      const errors = [catRes.error, stateRes.error].filter(
+        (error): error is string => Boolean(error)
+      );
+      setStateError(errors.length > 0 ? errors.join(' ') : null);
+    } catch (error: unknown) {
+      setStateError(error instanceof Error ? error.message : 'Unable to load cybernetics data.');
+    } finally {
+      setIsLoadingCatalog(false);
     }
   }, [activeCampaign, targetRecord?.id]);
 

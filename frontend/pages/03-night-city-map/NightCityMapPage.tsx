@@ -167,25 +167,7 @@ export const NightCityMapPage: React.FC<NightCityMapPageProps> = ({
               onClickSfx={playClickSfx}
             />
           ) : (
-            <aside style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
-              {/* Logo */}
-              <div
-                onClick={onNavigateHome}
-                onMouseEnter={playHoverSfx}
-                style={{ display: 'flex', alignItems: 'center', cursor: 'pointer', marginBottom: '4px' }}
-              >
-                <img
-                  src={getAssetUrl('/images/logo.png')}
-                  alt="CYBERPUNK RED"
-                  style={{
-                    height: '48px',
-                    objectFit: 'contain',
-                    filter: 'drop-shadow(0 0 8px rgba(255, 0, 60, 0.6))',
-                    transition: 'filter 0.2s ease'
-                  }}
-                />
-              </div>
-
+            <aside className="cyber-sidebar-scroll" style={{ gap: '14px' }}>
               {/* Nav Menu */}
               <nav style={{ display: 'flex', flexDirection: 'column', gap: '9px' }}>
                 {roleNavItems.map(item => (

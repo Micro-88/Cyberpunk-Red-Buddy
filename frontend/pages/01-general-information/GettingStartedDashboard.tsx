@@ -182,7 +182,7 @@ export const GettingStartedDashboard: React.FC<GettingStartedDashboardProps> = (
               cursor: 'pointer',
             }}
           >
-            🛒 BROWSE MARKETPLACE
+            🛒 BROWSE 24 HOUR MARKET
           </button>
         </div>
       </div>

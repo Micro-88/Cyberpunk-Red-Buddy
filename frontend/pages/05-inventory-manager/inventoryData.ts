@@ -210,5 +210,9 @@ export const CATEGORY_COUNTS: { id: string; label: string; count: number; icon: 
   { id: 'consumables', label: 'Consumables', count: 7, icon: '💊' },
   { id: 'tools', label: 'Tools', count: 5, icon: '🔧' },
   { id: 'clothing', label: 'Clothing', count: 6, icon: '🧥' },
+  { id: 'ammunition', label: 'Ammunition', count: 0, icon: '◉' },
+  { id: 'vehicles', label: 'Vehicles', count: 0, icon: '🚗' },
+  { id: 'gear', label: 'General Gear', count: 0, icon: '🎒' },
+  { id: 'other', label: 'Other', count: 0, icon: '💾' },
   { id: 'misc', label: 'Miscellaneous', count: 6, icon: '💾' }
 ];

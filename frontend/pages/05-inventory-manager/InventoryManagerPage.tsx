@@ -1,12 +1,15 @@
-import React, { useState, useEffect } from 'react';
+import React, { useMemo, useState, useEffect } from 'react';
 import { CyberCorner } from '../../ui-elements/cyber-decorations/CyberCorner';
 import { CyberSidebar } from '../../ui-elements/navigation/CyberSidebar';
 import { PageTopHeader } from '../../ui-elements/navigation/PageTopHeader';
 import { ItemGraphic } from '../../ui-elements/ItemGraphic';
 import { CATEGORY_COUNTS } from './inventoryData';
 import { InventoryItem, ItemCategory } from '../../types/inventory';
+import { CyberneticAssetRecord, InstalledCyberneticView } from '../../types/cybernetics';
 import { useCyberAudio } from '../../audio/useCyberAudio';
 import { useCampaign } from '../../../backend/campaigns/CampaignContext';
+import { fetchCharacterCyberneticsState } from '../../../backend/campaigns/cyberneticsService';
+import { extractInstalledCybernetics } from '../../utils/cyberneticsRules';
 import {
   gearItemToInventoryItem,
   inventoryItemToGearItem,
@@ -18,9 +21,17 @@ interface InventoryManagerPageProps {
   onNavigate: (routeId: string) => void;
 }
 
+type InventoryDisplaySource = 'gear' | 'weapon' | 'ammunition' | 'cyberware' | 'armor-slot';
+
+interface InventoryDisplayItem extends InventoryItem {
+  source: InventoryDisplaySource;
+  statusLabel?: string;
+}
+
 export const InventoryManagerPage: React.FC<InventoryManagerPageProps> = ({ onNavigate }) => {
   const { playClickSfx, playHoverSfx, playModalSfx } = useCyberAudio();
   const {
+    activeCampaign,
     activeRole,
     activeCharacter,
     isLoadingActiveCharacter,
@@ -47,6 +58,9 @@ export const InventoryManagerPage: React.FC<InventoryManagerPageProps> = ({ onNa
   const [isSavedRecently, setIsSavedRecently] = useState<boolean>(false);
   const [isSaving, setIsSaving] = useState<boolean>(false);
   const [saveError, setSaveError] = useState<string | null>(null);
+  const [cyberneticAssets, setCyberneticAssets] = useState<CyberneticAssetRecord[]>([]);
+  const [cyberneticsError, setCyberneticsError] = useState<string | null>(null);
+  const [isLoadingCybernetics, setIsLoadingCybernetics] = useState(false);
 
   // Add item form state
   const [showAddForm, setShowAddForm] = useState(false);
@@ -57,11 +71,6 @@ export const InventoryManagerPage: React.FC<InventoryManagerPageProps> = ({ onNa
   const [newWeight, setNewWeight] = useState('0.5');
   const [newPrice, setNewPrice] = useState('50');
   const [newDesc, setNewDesc] = useState('');
-
-  // Ensure active character data is fresh from Supabase when opening Inventory Manager
-  useEffect(() => {
-    refreshActiveCharacter();
-  }, [refreshActiveCharacter]);
 
   // Reset UI & sync inventory whenever activeCharacter changes
   useEffect(() => {
@@ -95,7 +104,176 @@ export const InventoryManagerPage: React.FC<InventoryManagerPageProps> = ({ onNa
     );
   }, [activeCharacter?.characterData.inventory]);
 
-  const selectedItem = items.find((i) => i.id === selectedItemId) || items[0] || null;
+  useEffect(() => {
+    let isCurrent = true;
+    if (!activeCampaign?.id || !activeCharacter?.id) {
+      setCyberneticAssets([]);
+      setCyberneticsError(null);
+      setIsLoadingCybernetics(false);
+      return () => {
+        isCurrent = false;
+      };
+    }
+
+    setIsLoadingCybernetics(true);
+    setCyberneticsError(null);
+    void fetchCharacterCyberneticsState(activeCampaign.id, activeCharacter.id)
+      .then((result) => {
+        if (!isCurrent) return;
+        setCyberneticAssets(result.assets);
+        setCyberneticsError(result.error || null);
+      })
+      .catch((error: unknown) => {
+        if (!isCurrent) return;
+        setCyberneticAssets([]);
+        setCyberneticsError(
+          error instanceof Error ? error.message : 'Unable to load cybernetics inventory.'
+        );
+      })
+      .finally(() => {
+        if (isCurrent) setIsLoadingCybernetics(false);
+      });
+
+    return () => {
+      isCurrent = false;
+    };
+  }, [activeCampaign?.id, activeCharacter?.id]);
+
+  const displayItems = useMemo<InventoryDisplayItem[]>(() => {
+    const armorItemIds = new Set<string>();
+    if (activeCharacter) {
+      for (const slot of ['head', 'body'] as const) {
+        const armor = activeCharacter.characterData.armor[slot];
+        if (!armor.name || armor.name.toLowerCase() === 'none') continue;
+        const matchingGear = armor.itemId
+          ? activeCharacter.characterData.inventory.gear.find((gear) => gear.id === armor.itemId)
+          : activeCharacter.characterData.inventory.gear.find(
+              (gear) => gear.item.toLowerCase() === armor.name.toLowerCase()
+            );
+        if (matchingGear) armorItemIds.add(matchingGear.id);
+      }
+    }
+
+    const gearItems: InventoryDisplayItem[] = items.map((item) => ({
+      ...item,
+      isEquipped: Boolean(item.isEquipped || armorItemIds.has(item.id)),
+      statusLabel: armorItemIds.has(item.id) ? 'Armor Equipped' : undefined,
+      source: 'gear',
+    }));
+    if (!activeCharacter) return gearItems;
+
+    const character = activeCharacter.characterData;
+    const weaponItems: InventoryDisplayItem[] = character.weapons.map((weapon) => ({
+      id: `weapon:${weapon.id}`,
+      name: weapon.name,
+      category: 'weapons',
+      type: weapon.type || 'Weapon',
+      qty: 1,
+      weightKg: typeof weapon.weightKg === 'number' ? weapon.weightKg : 0,
+      isEquipped: weapon.status === 'Equipped',
+      rarity: weapon.rarity || 'Standard',
+      description: weapon.notes || '',
+      specs: weapon.specs ? { ...weapon.specs } : { damage: weapon.dmg, magazine: weapon.ammo },
+      mods: Array.isArray(weapon.mods) ? [...weapon.mods] : [],
+      condition: typeof weapon.condition === 'number' ? weapon.condition : 100,
+      iconType: 'weapon',
+      source: 'weapon',
+      statusLabel: weapon.status || 'Stashed',
+    }));
+
+    const ammunitionItems: InventoryDisplayItem[] = character.inventory.ammo.map((ammo) => ({
+      id: `ammunition:${ammo.id}`,
+      name: ammo.type,
+      category: 'ammunition',
+      type: 'Ammunition',
+      qty: ammo.qty,
+      weightKg: 0,
+      description: 'Ammunition recorded in the character inventory.',
+      iconType: 'ammunition',
+      source: 'ammunition',
+    }));
+
+    const activeAssets = cyberneticAssets.filter((asset) => asset.status !== 'removed');
+    const assetNames = new Set(activeAssets.map((asset) => asset.itemName.toLowerCase()));
+    const assetItems: InventoryDisplayItem[] = activeAssets.map((asset) => {
+      const description =
+        typeof asset.itemSnapshot.description === 'string'
+          ? asset.itemSnapshot.description
+          : `Humanity Loss: ${asset.humanityLoss}.`;
+      return {
+        id: `cyberware-asset:${asset.id}`,
+        name: asset.itemName,
+        category: 'cyberware',
+        type: asset.bodySystem,
+        qty: 1,
+        weightKg: 0,
+        price: asset.unitPrice,
+        isEquipped: asset.status === 'installed',
+        rarity: 'Standard',
+        description,
+        specs: { damage: `HL ${asset.humanityLoss}` },
+        iconType: 'cyberware',
+        source: 'cyberware',
+        statusLabel: asset.status === 'installed' ? 'Installed' : 'Owned',
+      };
+    });
+
+    const installedCyberware: InstalledCyberneticView[] = extractInstalledCybernetics(character.cyberware)
+      .filter((implant) => !assetNames.has(implant.name.toLowerCase()));
+    const legacyCyberwareItems: InventoryDisplayItem[] = installedCyberware.map((implant) => ({
+      id: `cyberware-slot:${implant.slotId}`,
+      name: implant.name,
+      category: 'cyberware',
+      type: implant.bodySystem,
+      qty: 1,
+      weightKg: 0,
+      price: implant.price,
+      isEquipped: true,
+      rarity: 'Standard',
+      description: implant.description,
+      specs: { damage: `HL ${implant.humanityLoss}` },
+      iconType: 'cyberware',
+      source: 'cyberware',
+      statusLabel: 'Installed',
+    }));
+
+    const legacyArmorItems: InventoryDisplayItem[] = (['head', 'body'] as const)
+      .filter((slot) => {
+        const armor = character.armor[slot];
+        if (!armor.name || armor.name.toLowerCase() === 'none') return false;
+        return !character.inventory.gear.some(
+          (gear) =>
+            (armor.itemId && gear.id === armor.itemId) ||
+            gear.item.toLowerCase() === armor.name.toLowerCase()
+        );
+      })
+      .map((slot) => {
+        const armor = character.armor[slot];
+        return {
+          id: `armor-slot:${slot}`,
+          name: armor.name,
+          category: 'armor',
+          type: `${slot === 'head' ? 'Head' : 'Body'} Armor`,
+          qty: 1,
+          weightKg: 0,
+          isEquipped: true,
+          description: 'Equipped armor stored in the character sheet.',
+          specs: { damage: `SP ${armor.sp}` },
+          iconType: 'armor',
+          source: 'armor-slot',
+          statusLabel: 'Equipped',
+        };
+      });
+
+    return [
+      ...gearItems,
+      ...weaponItems,
+      ...ammunitionItems,
+      ...assetItems,
+      ...legacyCyberwareItems,
+      ...legacyArmorItems,
+    ];
+  }, [activeCharacter, cyberneticAssets, items]);
 
   const persistInventory = async (
     nextItems: InventoryItem[],
@@ -137,9 +315,12 @@ export const InventoryManagerPage: React.FC<InventoryManagerPageProps> = ({ onNa
   };
 
   // Tab filter mapping
-  const tabFilteredItems = items.filter((item) => {
-    if (activeTab === 'equipment') return item.isEquipped || item.category === 'armor' || item.category === 'weapons';
+  const tabFilteredItems = displayItems.filter((item) => {
+    if (activeTab === 'equipment') {
+      return item.source === 'weapon' || item.category === 'armor' || Boolean(item.isEquipped);
+    }
     if (activeTab === 'consumables') return item.category === 'consumables';
+    if (activeTab === 'ammunition') return item.category === 'ammunition';
     if (activeTab === 'cyberware') return item.category === 'cyberware';
     return true;
   });
@@ -156,15 +337,14 @@ export const InventoryManagerPage: React.FC<InventoryManagerPageProps> = ({ onNa
     return matchesCategory && matchesSearch;
   });
 
-  const handleToggleEquip = async (id: string) => {
-    playClickSfx();
-    const next = items.map((item) =>
-      item.id === id ? { ...item, isEquipped: !item.isEquipped } : item
-    );
-    await persistInventory(next, cash);
-  };
+  const selectedItem =
+    filteredItems.find((item) => item.id === selectedItemId) || filteredItems[0] || null;
+  const selectedSpecs = selectedItem?.specs
+    ? Object.entries(selectedItem.specs).filter(([, value]) => value !== undefined && value !== '')
+    : [];
 
   const handleDropItem = async (id: string) => {
+    if (selectedItem?.source !== 'gear' || selectedItem.id !== id) return;
     playModalSfx();
     const next = items.filter((item) => item.id !== id);
     const ok = await persistInventory(next, cash);
@@ -174,7 +354,7 @@ export const InventoryManagerPage: React.FC<InventoryManagerPageProps> = ({ onNa
   };
 
   const handleUpdateSelectedItemField = (updates: Partial<InventoryItem>) => {
-    if (!selectedItem) return;
+    if (!selectedItem || selectedItem.source !== 'gear') return;
     setItems((prev) =>
       prev.map((item) => (item.id === selectedItem.id ? { ...item, ...updates } : item))
     );
@@ -228,17 +408,19 @@ export const InventoryManagerPage: React.FC<InventoryManagerPageProps> = ({ onNa
     ...cat,
     count:
       cat.id === 'all'
-        ? items.length
-        : items.filter((i) => i.category === cat.id).length,
+        ? displayItems.length
+        : displayItems.filter((i) => i.category === cat.id).length,
   }));
 
-  const currentWeightNum = items.reduce((acc, it) => acc + (it.weightKg || 0) * (it.qty || 1), 0);
+  const currentWeightNum = displayItems.reduce((acc, it) => acc + (it.weightKg || 0) * (it.qty || 1), 0);
   const currentWeight = currentWeightNum.toFixed(1);
 
-  const weaponsCount = activeCharacter?.characterData.weapons.length || 0;
-  const armorCount = items.filter((i) => i.category === 'armor').length;
-  const cyberwareCount = items.filter((i) => i.category === 'cyberware').length;
-  const consumablesCount = items.filter((i) => i.category === 'consumables').reduce((sum, i) => sum + (i.qty || 1), 0);
+  const weaponsCount = displayItems.filter((item) => item.category === 'weapons').length;
+  const armorCount = displayItems.filter((i) => i.category === 'armor').length;
+  const cyberwareCount = displayItems.filter((i) => i.category === 'cyberware').length;
+  const consumablesCount = displayItems
+    .filter((i) => i.category === 'consumables')
+    .reduce((sum, i) => sum + (i.qty || 1), 0);
 
   const manageRosterRoute = activeRole === 'gm' ? 'gm-roster' : 'player-characters';
   const manageRosterLabel = activeRole === 'gm' ? 'NPCs & PLAYERS' : 'PLAYER CHARACTERS';
@@ -313,7 +495,7 @@ export const InventoryManagerPage: React.FC<InventoryManagerPageProps> = ({ onNa
 
           <section style={{ display: 'flex', flexDirection: 'column', gap: '16px', minWidth: 0, maxWidth: '100%' }}>
             {/* Error Banner */}
-            {(saveError || activeCharacterError) && (
+            {(saveError || activeCharacterError || cyberneticsError) && (
               <div
                 style={{
                   background: 'rgba(255, 0, 60, 0.14)',
@@ -328,7 +510,7 @@ export const InventoryManagerPage: React.FC<InventoryManagerPageProps> = ({ onNa
                   gap: '10px',
                 }}
               >
-                <span>⚠ {saveError || activeCharacterError}</span>
+                <span>⚠ {saveError || activeCharacterError || cyberneticsError}</span>
                 {saveError && (
                   <button
                     type="button"
@@ -372,6 +554,22 @@ export const InventoryManagerPage: React.FC<InventoryManagerPageProps> = ({ onNa
                   onNavigate={onNavigate}
                   onActivated={refreshActiveCharacter}
                 />
+
+                {isLoadingCybernetics && activeCharacter && (
+                  <div
+                    role="status"
+                    style={{
+                      padding: '8px 12px',
+                      background: 'rgba(0, 240, 255, 0.06)',
+                      border: '1px solid rgba(0, 240, 255, 0.25)',
+                      color: '#b7f9ff',
+                      fontFamily: 'var(--font-mono)',
+                      fontSize: '11px',
+                    }}
+                  >
+                    SYNCING CYBERNETIC ASSETS...
+                  </div>
+                )}
 
                 {isLoadingActiveCharacter ? (
                   <div
@@ -647,7 +845,7 @@ export const InventoryManagerPage: React.FC<InventoryManagerPageProps> = ({ onNa
                     overflowX: 'auto',
                   }}
                 >
-                  {['INVENTORY', 'EQUIPMENT', 'CONSUMABLES', 'CYBERWARE', 'CURRENCY'].map((tab) => {
+                  {['INVENTORY', 'EQUIPMENT', 'CONSUMABLES', 'AMMUNITION', 'CYBERWARE', 'CURRENCY'].map((tab) => {
                     const isActive = activeTab === tab.toLowerCase();
                     return (
                       <button
@@ -872,8 +1070,12 @@ export const InventoryManagerPage: React.FC<InventoryManagerPageProps> = ({ onNa
                           <option value="armor">Armor</option>
                           <option value="cyberware">Cyberware</option>
                           <option value="consumables">Consumables</option>
+                          <option value="ammunition">Ammunition</option>
                           <option value="tools">Tools</option>
                           <option value="clothing">Clothing</option>
+                          <option value="vehicles">Vehicles</option>
+                          <option value="gear">General Gear</option>
+                          <option value="other">Other</option>
                           <option value="misc">Miscellaneous</option>
                         </select>
                       </div>
@@ -910,7 +1112,7 @@ export const InventoryManagerPage: React.FC<InventoryManagerPageProps> = ({ onNa
                               color: '#9b9bb5',
                             }}
                           >
-                            {items.length === 0
+                            {displayItems.length === 0
                               ? `${activeCharacter.characterName} has no inventory items yet. Click + ADD ITEM above to add gear.`
                               : 'No inventory items match the current filter.'}
                           </div>
@@ -965,7 +1167,7 @@ export const InventoryManagerPage: React.FC<InventoryManagerPageProps> = ({ onNa
                       </div>
                     </div>
 
-                    {/* Column 3: Editable Item Inspector */}
+                    {/* Column 3: Item Inspector */}
                     {selectedItem ? (
                       <div
                         style={{
@@ -981,7 +1183,7 @@ export const InventoryManagerPage: React.FC<InventoryManagerPageProps> = ({ onNa
                           minWidth: 0,
                         }}
                       >
-                        {selectedItem.isEquipped && (
+                        {(selectedItem.isEquipped || selectedItem.statusLabel) && (
                           <div
                             style={{
                               position: 'absolute',
@@ -997,7 +1199,7 @@ export const InventoryManagerPage: React.FC<InventoryManagerPageProps> = ({ onNa
                               clipPath: 'polygon(0 0, calc(100% - 4px) 0, 100% 4px, 100% 100%, 0 100%)',
                             }}
                           >
-                            EQUIPPED
+                            {(selectedItem.statusLabel || 'EQUIPPED').toUpperCase()}
                           </div>
                         )}
 
@@ -1020,6 +1222,7 @@ export const InventoryManagerPage: React.FC<InventoryManagerPageProps> = ({ onNa
                           <input
                             type="text"
                             value={selectedItem.name}
+                            readOnly={selectedItem.source !== 'gear'}
                             onChange={(e) => handleUpdateSelectedItemField({ name: e.target.value })}
                             style={{
                               background: '#050508',
@@ -1034,6 +1237,7 @@ export const InventoryManagerPage: React.FC<InventoryManagerPageProps> = ({ onNa
                           <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) minmax(0, 1fr)', gap: '6px' }}>
                             <select
                               value={selectedItem.category}
+                              disabled={selectedItem.source !== 'gear'}
                               onChange={(e) => handleUpdateSelectedItemField({ category: e.target.value as ItemCategory })}
                               style={{ width: '100%', minWidth: 0, boxSizing: 'border-box', background: '#050508', border: '1px solid rgba(255,0,60,0.25)', color: '#d8d8ec', fontFamily: 'var(--font-mono)', fontSize: '11.5px', padding: '4px 6px' }}
                             >
@@ -1041,13 +1245,18 @@ export const InventoryManagerPage: React.FC<InventoryManagerPageProps> = ({ onNa
                               <option value="armor">Armor</option>
                               <option value="cyberware">Cyberware</option>
                               <option value="consumables">Consumables</option>
+                              <option value="ammunition">Ammunition</option>
                               <option value="tools">Tools</option>
                               <option value="clothing">Clothing</option>
+                              <option value="vehicles">Vehicles</option>
+                              <option value="gear">General Gear</option>
+                              <option value="other">Other</option>
                               <option value="misc">Miscellaneous</option>
                             </select>
                             <input
                               type="text"
                               value={selectedItem.type}
+                              readOnly={selectedItem.source !== 'gear'}
                               onChange={(e) => handleUpdateSelectedItemField({ type: e.target.value })}
                               placeholder="Type"
                               style={{ width: '100%', minWidth: 0, boxSizing: 'border-box', background: '#050508', border: '1px solid rgba(255,0,60,0.25)', color: '#d8d8ec', fontFamily: 'var(--font-mono)', fontSize: '11.5px', padding: '4px 6px' }}
@@ -1058,6 +1267,7 @@ export const InventoryManagerPage: React.FC<InventoryManagerPageProps> = ({ onNa
                         <textarea
                           rows={3}
                           value={selectedItem.description}
+                          readOnly={selectedItem.source !== 'gear'}
                           onChange={(e) => handleUpdateSelectedItemField({ description: e.target.value })}
                           placeholder="Item description / notes..."
                           style={{
@@ -1075,6 +1285,37 @@ export const InventoryManagerPage: React.FC<InventoryManagerPageProps> = ({ onNa
                           }}
                         />
 
+                        {selectedSpecs.length > 0 && (
+                          <div
+                            style={{
+                              display: 'grid',
+                              gridTemplateColumns: 'repeat(auto-fit, minmax(110px, 1fr))',
+                              gap: '8px',
+                              padding: '9px',
+                              background: 'rgba(5, 5, 8, 0.6)',
+                              border: '1px solid rgba(0, 240, 255, 0.2)',
+                            }}
+                          >
+                            {selectedSpecs.map(([label, value]) => (
+                              <div key={label}>
+                                <span style={{ display: 'block', color: '#00f0ff', fontFamily: 'var(--font-mono)', fontSize: '9px', textTransform: 'uppercase' }}>
+                                  {label}
+                                </span>
+                                <span style={{ color: '#fff', fontFamily: 'var(--font-mono)', fontSize: '11px' }}>
+                                  {value}
+                                </span>
+                              </div>
+                            ))}
+                          </div>
+                        )}
+
+                        {selectedItem.mods && selectedItem.mods.length > 0 && (
+                          <div style={{ color: '#b8b8cb', fontFamily: 'var(--font-mono)', fontSize: '10px' }}>
+                            <span style={{ color: 'var(--red-bright)' }}>MODS / FEATURES: </span>
+                            {selectedItem.mods.join(' · ')}
+                          </div>
+                        )}
+
                         {/* Quantity, Weight, Price */}
                         <div className="inventory-metric-row" style={{ background: 'rgba(5, 5, 8, 0.6)', padding: '10px', border: '1px solid rgba(255, 0, 60, 0.2)' }}>
                           <div style={{ minWidth: 0 }}>
@@ -1083,6 +1324,7 @@ export const InventoryManagerPage: React.FC<InventoryManagerPageProps> = ({ onNa
                               type="number"
                               min={1}
                               value={selectedItem.qty}
+                              readOnly={selectedItem.source !== 'gear'}
                               onChange={(e) => handleUpdateSelectedItemField({ qty: Math.max(1, parseInt(e.target.value, 10) || 1) })}
                               style={{ width: '100%', minWidth: 0, boxSizing: 'border-box', background: '#07070b', border: '1px solid rgba(255,0,60,0.25)', color: '#fff', fontFamily: 'var(--font-mono)', fontSize: '12.5px', padding: '4px 6px' }}
                             />
@@ -1094,6 +1336,7 @@ export const InventoryManagerPage: React.FC<InventoryManagerPageProps> = ({ onNa
                               step="0.1"
                               min={0}
                               value={selectedItem.weightKg}
+                              readOnly={selectedItem.source !== 'gear'}
                               onChange={(e) => handleUpdateSelectedItemField({ weightKg: Math.max(0, parseFloat(e.target.value) || 0) })}
                               style={{ width: '100%', minWidth: 0, boxSizing: 'border-box', background: '#07070b', border: '1px solid rgba(255,0,60,0.25)', color: '#fff', fontFamily: 'var(--font-mono)', fontSize: '12.5px', padding: '4px 6px' }}
                             />
@@ -1104,6 +1347,7 @@ export const InventoryManagerPage: React.FC<InventoryManagerPageProps> = ({ onNa
                               type="number"
                               min={0}
                               value={selectedItem.price ?? ''}
+                              readOnly={selectedItem.source !== 'gear'}
                               placeholder="-"
                               onChange={(e) =>
                                 handleUpdateSelectedItemField({
@@ -1117,62 +1361,50 @@ export const InventoryManagerPage: React.FC<InventoryManagerPageProps> = ({ onNa
 
                         {/* Actions */}
                         <div className="inventory-action-row" style={{ marginTop: 'auto' }}>
-                          <button
-                            type="button"
-                            disabled={isSaving}
-                            onClick={() => handleToggleEquip(selectedItem.id)}
-                            onMouseEnter={playHoverSfx}
-                            style={{
-                              background: selectedItem.isEquipped ? 'transparent' : 'var(--red-neon)',
-                              border: '1.5px solid var(--red-neon)',
-                              color: '#ffffff',
-                              fontFamily: 'var(--font-display)',
-                              fontSize: '12px',
-                              fontWeight: 700,
-                              padding: '8px 8px',
-                              cursor: isSaving ? 'not-allowed' : 'pointer',
-                            }}
-                          >
-                            {selectedItem.isEquipped ? 'UNEQUIP' : 'EQUIP'}
-                          </button>
-
-                          <button
-                            type="button"
-                            disabled={isSaving}
-                            onClick={handleSaveChanges}
-                            onMouseEnter={playHoverSfx}
-                            style={{
-                              background: 'rgba(0, 240, 255, 0.16)',
-                              border: '1.5px solid #00f0ff',
-                              color: '#00f0ff',
-                              fontFamily: 'var(--font-display)',
-                              fontSize: '12px',
-                              fontWeight: 700,
-                              padding: '8px 8px',
-                              cursor: isSaving ? 'not-allowed' : 'pointer',
-                            }}
-                          >
-                            SAVE
-                          </button>
-
-                          <button
-                            type="button"
-                            disabled={isSaving}
-                            onClick={() => handleDropItem(selectedItem.id)}
-                            onMouseEnter={playHoverSfx}
-                            style={{
-                              background: 'rgba(255, 0, 60, 0.1)',
-                              border: '1px solid rgba(255, 0, 60, 0.35)',
-                              color: 'var(--red-bright)',
-                              fontFamily: 'var(--font-display)',
-                              fontSize: '12px',
-                              fontWeight: 700,
-                              padding: '8px 8px',
-                              cursor: isSaving ? 'not-allowed' : 'pointer',
-                            }}
-                          >
-                            🗑 DROP
-                          </button>
+                          {selectedItem.source === 'gear' ? (
+                            <>
+                              <button
+                                type="button"
+                                disabled={isSaving}
+                                onClick={handleSaveChanges}
+                                onMouseEnter={playHoverSfx}
+                                style={{
+                                  background: 'rgba(0, 240, 255, 0.16)',
+                                  border: '1.5px solid #00f0ff',
+                                  color: '#00f0ff',
+                                  fontFamily: 'var(--font-display)',
+                                  fontSize: '12px',
+                                  fontWeight: 700,
+                                  padding: '8px 8px',
+                                  cursor: isSaving ? 'not-allowed' : 'pointer',
+                                }}
+                              >
+                                SAVE
+                              </button>
+                              <button
+                                type="button"
+                                disabled={isSaving}
+                                onClick={() => handleDropItem(selectedItem.id)}
+                                onMouseEnter={playHoverSfx}
+                                style={{
+                                  background: 'rgba(255, 0, 60, 0.1)',
+                                  border: '1px solid rgba(255, 0, 60, 0.35)',
+                                  color: 'var(--red-bright)',
+                                  fontFamily: 'var(--font-display)',
+                                  fontSize: '12px',
+                                  fontWeight: 700,
+                                  padding: '8px 8px',
+                                  cursor: isSaving ? 'not-allowed' : 'pointer',
+                                }}
+                              >
+                                DROP
+                              </button>
+                            </>
+                          ) : (
+                            <span style={{ color: '#8f8fa8', fontFamily: 'var(--font-mono)', fontSize: '10px' }}>
+                              VIEW ONLY · MANAGE THIS ITEM IN ITS SOURCE SYSTEM
+                            </span>
+                          )}
                         </div>
                       </div>
                     ) : (

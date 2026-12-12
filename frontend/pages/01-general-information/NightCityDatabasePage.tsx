@@ -339,7 +339,7 @@ export const NightCityDatabasePage: React.FC<NightCityDatabasePageProps> = ({
                         cursor: 'pointer',
                       }}
                     >
-                      BROWSE NIGHT MARKETPLACE &rarr;
+                      BROWSE 24 HOUR MARKET &rarr;
                     </button>
                   </div>
                   <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(250px, 1fr))', gap: '12px' }}>

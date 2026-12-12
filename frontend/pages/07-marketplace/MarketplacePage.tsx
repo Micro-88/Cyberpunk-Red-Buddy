@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useCallback } from 'react';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { CyberCorner } from '../../ui-elements/cyber-decorations/CyberCorner';
 import { CyberSidebar } from '../../ui-elements/navigation/CyberSidebar';
 import { PageTopHeader } from '../../ui-elements/navigation/PageTopHeader';
@@ -20,18 +21,26 @@ import {
   MARKETPLACE_CATEGORIES,
   resolveGraphicIdForItem,
 } from './marketplaceData';
-import { STREET_ECONOMY_CATALOG } from './streetEconomyCatalog';
 import { MarketplaceListingModal } from './MarketplaceListingModal';
+import {
+  CoreRulebookCatalogItem,
+  CORE_RULEBOOK_MARKETPLACE_CATALOG,
+  CORE_RULEBOOK_SEED_CATEGORIES,
+} from './coreRulebookMarketplaceCatalog';
+import {
+  MarketplaceCatalogSeedModal,
+  MarketplaceCatalogSeedSummary,
+} from './MarketplaceCatalogSeedModal';
 import {
   CampaignCharacterRecord,
   CampaignMarketplaceItem,
-  CampaignMarketplacePurchase,
   MarketplaceCategoryKey,
   MarketplaceItemInput,
 } from '../../types/campaign';
 import { useCyberAudio } from '../../audio/useCyberAudio';
 import { useAuth } from '../../../backend/auth/AuthContext';
 import { useCampaign } from '../../../backend/campaigns/CampaignContext';
+import { campaignQueryKeys } from '../../../backend/campaigns/campaignQueryKeys';
 import {
   fetchAllCampaignCharactersForGm,
   updateCampaignCharacterSheet,
@@ -41,8 +50,8 @@ import {
   deleteCampaignMarketplaceItem,
   fetchCampaignMarketplaceItems,
   fetchCampaignMarketplacePurchases,
-  importCatalogToCampaign,
   purchaseMarketplaceItemRpc,
+  seedMarketplaceCatalogToCampaign,
   toggleCampaignMarketplaceAvailability,
   updateCampaignMarketplaceItem,
 } from '../../../backend/campaigns/marketplaceService';
@@ -65,19 +74,38 @@ export const MarketplacePage: React.FC<MarketplacePageProps> = ({ onNavigate }) 
     playerCharacters,
     setEditingCharacter,
   } = useCampaign();
+  const queryClient = useQueryClient();
 
   const isGm = activeRole === 'gm';
 
   const [activeTab, setActiveTab] = useState<MarketplaceViewTab>('all');
   const [showHistory, setShowHistory] = useState(false);
+  const marketplacePurchasesKey = campaignQueryKeys.marketplacePurchases(
+    activeCampaign?.id ?? '',
+    user?.id ?? '',
+    activeRole ?? ''
+  );
+  const purchasesQuery = useQuery({
+    queryKey: marketplacePurchasesKey,
+    enabled: Boolean(showHistory && activeCampaign?.id),
+    staleTime: 30_000,
+    retry: false,
+    queryFn: async () => {
+      if (!activeCampaign) return [];
+      const result = await fetchCampaignMarketplacePurchases(activeCampaign.id);
+      if (result.error) throw new Error(result.error);
+      return result.purchases;
+    },
+  });
+  const purchases = purchasesQuery.data ?? [];
+  const isLoadingPurchases = purchasesQuery.isLoading;
+  const purchaseHistoryError =
+    purchasesQuery.error instanceof Error ? purchasesQuery.error.message : null;
   const [isCrewModalOpen, setIsCrewModalOpen] = useState(false);
 
   const [items, setItems] = useState<CampaignMarketplaceItem[]>([]);
   const [isLoadingItems, setIsLoadingItems] = useState(false);
   const [itemsError, setItemsError] = useState<string | null>(null);
-
-  const [purchases, setPurchases] = useState<CampaignMarketplacePurchase[]>([]);
-  const [isLoadingPurchases, setIsLoadingPurchases] = useState(false);
 
   const [searchQuery, setSearchQuery] = useState('');
   const [sortOption, setSortOption] = useState<'newest' | 'price-low' | 'price-high' | 'name'>('newest');
@@ -97,6 +125,9 @@ export const MarketplacePage: React.FC<MarketplacePageProps> = ({ onNavigate }) 
 
   const [isPurchasing, setIsPurchasing] = useState(false);
   const [isImportingCatalog, setIsImportingCatalog] = useState(false);
+  const [isSeedModalOpen, setIsSeedModalOpen] = useState(false);
+  const [catalogSeedSummary, setCatalogSeedSummary] =
+    useState<MarketplaceCatalogSeedSummary | null>(null);
   const [feedback, setFeedback] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
 
   // GM modal state
@@ -113,17 +144,14 @@ export const MarketplacePage: React.FC<MarketplacePageProps> = ({ onNavigate }) 
   const loadMarketplaceData = useCallback(async () => {
     if (!activeCampaign) {
       setItems([]);
-      setPurchases([]);
       return;
     }
 
     setIsLoadingItems(true);
-    setIsLoadingPurchases(true);
     setItemsError(null);
     try {
-      const [itemsRes, purchasesRes, allCharsRes] = await Promise.all([
+      const [itemsRes, allCharsRes] = await Promise.all([
         fetchCampaignMarketplaceItems(activeCampaign.id),
-        fetchCampaignMarketplacePurchases(activeCampaign.id),
         isGm
           ? fetchAllCampaignCharactersForGm(activeCampaign.id)
           : Promise.resolve({ characters: [] as CampaignCharacterRecord[] }),
@@ -136,10 +164,6 @@ export const MarketplacePage: React.FC<MarketplacePageProps> = ({ onNavigate }) 
         setItems(itemsRes.items);
       }
 
-      if (!purchasesRes.error) {
-        setPurchases(purchasesRes.purchases);
-      }
-
       if (isGm) {
         const pcs = (allCharsRes.characters || []).filter((c) => c.characterType === 'pc');
         setCampaignPcs(pcs);
@@ -149,7 +173,6 @@ export const MarketplacePage: React.FC<MarketplacePageProps> = ({ onNavigate }) 
       setItemsError(err instanceof Error ? err.message : 'Unable to load campaign marketplace.');
     } finally {
       setIsLoadingItems(false);
-      setIsLoadingPurchases(false);
     }
   }, [activeCampaign?.id, isGm]);
 
@@ -158,8 +181,7 @@ export const MarketplacePage: React.FC<MarketplacePageProps> = ({ onNavigate }) 
     setPurchaseQty(1);
     setShowHistory(false);
     loadMarketplaceData();
-    refreshActiveCharacter();
-  }, [loadMarketplaceData, refreshActiveCharacter]);
+  }, [loadMarketplaceData]);
 
   // Purchasing Recipient: GM selects an explicit Player Character; Player uses their active owned PC
   const explicitGmRecipientPc = isGm
@@ -285,7 +307,16 @@ export const MarketplacePage: React.FC<MarketplacePageProps> = ({ onNavigate }) 
       showToast('error', res.error);
       return;
     }
-    await Promise.all([loadMarketplaceData(), refreshActiveCharacter()]);
+    if (res.character) {
+      setCampaignPcs((previous) =>
+        previous.map((character) =>
+          character.id === res.character!.id ? res.character! : character
+        )
+      );
+      if (activeCharacter?.id === res.character.id) {
+        await refreshActiveCharacter();
+      }
+    }
     showToast(
       'success',
       `${explicitGmRecipientPc.characterName}: Fixer Haggle passive set to ${nextVal ? '20% UPGRADED' : '10% NORMAL'}.`
@@ -352,7 +383,13 @@ export const MarketplacePage: React.FC<MarketplacePageProps> = ({ onNavigate }) 
 
       setGmOverrideModalOpen(false);
       setGmOverrideReason('');
-      await Promise.all([refreshActiveCharacter(), loadMarketplaceData()]);
+      await Promise.all([
+        refreshActiveCharacter(),
+        loadMarketplaceData(),
+        queryClient.invalidateQueries({
+          queryKey: marketplacePurchasesKey,
+        }),
+      ]);
       playModalSfx();
       const destLabel = res.isWeapon ? 'Weapon Stash' : 'Inventory Manager';
       const bonusNote =
@@ -463,36 +500,60 @@ export const MarketplacePage: React.FC<MarketplacePageProps> = ({ onNavigate }) 
     showToast('success', `REMOVED LISTING: ${item.itemName.toUpperCase()}`);
   };
 
-  const handleImportStreetEconomy = async () => {
-    if (!isGm || !activeCampaign || !user || isImportingCatalog) return;
-    if (
-      !window.confirm(
-        `Import the Cyberpunk RED "The New Street Economy" catalog (${STREET_ECONOMY_CATALOG.length} items) into ${activeCampaign.name}? Existing items with matching names will be skipped.`
-      )
-    ) {
-      return;
-    }
-
+  const handleSeedCoreRulebookCatalog = async (
+    selectedItems: CoreRulebookCatalogItem[]
+  ) => {
+    if (!isGm || !activeCampaign || isImportingCatalog) return;
     setIsImportingCatalog(true);
+    setCatalogSeedSummary(null);
     try {
-      const res = await importCatalogToCampaign(
+      const res = await seedMarketplaceCatalogToCampaign(
         activeCampaign.id,
-        user.id,
-        STREET_ECONOMY_CATALOG
+        selectedItems
       );
       if (res.error) {
+        setCatalogSeedSummary({
+          importedCount: 0,
+          skippedCount: 0,
+          failedCount: res.failedCount,
+          importedCategories: [],
+          error: res.error,
+        });
         playModalSfx();
         showToast('error', res.error);
         return;
       }
       await loadMarketplaceData();
+      const categoryLabels = res.importedCategories.map(
+        (categoryId) =>
+          CORE_RULEBOOK_SEED_CATEGORIES.find(
+            (category) => category.id === categoryId
+          )?.label ?? categoryId
+      );
+      setCatalogSeedSummary({
+        importedCount: res.insertedCount,
+        skippedCount: res.skippedCount,
+        failedCount: res.failedCount,
+        importedCategories: categoryLabels,
+      });
       playModalSfx();
       showToast(
         'success',
-        `CATALOG SYNCED: ${res.insertedCount} ITEMS ADDED (${res.skippedCount} ALREADY PRESENT)`
+        res.insertedCount === 0
+          ? 'MARKETPLACE CATALOG IS UP TO DATE: NO NEW ITEMS NEEDED'
+          : `CATALOG SEEDED: ${res.insertedCount} ITEMS ADDED (${res.skippedCount} ALREADY PRESENT)`
       );
     } catch (err: unknown) {
-      showToast('error', err instanceof Error ? err.message : 'Failed to import catalog.');
+      const error =
+        err instanceof Error ? err.message : 'Failed to import catalog.';
+      setCatalogSeedSummary({
+        importedCount: 0,
+        skippedCount: 0,
+        failedCount: selectedItems.length,
+        importedCategories: [],
+        error,
+      });
+      showToast('error', error);
     } finally {
       setIsImportingCatalog(false);
     }
@@ -858,29 +919,52 @@ export const MarketplacePage: React.FC<MarketplacePageProps> = ({ onNavigate }) 
                 >
                   {showHistory
                     ? '← BACK TO STOREFRONT'
-                    : `📜 PURCHASE HISTORY (${purchases.length})`}
+                    : `📜 PURCHASE HISTORY${purchasesQuery.data ? ` (${purchases.length})` : ''}`}
                 </button>
 
                 {isGm && (
                   <>
-                    <button
-                      type="button"
-                      disabled={isImportingCatalog}
-                      onClick={handleImportStreetEconomy}
-                      onMouseEnter={playHoverSfx}
+                    <div
                       style={{
-                        background: 'rgba(255, 183, 0, 0.14)',
-                        border: '1px solid #ffb700',
-                        color: '#ffd166',
-                        fontFamily: 'var(--font-mono)',
-                        fontSize: '12px',
-                        fontWeight: 700,
-                        padding: '6px 12px',
-                        cursor: isImportingCatalog ? 'not-allowed' : 'pointer',
+                        display: 'flex',
+                        flexDirection: 'column',
+                        alignItems: 'flex-start',
+                        gap: '4px',
+                        maxWidth: '235px',
                       }}
                     >
-                      {isImportingCatalog ? 'IMPORTING...' : '📚 SEED STREET ECONOMY'}
-                    </button>
+                      <button
+                        type="button"
+                        disabled={isImportingCatalog}
+                        onClick={() => {
+                          setCatalogSeedSummary(null);
+                          setIsSeedModalOpen(true);
+                        }}
+                        onMouseEnter={playHoverSfx}
+                        style={{
+                          background: 'rgba(255, 183, 0, 0.14)',
+                          border: '1px solid #ffb700',
+                          color: '#ffd166',
+                          fontFamily: 'var(--font-mono)',
+                          fontSize: '12px',
+                          fontWeight: 700,
+                          padding: '6px 12px',
+                          cursor: isImportingCatalog ? 'not-allowed' : 'pointer',
+                        }}
+                      >
+                        Seed Core Rulebook Items
+                      </button>
+                      <span
+                        style={{
+                          color: '#a8a8be',
+                          fontFamily: 'var(--font-mono)',
+                          fontSize: '10px',
+                          lineHeight: 1.4,
+                        }}
+                      >
+                        Import equipment into this campaign&apos;s Marketplace.
+                      </span>
+                    </div>
 
                     <button
                       type="button"
@@ -1015,7 +1099,11 @@ export const MarketplacePage: React.FC<MarketplacePageProps> = ({ onNavigate }) 
                   </span>
                 </div>
 
-                {isLoadingPurchases ? (
+                {purchaseHistoryError ? (
+                  <div style={{ padding: '18px', textAlign: 'center', fontFamily: 'var(--font-mono)', color: '#ff6685', border: '1px solid rgba(255, 0, 60, 0.4)' }}>
+                    ⚠ {purchaseHistoryError}
+                  </div>
+                ) : isLoadingPurchases ? (
                   <div style={{ padding: '32px', textAlign: 'center', fontFamily: 'var(--font-mono)', color: '#00f0ff' }}>
                     ⚡ LOADING PURCHASE HISTORY...
                   </div>
@@ -1766,6 +1854,18 @@ export const MarketplacePage: React.FC<MarketplacePageProps> = ({ onNavigate }) 
             setListingModalError(null);
           }}
           onSave={handleSaveListing}
+        />
+      )}
+
+      {isGm && activeCampaign && (
+        <MarketplaceCatalogSeedModal
+          isOpen={isSeedModalOpen}
+          campaignName={activeCampaign.name}
+          catalog={CORE_RULEBOOK_MARKETPLACE_CATALOG}
+          isImporting={isImportingCatalog}
+          summary={catalogSeedSummary}
+          onClose={() => setIsSeedModalOpen(false)}
+          onImport={handleSeedCoreRulebookCatalog}
         />
       )}
 

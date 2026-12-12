@@ -1,8 +1,5 @@
 import React, { useState } from 'react';
-import { useAuth } from '../../../backend/auth/AuthContext';
 import { useCampaign } from '../../../backend/campaigns/CampaignContext';
-import { ActiveCampaignPill } from './ActiveCampaignPill';
-import { getAssetUrl } from '../../utils/assets';
 
 interface GmSidebarProps {
   activeId: string;
@@ -17,7 +14,6 @@ export const GmSidebar: React.FC<GmSidebarProps> = ({
   onHover,
   onClickSfx,
 }) => {
-  const { user, signOut } = useAuth();
   const {
     activeCharacter,
     activeDowntimeState,
@@ -96,41 +92,7 @@ export const GmSidebar: React.FC<GmSidebarProps> = ({
     : 'LOCKED';
 
   return (
-    <aside style={{ display: 'flex', flexDirection: 'column', gap: '11px', height: '100%' }}>
-      {/* Logo */}
-      <div
-        onClick={() => {
-          onClickSfx?.();
-          onNavigate('home');
-        }}
-        onMouseEnter={onHover}
-        style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', cursor: 'pointer', marginBottom: '2px', gap: '8px' }}
-      >
-        <img
-          src={getAssetUrl('/images/logo.png')}
-          alt="CYBERPUNK RED"
-          style={{
-            height: '44px',
-            objectFit: 'contain',
-            filter: 'drop-shadow(0 0 8px rgba(255, 0, 60, 0.6))',
-          }}
-        />
-        <span
-          style={{
-            fontFamily: 'var(--font-mono)',
-            fontSize: '10px',
-            fontWeight: 900,
-            padding: '2px 7px',
-            background: 'rgba(255, 0, 60, 0.18)',
-            border: '1px solid #ff3366',
-            color: '#ff6685',
-            letterSpacing: '1px',
-          }}
-        >
-          GM MODE
-        </span>
-      </div>
-
+    <aside className="cyber-sidebar-scroll" style={{ gap: '11px' }}>
       {/* SECTION 1: CAMPAIGN */}
       <div style={{ border: '1px solid rgba(216, 17, 36, 0.4)', background: 'rgba(8, 8, 14, 0.92)' }}>
         <button
@@ -252,6 +214,18 @@ export const GmSidebar: React.FC<GmSidebarProps> = ({
               type="button"
               onClick={() => {
                 onClickSfx?.();
+                setGmRosterInitialTab('ip_management');
+                onNavigate('gm-roster');
+              }}
+              onMouseEnter={onHover}
+              style={itemBtnStyle(activeId === 'gm-roster' && gmRosterInitialTab === 'ip_management')}
+            >
+              <span>◈ Improvement Points</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                onClickSfx?.();
                 setEditingCharacter(null);
                 onNavigate('character-creator');
               }}
@@ -302,6 +276,17 @@ export const GmSidebar: React.FC<GmSidebarProps> = ({
               style={itemBtnStyle(activeId === 'inventory')}
             >
               <span>🎒 Inventory Manager</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                onClickSfx?.();
+                onNavigate('vehicles-lifestyle');
+              }}
+              onMouseEnter={onHover}
+              style={itemBtnStyle(activeId === 'vehicles-lifestyle')}
+            >
+              <span>🚗 Vehicles &amp; Lifestyle</span>
             </button>
             <button
               type="button"
@@ -370,7 +355,7 @@ export const GmSidebar: React.FC<GmSidebarProps> = ({
               onMouseEnter={onHover}
               style={itemBtnStyle(activeId === 'marketplace')}
             >
-              <span>🛒 Marketplace</span>
+              <span>🛒 24 Hour Market</span>
             </button>
             <button
               type="button"
@@ -445,51 +430,6 @@ export const GmSidebar: React.FC<GmSidebarProps> = ({
         )}
       </div>
 
-      {/* Active Campaign Pill */}
-      <ActiveCampaignPill onHover={onHover} onClickSfx={onClickSfx} />
-
-      {/* Operative Account Pill */}
-      {user && (
-        <div
-          style={{
-            background: 'rgba(255, 0, 60, 0.08)',
-            border: '1px solid rgba(255, 0, 60, 0.35)',
-            padding: '8px 10px',
-            fontFamily: 'var(--font-mono)',
-            fontSize: '11px',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'space-between',
-            gap: '6px',
-          }}
-        >
-          <div style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-            <span style={{ color: '#888899', display: 'block', fontSize: '9px' }}>
-              GAME MASTER:
-            </span>
-            <span style={{ color: '#00f0ff', fontWeight: 700 }}>
-              {user.username.toUpperCase()}
-            </span>
-          </div>
-          <button
-            type="button"
-            onClick={() => signOut()}
-            title="Disconnect"
-            style={{
-              background: 'none',
-              border: 'none',
-              color: 'var(--red-bright)',
-              cursor: 'pointer',
-              fontSize: '11px',
-              padding: '2px 4px',
-              fontFamily: 'var(--font-mono)',
-              textDecoration: 'underline',
-            }}
-          >
-            EXIT
-          </button>
-        </div>
-      )}
     </aside>
   );
 };

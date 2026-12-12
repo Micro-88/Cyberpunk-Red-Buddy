@@ -2,11 +2,9 @@ import React, { useState } from 'react';
 import { useAuth } from '../../../backend/auth/AuthContext';
 import { useCampaign } from '../../../backend/campaigns/CampaignContext';
 import { useCyberAudio } from '../../audio/useCyberAudio';
-import { getAssetUrl } from '../../utils/assets';
 import { CyberCorner } from '../../ui-elements/cyber-decorations/CyberCorner';
 import { HazardStripes } from '../../ui-elements/cyber-decorations/HazardStripes';
 import { AudioToggle } from '../../ui-elements/navigation/AudioToggle';
-import { UserProfileMenu } from '../../ui-elements/navigation/UserProfileMenu';
 import { CampaignCard } from './CampaignCard';
 import { CreateCampaignModal } from './CreateCampaignModal';
 import { JoinCampaignModal } from './JoinCampaignModal';
@@ -64,17 +62,8 @@ export const CampaignDashboardPage: React.FC = () => {
             paddingBottom: '14px',
           }}
         >
-          {/* Left: Brand */}
+          {/* Campaign dashboard heading */}
           <div style={{ display: 'flex', alignItems: 'center', gap: '16px', flexWrap: 'wrap' }}>
-            <img
-              src={getAssetUrl('/images/logo.png')}
-              alt="CYBERPUNK RED BUDDY"
-              style={{
-                height: '54px',
-                objectFit: 'contain',
-                filter: 'drop-shadow(0 0 10px rgba(255, 0, 60, 0.7))',
-              }}
-            />
             <div>
               <h1
                 style={{
@@ -88,7 +77,7 @@ export const CampaignDashboardPage: React.FC = () => {
                   textShadow: '0 0 12px rgba(255, 0, 60, 0.5)',
                 }}
               >
-                CYBERPUNK RED <span style={{ color: 'var(--red-neon)' }}>BUDDY</span>
+                CAMPAIGN <span style={{ color: 'var(--red-neon)' }}>DASHBOARD</span>
               </h1>
               <div
                 style={{
@@ -104,10 +93,9 @@ export const CampaignDashboardPage: React.FC = () => {
             </div>
           </div>
 
-          {/* Right: Audio + Profile Dropdown & Logout */}
+          {/* Page-specific audio control */}
           <div style={{ display: 'flex', alignItems: 'center', gap: '14px', flexWrap: 'wrap' }}>
             <AudioToggle enabled={sfxEnabled} onToggle={toggleAudio} onHover={playHoverSfx} />
-            <UserProfileMenu onHover={playHoverSfx} onClickSfx={playClickSfx} />
           </div>
         </header>
 

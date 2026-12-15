@@ -2,7 +2,26 @@ import React, { createContext, useContext, useState, useEffect, useCallback, use
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useAuth } from '../auth/AuthContext';
 import {
+  clearUserPersistentCache,
+  readCachedEntry,
+  recordPerfEvent,
+  writeCachedEntry,
+} from '../cache/campaignCache';
+import {
+  invalidateCharacterCaches,
+  invalidateMapCaches,
+  invalidateMarketplaceCaches,
+} from '../cache/cacheInvalidation';
+import { useCampaignRealtimeSync } from '../cache/useCampaignRealtimeSync';
+import {
+  CampaignTourProgressRecord,
+  fetchCampaignTourProgress,
+  resetCampaignTourProgressRpc,
+  saveCampaignTourProgressRpc,
+} from './tourService';
+import {
   CampaignCharacterRecord,
+  CampaignEdition,
   CampaignRole,
   CampaignSummary,
   CreateCampaignResult,
@@ -13,6 +32,7 @@ import {
   createCampaignRpc,
   fetchUserCampaigns,
   fetchUserDisplayName,
+  gmSetCampaignEditionRpc,
   joinCampaignByCodeRpc,
 } from './campaignService';
 import {
@@ -38,6 +58,7 @@ interface CampaignContextType {
   campaigns: CampaignSummary[];
   activeCampaign: CampaignSummary | null;
   activeRole: CampaignRole | null;
+  activeEdition: CampaignEdition;
   displayName: string;
   isLoadingCampaigns: boolean;
   campaignsError: string | null;
@@ -75,8 +96,23 @@ interface CampaignContextType {
   setGmRosterInitialTab: (tab: 'player_characters' | 'npcs' | 'downtime' | 'ip_management') => void;
   pendingFactionCreateCategory: 'faction' | 'organization' | null;
   setPendingFactionCreateCategory: (cat: 'faction' | 'organization' | null) => void;
+  tourProgress: CampaignTourProgressRecord | null;
+  isTourOpen: boolean;
+  isTourLoading: boolean;
+  openTour: () => void;
+  closeTour: () => void;
+  advanceTourStep: (nextStep: number, completedStep: number, totalSteps: number) => Promise<void>;
+  skipAllTour: (currentStep: number) => Promise<void>;
+  restartCampaignTour: () => Promise<void>;
   refreshCampaigns: () => Promise<void>;
-  createCampaign: (name: string, description: string) => Promise<CreateCampaignResult>;
+  createCampaign: (
+    name: string,
+    description: string,
+    edition?: CampaignEdition
+  ) => Promise<CreateCampaignResult>;
+  switchCampaignEdition: (
+    edition: CampaignEdition
+  ) => Promise<{ success: boolean; edition?: CampaignEdition; error?: string }>;
   joinCampaign: (joinCode: string) => Promise<JoinCampaignResult>;
   enterCampaign: (campaign: CampaignSummary) => void;
   exitCampaign: () => void;
@@ -109,6 +145,10 @@ export const CampaignProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   const [onboardingProgress, setOnboardingProgress] = useState<OnboardingStoredProgress>(() =>
     createDefaultOnboardingProgress()
   );
+  const [tourProgress, setTourProgress] = useState<CampaignTourProgressRecord | null>(null);
+  const [isTourOpen, setIsTourOpen] = useState<boolean>(false);
+  const [isTourLoading, setIsTourLoading] = useState<boolean>(false);
+  const autoPromptedTourKeyRef = useRef<string>('');
 
   const queryClient = useQueryClient();
   const queryUserId = user?.id ?? '';
@@ -121,6 +161,31 @@ export const CampaignProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   );
   const previousUserIdRef = useRef<string | null>(user?.id ?? null);
 
+  // Scoped Supabase Realtime cross-user cache invalidation inside active campaign
+  useCampaignRealtimeSync(activeCampaign?.id, user?.id, user?.isGuest);
+
+  // Hydrate React Query from IndexedDB snapshots before background revalidation
+  useEffect(() => {
+    if (!user || user.isGuest || !activeCampaign) return;
+    let active = true;
+    const role = activeCampaign.role;
+    void Promise.all([
+      readCachedEntry<CampaignCharacterRecord[]>(user.id, activeCampaign.id, 'player-characters', user.id, true),
+      readCachedEntry<CampaignCharacterRecord | null>(user.id, activeCampaign.id, 'active-character', role, true),
+    ]).then(([pcsEntry, activeEntry]) => {
+      if (!active) return;
+      if (pcsEntry.entry && queryClient.getQueryData(playerCharactersKey) === undefined) {
+        queryClient.setQueryData(playerCharactersKey, pcsEntry.entry.data);
+      }
+      if (activeEntry.entry && queryClient.getQueryData(activeCharacterKey) === undefined) {
+        queryClient.setQueryData(activeCharacterKey, activeEntry.entry.data);
+      }
+    });
+    return () => {
+      active = false;
+    };
+  }, [activeCampaign?.id, activeCampaign?.role, activeCharacterKey, playerCharactersKey, queryClient, user?.id, user?.isGuest]);
+
   const playerCharactersQuery = useQuery({
     queryKey: playerCharactersKey,
     enabled: Boolean(user && !user.isGuest && activeCampaign),
@@ -128,8 +193,11 @@ export const CampaignProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     retry: false,
     queryFn: async () => {
       if (!user || user.isGuest || !activeCampaign) return [];
+      const t0 = performance.now();
       const res = await fetchPlayerCharactersByOwner(activeCampaign.id, user.id);
+      recordPerfEvent('player-characters', 'fetch', performance.now() - t0);
       if (res.error) throw new Error(res.error);
+      await writeCachedEntry(user.id, activeCampaign.id, 'player-characters', res.characters, 120_000, user.id);
       return res.characters;
     },
   });
@@ -139,11 +207,13 @@ export const CampaignProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   const activeCharacterQuery = useQuery({
     queryKey: activeCharacterKey,
     enabled: Boolean(user && !user.isGuest && activeCampaign),
-    staleTime: 5_000,
+    staleTime: 15_000,
     retry: false,
     queryFn: async () => {
       if (!user || user.isGuest || !activeCampaign) return null;
+      const t0 = performance.now();
       const res = await fetchMyActiveCampaignCharacter(activeCampaign.id, user.id);
+      recordPerfEvent('active-character', 'fetch', performance.now() - t0);
       if (res.error) throw new Error(res.error);
       if (
         res.character &&
@@ -154,8 +224,10 @@ export const CampaignProvider: React.FC<{ children: React.ReactNode }> = ({ chil
         if (!clearRes.success) {
           throw new Error(clearRes.error || 'Unable to clear the unavailable active character.');
         }
+        await writeCachedEntry(user.id, activeCampaign.id, 'active-character', null, 120_000, activeCampaign.role);
         return null;
       }
+      await writeCachedEntry(user.id, activeCampaign.id, 'active-character', res.character, 120_000, activeCampaign.role);
       return res.character;
     },
   });
@@ -199,9 +271,105 @@ export const CampaignProvider: React.FC<{ children: React.ReactNode }> = ({ chil
         predicate: (query) =>
           query.queryKey[0] === 'campaign' && query.queryKey.includes(previousUserId),
       });
+      void clearUserPersistentCache(previousUserId);
+    }
+    if (!currentUserId) {
+      queryClient.clear();
+      setIsTourOpen(false);
+      setTourProgress(null);
+      autoPromptedTourKeyRef.current = '';
     }
     previousUserIdRef.current = currentUserId;
   }, [queryClient, user?.id]);
+
+  // Load persisted campaign tour progress per (user, campaign, role) and auto-open once on first campaign entry
+  useEffect(() => {
+    if (!activeCampaign || !user || user.isGuest) {
+      setTourProgress(null);
+      setIsTourOpen(false);
+      setIsTourLoading(false);
+      return;
+    }
+
+    let active = true;
+    const roleType = activeCampaign.role;
+    const scopeKey = `${user.id}:${activeCampaign.id}:${roleType}`;
+    setIsTourLoading(true);
+    void fetchCampaignTourProgress(activeCampaign.id, user.id, roleType)
+      .then((record) => {
+        if (!active) return;
+        setTourProgress(record);
+        setIsTourLoading(false);
+        if (!record.isCompleted && !record.skipped && autoPromptedTourKeyRef.current !== scopeKey) {
+          autoPromptedTourKeyRef.current = scopeKey;
+          setIsTourOpen(true);
+        }
+      })
+      .catch(() => {
+        if (active) setIsTourLoading(false);
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [activeCampaign?.id, activeCampaign?.role, user?.id, user?.isGuest]);
+
+  const openTour = useCallback(() => {
+    if (!activeCampaign || !user || user.isGuest) return;
+    setIsTourOpen(true);
+  }, [activeCampaign, user]);
+
+  const closeTour = useCallback(() => {
+    setIsTourOpen(false);
+  }, []);
+
+  const advanceTourStep = useCallback(
+    async (nextStep: number, completedStep: number, totalSteps: number) => {
+      if (!activeCampaign || !user || user.isGuest) return;
+      const isDone = nextStep >= totalSteps;
+      const clampedStep = isDone ? Math.max(0, totalSteps - 1) : Math.max(0, nextStep);
+      const saved = await saveCampaignTourProgressRpc({
+        campaignId: activeCampaign.id,
+        userId: user.id,
+        roleType: activeCampaign.role,
+        currentStep: clampedStep,
+        completedStep,
+        isCompleted: isDone,
+        skipped: false,
+      });
+      setTourProgress(saved);
+      if (isDone) {
+        setIsTourOpen(false);
+      }
+    },
+    [activeCampaign, user]
+  );
+
+  const skipAllTour = useCallback(
+    async (currentStep: number) => {
+      setIsTourOpen(false);
+      if (!activeCampaign || !user || user.isGuest) return;
+      const saved = await saveCampaignTourProgressRpc({
+        campaignId: activeCampaign.id,
+        userId: user.id,
+        roleType: activeCampaign.role,
+        currentStep: Math.max(0, currentStep),
+        completedStep: null,
+        isCompleted: true,
+        skipped: true,
+      });
+      setTourProgress(saved);
+    },
+    [activeCampaign, user]
+  );
+
+  const restartCampaignTour = useCallback(async () => {
+    if (!activeCampaign || !user || user.isGuest) return;
+    const reset = await resetCampaignTourProgressRpc(activeCampaign.id, user.id, activeCampaign.role);
+    setTourProgress(reset);
+    autoPromptedTourKeyRef.current = `${user.id}:${activeCampaign.id}:${activeCampaign.role}`;
+    setIsTourOpen(true);
+  }, [activeCampaign, user]);
 
   const displayName = profileDisplayName || user?.username || 'OPERATIVE';
 
@@ -289,6 +457,7 @@ export const CampaignProvider: React.FC<{ children: React.ReactNode }> = ({ chil
           return { success: false, error: res.error };
         }
         await activeCharacterQuery.refetch();
+        await invalidateCharacterCaches(activeCampaign.id, characterId);
         return { success: true };
       } catch (err: unknown) {
         const msg = err instanceof Error ? err.message : 'Failed to update active character.';
@@ -325,6 +494,15 @@ export const CampaignProvider: React.FC<{ children: React.ReactNode }> = ({ chil
               character.id === updatedCharacter.id ? updatedCharacter : character
             )
         );
+        await writeCachedEntry(
+          user?.id ?? '',
+          activeCampaign.id,
+          'active-character',
+          updatedCharacter,
+          120_000,
+          activeCampaign.role
+        );
+        await invalidateCharacterCaches(activeCampaign.id, updatedCharacter.id);
       }
       return { success: true };
     },
@@ -399,17 +577,49 @@ export const CampaignProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   }, [loadCampaignsForUser]);
 
   const createCampaign = useCallback(
-    async (name: string, description: string): Promise<CreateCampaignResult> => {
+    async (
+      name: string,
+      description: string,
+      edition: CampaignEdition = 'cyberpunk_red_2040s'
+    ): Promise<CreateCampaignResult> => {
       if (!user || user.isGuest) {
         return { error: 'Please sign in with a registered operative account to create a campaign.' };
       }
-      const res = await createCampaignRpc(name, description, displayName);
+      const res = await createCampaignRpc(name, description, displayName, edition);
       if (res.campaign) {
         await loadCampaignsForUser();
       }
       return res;
     },
     [user, displayName, loadCampaignsForUser]
+  );
+
+  const switchCampaignEdition = useCallback(
+    async (
+      edition: CampaignEdition
+    ): Promise<{ success: boolean; edition?: CampaignEdition; error?: string }> => {
+      if (!activeCampaign) {
+        return { success: false, error: 'No active campaign selected.' };
+      }
+      if (activeCampaign.role !== 'gm') {
+        return { success: false, error: 'Only the campaign GM can switch campaign editions.' };
+      }
+      const res = await gmSetCampaignEditionRpc(activeCampaign.id, edition);
+      if (!res.success || !res.edition) {
+        return res;
+      }
+      const nextEdition = res.edition;
+      setActiveCampaign((prev) => (prev ? { ...prev, edition: nextEdition } : prev));
+      setCampaigns((prev) =>
+        prev.map((c) => (c.id === activeCampaign.id ? { ...c, edition: nextEdition } : c))
+      );
+      await Promise.all([
+        invalidateMapCaches(activeCampaign.id),
+        invalidateMarketplaceCaches(activeCampaign.id),
+      ]);
+      return { success: true, edition: nextEdition };
+    },
+    [activeCampaign]
   );
 
   const joinCampaign = useCallback(
@@ -475,6 +685,7 @@ export const CampaignProvider: React.FC<{ children: React.ReactNode }> = ({ chil
       campaigns,
       activeCampaign,
       activeRole: activeCampaign?.role ?? null,
+      activeEdition: activeCampaign?.edition ?? 'cyberpunk_red_2040s',
       displayName,
       isLoadingCampaigns,
       campaignsError,
@@ -512,8 +723,17 @@ export const CampaignProvider: React.FC<{ children: React.ReactNode }> = ({ chil
       setGmRosterInitialTab,
       pendingFactionCreateCategory,
       setPendingFactionCreateCategory,
+      tourProgress,
+      isTourOpen,
+      isTourLoading,
+      openTour,
+      closeTour,
+      advanceTourStep,
+      skipAllTour,
+      restartCampaignTour,
       refreshCampaigns,
       createCampaign,
+      switchCampaignEdition,
       joinCampaign,
       enterCampaign,
       exitCampaign,
@@ -550,8 +770,17 @@ export const CampaignProvider: React.FC<{ children: React.ReactNode }> = ({ chil
       refreshActiveDowntimeState,
       gmRosterInitialTab,
       pendingFactionCreateCategory,
+      tourProgress,
+      isTourOpen,
+      isTourLoading,
+      openTour,
+      closeTour,
+      advanceTourStep,
+      skipAllTour,
+      restartCampaignTour,
       refreshCampaigns,
       createCampaign,
+      switchCampaignEdition,
       joinCampaign,
       enterCampaign,
       exitCampaign,

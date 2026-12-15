@@ -1,0 +1,58 @@
+/* ==========================================================================
+   CYBERPUNK EDGERUNNERS (2070s) EDITION VISUAL THEME
+   Scoped to [data-campaign-edition="cyberpunk_edgerunners_2070s"] so
+   Cyberpunk RED (2040s), Landing, and Campaign Dashboard preserve original styling.
+   Inspired by Design Inspire/Cyberpunk Edgerunner UI example.png
+   ========================================================================== */
+
+[data-campaign-edition="cyberpunk_edgerunners_2070s"] {
+  --bg-dark: #06090b;
+  --bg-panel: #0a1014;
+  --bg-card: rgba(11, 17, 21, 0.92);
+  --red-neon: #fcee09;
+  --red-bright: #fcee09;
+  --red-dark: #252b0d;
+  --red-border: rgba(252, 238, 9, 0.58);
+  --red-glow: rgba(252, 238, 9, 0.35);
+  --edgerunner-yellow: #fcee09;
+  --edgerunner-cyan: #00f0ff;
+  --edgerunner-olive: #171d12;
+  --text-white: #f4f7f5;
+  --text-muted: #b5c3bd;
+}
+
+body[data-campaign-edition="cyberpunk_edgerunners_2070s"] {
+  background-color: #06090b;
+  background-image:
+    radial-gradient(circle at 82% 16%, rgba(0, 240, 255, 0.13) 0%, transparent 52%),
+    radial-gradient(circle at 18% 82%, rgba(252, 238, 9, 0.10) 0%, transparent 50%),
+    linear-gradient(180deg, rgba(10, 16, 20, 0.97), rgba(5, 8, 10, 0.99));
+}
+
+body[data-campaign-edition="cyberpunk_edgerunners_2070s"] ::-webkit-scrollbar-thumb {
+  background: #fcee09;
+}
+
+[data-campaign-edition="cyberpunk_edgerunners_2070s"] .global-auth-navbar {
+  border-bottom-color: rgba(252, 238, 9, 0.55);
+  background: linear-gradient(90deg, rgba(10, 15, 19, 0.98) 0%, rgba(24, 28, 11, 0.96) 100%);
+}
+
+[data-campaign-edition="cyberpunk_edgerunners_2070s"] .cyber-sidebar-scroll {
+  scrollbar-color: #fcee09 rgba(10, 15, 19, 0.9);
+}
+
+/* Crisp dark ink contrast when selected tabs/buttons use Edgerunners Cyber-Yellow */
+[data-campaign-edition="cyberpunk_edgerunners_2070s"] button[style*="var(--red-neon)"]:not([style*="rgba"]) {
+  color: #06090c !important;
+  border-color: #fff675 !important;
+  box-shadow: 0 0 14px rgba(252, 238, 9, 0.42) !important;
+}
+
+[data-campaign-edition="cyberpunk_edgerunners_2070s"] button[style*="var(--red-neon)"]:not([style*="rgba"]) span {
+  color: #06090c !important;
+}
+
+[data-campaign-edition="cyberpunk_edgerunners_2070s"] .nc-map-jump {
+  border-color: rgba(252, 238, 9, 0.45);
+}

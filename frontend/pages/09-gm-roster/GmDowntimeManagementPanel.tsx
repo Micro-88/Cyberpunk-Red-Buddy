@@ -12,6 +12,11 @@ import {
 } from '../../types/downtime';
 import { getEffectiveRoleAndRank } from '../../utils/downtimeRules';
 import {
+  fetchCampaignHealingStates,
+  gmApplyNaturalHealingDaysRpc,
+  CharacterHealingStateRecord,
+} from '../../../backend/campaigns/campaignOperationsService';
+import {
   fetchGmDowntimeManagementBundle,
   gmBulkSetAllDowntimeStatusRpc,
   gmDismissDowntimeNotificationRpc,
@@ -44,6 +49,13 @@ export const GmDowntimeManagementPanel: React.FC<GmDowntimeManagementPanelProps>
   const [statesByCharId, setStatesByCharId] = useState<
     Record<string, CharacterDowntimeStateRecord>
   >({});
+  const [healingByCharId, setHealingByCharId] = useState<
+    Record<string, CharacterHealingStateRecord>
+  >({});
+  const [healingDaysInput, setHealingDaysInput] = useState('7');
+  const [nonRestDaysMap, setNonRestDaysMap] = useState<Record<string, string>>({});
+  const [pushedCharMap, setPushedCharMap] = useState<Record<string, boolean>>({});
+  const [autoHealOnUnlock, setAutoHealOnUnlock] = useState(false);
   const [submissions, setSubmissions] = useState<RoleAbilitySubmissionRecord[]>([]);
   const [history, setHistory] = useState<DowntimeActivityHistoryRecord[]>([]);
   const [notifications, setNotifications] = useState<GmDowntimeNotificationRecord[]>([]);
@@ -86,8 +98,12 @@ export const GmDowntimeManagementPanel: React.FC<GmDowntimeManagementPanelProps>
     setIsLoading(true);
     setErrorMsg(null);
     try {
-      const dtRes = await fetchGmDowntimeManagementBundle(campaignId);
+      const [dtRes, healRes] = await Promise.all([
+        fetchGmDowntimeManagementBundle(campaignId),
+        fetchCampaignHealingStates(campaignId),
+      ]);
       setStatesByCharId(dtRes.statesByCharacterId);
+      setHealingByCharId(healRes.statesByCharId);
       setSubmissions(dtRes.submissions);
       setHistory(dtRes.history);
       setNotifications(dtRes.notifications);
@@ -187,6 +203,23 @@ export const GmDowntimeManagementPanel: React.FC<GmDowntimeManagementPanelProps>
         setErrorMsg(res.error || 'Failed to update selected PCs.');
         return;
       }
+      if (newStatus === 'available' && autoHealOnUnlock) {
+        const parsedDays = Math.max(0, Number(healingDaysInput) || 0);
+        if (parsedDays > 0) {
+          const nonRestParsed: Record<string, number> = {};
+          for (const cid of selectedIdsList) {
+            nonRestParsed[cid] = Math.max(0, Number(nonRestDaysMap[cid] ?? '0') || 0);
+          }
+          await gmApplyNaturalHealingDaysRpc({
+            campaignId,
+            characterIds: selectedIdsList,
+            totalDays: parsedDays,
+            nonRestDaysByChar: nonRestParsed,
+            pushedCharIds: selectedIdsList.filter((id) => pushedCharMap[id]),
+            reason: `Downtime cycle unlock (${parsedDays} day period)`,
+          });
+        }
+      }
       await Promise.all([loadData(), onRefreshParentActiveDowntime?.()]);
       showToast(
         `✓ Updated ${res.affectedCount ?? selectedIdsList.length} selected PC(s) to ${newStatus.toUpperCase()}.`
@@ -219,6 +252,24 @@ export const GmDowntimeManagementPanel: React.FC<GmDowntimeManagementPanelProps>
       if (!res.success) {
         setErrorMsg(res.error || 'Bulk operation failed.');
         return;
+      }
+      if (newStatus === 'available' && autoHealOnUnlock) {
+        const parsedDays = Math.max(0, Number(healingDaysInput) || 0);
+        const allIds = eligiblePcs.map((pc) => pc.id);
+        if (parsedDays > 0 && allIds.length > 0) {
+          const nonRestParsed: Record<string, number> = {};
+          for (const cid of allIds) {
+            nonRestParsed[cid] = Math.max(0, Number(nonRestDaysMap[cid] ?? '0') || 0);
+          }
+          await gmApplyNaturalHealingDaysRpc({
+            campaignId,
+            characterIds: allIds,
+            totalDays: parsedDays,
+            nonRestDaysByChar: nonRestParsed,
+            pushedCharIds: allIds.filter((id) => pushedCharMap[id]),
+            reason: `Bulk Downtime cycle unlock (${parsedDays} day period)`,
+          });
+        }
       }
       await Promise.all([loadData(), onRefreshParentActiveDowntime?.()]);
       const debtInfo =
@@ -527,6 +578,90 @@ export const GmDowntimeManagementPanel: React.FC<GmDowntimeManagementPanelProps>
             </div>
           </div>
 
+          {/* Integrated Downtime Natural Healing Processor */}
+          <div
+            style={{
+              background: 'rgba(10, 14, 16, 0.96)',
+              border: '1px solid rgba(0, 255, 136, 0.4)',
+              padding: '10px 14px',
+              display: 'flex',
+              flexWrap: 'wrap',
+              gap: '10px',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+            }}
+          >
+            <div style={{ fontSize: '11.5px', color: '#c8f5dc' }}>
+              <strong style={{ color: '#00ff88' }}>NATURAL HEALING PROCESSOR (CP:R):</strong>{' '}
+              Restores BODY HP/day for stabilized PCs minus excluded non-resting days. Critical Injuries are never removed automatically.
+            </div>
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px', alignItems: 'center' }}>
+              <label style={{ display: 'flex', alignItems: 'center', gap: '5px', fontSize: '11px', color: '#ffffff' }}>
+                Days Elapsed
+                <input
+                  type="number"
+                  min={1}
+                  max={30}
+                  value={healingDaysInput}
+                  onChange={(e) => setHealingDaysInput(e.target.value)}
+                  style={{ width: '56px', background: '#050508', border: '1px solid rgba(0,255,136,0.45)', color: '#fff', padding: '4px 6px', fontFamily: 'var(--font-mono)' }}
+                />
+              </label>
+              <label style={{ display: 'flex', alignItems: 'center', gap: '5px', fontSize: '11px', color: '#ffd166' }}>
+                <input
+                  type="checkbox"
+                  checked={autoHealOnUnlock}
+                  onChange={(e) => setAutoHealOnUnlock(e.target.checked)}
+                />
+                Auto-process when Unlocking Downtime
+              </label>
+              <button
+                type="button"
+                disabled={isBusy || eligiblePcs.length === 0}
+                onClick={() => {
+                  const targetIds = selectedIdsList.length > 0 ? selectedIdsList : eligiblePcs.map((p) => p.id);
+                  const totalDays = Math.max(1, Number(healingDaysInput) || 1);
+                  const nonRestParsed: Record<string, number> = {};
+                  for (const cid of targetIds) {
+                    nonRestParsed[cid] = Math.max(0, Number(nonRestDaysMap[cid] ?? '0') || 0);
+                  }
+                  onClickSfx?.();
+                  setIsBusy(true);
+                  setErrorMsg(null);
+                  void gmApplyNaturalHealingDaysRpc({
+                    campaignId,
+                    characterIds: targetIds,
+                    totalDays,
+                    nonRestDaysByChar: nonRestParsed,
+                    pushedCharIds: targetIds.filter((id) => pushedCharMap[id]),
+                    reason: `GM Downtime natural healing (${totalDays} day period)`,
+                  }).then(async (healRes) => {
+                    setIsBusy(false);
+                    if (!healRes.success) {
+                      setErrorMsg(healRes.error || 'Natural healing batch failed.');
+                      return;
+                    }
+                    await Promise.all([loadData(), onRefreshParentActiveDowntime?.()]);
+                    showToast(
+                      `✓ Processed natural healing across ${healRes.results?.length ?? targetIds.length} character(s).`
+                    );
+                  });
+                }}
+                style={{
+                  background: 'rgba(0, 255, 136, 0.16)',
+                  border: '1px solid #00ff88',
+                  color: '#00ff88',
+                  fontSize: '11px',
+                  fontWeight: 800,
+                  padding: '6px 11px',
+                  cursor: 'pointer',
+                }}
+              >
+                ✚ PROCESS HEALING ({selectedIdsList.length > 0 ? `${selectedIdsList.length} SELECTED` : 'ALL PCs'})
+              </button>
+            </div>
+          </div>
+
           {eligiblePcs.length === 0 ? (
             <div style={{ padding: '28px', border: '1px dashed rgba(255,255,255,0.2)', textAlign: 'center', color: '#9b9bb5' }}>
               No Player Characters (PCs) exist in this campaign yet. NPCs cannot use Downtime unless transferred to a player.
@@ -587,6 +722,32 @@ export const GmDowntimeManagementPanel: React.FC<GmDowntimeManagementPanelProps>
                           <div style={{ fontSize: '10.5px', color: '#ffb700' }}>
                             Cash: {(pc.characterData.inventory?.cash ?? 0).toLocaleString()} eb
                             {pendingDebt > 0 ? ` • Deferred: ${pendingDebt.toLocaleString()} eb` : ''}
+                          </div>
+                          <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px', alignItems: 'center', marginTop: '4px', fontSize: '10px', color: '#00ff88' }}>
+                            <span>
+                              HP {pc.characterData.stats?.currentHp ?? 0}/{pc.characterData.stats?.maxHp ?? 0}
+                              {' • '}
+                              {(healingByCharId[pc.id]?.isStabilized ?? ((pc.characterData.stats?.currentHp ?? 0) >= (pc.characterData.stats?.maxHp ?? 40))) ? 'Stabilized' : 'Unstabilized'}
+                            </span>
+                            <label style={{ color: '#c8c8dc' }} title="Strenuous / non-resting days to subtract">
+                              Non-rest d:
+                              <input
+                                type="number"
+                                min={0}
+                                max={30}
+                                value={nonRestDaysMap[pc.id] ?? '0'}
+                                onChange={(e) => setNonRestDaysMap((prev) => ({ ...prev, [pc.id]: e.target.value }))}
+                                style={{ width: '42px', marginLeft: '3px', background: '#050508', border: '1px solid rgba(255,255,255,0.2)', color: '#fff', padding: '1px 4px', fontSize: '10px' }}
+                              />
+                            </label>
+                            <label style={{ color: '#ff8ea2' }} title="Character pushed self instead of resting (0 heal, requires re-stabilization)">
+                              <input
+                                type="checkbox"
+                                checked={Boolean(pushedCharMap[pc.id])}
+                                onChange={(e) => setPushedCharMap((prev) => ({ ...prev, [pc.id]: e.target.checked }))}
+                              />{' '}
+                              Pushed
+                            </label>
                           </div>
                         </td>
                         <td style={{ padding: '9px 10px', color: '#d0d0e4' }}>

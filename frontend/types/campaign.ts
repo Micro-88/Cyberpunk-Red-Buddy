@@ -3,12 +3,15 @@ import { CyberneticEffectDefinition, HomebrewCyberneticDefinition } from './cybe
 
 export type CampaignRole = 'gm' | 'player';
 
+export type CampaignEdition = 'cyberpunk_red_2040s' | 'cyberpunk_edgerunners_2070s';
+
 export type CampaignCharacterType = 'pc' | 'npc';
 
 export interface CampaignSummary {
   id: string;
   name: string;
   description: string | null;
+  edition: CampaignEdition;
   joinCode: string | null;
   createdAt: string | null;
   createdBy: string | null;
@@ -77,6 +80,13 @@ export interface CampaignMarketplaceItemData {
   category?: MarketplaceCategoryKey;
   catalogSourceId?: string;
   catalogSeedCategory?: string;
+  dlcSource?: string;
+  nmiSection?: string;
+  nmiSubsection?: string;
+  sourceBook?: string;
+  priceTier?: string;
+  costNote?: string;
+  marketShelfCategory?: string;
   graphicId?: string;
   rarity?: string;
   weightKg?: number;
@@ -101,6 +111,7 @@ export interface CampaignMarketplaceItemData {
   humanityLoss?: string | number;
   installationRequirement?: string;
   cyberwareSlot?: string;
+  bodySystem?: string;
   isHomebrew?: boolean;
   homebrew?: HomebrewCyberneticDefinition;
   effects?: CyberneticEffectDefinition[];

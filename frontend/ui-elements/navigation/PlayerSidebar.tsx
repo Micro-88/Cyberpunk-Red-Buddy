@@ -44,6 +44,7 @@ export const PlayerSidebar: React.FC<PlayerSidebarProps> = ({
   const {
     playerCharacters,
     activeCharacter,
+    activeEdition,
     viewedCharacterId,
     setViewedCharacterId,
     setRequestedSubmenuCharacterId,
@@ -151,7 +152,7 @@ export const PlayerSidebar: React.FC<PlayerSidebarProps> = ({
   const isDashboardActive = activeId === 'home' || activeId === 'general';
 
   return (
-    <aside className="cyber-sidebar-scroll" style={{ gap: '12px' }}>
+    <aside data-tour="player-sidebar" className="cyber-sidebar-scroll" style={{ gap: '12px' }}>
       {/* A. DASHBOARD */}
       <div style={{ display: 'flex', flexDirection: 'column', gap: '5px' }}>
         <button
@@ -593,7 +594,14 @@ export const PlayerSidebar: React.FC<PlayerSidebarProps> = ({
                 { id: 'cybernetics', label: 'Cybernetics', locked: true },
                 { id: 'weapons', label: 'Weapon Stash', locked: true },
                 { id: 'vehicles-lifestyle', label: 'Vehicles & Lifestyle', locked: true },
-                { id: 'marketplace', label: '24 Hour Market (Browse)', locked: false },
+                {
+                  id: 'marketplace',
+                  label:
+                    activeEdition === 'cyberpunk_edgerunners_2070s'
+                      ? 'General Marketplace (Browse)'
+                      : '24 Hour Market (Browse)',
+                  locked: false,
+                },
               ].map((tool) => {
                 const isActive = activeId === tool.id || (tool.id === 'weapons' && activeId === 'weapon-stash');
                 return (
@@ -985,7 +993,11 @@ export const PlayerSidebar: React.FC<PlayerSidebarProps> = ({
       >
         <span style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
           <span>🛒</span>
-          <span>24 HOUR MARKET</span>
+          <span>
+            {activeEdition === 'cyberpunk_edgerunners_2070s'
+              ? 'GENERAL MARKETPLACE'
+              : '24 HOUR MARKET'}
+          </span>
         </span>
         <span style={{ fontFamily: 'var(--font-mono)', fontSize: '9.5px', color: '#ffb700' }}>
           SHOP

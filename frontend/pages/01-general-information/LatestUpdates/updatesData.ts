@@ -2,6 +2,16 @@ import { UpdateItemData } from '../../../types/cyberpunk';
 
 export const updatesItems: UpdateItemData[] = [
   {
+    id: 'patch-v2.0',
+    date: '2026-12-16',
+    title: 'Edgerunners (2070s) Campaign Edition, Self-Hosted 4K Map, Healing, Quickchange & Tour',
+    summary:
+      '• Campaign Editions (2040s RED vs 2070s Edgerunners): Added edition selection on campaign creation, the GM "Add Edgerunners Mission Kit" / switch-back controls, a 2070s Cyber-Yellow & Cyan theme, Edgerunners Neuroport Quickhacking Netrunner guide, 4K Night City 2077 default map, and unrestricted General Marketplace access.\n' +
+      '• Independent Interactive Map Engine: Replaced MapGenie with an OpenSeadragon deep-zoom viewer supporting Night City 2045 & 2077 defaults, custom GM map uploads & tiling, normalized drawing tools, POIs, and Gig party signups with automated EB/IP completion payouts.\n' +
+      '• Healing, Quickchange, GM Economy & Item Distribution: Added Cyberpunk RED natural BODY healing with Downtime integration and Critical Injuries, modular Cyberware Quickchange swapping, searchable GM Give Item modal, GM Eurobuck adjustments & audit ledger, locked player currency edits, Night Market Index v1.1 items, and <500 eb Cyberware counter limits.\n' +
+      '• GM UI Overhaul, SWR Caching & Guided Tour: Reorganized the GM sidebar into 5 collapsible categories, streamlined the GM Control Center with lightweight summary RPCs, IndexedDB SWR caching & live Realtime sync, and added spotlight first-time campaign tours for Players and GMs.'
+  },
+  {
     id: 'patch-v1.9',
     date: '2026-12-12',
     title: '24 Hour Market, Character Progression (IP), Vehicles & Lifestyle & Crew Updates',

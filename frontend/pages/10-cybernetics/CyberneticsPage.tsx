@@ -43,6 +43,7 @@ import {
   duplicateHomebrewCybernetic,
   fetchCharacterCyberneticsState,
   fetchCyberneticsMarketplaceCatalog,
+  performCyberwareQuickchangeRpc,
   purchaseCyberneticItemRpc,
   replaceCharacterCyberneticRpc,
   saveCharacterCyberneticsSheet,
@@ -57,6 +58,8 @@ import { finishOrCancelCyberneticsDowntimeRpc } from '../../../backend/campaigns
 import { SUPPLEMENTAL_CYBERNETICS_CATALOG } from './cyberneticsCatalog';
 import { CyberneticsAnatomyFigure } from './CyberneticsAnatomyFigure';
 import { HomebrewCyberneticModal } from './HomebrewCyberneticModal';
+import { CyberwareQuickchangeModal } from './CyberwareQuickchangeModal';
+import { evaluateQuickchangeEligibility } from '../../utils/cyberwareQuickchange';
 import {
   HudActionButton,
   InstallCyberneticModal,
@@ -80,6 +83,7 @@ export const CyberneticsPage: React.FC<CyberneticsPageProps> = ({ onNavigate }) 
   const {
     activeCampaign,
     activeRole,
+    activeEdition,
     activeCharacter,
     isLoadingActiveCharacter,
     isLoadingPlayerCharacters,
@@ -97,6 +101,7 @@ export const CyberneticsPage: React.FC<CyberneticsPageProps> = ({ onNavigate }) 
   }, [activeRole, activeCharacter?.id, markPrepareGearVisited]);
 
   const isGm = activeRole === 'gm';
+  const isEdgerunners = activeEdition === 'cyberpunk_edgerunners_2070s';
 
   const [activeTab, setActiveTab] = useState<CyberneticsSubTab>('hud');
   const [selectedSystem, setSelectedSystem] = useState<CyberneticsBodySystem>('neuralLink');
@@ -128,6 +133,7 @@ export const CyberneticsPage: React.FC<CyberneticsPageProps> = ({ onNavigate }) 
   const [sellTarget, setSellTarget] = useState<SellTargetInfo | null>(null);
   const [isHomebrewModalOpen, setIsHomebrewModalOpen] = useState(false);
   const [editingHomebrewItem, setEditingHomebrewItem] = useState<CampaignMarketplaceItem | null>(null);
+  const [isQuickchangeOpen, setIsQuickchangeOpen] = useState(false);
   const [isBusy, setIsBusy] = useState(false);
   const [isSeedingCatalog, setIsSeedingCatalog] = useState(false);
   const [feedback, setFeedback] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
@@ -280,6 +286,14 @@ export const CyberneticsPage: React.FC<CyberneticsPageProps> = ({ onNavigate }) 
   const ownedReadyAssets = useMemo(
     () => assets.filter((a) => a.status === 'owned_ready'),
     [assets]
+  );
+
+  const quickchangeEligibility = useMemo(
+    () =>
+      targetRecord
+        ? evaluateQuickchangeEligibility(targetRecord.characterData, ownedReadyAssets)
+        : null,
+    [targetRecord, ownedReadyAssets]
   );
 
   const resolveCyberneticPrice = useCallback(
@@ -851,17 +865,27 @@ export const CyberneticsPage: React.FC<CyberneticsPageProps> = ({ onNavigate }) 
     showToast('success', `Deleted "${item.itemName}".`);
   };
 
-  // Filtered Marketplace Catalog (hides disabled/archived/GM-only items from Players)
+const CYBERWARE_MARKETPLACE_MAX_PRICE_EXCLUSIVE = 500;
+
+  // Filtered Cyberware Marketplace Catalog:
+  // - Only cyberware under 500 eb (Cheap/Everyday/Costly/Premium) is sold in Cyberware Marketplace.
+  // - 500 eb+ cyberware (Expensive+) is excluded from open purchase, while still remaining in
+  //   catalogItems for price lookup and remaining equippable/sellable when in character inventory.
+  // - Hides disabled/archived/GM-only items from Players.
   const visibleCatalogForRole = useMemo(() => {
-    if (isGm) return catalogItems;
     return catalogItems.filter((item) => {
+      const effectivePrice = item.sourcePrice ?? item.price;
+      if (!isEdgerunners && effectivePrice >= CYBERWARE_MARKETPLACE_MAX_PRICE_EXCLUSIVE) {
+        return false;
+      }
+      if (isGm) return true;
       const hb = item.itemData?.homebrew;
       if (!item.isAvailable) return false;
       if (hb?.archived) return false;
       if (hb?.visibility === 'gm_only') return false;
       return true;
     });
-  }, [catalogItems, isGm]);
+  }, [catalogItems, isEdgerunners, isGm]);
 
   const filteredCatalog = useMemo(() => {
     const q = mktSearch.trim().toLowerCase();
@@ -1357,6 +1381,18 @@ export const CyberneticsPage: React.FC<CyberneticsPageProps> = ({ onNavigate }) 
                 >
                   CYBERWARE MARKETPLACE ({visibleCatalogForRole.length})
                 </HudActionButton>
+                {targetRecord && quickchangeEligibility?.eligible && (
+                  <HudActionButton
+                    variant="secondary"
+                    size="sm"
+                    onClick={() => {
+                      playModalSfx();
+                      setIsQuickchangeOpen(true);
+                    }}
+                  >
+                    ⚡ QUICKCHANGE ({quickchangeEligibility.compatibleInstalled.length} / {quickchangeEligibility.compatibleOwnedAssets.length})
+                  </HudActionButton>
+                )}
                 {isGm && (
                   <HudActionButton
                     variant="primary"
@@ -1978,6 +2014,19 @@ export const CyberneticsPage: React.FC<CyberneticsPageProps> = ({ onNavigate }) 
                     </HudActionButton>
                   )}
                 </div>
+                <div
+                  style={{
+                    background: 'rgba(255, 183, 0, 0.08)',
+                    border: '1px solid rgba(255, 183, 0, 0.35)',
+                    padding: '8px 11px',
+                    fontSize: '11px',
+                    color: '#ffd166',
+                  }}
+                >
+                  {isEdgerunners
+                    ? 'EDGERUNNERS 2070s SUPPLY: All available campaign cyberware (including 500 eb+ clinics & high-end chrome) can be acquired directly here.'
+                    : 'OPEN COUNTER LIMIT (< 500 EB): Cyberware priced at 500 eb or higher cannot be bought from the Cyberware Marketplace and is hidden here. Acquire 500 eb+ cyberware via the 24 Hour Market, a Fixer, or GM assignment — any 500 eb+ cyberware in your inventory can still be equipped or sold in the Cyberware HUD.'}
+                </div>
 
                 {inspectedMarketItem && (() => {
                   const spec = marketplaceItemToCyberneticSpec(inspectedMarketItem);
@@ -2251,6 +2300,43 @@ export const CyberneticsPage: React.FC<CyberneticsPageProps> = ({ onNavigate }) 
             setEditingHomebrewItem(null);
           }}
           onSave={handleSaveHomebrew}
+        />
+      )}
+
+      {isQuickchangeOpen && targetRecord && quickchangeEligibility?.eligible && (
+        <CyberwareQuickchangeModal
+          isOpen={isQuickchangeOpen}
+          character={targetRecord.characterData}
+          ownedReadyAssets={ownedReadyAssets}
+          isBusy={isBusy}
+          onClose={() => setIsQuickchangeOpen(false)}
+          onExecuteQuickchange={async (params) => {
+            if (!activeCampaign) return;
+            setIsBusy(true);
+            const res = await performCyberwareQuickchangeRpc({
+              campaignId: activeCampaign.id,
+              characterId: targetRecord.id,
+              action: params.action,
+              bodySystem: params.bodySystem,
+              installAssetId: params.installAssetId,
+              removeAssetId: params.removeAssetId,
+              removeSlotId: params.removeSlotId,
+              removeItemName: params.removeItemName,
+              newCyberwareData: params.nextCharacter.cyberware,
+              newStats: params.nextCharacter.stats,
+            });
+            setIsBusy(false);
+            if (!res.success) {
+              showToast('error', res.error || 'Quickchange operation failed.');
+              return;
+            }
+            await syncSavedCharacter({
+              ...targetRecord,
+              characterData: params.nextCharacter,
+            });
+            await loadCyberneticsData();
+            showToast('success', res.summary || params.summaryMessage);
+          }}
         />
       )}
     </div>

@@ -88,13 +88,16 @@ export const MarketplaceListingModal: React.FC<MarketplaceListingModalProps> = (
   const [humanityLoss, setHumanityLoss] = useState('7 (2D6)');
   const [installReq, setInstallReq] = useState('Clinic / Ripperdoc');
   const [cyberwareSlot, setCyberwareSlot] = useState('Neuralware');
+  const [bodySystem, setBodySystem] = useState('neuralLink');
 
-  // Vehicles / Consumables / Other
+  // Vehicles / Consumables / Other / Metadata
   const [topSpeed, setTopSpeed] = useState('');
   const [seats, setSeats] = useState('');
   const [effect, setEffect] = useState('');
   const [duration, setDuration] = useState('');
   const [styleName, setStyleName] = useState('');
+  const [marketShelfCategory, setMarketShelfCategory] = useState('');
+  const [sourceBook, setSourceBook] = useState('Homebrew');
   const [customPropsText, setCustomPropsText] = useState('');
 
   const [isUploadingImg, setIsUploadingImg] = useState(false);
@@ -138,12 +141,15 @@ export const MarketplaceListingModal: React.FC<MarketplaceListingModalProps> = (
       setHumanityLoss(d.humanityLoss !== undefined ? String(d.humanityLoss) : '7 (2D6)');
       setInstallReq(d.installationRequirement || 'Clinic / Ripperdoc');
       setCyberwareSlot(d.cyberwareSlot || 'Internal');
+      setBodySystem(d.bodySystem || 'internalCyberware');
 
       setTopSpeed(d.topSpeed || '');
       setSeats(d.seats !== undefined ? String(d.seats) : '');
       setEffect(d.effect || '');
       setDuration(d.duration || '');
       setStyleName(d.style || '');
+      setMarketShelfCategory(d.marketShelfCategory || '');
+      setSourceBook(d.sourceBook || (d.isHomebrew ? 'Homebrew' : ''));
       setCustomPropsText(
         d.customProperties
           ? Object.entries(d.customProperties)
@@ -178,11 +184,14 @@ export const MarketplaceListingModal: React.FC<MarketplaceListingModalProps> = (
       setHumanityLoss('7 (2D6)');
       setInstallReq('Clinic / Ripperdoc');
       setCyberwareSlot('Neuralware');
+      setBodySystem('neuralLink');
       setTopSpeed('');
       setSeats('');
       setEffect('');
       setDuration('');
       setStyleName('');
+      setMarketShelfCategory('');
+      setSourceBook('Homebrew');
       setCustomPropsText('');
     }
   }, [isOpen, editingItem, defaultCategory]);
@@ -218,6 +227,7 @@ export const MarketplaceListingModal: React.FC<MarketplaceListingModalProps> = (
     if (d.humanityLoss !== undefined) setHumanityLoss(String(d.humanityLoss));
     if (d.installationRequirement) setInstallReq(d.installationRequirement);
     if (d.cyberwareSlot) setCyberwareSlot(d.cyberwareSlot);
+    if (d.bodySystem) setBodySystem(d.bodySystem);
     setTopSpeed(d.topSpeed || '');
     setSeats(d.seats !== undefined ? String(d.seats) : '');
     setEffect(d.effect || '');
@@ -278,13 +288,21 @@ export const MarketplaceListingModal: React.FC<MarketplaceListingModalProps> = (
 
     const parsedWeight = Math.max(0, parseFloat(weightKg) || 0.5);
 
+    const existingData = editingItem?.itemData || {};
     const itemData: CampaignMarketplaceItemData = {
+      ...existingData,
       category,
       graphicId,
       rarity: rarity.trim() || 'Standard',
       weightKg: parsedWeight,
+      isHomebrew: editingItem ? Boolean(existingData.isHomebrew) : true,
+      ...(sourceBook.trim() ? { sourceBook: sourceBook.trim() } : {}),
+      ...(marketShelfCategory ? { marketShelfCategory } : {}),
       customProperties: Object.keys(customProperties).length > 0 ? customProperties : undefined,
     };
+    if (!marketShelfCategory && 'marketShelfCategory' in itemData) {
+      delete itemData.marketShelfCategory;
+    }
 
     if (category === 'weapons') {
       itemData.damage = damage.trim() || '3D6';
@@ -308,6 +326,7 @@ export const MarketplaceListingModal: React.FC<MarketplaceListingModalProps> = (
       itemData.humanityLoss = humanityLoss.trim() || '0';
       itemData.installationRequirement = installReq.trim() || 'Ripperdoc / Clinic';
       itemData.cyberwareSlot = cyberwareSlot.trim() || 'Internal';
+      itemData.bodySystem = bodySystem || 'internalCyberware';
       if (effect.trim()) itemData.effect = effect.trim();
     } else if (category === 'vehicles') {
       if (topSpeed.trim()) itemData.topSpeed = topSpeed.trim();
@@ -367,7 +386,7 @@ export const MarketplaceListingModal: React.FC<MarketplaceListingModalProps> = (
       >
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '10px', borderBottom: '1px solid rgba(255, 0, 60, 0.35)', paddingBottom: '10px' }}>
           <h2 style={{ fontFamily: 'var(--font-display)', fontSize: '20px', fontWeight: 900, color: '#ffffff', margin: 0, letterSpacing: '1.4px' }}>
-            {editingItem ? `✎ EDIT LISTING: ${editingItem.itemName.toUpperCase()}` : '+ CREATE MARKETPLACE LISTING'}
+            {editingItem ? `✎ EDIT CATALOG ITEM: ${editingItem.itemName.toUpperCase()}` : '+ CREATE HOMEBREW / CATALOG ITEM'}
           </h2>
           <button
             type="button"
@@ -611,6 +630,23 @@ export const MarketplaceListingModal: React.FC<MarketplaceListingModalProps> = (
                 <input type="text" value={cyberwareSlot} onChange={(e) => setCyberwareSlot(e.target.value)} placeholder="Neuralware / Cybereye" style={inputStyle} />
               </div>
               <div>
+                <label style={labelStyle}>ANATOMY BODY SYSTEM</label>
+                <select value={bodySystem} onChange={(e) => setBodySystem(e.target.value)} style={inputStyle}>
+                  <option value="neuralLink">Neuralware (Neural Link)</option>
+                  <option value="cyberaudioSuite">Cyberaudio Suite</option>
+                  <option value="rightCybereye">Right Cybereye</option>
+                  <option value="leftCybereye">Left Cybereye</option>
+                  <option value="rightCyberarm">Right Cyberarm</option>
+                  <option value="leftCyberarm">Left Cyberarm</option>
+                  <option value="rightCyberleg">Right Cyberleg</option>
+                  <option value="leftCyberleg">Left Cyberleg</option>
+                  <option value="internalCyberware">Internal Cyberware</option>
+                  <option value="externalCyberware">External Cyberware</option>
+                  <option value="fashionware">Fashionware</option>
+                  <option value="borgware">Borgware / FBC</option>
+                </select>
+              </div>
+              <div style={{ gridColumn: '1 / -1' }}>
                 <label style={labelStyle}>GAME EFFECT</label>
                 <input type="text" value={effect} onChange={(e) => setEffect(e.target.value)} placeholder="+2 Initiative, Low-light..." style={inputStyle} />
               </div>
@@ -654,7 +690,7 @@ export const MarketplaceListingModal: React.FC<MarketplaceListingModalProps> = (
           )}
 
           {/* Shared Optional Specs + Availability */}
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 2fr', gap: '8px', alignItems: 'start' }}>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(175px, 1fr))', gap: '8px', alignItems: 'start' }}>
             <div>
               <label style={labelStyle}>WEIGHT (kg)</label>
               <input type="number" step="0.1" min={0} value={weightKg} onChange={(e) => setWeightKg(e.target.value)} style={inputStyle} />
@@ -684,6 +720,33 @@ export const MarketplaceListingModal: React.FC<MarketplaceListingModalProps> = (
                   Super Luxury starts at 10,000 eb — enter any higher custom price above.
                 </div>
               )}
+            </div>
+            <div>
+              <label style={labelStyle}>24H SHELF / SOURCE TAG</label>
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '6px' }}>
+                <select
+                  value={marketShelfCategory}
+                  onChange={(e) => setMarketShelfCategory(e.target.value)}
+                  style={inputStyle}
+                  aria-label="24 Hour Market shelf category"
+                >
+                  <option value="">24H Shelf: Auto</option>
+                  <option value="weapons_armor">Weapons &amp; Armor</option>
+                  <option value="personal_electronics">Personal Electronics</option>
+                  <option value="survival_gear">Survival Gear</option>
+                  <option value="cyberware">Cyberware</option>
+                  <option value="clothing_fashionware">Clothing &amp; Fashion</option>
+                  <option value="food_drugs">Food &amp; Drugs</option>
+                </select>
+                <input
+                  type="text"
+                  value={sourceBook}
+                  onChange={(e) => setSourceBook(e.target.value)}
+                  placeholder="Homebrew / CP:R"
+                  style={inputStyle}
+                  aria-label="Source book or homebrew label"
+                />
+              </div>
             </div>
             <div>
               <label style={labelStyle}>EXTRA PROPERTIES (Key: Value per line)</label>

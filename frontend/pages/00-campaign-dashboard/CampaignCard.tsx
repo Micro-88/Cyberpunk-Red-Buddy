@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { CampaignSummary } from '../../types/campaign';
+import { CAMPAIGN_EDITION_CONFIG } from '../../utils/campaignEdition';
 import { CyberCorner } from '../../ui-elements/cyber-decorations/CyberCorner';
 
 interface CampaignCardProps {
@@ -95,23 +96,48 @@ export const CampaignCard: React.FC<CampaignCardProps> = ({
             flexWrap: 'wrap',
           }}
         >
-          <span
-            style={{
-              fontFamily: 'var(--font-mono)',
-              fontSize: '12px',
-              fontWeight: 800,
-              letterSpacing: '1.5px',
-              padding: '4px 10px',
-              background: isGm ? 'rgba(255, 0, 60, 0.2)' : 'rgba(0, 240, 255, 0.14)',
-              border: `1px solid ${isGm ? 'var(--red-neon)' : '#00f0ff'}`,
-              color: isGm ? '#ff4d6d' : '#00f0ff',
-              boxShadow: isGm
-                ? '0 0 10px rgba(255, 0, 60, 0.25)'
-                : '0 0 10px rgba(0, 240, 255, 0.2)',
-            }}
-          >
-            {isGm ? '★ GAME MASTER' : '◈ PLAYER'}
-          </span>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+            <span
+              style={{
+                fontFamily: 'var(--font-mono)',
+                fontSize: '12px',
+                fontWeight: 800,
+                letterSpacing: '1.5px',
+                padding: '4px 10px',
+                background: isGm ? 'rgba(255, 0, 60, 0.2)' : 'rgba(0, 240, 255, 0.14)',
+                border: `1px solid ${isGm ? 'var(--red-neon)' : '#00f0ff'}`,
+                color: isGm ? '#ff4d6d' : '#00f0ff',
+                boxShadow: isGm
+                  ? '0 0 10px rgba(255, 0, 60, 0.25)'
+                  : '0 0 10px rgba(0, 240, 255, 0.2)',
+              }}
+            >
+              {isGm ? '★ GAME MASTER' : '◈ PLAYER'}
+            </span>
+            <span
+              style={{
+                fontFamily: 'var(--font-mono)',
+                fontSize: '10.5px',
+                fontWeight: 800,
+                padding: '3px 8px',
+                background:
+                  campaign.edition === 'cyberpunk_edgerunners_2070s'
+                    ? 'rgba(252, 238, 9, 0.14)'
+                    : 'rgba(255, 255, 255, 0.06)',
+                border: `1px solid ${
+                  campaign.edition === 'cyberpunk_edgerunners_2070s'
+                    ? '#fcee09'
+                    : 'rgba(255,255,255,0.22)'
+                }`,
+                color:
+                  campaign.edition === 'cyberpunk_edgerunners_2070s'
+                    ? '#fcee09'
+                    : '#d0d0e4',
+              }}
+            >
+              {CAMPAIGN_EDITION_CONFIG[campaign.edition].shortLabel}
+            </span>
+          </div>
 
           {createdLabel && (
             <span

@@ -8,6 +8,7 @@ import { UserCrewBadge } from '../../ui-elements/navigation/UserCrewBadge';
 import { UserProfileMenu } from '../../ui-elements/navigation/UserProfileMenu';
 import { CampaignCrewModal } from '../../ui-elements/navigation/CampaignCrewModal';
 import { LockedFeaturePreview } from '../../ui-elements/characters/LockedFeaturePreview';
+import { CharacterHealthHealingPanel } from '../../ui-elements/characters/CharacterHealthHealingPanel';
 import { evaluateCharacterCyberneticEffects } from '../../utils/cyberneticEffectProcessor';
 import { StatKey } from '../../types/character';
 
@@ -33,12 +34,15 @@ export const CharacterOverviewPage: React.FC<CharacterOverviewPageProps> = ({
 }) => {
   const {
     activeCampaign,
+    activeRole,
     playerCharacters,
     viewedCharacterId,
     setViewedCharacterId,
     activeCharacter,
     setActiveCharacterById,
     isUpdatingActiveCharacter,
+    refreshActiveCharacter,
+    refreshPlayerCharacters,
     setEditingCharacter,
     setRequestedSubmenuCharacterId,
   } = useCampaign();
@@ -553,6 +557,18 @@ export const CharacterOverviewPage: React.FC<CharacterOverviewPageProps> = ({
             </div>
           </div>
         </div>
+
+        {/* Health, Natural Healing & Critical Injuries */}
+        {activeCampaign && viewedChar && (
+          <CharacterHealthHealingPanel
+            campaignId={activeCampaign.id}
+            character={viewedChar}
+            isGm={activeRole === 'gm'}
+            onUpdated={async () => {
+              await Promise.all([refreshPlayerCharacters(), refreshActiveCharacter()]);
+            }}
+          />
+        )}
 
         {/* Core 10 Stats */}
         <div

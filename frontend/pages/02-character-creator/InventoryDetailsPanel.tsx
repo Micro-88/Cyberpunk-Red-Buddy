@@ -4,12 +4,14 @@ import { InventoryData, InventoryGearItem, InventoryAmmoItem } from '../../types
 interface InventoryDetailsPanelProps {
   inventory: InventoryData;
   onChange: (updated: Partial<InventoryData>) => void;
+  readOnlyCash?: boolean;
   onHover?: () => void;
 }
 
 export const InventoryDetailsPanel: React.FC<InventoryDetailsPanelProps> = ({
   inventory,
   onChange,
+  readOnlyCash = true,
   onHover
 }) => {
   const handleAddGear = () => {
@@ -98,10 +100,17 @@ export const InventoryDetailsPanel: React.FC<InventoryDetailsPanelProps> = ({
             type="number"
             min={0}
             value={inventory.cash}
-            onChange={(e) => onChange({ cash: parseInt(e.target.value, 10) || 0 })}
+            readOnly={readOnlyCash}
+            disabled={readOnlyCash}
+            title={readOnlyCash ? 'Eurobucks are managed by the GM and economy systems' : undefined}
+            onChange={(e) => {
+              if (!readOnlyCash) {
+                onChange({ cash: parseInt(e.target.value, 10) || 0 });
+              }
+            }}
             style={{
-              background: '#07070b',
-              border: '1px solid var(--red-border)',
+              background: readOnlyCash ? 'rgba(7, 7, 11, 0.7)' : '#07070b',
+              border: readOnlyCash ? '1px solid rgba(255,255,255,0.16)' : '1px solid var(--red-border)',
               color: '#00ff66',
               fontFamily: 'var(--font-mono)',
               fontSize: '13px',
@@ -109,7 +118,9 @@ export const InventoryDetailsPanel: React.FC<InventoryDetailsPanelProps> = ({
               width: '85px',
               textAlign: 'center',
               padding: '2px 4px',
-              outline: 'none'
+              outline: 'none',
+              cursor: readOnlyCash ? 'not-allowed' : 'text',
+              opacity: readOnlyCash ? 0.85 : 1
             }}
           />
           <span style={{ fontFamily: 'var(--font-mono)', fontSize: '11px', color: '#00ff66', fontWeight: 700 }}>

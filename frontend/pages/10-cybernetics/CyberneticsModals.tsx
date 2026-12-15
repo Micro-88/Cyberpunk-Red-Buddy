@@ -481,7 +481,7 @@ export const InstallCyberneticModal: React.FC<InstallCyberneticModalProps> = ({
 
           {sourceTab === 'catalog' && compatibleCatalog.length === 0 && (
             <div style={{ padding: '16px', textAlign: 'center', fontSize: '12px', color: 'rgba(255,255,255,0.58)', border: '1px dashed rgba(255,255,255,0.18)' }}>
-              No Marketplace cyberware matches {sysDef?.title}. Seed the Cybernetics Catalog in the Marketplace tab.
+              No Cyberware Marketplace items (&lt; 500 eb) match {sysDef?.title}. Acquire 500 eb+ cyberware from the 24 Hour Market or GM assignment and equip it from OWNED STOCK.
             </div>
           )}
 

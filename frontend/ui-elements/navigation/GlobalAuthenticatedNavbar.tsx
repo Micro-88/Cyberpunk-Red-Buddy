@@ -58,16 +58,18 @@ export const GlobalAuthenticatedNavbar: React.FC<GlobalAuthenticatedNavbarProps>
               CAMPAIGNS
             </button>
           )}
-          <UserCrewBadge
-            isInGlobalNavbar
-            disabled={!activeCampaign}
-            onClick={() => {
-              if (!activeCampaign) return;
-              playModalSfx();
-              setIsCrewModalOpen(true);
-            }}
-            onHover={playHoverSfx}
-          />
+          <div data-tour="crew-badge" style={{ display: 'inline-flex' }}>
+            <UserCrewBadge
+              isInGlobalNavbar
+              disabled={!activeCampaign}
+              onClick={() => {
+                if (!activeCampaign) return;
+                playModalSfx();
+                setIsCrewModalOpen(true);
+              }}
+              onHover={playHoverSfx}
+            />
+          </div>
           <UserProfileMenu
             isInGlobalNavbar
             onHover={playHoverSfx}

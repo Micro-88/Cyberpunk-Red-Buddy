@@ -1,4 +1,5 @@
 import { supabase, isSupabaseConfigured } from '../supabaseClient';
+import { invalidateInventoryCaches } from '../cache/cacheInvalidation';
 import {
   CyberneticAssetRecord,
   CyberneticsBodySystem,
@@ -480,4 +481,42 @@ export async function deleteHomebrewCyberneticSafely(
   }
 
   return deleteCampaignMarketplaceItem(campaignId, itemId);
+}
+
+export async function performCyberwareQuickchangeRpc(params: {
+  campaignId: string;
+  characterId: string;
+  action: 'install' | 'remove' | 'swap';
+  bodySystem: CyberneticsBodySystem;
+  installAssetId?: string | null;
+  removeAssetId?: string | null;
+  removeSlotId?: string | null;
+  removeItemName?: string;
+  newCyberwareData: CompleteCharacter['cyberware'];
+  newStats: CompleteCharacter['stats'];
+}): Promise<{ success: boolean; summary?: string; error?: string }> {
+  if (!isSupabaseConfigured || !supabase) {
+    return { success: false, error: 'Supabase client is not configured.' };
+  }
+  const { data, error } = await supabase.rpc('perform_cyberware_quickchange', {
+    p_campaign_id: params.campaignId,
+    p_character_id: params.characterId,
+    p_action: params.action,
+    p_body_system: params.bodySystem,
+    p_install_asset_id: params.installAssetId ?? null,
+    p_remove_asset_id: params.removeAssetId ?? null,
+    p_remove_slot_id: params.removeSlotId ?? null,
+    p_remove_item_name: params.removeItemName ?? '',
+    p_new_cyberware_data: params.newCyberwareData as unknown as Record<string, unknown>,
+    p_new_stats: params.newStats as unknown as Record<string, unknown>,
+  });
+  if (error) {
+    return { success: false, error: formatCyberneticsError(error) };
+  }
+  const rec = (data ?? {}) as Record<string, unknown>;
+  await invalidateInventoryCaches(params.campaignId, params.characterId);
+  return {
+    success: true,
+    summary: typeof rec.summary === 'string' ? rec.summary : undefined,
+  };
 }

@@ -1,11 +1,16 @@
 import React, { useState, useEffect } from 'react';
 import { CyberModal } from '../../ui-elements/modals/CyberModal';
-import { CampaignSummary, CreateCampaignResult } from '../../types/campaign';
+import { CampaignEdition, CampaignSummary, CreateCampaignResult } from '../../types/campaign';
+import { CAMPAIGN_EDITION_CONFIG } from '../../utils/campaignEdition';
 
 interface CreateCampaignModalProps {
   isOpen: boolean;
   onClose: () => void;
-  onCreateCampaign: (name: string, description: string) => Promise<CreateCampaignResult>;
+  onCreateCampaign: (
+    name: string,
+    description: string,
+    edition?: CampaignEdition
+  ) => Promise<CreateCampaignResult>;
   onHover?: () => void;
   onClickSfx?: () => void;
 }
@@ -19,6 +24,7 @@ export const CreateCampaignModal: React.FC<CreateCampaignModalProps> = ({
 }) => {
   const [name, setName] = useState('');
   const [description, setDescription] = useState('');
+  const [selectedEdition, setSelectedEdition] = useState<CampaignEdition>('cyberpunk_red_2040s');
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [createdCampaign, setCreatedCampaign] = useState<CampaignSummary | null>(null);
@@ -29,6 +35,7 @@ export const CreateCampaignModal: React.FC<CreateCampaignModalProps> = ({
     if (!isOpen) {
       setName('');
       setDescription('');
+      setSelectedEdition('cyberpunk_red_2040s');
       setErrorMessage(null);
       setIsSubmitting(false);
       setCreatedCampaign(null);
@@ -49,7 +56,7 @@ export const CreateCampaignModal: React.FC<CreateCampaignModalProps> = ({
 
     setIsSubmitting(true);
     try {
-      const result = await onCreateCampaign(name, description);
+      const result = await onCreateCampaign(name, description, selectedEdition);
       if (result.error) {
         setErrorMessage(result.error);
       } else if (result.campaign) {
@@ -328,6 +335,91 @@ export const CreateCampaignModal: React.FC<CreateCampaignModalProps> = ({
                 outline: 'none',
               }}
             />
+          </div>
+
+          <div>
+            <label
+              style={{
+                display: 'block',
+                fontFamily: 'var(--font-mono)',
+                fontSize: '14px',
+                color: 'var(--red-bright)',
+                marginBottom: '8px',
+                fontWeight: 700,
+                letterSpacing: '1px',
+              }}
+            >
+              CAMPAIGN EDITION <span style={{ color: '#ff003c' }}>*</span>
+            </label>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '10px' }}>
+              {(['cyberpunk_red_2040s', 'cyberpunk_edgerunners_2070s'] as CampaignEdition[]).map(
+                (edId) => {
+                  const cfg = CAMPAIGN_EDITION_CONFIG[edId];
+                  const isSelected = selectedEdition === edId;
+                  const accent = cfg.accentColor;
+                  return (
+                    <button
+                      key={edId}
+                      type="button"
+                      disabled={isSubmitting}
+                      onClick={() => {
+                        onClickSfx?.();
+                        setSelectedEdition(edId);
+                      }}
+                      onMouseEnter={onHover}
+                      style={{
+                        textAlign: 'left',
+                        background: isSelected
+                          ? edId === 'cyberpunk_edgerunners_2070s'
+                            ? 'rgba(252, 238, 9, 0.12)'
+                            : 'rgba(255, 0, 60, 0.14)'
+                          : 'rgba(6, 6, 12, 0.9)',
+                        border: `1.5px solid ${isSelected ? accent : 'rgba(255,255,255,0.18)'}`,
+                        padding: '12px',
+                        cursor: isSubmitting ? 'not-allowed' : 'pointer',
+                        display: 'flex',
+                        flexDirection: 'column',
+                        gap: '6px',
+                        boxShadow: isSelected ? `0 0 14px ${accent}33` : 'none',
+                      }}
+                    >
+                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '6px' }}>
+                        <span
+                          style={{
+                            fontFamily: 'var(--font-display)',
+                            fontSize: '13.5px',
+                            fontWeight: 900,
+                            color: isSelected ? accent : '#ffffff',
+                          }}
+                        >
+                          {cfg.title}
+                        </span>
+                        <span
+                          style={{
+                            fontFamily: 'var(--font-mono)',
+                            fontSize: '10px',
+                            fontWeight: 800,
+                            color: isSelected ? '#05050a' : '#b8b8cb',
+                            background: isSelected ? accent : 'rgba(255,255,255,0.08)',
+                            padding: '2px 6px',
+                          }}
+                        >
+                          {isSelected ? 'SELECTED' : cfg.eraTag}
+                        </span>
+                      </div>
+                      <div style={{ fontFamily: 'var(--font-body)', fontSize: '12.5px', color: '#cfd0e2', lineHeight: 1.35 }}>
+                        {cfg.description}
+                      </div>
+                      <ul style={{ margin: '2px 0 0 0', paddingLeft: '15px', fontFamily: 'var(--font-mono)', fontSize: '10.5px', color: '#a8a8be', display: 'grid', gap: '2px' }}>
+                        {cfg.features.slice(0, 4).map((feat) => (
+                          <li key={feat}>{feat}</li>
+                        ))}
+                      </ul>
+                    </button>
+                  );
+                }
+              )}
+            </div>
           </div>
 
           <div>

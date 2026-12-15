@@ -1,3 +1,5 @@
+import { CampaignEdition } from '../../../types/campaign';
+
 export interface RoleDetailedInfo {
   id: string;
   name: string;
@@ -725,3 +727,97 @@ export const ROLES_KNOWLEDGE_DATA: RoleDetailedInfo[] = [
     ]
   }
 ];
+
+/**
+ * Edition-aware Netrunner dossier for Cyberpunk Edgerunners (2070s) campaigns.
+ * Original paraphrased mechanics summary based on 2070s Neuroport & Quickhacking rules.
+ */
+export const EDGERUNNERS_NETRUNNER_GUIDE: RoleDetailedInfo = {
+  id: 'netrunner',
+  name: 'Netrunner',
+  tagline: 'Neuroport Quickhackers & 2070s Net Breachers',
+  badgeColor: '#fcee09',
+  quote: '"Every gonk walking down Kabuki wears an open Neuroport. Crack their Passkey once, and their own chrome fights your battle."',
+  generalDescription:
+    'In the 2070s, personal Neuroports link nearly every citizen, mercenary, and drone directly to local wireless networks. Rather than relying solely on jacking into isolated Access Points, Edgerunners-era Netrunners retain classic NET Architecture diving while unleashing real-time Quickhacks directly against living targets, vehicles, and networked security through Cyberdeck RAM.',
+  roleAbilityName: 'Interface (2070s Quickhacking)',
+  roleAbilityDescription:
+    'Interface governs both traditional Net Architecture breaches and 2070s wireless Quickhacking. Instead of spending turns jacking in alone, you breach a target Neuroport\'s Passkey and expend rechargeable Cyberdeck RAM to trigger Combat, Control, Covert, or Ultimate effects in line of sight.',
+  roleAbilityMechanics: [
+    {
+      title: 'Breach Passkey & Self-ICE',
+      details:
+        'Before uploading Quickhacks onto an opponent\'s Neuroport, roll Interface + 1d10 against their Self-ICE / Willpower defense to crack their Passkey. Once breached, all loaded Quickhacks remain usable against that target during the encounter.'
+    },
+    {
+      title: 'Cyberdeck RAM & Passive Recovery',
+      details:
+        'Your 2070s Cyberdeck stores a pool of RAM Units alongside Hardware/Program slots. Quickhacks consume RAM based on tier and automatically recharge each round out of direct overload, rewarding tactical sequencing over pure brute force.'
+    },
+    {
+      title: 'Covert & Control Quickhacks',
+      details:
+        'Stealth and battlefield manipulation scripts (such as optics jamming, sensory pings, weapon lockups, and cyberware disruptions) let you blind snipers, expose linked squadmates through camera feeds, and shut down Sandevistans mid-fight.'
+    },
+    {
+      title: 'Combat & Ultimate Quickhacks',
+      details:
+        'Offensive daemon payloads overload thermal regulation, short-circuit conductive chrome, or force catastrophic neural feedback. Ultimate scripts consume heavy RAM to neutralize or panic high-threat targets in a single breach window.'
+    },
+    {
+      title: 'Access Points & Classic NET Dives',
+      details:
+        'Classic Scanner, Backdoor, Pathfinder, Control, Slide, and Virus Net Actions remain active whenever invading hardened local NET Architectures, isolated corporate servers, or Black ICE-guarded vaults.'
+    },
+    {
+      title: 'Daemon & Monowire Synergy',
+      details:
+        '2070s Netrunners can pair optical-line breaches with Monowire data-jack conduits and smart-linked weapons, extending breach range through hacked cameras (Sub-Networks) while staying behind cover.'
+    }
+  ],
+  keySkills: [
+    { name: 'Interface', stat: 'INT', description: 'Governs Passkey breaches, Quickhack uploads, and Net Architecture combat.' },
+    { name: 'Cryptography', stat: 'INT', description: 'Decrypting corporate subnets, Neuroport logs, and locked daemon shards.' },
+    { name: 'Electronics/Security Tech', stat: 'TECH', description: 'Modifying 2070s cyberdecks, RAM modules, and hardened access junctions.' },
+    { name: 'Cybertech', stat: 'TECH', description: 'Maintaining Neuroport buses, cooling heatsinks, and Self-ICE shielding.' },
+    { name: 'Perception / Concentration', stat: 'INT / WILL', description: 'Spotting tagged network silhouettes and resisting counter-quickhack feedback.' }
+  ],
+  roleLifepathQuestions: [
+    {
+      question: 'Where did you get your 2070s Cyberdeck & Neuroport?',
+      options: [
+        'Salvaged out of a crashed Kang Tao AV and rebuilt in a Watson garage.',
+        'Stolen from an Arasaka Academy courier who underestimated a street kid.',
+        'Gifted by an aging Netwatch turncoat hiding past the Dogtown wall.',
+        'Bought piecemeal with scavenged BDs and fixer favors in Kabuki.'
+      ]
+    },
+    {
+      question: 'What is your preferred 2070s Breach Style?',
+      options: [
+        'Ghost Proxy: Blind cameras, drop pings, and wipe whole patrols from across the street.',
+        'Combat Netrunner: Dual-wielding Monowire breaches and Short Circuit bursts on the front line.',
+        'Systems Hijacker: Taking turrets, combat bots, and armored doors before a shot fires.',
+        'Deep Diver: Hunting relic corporate subnets behind Black ICE walls.'
+      ]
+    },
+    {
+      question: 'Who is hunting your subnet signature?',
+      options: [
+        'A Voodoo Boys net-coven whose Dogtown relay you tapped.',
+        'NetWatch trace agents flagging your custom Overclock firmware.',
+        'An Arasaka counter-intel runner who still tracks your Neuroport trace.',
+        'A Braindance syndicate whose encrypted master files you leaked.'
+      ]
+    }
+  ]
+};
+
+export function getRolesKnowledgeForEdition(edition?: CampaignEdition | null): RoleDetailedInfo[] {
+  if (edition !== 'cyberpunk_edgerunners_2070s') {
+    return ROLES_KNOWLEDGE_DATA;
+  }
+  return ROLES_KNOWLEDGE_DATA.map((role) =>
+    role.id === 'netrunner' ? EDGERUNNERS_NETRUNNER_GUIDE : role
+  );
+}

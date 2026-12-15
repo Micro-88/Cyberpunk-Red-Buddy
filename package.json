@@ -6,13 +6,15 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc && vite build",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "seed:night-city-map": "node scripts/seedNightCity2045Map.mjs",
+    "seed:night-city-2077-map": "node scripts/seedNightCity2077Map.mjs",
+    "map:process": "node scripts/processCampaignMapJob.mjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.119.2",
     "@tanstack/react-query": "^5.108.7",
-    "@types/leaflet": "^1.9.23",
-    "leaflet": "^1.9.4",
+    "openseadragon": "^6.1.1",
     "react": "^18.3.1",
     "react-dom": "^18.3.1"
   },
@@ -20,6 +22,7 @@
     "@types/react": "^18.3.1",
     "@types/react-dom": "^18.3.1",
     "@vitejs/plugin-react": "^4.3.1",
+    "sharp": "^0.35.6",
     "typescript": "^5.5.3",
     "vite": "^5.4.1"
   }

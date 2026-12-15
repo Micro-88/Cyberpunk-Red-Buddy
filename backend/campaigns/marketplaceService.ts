@@ -1,4 +1,5 @@
 import { supabase, isSupabaseConfigured } from '../supabaseClient';
+import { invalidateInventoryCaches } from '../cache/cacheInvalidation';
 import {
   CampaignMarketplaceItem,
   CampaignMarketplaceItemData,
@@ -88,6 +89,13 @@ function formatMarketplaceError(error: { code?: string; message?: string }): str
   }
   if (
     lower.includes('could not find the function') &&
+    (lower.includes('gm_give_marketplace_item_to_character') ||
+      lower.includes('gm_remove_character_item'))
+  ) {
+    return 'GM item management RPCs are not installed on Supabase yet. Please run backend/database/gm_inventory_and_homebrew_migration.sql in Supabase SQL Editor.';
+  }
+  if (
+    lower.includes('could not find the function') &&
     lower.includes('seed_campaign_marketplace_catalog')
   ) {
     return 'Marketplace catalog seeding is not installed on Supabase yet. Please run backend/database/marketplace_catalog_seed_migration.sql in Supabase SQL Editor.';
@@ -136,17 +144,33 @@ export async function fetchCampaignMarketplaceItems(
     return { items: [], error: 'No active campaign selected.' };
   }
 
-  const { data, error } = await supabase
-    .from('campaign_marketplace_items')
-    .select('*')
-    .eq('campaign_id', campaignId)
-    .order('created_at', { ascending: false });
+  const PAGE_SIZE = 1000;
+  const allRows: Record<string, unknown>[] = [];
+  let offset = 0;
 
-  if (error) {
-    return { items: [], error: formatMarketplaceError(error) };
+  while (true) {
+    const { data, error } = await supabase
+      .from('campaign_marketplace_items')
+      .select('*')
+      .eq('campaign_id', campaignId)
+      .order('created_at', { ascending: false })
+      .order('id', { ascending: true })
+      .range(offset, offset + PAGE_SIZE - 1);
+
+    if (error) {
+      return { items: [], error: formatMarketplaceError(error) };
+    }
+
+    const batch = (data ?? []) as Record<string, unknown>[];
+    allRows.push(...batch);
+
+    if (batch.length < PAGE_SIZE) {
+      break;
+    }
+    offset += PAGE_SIZE;
   }
 
-  const items = ((data ?? []) as Record<string, unknown>[]).map(mapMarketplaceRow);
+  const items = allRows.map(mapMarketplaceRow);
   return { items };
 }
 
@@ -733,4 +757,64 @@ function resizeImageToDataUrl(file: File, maxDim: number): Promise<string> {
     };
     reader.readAsDataURL(file);
   });
+}
+
+export async function gmGiveMarketplaceItemRpc(params: {
+  campaignId: string;
+  characterId: string;
+  itemId: string;
+  quantity?: number;
+}): Promise<{
+  success: boolean;
+  characterName?: string;
+  itemName?: string;
+  category?: string;
+  quantity?: number;
+  error?: string;
+}> {
+  if (!isSupabaseConfigured || !supabase) {
+    return { success: false, error: 'Supabase client is not configured.' };
+  }
+  const { data, error } = await supabase.rpc('gm_give_marketplace_item_to_character', {
+    p_campaign_id: params.campaignId,
+    p_character_id: params.characterId,
+    p_item_id: params.itemId,
+    p_quantity: Math.max(1, Math.min(99, Math.floor(params.quantity || 1))),
+  });
+  if (error) {
+    return { success: false, error: formatMarketplaceError(error) };
+  }
+  const res = (data && typeof data === 'object' ? data : {}) as Record<string, unknown>;
+  await invalidateInventoryCaches(params.campaignId, params.characterId);
+  return {
+    success: true,
+    characterName: typeof res.character_name === 'string' ? res.character_name : undefined,
+    itemName: typeof res.item_name === 'string' ? res.item_name : undefined,
+    category: typeof res.category === 'string' ? res.category : undefined,
+    quantity: typeof res.quantity === 'number' ? res.quantity : params.quantity || 1,
+  };
+}
+
+export async function gmRemoveCharacterItemRpc(params: {
+  campaignId: string;
+  characterId: string;
+  itemKind: 'weapon' | 'gear' | 'ammo' | 'cyberware';
+  itemId: string;
+  quantity?: number;
+}): Promise<{ success: boolean; error?: string }> {
+  if (!isSupabaseConfigured || !supabase) {
+    return { success: false, error: 'Supabase client is not configured.' };
+  }
+  const { error } = await supabase.rpc('gm_remove_character_item', {
+    p_campaign_id: params.campaignId,
+    p_character_id: params.characterId,
+    p_item_kind: params.itemKind,
+    p_item_id: params.itemId,
+    p_quantity: Math.max(1, Math.floor(params.quantity || 1)),
+  });
+  if (error) {
+    return { success: false, error: formatMarketplaceError(error) };
+  }
+  await invalidateInventoryCaches(params.campaignId, params.characterId);
+  return { success: true };
 }

@@ -1,12 +1,21 @@
 import React, { useState, useEffect, useCallback } from 'react';
+import { useAuth } from '../../../backend/auth/AuthContext';
 import { useCampaign } from '../../../backend/campaigns/CampaignContext';
 import {
   fetchAllCampaignCharactersForGm,
+  fetchCampaignCharacterById,
   fetchCampaignMembersWithProfiles,
-  fetchPlayerCharactersByOwner,
+  fetchGmCharacterSummariesRpc,
   gmDeleteCampaignCharacterRpc,
+  GmCharacterSummaryItem,
+  hydrateCharacterData,
   transferCampaignCharacterRpc,
 } from '../../../backend/campaigns/campaignCharacterService';
+import {
+  readCachedEntry,
+  recordPerfEvent,
+  writeCachedEntry,
+} from '../../../backend/cache/campaignCache';
 import {
   CampaignCharacterRecord,
   CampaignMemberRecord,
@@ -29,7 +38,41 @@ interface GmRosterPageProps {
 
 type RosterTab = 'player_characters' | 'npcs' | 'downtime' | 'ip_management';
 
+function summaryItemToRosterRecord(item: GmCharacterSummaryItem): CampaignCharacterRecord {
+  return {
+    id: item.id,
+    campaignId: item.campaignId,
+    ownerUserId: item.ownerUserId,
+    characterName: item.characterName,
+    characterType: item.characterType,
+    characterData: hydrateCharacterData(
+      {
+        id: item.id,
+        profile: {
+          name: item.characterName,
+          handle: item.handle,
+          role: item.role,
+          roleAbilityRank: item.roleAbilityRank,
+          portraitUrl: item.portraitUrl,
+        },
+        stats: {
+          currentHp: item.currentHp,
+          maxHp: item.maxHp,
+        },
+        inventory: {
+          cash: item.cash,
+        },
+      },
+      item.characterName,
+      item.id
+    ),
+    createdAt: item.createdAt,
+    updatedAt: item.updatedAt,
+  };
+}
+
 export const GmRosterPage: React.FC<GmRosterPageProps> = ({ onNavigate }) => {
+  const { user } = useAuth();
   const {
     activeCampaign,
     setEditingCharacter,
@@ -151,84 +194,168 @@ export const GmRosterPage: React.FC<GmRosterPageProps> = ({ onNavigate }) => {
     );
   });
 
-  const loadMembers = useCallback(async () => {
-    if (!activeCampaign) return;
-    setIsLoadingPlayers(true);
-    setPlayersError(null);
-    try {
-      const res = await fetchCampaignMembersWithProfiles(activeCampaign.id);
-      if (res.error) {
-        setPlayersError(res.error);
-        setPlayers([]);
-        setGmUserIds([]);
-      } else {
-        setPlayers(res.members.filter((m) => m.role === 'player'));
-        setGmUserIds(res.members.filter((m) => m.role === 'gm').map((m) => m.userId));
+  const hydrateSingleFullRecord = useCallback(
+    async (record: CampaignCharacterRecord): Promise<CampaignCharacterRecord> => {
+      if (!activeCampaign) return record;
+      const uid = user?.id || '';
+      if (uid) {
+        const cached = await readCachedEntry<CampaignCharacterRecord>(
+          uid,
+          activeCampaign.id,
+          'character-by-id',
+          record.id,
+          true
+        );
+        if (cached.entry && cached.isFresh) {
+          return cached.entry.data;
+        }
       }
-    } catch (err: unknown) {
-      setPlayersError(err instanceof Error ? err.message : 'Unable to load campaign players.');
-      setPlayers([]);
-    } finally {
-      setIsLoadingPlayers(false);
-    }
-  }, [activeCampaign?.id]);
+      const res = await fetchCampaignCharacterById(activeCampaign.id, record.id, gmUserIds);
+      if (res.character) {
+        if (uid) {
+          await writeCachedEntry(uid, activeCampaign.id, 'character-by-id', res.character, 60_000, record.id);
+        }
+        return res.character;
+      }
+      return record;
+    },
+    [activeCampaign?.id, gmUserIds, user?.id]
+  );
 
-  const loadCampaignCharacters = useCallback(async (knownGmIds: string[]) => {
+  const handleInspectPlayerChar = async (record: CampaignCharacterRecord) => {
+    playClickSfx();
+    setSelectedPlayerChar(record);
+    const full = await hydrateSingleFullRecord(record);
+    setSelectedPlayerChar((curr) => (curr?.id === full.id ? full : curr));
+  };
+
+  const handleInspectNpc = async (record: CampaignCharacterRecord) => {
+    playClickSfx();
+    setSelectedNpc(record);
+    const full = await hydrateSingleFullRecord(record);
+    setSelectedNpc((curr) => (curr?.id === full.id ? full : curr));
+  };
+
+  const loadRosterData = useCallback(async () => {
     if (!activeCampaign) return;
-    setIsLoadingNpcs(true);
-    setIsLoadingAllPcs(true);
+    const campaignId = activeCampaign.id;
+    const uid = user?.id || '';
+
+    // 1. Instant SWR render from IndexedDB if cached
+    let hadCache = false;
+    if (uid) {
+      const [cachedMembers, cachedChars] = await Promise.all([
+        readCachedEntry<CampaignMemberRecord[]>(uid, campaignId, 'campaign-members', 'all', true),
+        readCachedEntry<CampaignCharacterRecord[]>(uid, campaignId, 'gm-character-summaries', 'all', true),
+      ]);
+      if (cachedMembers.entry) {
+        setPlayers(cachedMembers.entry.data.filter((m) => m.role === 'player'));
+        setGmUserIds(cachedMembers.entry.data.filter((m) => m.role === 'gm').map((m) => m.userId));
+        hadCache = true;
+      }
+      if (cachedChars.entry) {
+        setNpcs(cachedChars.entry.data.filter((c) => c.characterType === 'npc'));
+        setAllPcs(cachedChars.entry.data.filter((c) => c.characterType === 'pc'));
+        hadCache = true;
+      }
+    }
+
+    if (!hadCache) {
+      setIsLoadingPlayers(true);
+      setIsLoadingNpcs(true);
+      setIsLoadingAllPcs(true);
+    }
+    setPlayersError(null);
     setNpcsError(null);
     setPlayerCharsError(null);
+
     try {
-      const res = await fetchAllCampaignCharactersForGm(activeCampaign.id, knownGmIds);
-      if (res.error) {
-        setNpcsError(res.error);
-        setPlayerCharsError(res.error);
-        setNpcs([]);
-        setAllPcs([]);
+      const t0 = performance.now();
+      const [memRes, sumRes] = await Promise.all([
+        fetchCampaignMembersWithProfiles(campaignId),
+        fetchGmCharacterSummariesRpc(campaignId),
+      ]);
+      recordPerfEvent('gm-character-summaries', 'fetch', performance.now() - t0);
+
+      let resolvedGmIds: string[] = [];
+      if (memRes.error) {
+        setPlayersError(memRes.error);
       } else {
-        setNpcs(res.characters.filter((character) => character.characterType === 'npc'));
-        setAllPcs(res.characters.filter((character) => character.characterType === 'pc'));
+        setPlayers(memRes.members.filter((m) => m.role === 'player'));
+        resolvedGmIds = memRes.members.filter((m) => m.role === 'gm').map((m) => m.userId);
+        setGmUserIds(resolvedGmIds);
+        if (uid) {
+          await writeCachedEntry(uid, campaignId, 'campaign-members', memRes.members, 90_000, 'all');
+        }
+      }
+
+      let mappedCharacters: CampaignCharacterRecord[] = [];
+      if (!sumRes.rpcMissing && !sumRes.error) {
+        mappedCharacters = sumRes.summaries.map(summaryItemToRosterRecord);
+      } else {
+        const fullFallback = await fetchAllCampaignCharactersForGm(campaignId, resolvedGmIds);
+        if (fullFallback.error) {
+          setNpcsError(fullFallback.error);
+          setPlayerCharsError(fullFallback.error);
+          return;
+        }
+        mappedCharacters = fullFallback.characters;
+      }
+
+      const nextNpcs = mappedCharacters.filter((c) => c.characterType === 'npc');
+      const nextPcs = mappedCharacters.filter((c) => c.characterType === 'pc');
+      setNpcs(nextNpcs);
+      setAllPcs(nextPcs);
+      if (selectedPlayer) {
+        setPlayerCharacters(nextPcs.filter((c) => c.ownerUserId === selectedPlayer.userId));
+      }
+      if (uid) {
+        await writeCachedEntry(uid, campaignId, 'gm-character-summaries', mappedCharacters, 60_000, 'all');
+      }
+
+      if (selectedPlayerChar) {
+        const refreshed = await fetchCampaignCharacterById(campaignId, selectedPlayerChar.id, resolvedGmIds);
+        if (refreshed.character) {
+          setSelectedPlayerChar(refreshed.character);
+          if (uid) {
+            await writeCachedEntry(uid, campaignId, 'character-by-id', refreshed.character, 60_000, refreshed.character.id);
+          }
+        }
+      }
+      if (selectedNpc) {
+        const refreshed = await fetchCampaignCharacterById(campaignId, selectedNpc.id, resolvedGmIds);
+        if (refreshed.character) {
+          setSelectedNpc(refreshed.character);
+          if (uid) {
+            await writeCachedEntry(uid, campaignId, 'character-by-id', refreshed.character, 60_000, refreshed.character.id);
+          }
+        }
       }
     } catch (err: unknown) {
-      const message =
-        err instanceof Error ? err.message : 'Unable to load campaign characters.';
-      setNpcsError(message);
-      setPlayerCharsError(message);
-      setNpcs([]);
-      setAllPcs([]);
+      const msg = err instanceof Error ? err.message : 'Unable to load campaign roster.';
+      setNpcsError(msg);
+      setPlayerCharsError(msg);
     } finally {
+      setIsLoadingPlayers(false);
       setIsLoadingNpcs(false);
       setIsLoadingAllPcs(false);
     }
-  }, [activeCampaign?.id]);
+  }, [activeCampaign?.id, user?.id]);
+
+  const loadCampaignCharacters = useCallback(async (_knownGmIds: string[]) => {
+    await loadRosterData();
+  }, [loadRosterData]);
 
   const loadCharactersForPlayer = useCallback(
     async (player: CampaignMemberRecord) => {
-      if (!activeCampaign) return;
-      setIsLoadingPlayerChars(true);
+      setIsLoadingPlayerChars(false);
       setPlayerCharsError(null);
-      try {
-        const res = await fetchPlayerCharactersByOwner(activeCampaign.id, player.userId);
-        if (res.error) {
-          setPlayerCharsError(res.error);
-          setPlayerCharacters([]);
-        } else {
-          setPlayerCharacters(res.characters);
-        }
-      } catch (err: unknown) {
-        setPlayerCharsError(
-          err instanceof Error ? err.message : 'Unable to load characters for this player.'
-        );
-        setPlayerCharacters([]);
-      } finally {
-        setIsLoadingPlayerChars(false);
-      }
+      setPlayerCharacters(allPcs.filter((c) => c.ownerUserId === player.userId));
     },
-    [activeCampaign?.id]
+    [allPcs]
   );
 
-  // Reset all selections when switching campaigns
+  // Reset selections when switching campaigns and fetch lightweight summaries in parallel
   useEffect(() => {
     setSelectedPlayer(null);
     setPlayerCharacters([]);
@@ -247,29 +374,16 @@ export const GmRosterPage: React.FC<GmRosterPageProps> = ({ onNavigate }) => {
     setGmUserIds([]);
 
     if (activeCampaign) {
-      (async () => {
-        setIsLoadingPlayers(true);
-        const memRes = await fetchCampaignMembersWithProfiles(activeCampaign.id);
-        let gms: string[] = [];
-        if (memRes.error) {
-          setPlayersError(memRes.error);
-        } else {
-          setPlayers(memRes.members.filter((m) => m.role === 'player'));
-          gms = memRes.members.filter((m) => m.role === 'gm').map((m) => m.userId);
-          setGmUserIds(gms);
-        }
-        setIsLoadingPlayers(false);
-
-        await loadCampaignCharacters(gms);
-      })();
+      void loadRosterData();
     }
-  }, [activeCampaign?.id, loadCampaignCharacters]);
+  }, [activeCampaign?.id, loadRosterData]);
 
   const handleSelectPlayer = (player: CampaignMemberRecord) => {
     playClickSfx();
     setSelectedPlayer(player);
     setSelectedPlayerChar(null);
-    loadCharactersForPlayer(player);
+    setPlayerCharsError(null);
+    setPlayerCharacters(allPcs.filter((c) => c.ownerUserId === player.userId));
   };
 
   const handleCreateNpc = () => {
@@ -278,9 +392,10 @@ export const GmRosterPage: React.FC<GmRosterPageProps> = ({ onNavigate }) => {
     onNavigate('character-creator');
   };
 
-  const handleEditCharacter = (charRecord: CampaignCharacterRecord) => {
+  const handleEditCharacter = async (charRecord: CampaignCharacterRecord) => {
     playClickSfx();
-    setEditingCharacter(charRecord);
+    const full = await hydrateSingleFullRecord(charRecord);
+    setEditingCharacter(full);
     onNavigate('character-creator');
   };
 
@@ -808,9 +923,9 @@ export const GmRosterPage: React.FC<GmRosterPageProps> = ({ onNavigate }) => {
                     onClick={() => {
                       playClickSfx();
                       if (selectedPlayer) {
-                        loadCharactersForPlayer(selectedPlayer);
+                        void loadRosterData();
                       } else {
-                        loadMembers();
+                        void loadRosterData();
                       }
                     }}
                     style={{
@@ -837,8 +952,19 @@ export const GmRosterPage: React.FC<GmRosterPageProps> = ({ onNavigate }) => {
                       ? sheetOwner.displayName || sheetOwner.username
                       : 'Player';
                     return (
-                      <CharacterSheetViewer
-                        record={selectedPlayerChar}
+                      <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
+                        <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', padding: '10px 12px', background: 'rgba(10,10,16,0.9)', border: '1px solid rgba(0, 240, 255, 0.3)', alignItems: 'center', justifyContent: 'space-between' }}>
+                          <span style={{ fontFamily: 'var(--font-mono)', fontSize: '11px', color: '#00f0ff', fontWeight: 800 }}>
+                            CONTEXTUAL WORKBENCH // {selectedPlayerChar.characterName.toUpperCase()}
+                          </span>
+                          <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap' }}>
+                            <button type="button" onClick={() => void handleActivateAndNavigate(selectedPlayerChar, 'inventory')} style={{ background: 'rgba(0,240,255,0.12)', border: '1px solid #00f0ff', color: '#00f0ff', fontFamily: 'var(--font-mono)', fontSize: '10.5px', fontWeight: 800, padding: '5px 10px', cursor: 'pointer' }}>🎒 MANAGE INVENTORY</button>
+                            <button type="button" onClick={() => void handleActivateAndNavigate(selectedPlayerChar, 'weapon-stash')} style={{ background: 'rgba(255,0,60,0.14)', border: '1px solid var(--red-neon)', color: '#ff6685', fontFamily: 'var(--font-mono)', fontSize: '10.5px', fontWeight: 800, padding: '5px 10px', cursor: 'pointer' }}>⚔ WEAPON STASH</button>
+                            <button type="button" onClick={() => void handleActivateAndNavigate(selectedPlayerChar, 'cybernetics')} style={{ background: 'rgba(0,255,136,0.12)', border: '1px solid #00ff88', color: '#00ff88', fontFamily: 'var(--font-mono)', fontSize: '10.5px', fontWeight: 800, padding: '5px 10px', cursor: 'pointer' }}>🦾 CYBERWARE</button>
+                          </div>
+                        </div>
+                        <CharacterSheetViewer
+                          record={selectedPlayerChar}
                         ownerLabel={
                           sheetOwner
                             ? `${ownerName} (@${sheetOwner.username})`
@@ -860,9 +986,11 @@ export const GmRosterPage: React.FC<GmRosterPageProps> = ({ onNavigate }) => {
                         onSetActive={handleSetActive}
                         onClearActive={handleClearActive}
                         isSettingActive={isUpdatingActiveCharacter}
+                        onRefreshRecord={() => loadCampaignCharacters(gmUserIds)}
                         onHover={playHoverSfx}
                         onClickSfx={playClickSfx}
                       />
+                      </div>
                     );
                   })()
                 ) : selectedPlayer ? (
@@ -957,7 +1085,7 @@ export const GmRosterPage: React.FC<GmRosterPageProps> = ({ onNavigate }) => {
                           <div key={charRecord.id} style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
                             <CharacterSummaryCard
                               record={charRecord}
-                              onView={(r) => setSelectedPlayerChar(r)}
+                              onView={(r) => void handleInspectPlayerChar(r)}
                               onEdit={handleEditCharacter}
                               onDelete={handleDeleteNpc}
                               isDeleting={deletingNpcId === charRecord.id}
@@ -1115,7 +1243,7 @@ export const GmRosterPage: React.FC<GmRosterPageProps> = ({ onNavigate }) => {
                                   </div>
                                   <CharacterSummaryCard
                                     record={pc}
-                                    onView={(r) => setSelectedPlayerChar(r)}
+                                    onView={(r) => void handleInspectPlayerChar(r)}
                                     onEdit={handleEditCharacter}
                                     onDelete={handleDeleteNpc}
                                     isDeleting={deletingNpcId === pc.id}
@@ -1293,8 +1421,19 @@ export const GmRosterPage: React.FC<GmRosterPageProps> = ({ onNavigate }) => {
             {activeTab === 'npcs' && (
               <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
                 {selectedNpc ? (
-                  <CharacterSheetViewer
-                    record={selectedNpc}
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
+                    <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', padding: '10px 12px', background: 'rgba(10,10,16,0.9)', border: '1px solid rgba(255, 0, 60, 0.35)', alignItems: 'center', justifyContent: 'space-between' }}>
+                      <span style={{ fontFamily: 'var(--font-mono)', fontSize: '11px', color: '#ff6685', fontWeight: 800 }}>
+                        NPC CONTEXTUAL WORKBENCH // {selectedNpc.characterName.toUpperCase()}
+                      </span>
+                      <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap' }}>
+                        <button type="button" onClick={() => void handleActivateAndNavigate(selectedNpc, 'inventory')} style={{ background: 'rgba(0,240,255,0.12)', border: '1px solid #00f0ff', color: '#00f0ff', fontFamily: 'var(--font-mono)', fontSize: '10.5px', fontWeight: 800, padding: '5px 10px', cursor: 'pointer' }}>🎒 INVENTORY</button>
+                        <button type="button" onClick={() => void handleActivateAndNavigate(selectedNpc, 'weapon-stash')} style={{ background: 'rgba(255,0,60,0.14)', border: '1px solid var(--red-neon)', color: '#ff6685', fontFamily: 'var(--font-mono)', fontSize: '10.5px', fontWeight: 800, padding: '5px 10px', cursor: 'pointer' }}>⚔ WEAPONS</button>
+                        <button type="button" onClick={() => void handleActivateAndNavigate(selectedNpc, 'cybernetics')} style={{ background: 'rgba(0,255,136,0.12)', border: '1px solid #00ff88', color: '#00ff88', fontFamily: 'var(--font-mono)', fontSize: '10.5px', fontWeight: 800, padding: '5px 10px', cursor: 'pointer' }}>🦾 CYBERWARE</button>
+                      </div>
+                    </div>
+                    <CharacterSheetViewer
+                      record={selectedNpc}
                     ownerLabel="CAMPAIGN NPC (GM MANAGED)"
                     onBack={() => setSelectedNpc(null)}
                     backLabel="← BACK TO NPCs"
@@ -1308,9 +1447,11 @@ export const GmRosterPage: React.FC<GmRosterPageProps> = ({ onNavigate }) => {
                     onSetActive={handleSetActive}
                     onClearActive={handleClearActive}
                     isSettingActive={isUpdatingActiveCharacter}
+                    onRefreshRecord={() => loadCampaignCharacters(gmUserIds)}
                     onHover={playHoverSfx}
                     onClickSfx={playClickSfx}
                   />
+                  </div>
                 ) : (
                   <>
                     {/* NPCs Toolbar + Search */}
@@ -1589,7 +1730,7 @@ export const GmRosterPage: React.FC<GmRosterPageProps> = ({ onNavigate }) => {
                           <div key={npc.id} style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
                             <CharacterSummaryCard
                               record={npc}
-                              onView={(r) => setSelectedNpc(r)}
+                              onView={(r) => void handleInspectNpc(r)}
                               onEdit={handleEditCharacter}
                               onDelete={handleDeleteNpc}
                               isDeleting={deletingNpcId === npc.id}

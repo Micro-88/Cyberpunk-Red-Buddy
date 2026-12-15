@@ -3,7 +3,10 @@ import { useAuth } from '../../../backend/auth/AuthContext';
 import { useCampaign } from '../../../backend/campaigns/CampaignContext';
 import { updateCampaignSettingsRpc } from '../../../backend/campaigns/campaignService';
 import { useCyberAudio } from '../../audio/useCyberAudio';
+import { CampaignEdition } from '../../types/campaign';
+import { CAMPAIGN_EDITION_CONFIG } from '../../utils/campaignEdition';
 import { CyberCorner } from '../../ui-elements/cyber-decorations/CyberCorner';
+import { CyberModal } from '../../ui-elements/modals/CyberModal';
 import { CyberSidebar } from '../../ui-elements/navigation/CyberSidebar';
 import { PageTopHeader } from '../../ui-elements/navigation/PageTopHeader';
 
@@ -18,12 +21,15 @@ export const PlayerSettingsPage: React.FC<PlayerSettingsPageProps> = ({
   const {
     activeCampaign,
     activeRole,
+    activeEdition,
     displayName,
     playerCharacters,
     activeCharacter,
     refreshCampaigns,
+    switchCampaignEdition,
     exitCampaign,
     resetOnboardingProgress,
+    restartCampaignTour,
   } = useCampaign();
   const { sfxEnabled, toggleAudio, playClickSfx, playHoverSfx } = useCyberAudio();
   const [notice, setNotice] = useState<string | null>(null);
@@ -32,6 +38,26 @@ export const PlayerSettingsPage: React.FC<PlayerSettingsPageProps> = ({
   const [gmDescInput, setGmDescInput] = useState<string>(activeCampaign?.description || '');
   const [isSavingGmSettings, setIsSavingGmSettings] = useState<boolean>(false);
   const [copiedCode, setCopiedCode] = useState<boolean>(false);
+  const [pendingEditionSwitch, setPendingEditionSwitch] = useState<CampaignEdition | null>(null);
+  const [isSwitchingEdition, setIsSwitchingEdition] = useState<boolean>(false);
+
+  const handleConfirmEditionSwitch = async () => {
+    if (!pendingEditionSwitch || isSwitchingEdition || activeRole !== 'gm') return;
+    playClickSfx();
+    setGmError(null);
+    setNotice(null);
+    setIsSwitchingEdition(true);
+    const res = await switchCampaignEdition(pendingEditionSwitch);
+    setIsSwitchingEdition(false);
+    if (!res.success) {
+      setGmError(res.error || 'Failed to switch campaign edition.');
+      setPendingEditionSwitch(null);
+      return;
+    }
+    const targetMeta = CAMPAIGN_EDITION_CONFIG[pendingEditionSwitch];
+    setPendingEditionSwitch(null);
+    setNotice(`Campaign edition updated to ${targetMeta.title}. All characters, inventories, custom maps, and campaign progress were preserved.`);
+  };
 
   useEffect(() => {
     setGmNameInput(activeCampaign?.name || '');
@@ -248,6 +274,28 @@ export const PlayerSettingsPage: React.FC<PlayerSettingsPageProps> = ({
                   >
                     ↻ RESET CHECKLIST
                   </button>
+
+                  <button
+                    type="button"
+                    onClick={() => {
+                      playClickSfx();
+                      onNavigate('home');
+                      void restartCampaignTour();
+                      setNotice('Interactive campaign tour restarted for this campaign.');
+                    }}
+                    style={{
+                      background: 'rgba(180, 120, 255, 0.14)',
+                      border: '1px solid #b478ff',
+                      color: '#e5ccff',
+                      fontFamily: 'var(--font-mono)',
+                      fontSize: '11.5px',
+                      fontWeight: 800,
+                      padding: '7px 12px',
+                      cursor: 'pointer',
+                    }}
+                  >
+                    ▶ RESTART CAMPAIGN TOUR
+                  </button>
                 </div>
               </div>
             </div>
@@ -409,11 +457,193 @@ export const PlayerSettingsPage: React.FC<PlayerSettingsPageProps> = ({
                     {isSavingGmSettings ? 'SAVING...' : 'SAVE CAMPAIGN SETTINGS'}
                   </button>
                 </div>
+
+                {/* Campaign Edition & Add Edgerunners Mission Kit */}
+                <div
+                  style={{
+                    marginTop: '8px',
+                    paddingTop: '14px',
+                    borderTop: '1px solid rgba(255, 255, 255, 0.14)',
+                    display: 'flex',
+                    flexDirection: 'column',
+                    gap: '10px',
+                  }}
+                >
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '8px' }}>
+                    <h3 style={{ fontFamily: 'var(--font-display)', fontSize: '16px', color: CAMPAIGN_EDITION_CONFIG[activeEdition].accentColor, margin: 0 }}>
+                      CAMPAIGN EDITION // {CAMPAIGN_EDITION_CONFIG[activeEdition].title.toUpperCase()}
+                    </h3>
+                    <span
+                      style={{
+                        fontFamily: 'var(--font-mono)',
+                        fontSize: '10.5px',
+                        fontWeight: 800,
+                        padding: '3px 8px',
+                        background: activeEdition === 'cyberpunk_edgerunners_2070s' ? 'rgba(252, 238, 9, 0.16)' : 'rgba(255, 0, 60, 0.16)',
+                        border: `1px solid ${CAMPAIGN_EDITION_CONFIG[activeEdition].accentColor}`,
+                        color: CAMPAIGN_EDITION_CONFIG[activeEdition].accentColor,
+                      }}
+                    >
+                      {CAMPAIGN_EDITION_CONFIG[activeEdition].eraTag}
+                    </span>
+                  </div>
+
+                  <p style={{ margin: 0, fontFamily: 'var(--font-body)', fontSize: '14px', color: '#cfd0e4', lineHeight: 1.45 }}>
+                    {CAMPAIGN_EDITION_CONFIG[activeEdition].description}
+                  </p>
+
+                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '8px' }}>
+                    {CAMPAIGN_EDITION_CONFIG[activeEdition].features.map((feat) => (
+                      <div
+                        key={feat}
+                        style={{
+                          background: 'rgba(5, 5, 10, 0.85)',
+                          border: '1px solid rgba(255,255,255,0.12)',
+                          padding: '7px 10px',
+                          fontFamily: 'var(--font-mono)',
+                          fontSize: '11px',
+                          color: '#d8d8ec',
+                        }}
+                      >
+                        ▸ {feat}
+                      </div>
+                    ))}
+                  </div>
+
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '10px', marginTop: '4px' }}>
+                    <span style={{ fontFamily: 'var(--font-mono)', fontSize: '11px', color: '#9c9cb4' }}>
+                      Switching editions preserves all PCs, NPCs, inventories, EB, factions, and custom maps.
+                    </span>
+                    {activeEdition === 'cyberpunk_red_2040s' ? (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          playClickSfx();
+                          setPendingEditionSwitch('cyberpunk_edgerunners_2070s');
+                        }}
+                        style={{
+                          background: 'rgba(252, 238, 9, 0.16)',
+                          border: '1.5px solid #fcee09',
+                          color: '#fcee09',
+                          fontFamily: 'var(--font-display)',
+                          fontSize: '12.5px',
+                          fontWeight: 900,
+                          padding: '10px 16px',
+                          cursor: 'pointer',
+                          letterSpacing: '1px',
+                        }}
+                      >
+                        ⚡ ADD EDGERUNNERS MISSION KIT
+                      </button>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          playClickSfx();
+                          setPendingEditionSwitch('cyberpunk_red_2040s');
+                        }}
+                        style={{
+                          background: 'rgba(255, 0, 60, 0.16)',
+                          border: '1.5px solid #ff3366',
+                          color: '#ff6685',
+                          fontFamily: 'var(--font-display)',
+                          fontSize: '12.5px',
+                          fontWeight: 900,
+                          padding: '10px 16px',
+                          cursor: 'pointer',
+                          letterSpacing: '1px',
+                        }}
+                      >
+                        ↺ SWITCH BACK TO CYBERPUNK RED (2040s)
+                      </button>
+                    )}
+                  </div>
+                </div>
               </div>
             )}
           </section>
         </main>
       </div>
+
+      <CyberModal
+        isOpen={Boolean(pendingEditionSwitch)}
+        title={
+          pendingEditionSwitch === 'cyberpunk_edgerunners_2070s'
+            ? 'Enable Edgerunners Mission Kit?'
+            : 'Switch Back to Cyberpunk RED (2040s)?'
+        }
+        onClose={() => {
+          if (!isSwitchingEdition) setPendingEditionSwitch(null);
+        }}
+        onHover={playHoverSfx}
+        maxWidth="min(94vw, 520px)"
+      >
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
+          <p style={{ margin: 0, fontFamily: 'var(--font-body)', fontSize: '15.5px', color: '#e6e6f4', lineHeight: 1.55 }}>
+            {pendingEditionSwitch === 'cyberpunk_edgerunners_2070s'
+              ? "This will change your campaign's rules reference, marketplace, default interactive map, and visual theme to the Cyberpunk Edgerunners (2070s) edition."
+              : "This will restore the original Netrunner Role Ability guide, 24 Hour Market rules, Night City 2045 default map, and Cyberpunk RED visual theme."}
+          </p>
+          <div
+            style={{
+              background: 'rgba(0, 255, 136, 0.08)',
+              border: '1px solid rgba(0, 255, 136, 0.45)',
+              padding: '10px 12px',
+              fontFamily: 'var(--font-mono)',
+              fontSize: '11.5px',
+              color: '#00ff88',
+            }}
+          >
+            Your existing characters, inventories, EB balances, campaign members, NPCs, factions, custom maps, and campaign progress will be preserved.
+          </div>
+          <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '10px', flexWrap: 'wrap' }}>
+            <button
+              type="button"
+              disabled={isSwitchingEdition}
+              onClick={() => setPendingEditionSwitch(null)}
+              style={{
+                background: 'transparent',
+                border: '1px solid rgba(255,255,255,0.28)',
+                color: '#d0d0e4',
+                fontFamily: 'var(--font-mono)',
+                fontSize: '12px',
+                fontWeight: 700,
+                padding: '9px 14px',
+                cursor: isSwitchingEdition ? 'not-allowed' : 'pointer',
+              }}
+            >
+              CANCEL
+            </button>
+            <button
+              type="button"
+              disabled={isSwitchingEdition}
+              onClick={() => void handleConfirmEditionSwitch()}
+              style={{
+                background:
+                  pendingEditionSwitch === 'cyberpunk_edgerunners_2070s'
+                    ? '#fcee09'
+                    : 'var(--red-neon)',
+                border: `1.5px solid ${
+                  pendingEditionSwitch === 'cyberpunk_edgerunners_2070s' ? '#fff36b' : '#ff4d79'
+                }`,
+                color:
+                  pendingEditionSwitch === 'cyberpunk_edgerunners_2070s' ? '#070a0e' : '#ffffff',
+                fontFamily: 'var(--font-display)',
+                fontSize: '12.5px',
+                fontWeight: 900,
+                padding: '9px 16px',
+                cursor: isSwitchingEdition ? 'wait' : 'pointer',
+              }}
+            >
+              {isSwitchingEdition
+                ? 'SWITCHING...'
+                : pendingEditionSwitch === 'cyberpunk_edgerunners_2070s'
+                ? 'ENABLE EDGERUNNERS MISSION KIT'
+                : 'RESTORE CYBERPUNK RED (2040s)'}
+            </button>
+          </div>
+        </div>
+      </CyberModal>
     </div>
   );
 };

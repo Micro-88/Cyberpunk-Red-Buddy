@@ -1,15 +1,18 @@
 import React, { useState } from 'react';
-import { ROLES_KNOWLEDGE_DATA, RoleDetailedInfo } from './rolesKnowledgeData';
+import { useCampaign } from '../../../../backend/campaigns/CampaignContext';
+import { getRolesKnowledgeForEdition, RoleDetailedInfo } from './rolesKnowledgeData';
 
 interface ClassesModalContentProps {
   onSelectRoleInCreator?: (roleId: string) => void;
 }
 
 export const ClassesModalContent: React.FC<ClassesModalContentProps> = ({ onSelectRoleInCreator }) => {
+  const { activeEdition } = useCampaign();
   const [selectedRoleId, setSelectedRoleId] = useState<string>('solo');
+  const rolesList = getRolesKnowledgeForEdition(activeEdition);
 
   const currentRole: RoleDetailedInfo =
-    ROLES_KNOWLEDGE_DATA.find((r) => r.id === selectedRoleId) || ROLES_KNOWLEDGE_DATA[1];
+    rolesList.find((r) => r.id === selectedRoleId) || rolesList[1];
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '20px', fontFamily: 'var(--font-body)' }}>
@@ -24,7 +27,7 @@ export const ClassesModalContent: React.FC<ClassesModalContentProps> = ({ onSele
           scrollbarWidth: 'thin'
         }}
       >
-        {ROLES_KNOWLEDGE_DATA.map((role) => {
+        {rolesList.map((role) => {
           const isSelected = role.id === selectedRoleId;
           return (
             <button
@@ -69,7 +72,9 @@ export const ClassesModalContent: React.FC<ClassesModalContentProps> = ({ onSele
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', flexWrap: 'wrap', gap: '10px' }}>
           <div>
             <span style={{ fontFamily: 'var(--font-mono)', fontSize: '12px', color: currentRole.badgeColor, letterSpacing: '2px', textTransform: 'uppercase', fontWeight: 'bold' }}>
-              OFFICIAL CYBERPUNK RED ROLE // ARCHIVE DOSSIER
+              {activeEdition === 'cyberpunk_edgerunners_2070s' && currentRole.id === 'netrunner'
+                ? 'EDGERUNNERS MISSION KIT (2070s) // ARCHIVE DOSSIER'
+                : 'OFFICIAL CYBERPUNK RED ROLE // ARCHIVE DOSSIER'}
             </span>
             <h2 style={{ fontFamily: 'var(--font-display)', fontSize: '28px', color: '#ffffff', margin: '4px 0 0 0', letterSpacing: '2.5px', fontWeight: 900 }}>
               {currentRole.name.toUpperCase()}

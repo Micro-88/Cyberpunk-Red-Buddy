@@ -23,6 +23,76 @@ interface WeaponStashPageProps {
   onNavigate: (routeId: string) => void;
 }
 
+type WeaponAttachmentSlot = 'muzzle' | 'optics' | 'underbarrel' | 'siderail' | 'magazine';
+
+const ATTACHMENT_SLOT_META: Array<{ slot: WeaponAttachmentSlot; label: string }> = [
+  { slot: 'muzzle', label: 'Muzzle' },
+  { slot: 'optics', label: 'Optics' },
+  { slot: 'underbarrel', label: 'Underbarrel' },
+  { slot: 'siderail', label: 'Side Rail' },
+  { slot: 'magazine', label: 'Magazine' },
+];
+
+const isWeaponAttachmentGearItem = (item: InventoryGearItem): boolean => {
+  const typeNorm = (item.type || '').toLowerCase();
+  const nameNorm = item.item.trim().toLowerCase();
+  if (/attachment/.test(typeNorm)) return true;
+  if (item.specs && typeof item.specs === 'object' && 'attachment' in item.specs) return true;
+  return /^(airhypo bayonet|bayonet|drum magazine|extended magazine|grapple gun underbarrel|grenade launcher underbarrel|infrared nightvision scope|power rebuild|silencer|suppressor|shotgun underbarrel|smart rebuild|smartgun link|sniping scope|stun bayonet|tech rebuild)$/i.test(
+    nameNorm
+  ) || /\b(underbarrel|bayonet|sniping scope|nightvision scope|smartgun link|extended magazine|drum magazine|silencer|suppressor)\b/.test(
+    nameNorm
+  );
+};
+
+const inferAttachmentSlots = (item: InventoryGearItem): WeaponAttachmentSlot[] => {
+  const specsRecord = item.specs as Record<string, unknown> | undefined;
+  const explicit = String(
+    specsRecord?.attachmentSlot ?? specsRecord?.slot ?? ''
+  ).toLowerCase().trim();
+  if (
+    explicit === 'muzzle' ||
+    explicit === 'optics' ||
+    explicit === 'underbarrel' ||
+    explicit === 'siderail' ||
+    explicit === 'magazine'
+  ) {
+    return [explicit];
+  }
+  const text = `${item.item} ${item.type || ''} ${item.notes || ''}`.toLowerCase();
+  if (/\b(silencer|suppressor|muzzle|compensator|flash hider)\b/.test(text)) {
+    return ['muzzle'];
+  }
+  if (/\b(scope|optic|sight|nightvision|thermal|holo)\b/.test(text)) {
+    return ['optics'];
+  }
+  if (/\b(magazine|mag|drum)\b/.test(text)) {
+    return ['magazine'];
+  }
+  if (/\b(bayonet|underbarrel|grenade launcher|shotgun underbarrel|grapple gun|foregrip|bipod)\b/.test(text)) {
+    return ['underbarrel'];
+  }
+  if (/\b(smartgun|smart rebuild|power rebuild|tech rebuild|siderail|rail|laser)\b/.test(text)) {
+    return ['siderail'];
+  }
+  return ['muzzle', 'optics', 'underbarrel', 'siderail', 'magazine'];
+};
+
+const isWeaponEligibleForAttachments = (
+  weapon: StashWeapon
+): { eligible: boolean; reason?: string } => {
+  if (
+    weapon.weaponClass === 'melee' ||
+    /\b(melee|thrown|explosive|grenade|bow|crossbow)\b/i.test(`${weapon.type} ${weapon.name}`)
+  ) {
+    return {
+      eligible: false,
+      reason: 'Melee, thrown, explosives, and bows/crossbows do not support standard firearm attachments.',
+    };
+  }
+  return { eligible: true };
+};
+
 export const WeaponStashPage: React.FC<WeaponStashPageProps> = ({ onNavigate }) => {
   const { playClickSfx, playHoverSfx, playModalSfx } = useCyberAudio();
   const {
@@ -320,6 +390,78 @@ export const WeaponStashPage: React.FC<WeaponStashPageProps> = ({ onNavigate }) 
     } finally {
       setIsSaving(false);
     }
+  };
+
+  const ownedAttachments =
+    activeCharacter?.characterData.inventory.gear.filter(isWeaponAttachmentGearItem) ?? [];
+
+  const getAttachmentCounts = (
+    attachmentName: string,
+    targetWeaponId: string,
+    targetSlot: WeaponAttachmentSlot
+  ) => {
+    const targetLower = attachmentName.trim().toLowerCase();
+    const totalOwned = ownedAttachments.reduce(
+      (sum, item) =>
+        item.item.trim().toLowerCase() === targetLower
+          ? sum + Math.max(1, item.qty || 1)
+          : sum,
+      0
+    );
+    let usedElsewhere = 0;
+    for (const weapon of weapons) {
+      for (const { slot } of ATTACHMENT_SLOT_META) {
+        if (weapon.id === targetWeaponId && slot === targetSlot) continue;
+        const mounted = weapon.attachments?.[slot];
+        if (mounted && mounted.trim().toLowerCase() === targetLower) {
+          usedElsewhere += 1;
+        }
+      }
+    }
+    return {
+      totalOwned,
+      usedElsewhere,
+      available: Math.max(0, totalOwned - usedElsewhere),
+    };
+  };
+
+  const handleEquipWeaponAttachment = async (
+    slot: WeaponAttachmentSlot,
+    attachmentName: string
+  ) => {
+    if (!selectedWeapon || isSaving) return;
+    const eligibility = isWeaponEligibleForAttachments(selectedWeapon);
+    if (attachmentName && !eligibility.eligible) {
+      setSaveError(eligibility.reason || 'Selected weapon cannot mount firearm attachments.');
+      return;
+    }
+    if (attachmentName) {
+      const counts = getAttachmentCounts(attachmentName, selectedWeapon.id, slot);
+      const alreadyInThisSlot =
+        selectedWeapon.attachments?.[slot]?.trim().toLowerCase() ===
+        attachmentName.trim().toLowerCase();
+      if (!alreadyInThisSlot && counts.available <= 0) {
+        setSaveError(`All owned copies of "${attachmentName}" are already mounted on other weapons.`);
+        return;
+      }
+    }
+
+    playClickSfx();
+    const nextWeapons = weapons.map((weapon) => {
+      if (weapon.id !== selectedWeapon.id) return weapon;
+      const nextAttachments = { ...(weapon.attachments || {}) };
+      if (attachmentName) {
+        nextAttachments[slot] = attachmentName;
+      } else {
+        delete nextAttachments[slot];
+      }
+      return {
+        ...weapon,
+        attachments: nextAttachments,
+      };
+    });
+
+    await persistWeapons(nextWeapons, true);
   };
 
   const totalWeightKg = weapons.reduce((acc, w) => acc + (w.weightKg || 0), 0);
@@ -1338,77 +1480,155 @@ export const WeaponStashPage: React.FC<WeaponStashPageProps> = ({ onNavigate }) 
                         ))}
                       </div>
 
-                      {editingSubTab === 'attachments' && (
-                        <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
-                          <span style={{ fontFamily: 'var(--font-display)', fontSize: '11px', color: 'var(--red-bright)', letterSpacing: '1px' }}>
-                            ATTACHMENTS // READ ONLY
-                          </span>
-                          <p style={{ margin: 0, color: '#a8a8c2', fontFamily: 'var(--font-body)', fontSize: '13px', lineHeight: 1.45 }}>
-                            Attachment changes are disabled until campaign catalog-backed compatibility data is available. Existing character data is preserved.
-                          </p>
-                          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(100px, 1fr))', gap: '6px' }}>
-                            {[
-                              { slot: 'muzzle' as const, label: 'Muzzle' },
-                              { slot: 'optics' as const, label: 'Optics' },
-                              { slot: 'underbarrel' as const, label: 'Underbarrel' },
-                              { slot: 'siderail' as const, label: 'Side Rail' },
-                              { slot: 'magazine' as const, label: 'Magazine' },
-                            ].map(({ slot, label }) => {
-                              const storedAttachment = selectedWeapon.attachments[slot];
-                              const isCatalogCompatible = Boolean(
-                                storedAttachment &&
-                                selectedWeapon.mods.some(
-                                  (mod) => mod.toLowerCase() === storedAttachment.toLowerCase()
-                                )
-                              );
-                              return (
-                                <div
-                                  key={slot}
-                                  style={{
-                                    background: '#07070b',
-                                    border: `1px solid ${isCatalogCompatible ? 'var(--red-neon)' : 'rgba(255, 0, 60, 0.25)'}`,
-                                    padding: '7px 5px',
-                                    display: 'flex',
-                                    flexDirection: 'column',
-                                    alignItems: 'center',
-                                    textAlign: 'center',
-                                  }}
-                                >
-                                  <span style={{ fontFamily: 'var(--font-mono)', fontSize: '10px', color: 'var(--red-bright)', fontWeight: 700 }}>
-                                    {label}
-                                  </span>
-                                  <span style={{ fontFamily: 'var(--font-body)', fontSize: '10.5px', color: isCatalogCompatible ? '#fff' : '#8f8fa8', marginTop: '2px' }}>
-                                    {isCatalogCompatible ? storedAttachment : 'No verified attachment'}
-                                  </span>
-                                </div>
-                              );
-                            })}
-                          </div>
-                          {selectedWeapon.mods.length > 0 && (
-                            <div style={{ marginTop: '4px', background: 'rgba(5, 5, 8, 0.7)', border: '1px solid rgba(255, 0, 60, 0.2)', padding: '8px' }}>
-                              <span style={{ fontFamily: 'var(--font-display)', fontSize: '10.5px', color: 'var(--red-neon)', letterSpacing: '1px', display: 'block', marginBottom: '6px' }}>
-                                COMPATIBILITY DATA
+                      {editingSubTab === 'attachments' && (() => {
+                        const weaponEligibility = isWeaponEligibleForAttachments(selectedWeapon);
+                        return (
+                          <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+                            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+                              <span style={{ fontFamily: 'var(--font-display)', fontSize: '11px', color: '#00f0ff', letterSpacing: '1px' }}>
+                                ATTACHMENTS // EQUIP OWNED ({ownedAttachments.length} IN INVENTORY)
                               </span>
-                              <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px' }}>
-                                {selectedWeapon.mods.map((mod) => (
-                                  <span
-                                    key={mod}
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  playClickSfx();
+                                  onNavigate('marketplace');
+                                }}
+                                style={{
+                                  background: 'rgba(255, 183, 0, 0.12)',
+                                  border: '1px solid rgba(255, 183, 0, 0.45)',
+                                  color: '#ffd166',
+                                  fontFamily: 'var(--font-mono)',
+                                  fontSize: '10px',
+                                  padding: '3px 8px',
+                                  cursor: 'pointer',
+                                }}
+                              >
+                                + BUY ATTACHMENTS
+                              </button>
+                            </div>
+                            {!weaponEligibility.eligible ? (
+                              <p style={{ margin: 0, color: '#ffb700', fontFamily: 'var(--font-body)', fontSize: '12.5px', lineHeight: 1.45 }}>
+                                {weaponEligibility.reason}
+                              </p>
+                            ) : (
+                              <p style={{ margin: 0, color: '#a8a8c2', fontFamily: 'var(--font-body)', fontSize: '12.5px', lineHeight: 1.45 }}>
+                                Mount weapon attachments owned by {activeCharacter.characterName}. Removing an attachment returns it to your available pool.
+                              </p>
+                            )}
+                            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(175px, 1fr))', gap: '8px' }}>
+                              {ATTACHMENT_SLOT_META.map(({ slot, label }) => {
+                                const storedAttachment = selectedWeapon.attachments?.[slot] || '';
+                                const slotItemsMap = new Map<string, InventoryGearItem>();
+                                for (const item of ownedAttachments) {
+                                  if (!inferAttachmentSlots(item).includes(slot)) continue;
+                                  const key = item.item.trim().toLowerCase();
+                                  if (!slotItemsMap.has(key)) slotItemsMap.set(key, item);
+                                }
+                                const slotItems = Array.from(slotItemsMap.values());
+                                const isStoredOwned =
+                                  Boolean(storedAttachment) &&
+                                  slotItems.some(
+                                    (item) =>
+                                      item.item.trim().toLowerCase() === storedAttachment.trim().toLowerCase()
+                                  );
+
+                                return (
+                                  <div
+                                    key={slot}
                                     style={{
-                                      border: '1px solid rgba(0, 240, 255, 0.35)',
-                                      color: '#b7f9ff',
-                                      fontFamily: 'var(--font-mono)',
-                                      fontSize: '10px',
-                                      padding: '4px 6px',
+                                      background: '#07070b',
+                                      border: `1px solid ${storedAttachment ? 'var(--red-neon)' : 'rgba(255, 0, 60, 0.28)'}`,
+                                      padding: '8px 9px',
+                                      display: 'flex',
+                                      flexDirection: 'column',
+                                      gap: '5px',
                                     }}
                                   >
-                                    {mod}
-                                  </span>
-                                ))}
-                              </div>
+                                    <label
+                                      htmlFor={`weapon-attach-${slot}`}
+                                      style={{ fontFamily: 'var(--font-mono)', fontSize: '10px', color: 'var(--red-bright)', fontWeight: 700, letterSpacing: '0.6px' }}
+                                    >
+                                      {label.toUpperCase()}
+                                    </label>
+                                    <select
+                                      id={`weapon-attach-${slot}`}
+                                      value={storedAttachment}
+                                      disabled={isSaving || (!weaponEligibility.eligible && !storedAttachment)}
+                                      onChange={(event) =>
+                                        void handleEquipWeaponAttachment(slot, event.target.value)
+                                      }
+                                      style={{
+                                        width: '100%',
+                                        background: '#0c0c14',
+                                        border: '1px solid rgba(0, 240, 255, 0.35)',
+                                        color: storedAttachment ? '#ffffff' : '#9c9cb4',
+                                        fontFamily: 'var(--font-mono)',
+                                        fontSize: '11px',
+                                        padding: '5px 6px',
+                                      }}
+                                    >
+                                      <option value="">Unequipped</option>
+                                      {storedAttachment && !isStoredOwned && (
+                                        <option value={storedAttachment}>
+                                          {storedAttachment} (equipped on sheet)
+                                        </option>
+                                      )}
+                                      {slotItems.map((item) => {
+                                        const counts = getAttachmentCounts(
+                                          item.item,
+                                          selectedWeapon.id,
+                                          slot
+                                        );
+                                        const isCurrent =
+                                          storedAttachment.trim().toLowerCase() ===
+                                          item.item.trim().toLowerCase();
+                                        return (
+                                          <option
+                                            key={item.id}
+                                            value={item.item}
+                                            disabled={!isCurrent && counts.available <= 0}
+                                          >
+                                            {item.item}
+                                            {counts.totalOwned > 1
+                                              ? ` (${counts.available}/${counts.totalOwned} free)`
+                                              : !isCurrent && counts.available <= 0
+                                                ? ' (mounted elsewhere)'
+                                                : ''}
+                                          </option>
+                                        );
+                                      })}
+                                    </select>
+                                  </div>
+                                );
+                              })}
                             </div>
-                          )}
-                        </div>
-                      )}
+                            {selectedWeapon.mods.length > 0 && (
+                              <div style={{ marginTop: '4px', background: 'rgba(5, 5, 8, 0.7)', border: '1px solid rgba(255, 0, 60, 0.2)', padding: '8px' }}>
+                                <span style={{ fontFamily: 'var(--font-display)', fontSize: '10.5px', color: 'var(--red-neon)', letterSpacing: '1px', display: 'block', marginBottom: '6px' }}>
+                                  COMPATIBILITY DATA
+                                </span>
+                                <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px' }}>
+                                  {selectedWeapon.mods.map((mod) => (
+                                    <span
+                                      key={mod}
+                                      style={{
+                                        border: '1px solid rgba(0, 240, 255, 0.35)',
+                                        color: '#b7f9ff',
+                                        fontFamily: 'var(--font-mono)',
+                                        fontSize: '10px',
+                                        padding: '4px 6px',
+                                      }}
+                                    >
+                                      {mod}
+                                    </span>
+                                  ))}
+                                </div>
+                              </div>
+                            )}
+                          </div>
+                        );
+                      })()}
 
                       {editingSubTab === 'stats' && (
                         <div style={{ fontFamily: 'var(--font-mono)', fontSize: '12px', color: 'rgba(255,255,255,0.85)', padding: '10px', background: 'rgba(5,5,8,0.7)' }}>

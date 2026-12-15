@@ -301,9 +301,9 @@ export const NightCityMapPage: React.FC<NightCityMapPageProps> = ({
               <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                 <span>CYBERPUNK RED</span>
                 <span>//</span>
-                <span>NIGHT CITY ATLAS</span>
+                <span>NIGHT CITY 2045 ATLAS &amp; CAMPAIGN MAPS</span>
                 <span>//</span>
-                <span style={{ color: '#00f0ff' }}>MAPGENIE 4K TILE FEED</span>
+                <span style={{ color: '#00f0ff' }}>SELF-HOSTED DEEP ZOOM ENGINE</span>
               </div>
 
               <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>

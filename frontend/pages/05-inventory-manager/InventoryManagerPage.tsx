@@ -16,6 +16,10 @@ import {
 } from '../../utils/characterEquipmentMapper';
 import { LockedFeaturePreview } from '../../ui-elements/characters/LockedFeaturePreview';
 import { PlayerCharacterContextBar } from '../../ui-elements/characters/PlayerCharacterContextBar';
+import { GmEurobuckPanel } from '../../ui-elements/characters/GmEurobuckPanel';
+import { GmGiveItemModal } from './GmGiveItemModal';
+import { fetchAllCampaignCharactersForGm } from '../../../backend/campaigns/campaignCharacterService';
+import { CampaignCharacterRecord } from '../../types/campaign';
 
 interface InventoryManagerPageProps {
   onNavigate: (routeId: string) => void;
@@ -49,6 +53,7 @@ export const InventoryManagerPage: React.FC<InventoryManagerPageProps> = ({ onNa
     }
   }, [activeRole, activeCharacter?.id, markPrepareGearVisited]);
 
+  const isGm = activeRole === 'gm';
   const [activeTab, setActiveTab] = useState<string>('inventory');
   const [selectedCategory, setSelectedCategory] = useState<ItemCategory>('all');
   const [searchQuery, setSearchQuery] = useState<string>('');
@@ -58,9 +63,12 @@ export const InventoryManagerPage: React.FC<InventoryManagerPageProps> = ({ onNa
   const [isSavedRecently, setIsSavedRecently] = useState<boolean>(false);
   const [isSaving, setIsSaving] = useState<boolean>(false);
   const [saveError, setSaveError] = useState<string | null>(null);
+  const [gmActionFeedback, setGmActionFeedback] = useState<string | null>(null);
   const [cyberneticAssets, setCyberneticAssets] = useState<CyberneticAssetRecord[]>([]);
   const [cyberneticsError, setCyberneticsError] = useState<string | null>(null);
   const [isLoadingCybernetics, setIsLoadingCybernetics] = useState(false);
+  const [isGiveItemModalOpen, setIsGiveItemModalOpen] = useState(false);
+  const [gmCharacters, setGmCharacters] = useState<CampaignCharacterRecord[]>([]);
 
   // Add item form state
   const [showAddForm, setShowAddForm] = useState(false);
@@ -138,6 +146,28 @@ export const InventoryManagerPage: React.FC<InventoryManagerPageProps> = ({ onNa
       isCurrent = false;
     };
   }, [activeCampaign?.id, activeCharacter?.id]);
+
+  const reloadGmCharacters = async () => {
+    if (!activeCampaign?.id || !isGm) {
+      setGmCharacters([]);
+      return;
+    }
+    const res = await fetchAllCampaignCharactersForGm(activeCampaign.id);
+    if (!res.error) {
+      setGmCharacters(res.characters);
+    }
+  };
+
+  useEffect(() => {
+    void reloadGmCharacters();
+  }, [activeCampaign?.id, isGm]);
+
+  const reloadCybernetics = async () => {
+    if (!activeCampaign?.id || !activeCharacter?.id) return;
+    const res = await fetchCharacterCyberneticsState(activeCampaign.id, activeCharacter.id);
+    setCyberneticAssets(res.assets);
+    if (res.error) setCyberneticsError(res.error);
+  };
 
   const displayItems = useMemo<InventoryDisplayItem[]>(() => {
     const armorItemIds = new Set<string>();
@@ -277,18 +307,23 @@ export const InventoryManagerPage: React.FC<InventoryManagerPageProps> = ({ onNa
 
   const persistInventory = async (
     nextItems: InventoryItem[],
-    nextCash: number = cash,
+    nextCash: number = activeCharacter?.characterData.inventory.cash || 0,
     showSavedToast = false
   ): Promise<boolean> => {
     if (!activeCharacter || isSaving) return false;
     setIsSaving(true);
     setSaveError(null);
 
+    const authoritativeCash = Math.max(
+      0,
+      Number(activeCharacter.characterData.inventory.cash ?? nextCash ?? 0)
+    );
+
     const updatedData = {
       ...activeCharacter.characterData,
       inventory: {
         ...activeCharacter.characterData.inventory,
-        cash: Math.max(0, nextCash),
+        cash: authoritativeCash,
         gear: nextItems.map(inventoryItemToGearItem),
       },
     };
@@ -300,7 +335,7 @@ export const InventoryManagerPage: React.FC<InventoryManagerPageProps> = ({ onNa
         return false;
       }
       setItems(nextItems);
-      setCash(Math.max(0, nextCash));
+      setCash(authoritativeCash);
       if (showSavedToast) {
         setIsSavedRecently(true);
         setTimeout(() => setIsSavedRecently(false), 2200);
@@ -673,6 +708,28 @@ export const InventoryManagerPage: React.FC<InventoryManagerPageProps> = ({ onNa
                   </div>
 
                   <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
+                    {isGm && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          playModalSfx();
+                          setIsGiveItemModalOpen(true);
+                        }}
+                        style={{
+                          background: 'rgba(0, 255, 136, 0.16)',
+                          border: '1.5px solid #00ff88',
+                          color: '#00ff88',
+                          fontFamily: 'var(--font-display)',
+                          fontSize: '12px',
+                          fontWeight: 800,
+                          padding: '6px 12px',
+                          cursor: 'pointer',
+                          letterSpacing: '1px',
+                        }}
+                      >
+                        🎁 GIVE ITEM
+                      </button>
+                    )}
                     <button
                       type="button"
                       onClick={() => {
@@ -713,6 +770,12 @@ export const InventoryManagerPage: React.FC<InventoryManagerPageProps> = ({ onNa
                     </button>
                   </div>
                 </div>
+
+                {gmActionFeedback && (
+                  <div role="status" style={{ padding: '10px 14px', background: 'rgba(0, 255, 136, 0.1)', border: '1px solid #00ff88', color: '#8effc4', fontFamily: 'var(--font-mono)', fontSize: '12.5px' }}>
+                    ✓ {gmActionFeedback}
+                  </div>
+                )}
 
                 {/* Add Item Form Drawer */}
                 {showAddForm && (
@@ -845,7 +908,14 @@ export const InventoryManagerPage: React.FC<InventoryManagerPageProps> = ({ onNa
                     overflowX: 'auto',
                   }}
                 >
-                  {['INVENTORY', 'EQUIPMENT', 'CONSUMABLES', 'AMMUNITION', 'CYBERWARE', 'CURRENCY'].map((tab) => {
+                  {[
+                    'INVENTORY',
+                    'EQUIPMENT',
+                    'CONSUMABLES',
+                    'AMMUNITION',
+                    'CYBERWARE',
+                    ...(isGm ? ['GM EUROBUCKS'] : []),
+                  ].map((tab) => {
                     const isActive = activeTab === tab.toLowerCase();
                     return (
                       <button
@@ -883,57 +953,15 @@ export const InventoryManagerPage: React.FC<InventoryManagerPageProps> = ({ onNa
                   })}
                 </nav>
 
-                {activeTab === 'currency' ? (
-                  <div
-                    style={{
-                      background: 'rgba(10, 10, 16, 0.94)',
-                      border: '1.5px solid var(--red-border)',
-                      padding: '24px',
-                      display: 'flex',
-                      flexDirection: 'column',
-                      gap: '16px',
-                      maxWidth: '520px',
+                {activeTab === 'gm eurobucks' && isGm && activeCampaign ? (
+                  <GmEurobuckPanel
+                    campaignId={activeCampaign.id}
+                    characters={gmCharacters.length > 0 ? gmCharacters : [activeCharacter]}
+                    defaultCharacterId={activeCharacter.id}
+                    onBalanceUpdated={async () => {
+                      await Promise.all([refreshActiveCharacter(), reloadGmCharacters()]);
                     }}
-                  >
-                    <h3 style={{ fontFamily: 'var(--font-display)', fontSize: '18px', color: '#ffb700', margin: 0 }}>
-                      EURODOLLARS (eb) // {activeCharacter.characterName}
-                    </h3>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '12px', flexWrap: 'wrap' }}>
-                      <input
-                        type="number"
-                        min={0}
-                        value={cash}
-                        onChange={(e) => setCash(Math.max(0, parseInt(e.target.value, 10) || 0))}
-                        style={{
-                          background: '#050508',
-                          border: '1.5px solid #ffb700',
-                          color: '#ffb700',
-                          fontFamily: 'var(--font-mono)',
-                          fontSize: '22px',
-                          fontWeight: 800,
-                          padding: '10px 14px',
-                          width: '180px',
-                        }}
-                      />
-                      <button
-                        type="button"
-                        disabled={isSaving}
-                        onClick={() => persistInventory(items, cash, true)}
-                        style={{
-                          background: 'var(--red-neon)',
-                          border: '1.5px solid #ff3366',
-                          color: '#ffffff',
-                          fontFamily: 'var(--font-display)',
-                          fontSize: '14px',
-                          fontWeight: 800,
-                          padding: '11px 20px',
-                          cursor: isSaving ? 'not-allowed' : 'pointer',
-                        }}
-                      >
-                        {isSaving ? 'SAVING...' : 'UPDATE CASH'}
-                      </button>
-                    </div>
-                  </div>
+                  />
                 ) : (
                   /* Inventory Workspace: 3 Columns */
                   <div className="inventory-workstation-grid">
@@ -1595,6 +1623,23 @@ export const InventoryManagerPage: React.FC<InventoryManagerPageProps> = ({ onNa
           </div>
         </footer>
       </div>
+
+      {isGm && activeCampaign && (
+        <GmGiveItemModal
+          isOpen={isGiveItemModalOpen}
+          campaignId={activeCampaign.id}
+          defaultCharacterId={activeCharacter?.id}
+          onClose={() => setIsGiveItemModalOpen(false)}
+          onDistributed={async (msg) => {
+            setGmActionFeedback(msg);
+            await Promise.all([
+              refreshActiveCharacter(),
+              reloadCybernetics(),
+              reloadGmCharacters(),
+            ]);
+          }}
+        />
+      )}
     </div>
   );
 };

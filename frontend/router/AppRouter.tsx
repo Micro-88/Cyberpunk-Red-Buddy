@@ -5,6 +5,7 @@ import { Scanlines } from '../ui-elements/cyber-decorations/Scanlines';
 import { Vignette } from '../ui-elements/cyber-decorations/Vignette';
 import { GlobalAuthenticatedNavbar } from '../ui-elements/navigation/GlobalAuthenticatedNavbar';
 import { CharacterBreadcrumbs } from '../ui-elements/navigation/CharacterBreadcrumbs';
+import { CampaignTourOverlay } from '../ui-elements/tour/CampaignTourOverlay';
 
 const LandingPage = React.lazy(() =>
   import('../pages/00-landing-page/LandingPage').then((module) => ({ default: module.LandingPage }))
@@ -50,6 +51,11 @@ const WeaponStashPage = React.lazy(() =>
 const TwentyFourHourMarketPage = React.lazy(() =>
   import('../pages/07-marketplace/TwentyFourHourMarketPage').then((module) => ({
     default: module.TwentyFourHourMarketPage,
+  }))
+);
+const MarketplacePage = React.lazy(() =>
+  import('../pages/07-marketplace/MarketplacePage').then((module) => ({
+    default: module.MarketplacePage,
   }))
 );
 const PlayerCharactersPage = React.lazy(() =>
@@ -142,8 +148,21 @@ export type PageRoute =
 
 export const AppRouter: React.FC = () => {
   const { user, isLoading } = useAuth();
-  const { activeCampaign, activeRole, setEditingCharacter } = useCampaign();
+  const { activeCampaign, activeRole, activeEdition, setEditingCharacter } = useCampaign();
   const prevCampaignIdRef = useRef<string | null>(null);
+
+  // Scope theme attribute strictly to active campaign and reset when leaving campaign or logging out
+  useEffect(() => {
+    if (typeof document === 'undefined') return;
+    if (user && activeCampaign) {
+      document.body.setAttribute('data-campaign-edition', activeEdition);
+    } else {
+      document.body.removeAttribute('data-campaign-edition');
+    }
+    return () => {
+      document.body.removeAttribute('data-campaign-edition');
+    };
+  }, [activeCampaign?.id, activeEdition, user]);
 
   const [currentPage, setCurrentPage] = useState<PageRoute>(() => {
     if (window.location.hash === '#getting-started') return 'getting-started';
@@ -354,7 +373,7 @@ export const AppRouter: React.FC = () => {
 
   // Once a campaign is entered, render the existing campaign workspace pages
   return (
-    <div className="app-container">
+    <div className="app-container" data-campaign-edition={activeEdition}>
       {/* CRT Scanlines & Vignette Cyberpunk Atmosphere */}
       <Scanlines />
       <Vignette />
@@ -395,7 +414,11 @@ export const AppRouter: React.FC = () => {
         ) : currentPage === 'cybernetics' ? (
           <CyberneticsPage onNavigate={handleGenericNavigate} />
         ) : currentPage === 'marketplace' ? (
-          <TwentyFourHourMarketPage onNavigate={handleGenericNavigate} />
+          activeEdition === 'cyberpunk_edgerunners_2070s' ? (
+            <MarketplacePage onNavigate={handleGenericNavigate} />
+          ) : (
+            <TwentyFourHourMarketPage onNavigate={handleGenericNavigate} />
+          )
         ) : currentPage === 'settings' ? (
           <PlayerSettingsPage onNavigate={handleGenericNavigate} />
         ) : currentPage === 'downtime' ? (
@@ -425,6 +448,10 @@ export const AppRouter: React.FC = () => {
           />
         )}
       </React.Suspense>
+      <CampaignTourOverlay
+        currentPage={currentPage}
+        onNavigate={handleGenericNavigate}
+      />
     </div>
   );
 };

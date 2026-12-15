@@ -42,6 +42,15 @@ import { useAuth } from '../../../backend/auth/AuthContext';
 import { useCampaign } from '../../../backend/campaigns/CampaignContext';
 import { campaignQueryKeys } from '../../../backend/campaigns/campaignQueryKeys';
 import {
+  readCachedEntry,
+  recordPerfEvent,
+  writeCachedEntry,
+} from '../../../backend/cache/campaignCache';
+import {
+  invalidateInventoryCaches,
+  invalidateMarketplaceCaches,
+} from '../../../backend/cache/cacheInvalidation';
+import {
   fetchAllCampaignCharactersForGm,
   updateCampaignCharacterSheet,
 } from '../../../backend/campaigns/campaignCharacterService';
@@ -68,6 +77,7 @@ export const MarketplacePage: React.FC<MarketplacePageProps> = ({ onNavigate }) 
   const {
     activeCampaign,
     activeRole,
+    activeEdition,
     activeCharacter,
     isLoadingActiveCharacter,
     refreshActiveCharacter,
@@ -77,6 +87,7 @@ export const MarketplacePage: React.FC<MarketplacePageProps> = ({ onNavigate }) 
   const queryClient = useQueryClient();
 
   const isGm = activeRole === 'gm';
+  const isEdgerunners = activeEdition === 'cyberpunk_edgerunners_2070s';
 
   const [activeTab, setActiveTab] = useState<MarketplaceViewTab>('all');
   const [showHistory, setShowHistory] = useState(false);
@@ -147,21 +158,45 @@ export const MarketplacePage: React.FC<MarketplacePageProps> = ({ onNavigate }) 
       return;
     }
 
-    setIsLoadingItems(true);
+    const uid = user?.id ?? '';
+    let hadCache = false;
+    if (uid) {
+      const cached = await readCachedEntry<CampaignMarketplaceItem[]>(
+        uid,
+        activeCampaign.id,
+        'marketplace-catalog',
+        'all',
+        true
+      );
+      if (cached.entry) {
+        setItems(cached.entry.data);
+        setIsLoadingItems(false);
+        hadCache = true;
+      }
+    }
+
+    if (!hadCache) setIsLoadingItems(true);
     setItemsError(null);
     try {
+      const t0 = performance.now();
       const [itemsRes, allCharsRes] = await Promise.all([
         fetchCampaignMarketplaceItems(activeCampaign.id),
         isGm
           ? fetchAllCampaignCharactersForGm(activeCampaign.id)
           : Promise.resolve({ characters: [] as CampaignCharacterRecord[] }),
       ]);
+      recordPerfEvent('marketplace-catalog', 'fetch', performance.now() - t0);
 
       if (itemsRes.error) {
-        setItemsError(itemsRes.error);
-        setItems([]);
+        if (!hadCache) {
+          setItemsError(itemsRes.error);
+          setItems([]);
+        }
       } else {
         setItems(itemsRes.items);
+        if (uid) {
+          await writeCachedEntry(uid, activeCampaign.id, 'marketplace-catalog', itemsRes.items, 3 * 60_000, 'all');
+        }
       }
 
       if (isGm) {
@@ -170,11 +205,13 @@ export const MarketplacePage: React.FC<MarketplacePageProps> = ({ onNavigate }) 
         setSelectedRecipientPcId((prev) => (prev && pcs.some((p) => p.id === prev) ? prev : ''));
       }
     } catch (err: unknown) {
-      setItemsError(err instanceof Error ? err.message : 'Unable to load campaign marketplace.');
+      if (!hadCache) {
+        setItemsError(err instanceof Error ? err.message : 'Unable to load campaign marketplace.');
+      }
     } finally {
       setIsLoadingItems(false);
     }
-  }, [activeCampaign?.id, isGm]);
+  }, [activeCampaign?.id, isGm, user?.id]);
 
   useEffect(() => {
     setSelectedItemId('');
@@ -200,10 +237,10 @@ export const MarketplacePage: React.FC<MarketplacePageProps> = ({ onNavigate }) 
 
   const hasValidPurchaseTarget = isGm ? Boolean(explicitGmRecipientPc) : isOwnedActivePc;
 
-  // All available items are shown to Players (with locked badges on higher Fixer tiers unless hidden)
+  // All available items are shown to Players (Edgerunners General Marketplace unlocks all tiers)
   const visibleItems = items.filter((it) => {
     if (!isGm && !it.isAvailable) return false;
-    if (hideLockedItems && purchasingCharacter) {
+    if (!isEdgerunners && hideLockedItems && purchasingCharacter) {
       const access = evaluateMarketplaceAccess(
         purchasingCharacter.characterData,
         it.price,
@@ -273,14 +310,23 @@ export const MarketplacePage: React.FC<MarketplacePageProps> = ({ onNavigate }) 
   const hasSufficientCash = activeCash >= totalCost;
 
   const selectedAccess = selectedItem
-    ? evaluateMarketplaceAccess(
-        purchasingCharacter?.characterData,
-        selectedItem.price,
-        selectedItem.itemData?.rarity
-      )
+    ? isEdgerunners
+      ? {
+          allowed: true,
+          tier: derivePriceTier(selectedItem.price, selectedItem.itemData?.rarity),
+          tierLabel: 'OPEN SUPPLY',
+          requiredFixerRank: null,
+          isRestrictedTier: false,
+          reason: '',
+        }
+      : evaluateMarketplaceAccess(
+          purchasingCharacter?.characterData,
+          selectedItem.price,
+          selectedItem.itemData?.rarity
+        )
     : null;
 
-  const isSelectedTierAllowed = selectedAccess ? selectedAccess.allowed : false;
+  const isSelectedTierAllowed = isEdgerunners ? true : selectedAccess ? selectedAccess.allowed : false;
   const selectedPriceTier = selectedItem
     ? derivePriceTier(selectedItem.price, selectedItem.itemData?.rarity)
     : 'everyday';
@@ -384,6 +430,8 @@ export const MarketplacePage: React.FC<MarketplacePageProps> = ({ onNavigate }) 
       setGmOverrideModalOpen(false);
       setGmOverrideReason('');
       await Promise.all([
+        invalidateInventoryCaches(activeCampaign.id, purchasingCharacter.id),
+        invalidateMarketplaceCaches(activeCampaign.id),
         refreshActiveCharacter(),
         loadMarketplaceData(),
         queryClient.invalidateQueries({
@@ -683,8 +731,12 @@ export const MarketplacePage: React.FC<MarketplacePageProps> = ({ onNavigate }) 
         </div>
 
         <PageTopHeader
-          title="NIGHT MARKET"
-          subtitle={`CAMPAIGN MARKETPLACE // ${activeCampaign?.name.toUpperCase() || 'NO CAMPAIGN'}`}
+          title={isEdgerunners ? 'GENERAL MARKETPLACE' : 'NIGHT MARKET'}
+          subtitle={
+            isEdgerunners
+              ? `EDGERUNNERS 2077 OPEN SUPPLY // ${activeCampaign?.name.toUpperCase() || 'NO CAMPAIGN'}`
+              : `CAMPAIGN MARKETPLACE // ${activeCampaign?.name.toUpperCase() || 'NO CAMPAIGN'}`
+          }
           characterName={activeCharacter?.characterName || ''}
           readOnlyName
           progress={100}
@@ -952,7 +1004,7 @@ export const MarketplacePage: React.FC<MarketplacePageProps> = ({ onNavigate }) 
                           cursor: isImportingCatalog ? 'not-allowed' : 'pointer',
                         }}
                       >
-                        Seed Core Rulebook Items
+                        Seed Rulebook &amp; NMI Items
                       </button>
                       <span
                         style={{
@@ -1333,7 +1385,9 @@ export const MarketplacePage: React.FC<MarketplacePageProps> = ({ onNavigate }) 
                         {paginatedItems.map((item) => {
                           const isSelected = selectedItem?.id === item.id;
                           const catMeta = MARKETPLACE_CATEGORIES.find((c) => c.id === item.category);
-                          const accessCheck = purchasingCharacter
+                          const accessCheck = isEdgerunners
+                            ? { allowed: true, isRestrictedTier: false, requiredFixerRank: null }
+                            : purchasingCharacter
                             ? evaluateMarketplaceAccess(
                                 purchasingCharacter.characterData,
                                 item.price,

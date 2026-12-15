@@ -1,4 +1,5 @@
 import { supabase, isSupabaseConfigured } from '../supabaseClient';
+import { invalidateCharacterCaches } from '../cache/cacheInvalidation';
 import {
   CampaignCharacterRecord,
   CampaignCharacterType,
@@ -281,23 +282,26 @@ export async function createCampaignCharacterRpc(
   }
 
   if (typeof data === 'string') {
+    await invalidateCharacterCaches(campaignId, data);
     return { characterId: data };
   }
   if (Array.isArray(data) && data.length > 0 && typeof data[0] === 'object' && data[0] !== null) {
     const rec = data[0] as Record<string, unknown>;
-    return { characterId: typeof rec.id === 'string' ? rec.id : undefined };
+    const cid = typeof rec.id === 'string' ? rec.id : undefined;
+    await invalidateCharacterCaches(campaignId, cid);
+    return { characterId: cid };
   }
   if (data && typeof data === 'object') {
     const rec = data as Record<string, unknown>;
     if (rec.error) {
       return { error: String(rec.error) };
     }
-    return {
-      characterId:
-        (typeof rec.id === 'string' && rec.id) ||
-        (typeof rec.character_id === 'string' && rec.character_id) ||
-        undefined,
-    };
+    const cid =
+      (typeof rec.id === 'string' && rec.id) ||
+      (typeof rec.character_id === 'string' && rec.character_id) ||
+      undefined;
+    await invalidateCharacterCaches(campaignId, cid);
+    return { characterId: cid };
   }
 
   return {};
@@ -354,7 +358,9 @@ export async function updateCampaignCharacterSheet(
     };
   }
 
-  return { character: mapCampaignCharacterRow(rows[0]) };
+  const mapped = mapCampaignCharacterRow(rows[0]);
+  await invalidateCharacterCaches(campaignId, mapped.id);
+  return { character: mapped };
 }
 
 /**
@@ -403,6 +409,7 @@ export async function gmDeleteCampaignCharacterRpc(
     if (rpcData && typeof rpcData === 'object' && (rpcData as Record<string, unknown>).error) {
       return { success: false, error: String((rpcData as Record<string, unknown>).error) };
     }
+    await invalidateCharacterCaches(campaignId, characterId);
     return { success: true };
   }
 
@@ -862,6 +869,7 @@ export async function transferCampaignCharacterRpc(
     return { success: false, error: formatSupabaseError(error) };
   }
 
+  await invalidateCharacterCaches(campaignId, characterId);
   return { success: true };
 }
 
@@ -899,4 +907,230 @@ export async function fetchAllCampaignCharactersForGm(
   });
 
   return { characters };
+}
+
+export interface GmDashboardMemberSummary {
+  userId: string;
+  role: CampaignRole;
+  username: string;
+  displayName: string | null;
+  avatarUrl: string | null;
+  joinedAt: string | null;
+  ownedPcCount: number;
+  activeCharacterId: string | null;
+  activeCharacterName: string | null;
+  activeCharacterType: CampaignCharacterType | null;
+  activeCharacterRole: string | null;
+  activeCharacterCash: number;
+}
+
+export interface GmDashboardNpcPreview {
+  id: string;
+  characterName: string;
+  characterType: 'npc';
+  role: string;
+  roleRank: number;
+  cash: number;
+  currentHp: number;
+  maxHp: number;
+  updatedAt: string | null;
+}
+
+export interface GmDashboardActivityEntry {
+  id: string;
+  timestamp: string;
+  type: string;
+  title: string;
+  detail: string;
+  accent: string;
+  routeTarget: string;
+}
+
+export interface GmDashboardSummaryPayload {
+  counts: {
+    players: number;
+    pcs: number;
+    npcs: number;
+    activeCharacters: number;
+    totalFactions: number;
+    activeFactions: number;
+    customFactions: number;
+    pendingDowntime: number;
+    unstabilizedInjured: number;
+  };
+  members: GmDashboardMemberSummary[];
+  npcPreviews: GmDashboardNpcPreview[];
+  recentActivity: GmDashboardActivityEntry[];
+}
+
+export interface GmCharacterSummaryItem {
+  id: string;
+  campaignId: string;
+  ownerUserId: string;
+  characterName: string;
+  characterType: CampaignCharacterType;
+  handle: string;
+  role: string;
+  roleAbilityRank: number;
+  portraitUrl: string;
+  currentHp: number;
+  maxHp: number;
+  cash: number;
+  createdAt: string | null;
+  updatedAt: string | null;
+}
+
+/**
+ * Fetches lightweight GM Dashboard overview metrics, crew roster status, NPC previews,
+ * and recent campaign activity in ONE RPC call without transferring full character_data JSONBs.
+ */
+export async function fetchGmDashboardSummaryRpc(
+  campaignId: string
+): Promise<{ summary?: GmDashboardSummaryPayload; rpcMissing?: boolean; error?: string }> {
+  if (!isSupabaseConfigured || !supabase) {
+    return { error: 'Supabase client is not configured.' };
+  }
+  if (!campaignId) {
+    return { error: 'No active campaign selected.' };
+  }
+
+  const { data, error } = await supabase.rpc('get_gm_dashboard_summary', {
+    p_campaign_id: campaignId,
+  });
+
+  if (error) {
+    const lower = (error.message || '').toLowerCase();
+    if (lower.includes('could not find the function')) {
+      return { rpcMissing: true, error: error.message };
+    }
+    return { error: formatSupabaseError(error) };
+  }
+
+  const raw = (data ?? {}) as Record<string, unknown>;
+  const countsRaw = (raw.counts ?? {}) as Record<string, unknown>;
+  const membersRaw = Array.isArray(raw.members) ? (raw.members as Record<string, unknown>[]) : [];
+  const npcRaw = Array.isArray(raw.npc_previews) ? (raw.npc_previews as Record<string, unknown>[]) : [];
+  const actRaw = Array.isArray(raw.recent_activity) ? (raw.recent_activity as Record<string, unknown>[]) : [];
+
+  return {
+    summary: {
+      counts: {
+        players: Number(countsRaw.players ?? 0),
+        pcs: Number(countsRaw.pcs ?? 0),
+        npcs: Number(countsRaw.npcs ?? 0),
+        activeCharacters: Number(countsRaw.active_characters ?? 0),
+        totalFactions: Number(countsRaw.total_factions ?? 0),
+        activeFactions: Number(countsRaw.active_factions ?? 0),
+        customFactions: Number(countsRaw.custom_factions ?? 0),
+        pendingDowntime: Number(countsRaw.pending_downtime ?? 0),
+        unstabilizedInjured: Number(countsRaw.unstabilized_injured ?? 0),
+      },
+      members: membersRaw.map((m) => ({
+        userId: String(m.user_id ?? ''),
+        role: String(m.role ?? 'player').toLowerCase() === 'gm' ? 'gm' : 'player',
+        username: String(m.username ?? 'Operative'),
+        displayName: typeof m.display_name === 'string' ? m.display_name : null,
+        avatarUrl: typeof m.avatar_url === 'string' ? m.avatar_url : null,
+        joinedAt: typeof m.joined_at === 'string' ? m.joined_at : null,
+        ownedPcCount: Number(m.owned_pc_count ?? 0),
+        activeCharacterId: typeof m.active_character_id === 'string' ? m.active_character_id : null,
+        activeCharacterName: typeof m.active_character_name === 'string' ? m.active_character_name : null,
+        activeCharacterType:
+          m.active_character_type === 'npc' || m.active_character_type === 'pc'
+            ? m.active_character_type
+            : null,
+        activeCharacterRole: typeof m.active_character_role === 'string' ? m.active_character_role : null,
+        activeCharacterCash: Number(m.active_character_cash ?? 0),
+      })),
+      npcPreviews: npcRaw.map((n) => ({
+        id: String(n.id ?? ''),
+        characterName: String(n.character_name ?? 'Unnamed NPC'),
+        characterType: 'npc',
+        role: String(n.role ?? 'NPC'),
+        roleRank: Number(n.role_rank ?? 4),
+        cash: Number(n.cash ?? 0),
+        currentHp: Number(n.current_hp ?? 40),
+        maxHp: Number(n.max_hp ?? 40),
+        updatedAt: typeof n.updated_at === 'string' ? n.updated_at : null,
+      })),
+      recentActivity: actRaw.map((a) => ({
+        id: String(a.id ?? ''),
+        timestamp: String(a.timestamp ?? ''),
+        type: String(a.type ?? 'character'),
+        title: String(a.title ?? ''),
+        detail: String(a.detail ?? ''),
+        accent: String(a.accent ?? '#00f0ff'),
+        routeTarget: String(a.routeTarget ?? 'home'),
+      })),
+    },
+  };
+}
+
+/**
+ * Fetches lightweight character summary cards for GM Roster without full JSONB payloads.
+ */
+export async function fetchGmCharacterSummariesRpc(
+  campaignId: string
+): Promise<{ summaries: GmCharacterSummaryItem[]; rpcMissing?: boolean; error?: string }> {
+  if (!isSupabaseConfigured || !supabase) {
+    return { summaries: [], error: 'Supabase client is not configured.' };
+  }
+  const { data, error } = await supabase.rpc('get_gm_character_summaries', {
+    p_campaign_id: campaignId,
+  });
+  if (error) {
+    const lower = (error.message || '').toLowerCase();
+    if (lower.includes('could not find the function')) {
+      return { summaries: [], rpcMissing: true, error: error.message };
+    }
+    return { summaries: [], error: formatSupabaseError(error) };
+  }
+  const rows = Array.isArray((data as Record<string, unknown>)?.characters)
+    ? ((data as Record<string, unknown>).characters as Record<string, unknown>[])
+    : [];
+  return {
+    summaries: rows.map((r) => ({
+      id: String(r.id ?? ''),
+      campaignId: String(r.campaign_id ?? campaignId),
+      ownerUserId: String(r.owner_user_id ?? ''),
+      characterName: String(r.character_name ?? 'Unnamed Operative'),
+      characterType: String(r.character_type ?? 'pc').toLowerCase() === 'npc' ? 'npc' : 'pc',
+      handle: String(r.handle ?? ''),
+      role: String(r.role ?? 'Edgerunner'),
+      roleAbilityRank: Number(r.role_ability_rank ?? 4),
+      portraitUrl: String(r.portrait_url ?? ''),
+      currentHp: Number(r.current_hp ?? 40),
+      maxHp: Number(r.max_hp ?? 40),
+      cash: Number(r.cash ?? 0),
+      createdAt: typeof r.created_at === 'string' ? r.created_at : null,
+      updatedAt: typeof r.updated_at === 'string' ? r.updated_at : null,
+    })),
+  };
+}
+
+/**
+ * Fetches a single full character record on demand when inspecting/opening one character.
+ */
+export async function fetchCampaignCharacterById(
+  campaignId: string,
+  characterId: string,
+  gmUserIds?: string[]
+): Promise<{ character?: CampaignCharacterRecord; error?: string }> {
+  if (!isSupabaseConfigured || !supabase || !campaignId || !characterId) {
+    return { error: 'Campaign or character identifier is missing.' };
+  }
+  const { data, error } = await supabase
+    .from('campaign_characters')
+    .select('*')
+    .eq('campaign_id', campaignId)
+    .eq('id', characterId)
+    .maybeSingle();
+
+  if (error) {
+    return { error: formatSupabaseError(error) };
+  }
+  if (!data || typeof data !== 'object') {
+    return { error: 'Character record not found.' };
+  }
+  return { character: mapCampaignCharacterRow(data as Record<string, unknown>, new Set(gmUserIds || [])) };
 }

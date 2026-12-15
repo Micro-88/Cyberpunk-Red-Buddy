@@ -9,6 +9,9 @@ import { WeaponsArmorPanel } from '../../pages/02-character-creator/WeaponsArmor
 import { LifepathPanel } from '../../pages/02-character-creator/LifepathPanel';
 import { CyberwarePanel } from '../../pages/02-character-creator/CyberwarePanel';
 import { InventoryDetailsPanel } from '../../pages/02-character-creator/InventoryDetailsPanel';
+import { useCampaign } from '../../../backend/campaigns/CampaignContext';
+import { CharacterHealthHealingPanel } from './CharacterHealthHealingPanel';
+import { GmEurobuckPanel } from './GmEurobuckPanel';
 
 interface CharacterSheetViewerProps {
   record: CampaignCharacterRecord;
@@ -26,6 +29,7 @@ interface CharacterSheetViewerProps {
   onSetActive?: (record: CampaignCharacterRecord) => void;
   onClearActive?: () => void;
   isSettingActive?: boolean;
+  onRefreshRecord?: () => Promise<void> | void;
   onHover?: () => void;
   onClickSfx?: () => void;
 }
@@ -98,9 +102,12 @@ export const CharacterSheetViewer: React.FC<CharacterSheetViewerProps> = ({
   onSetActive,
   onClearActive,
   isSettingActive = false,
+  onRefreshRecord,
   onHover,
   onClickSfx,
 }) => {
+  const { activeRole, refreshActiveCharacter, refreshPlayerCharacters } = useCampaign();
+  const isGm = activeRole === 'gm';
   const [activeTab, setActiveTab] = useState<TabKey>('overview');
   const character = record.characterData;
   const isNpc = record.characterType === 'npc';
@@ -380,6 +387,30 @@ export const CharacterSheetViewer: React.FC<CharacterSheetViewerProps> = ({
         }}
         onHover={onHover}
       />
+
+      {activeTab === 'overview' && (
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+          <CharacterHealthHealingPanel
+            campaignId={record.campaignId}
+            character={record}
+            isGm={isGm}
+            onUpdated={async () => {
+              await Promise.all([refreshActiveCharacter(), refreshPlayerCharacters()]);
+            }}
+          />
+          {isGm && (
+            <GmEurobuckPanel
+              campaignId={record.campaignId}
+              characters={[record]}
+              defaultCharacterId={record.id}
+              lockCharacterSelection
+              onBalanceUpdated={async () => {
+                await Promise.all([refreshActiveCharacter(), refreshPlayerCharacters()]);
+              }}
+            />
+          )}
+        </div>
+      )}
 
       {/* Existing Character Creator Sheet Panels (Strictly Read-Only) */}
       <div className="cyber-readonly-sheet" aria-readonly="true">

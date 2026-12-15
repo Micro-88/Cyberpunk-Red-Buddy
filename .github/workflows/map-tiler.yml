@@ -1,0 +1,53 @@
+name: Process Campaign Map Tiles
+
+on:
+  workflow_dispatch:
+    inputs:
+      map_id:
+        description: 'UUID of campaign_maps record'
+        required: true
+        type: string
+      campaign_id:
+        description: 'UUID of owning campaign'
+        required: true
+        type: string
+      job_id:
+        description: 'Unique processing job identifier'
+        required: false
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: map-tiler-${{ inputs.map_id }}
+  cancel-in-progress: false
+
+jobs:
+  tile-map:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 10
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+
+          node-version: 22
+          cache: 'pnpm'
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Generate and verify Deep Zoom tiles
+        run: node scripts/processCampaignMapJob.mjs --map-id "${{ inputs.map_id }}" --campaign-id "${{ inputs.campaign_id }}" --job-id "${{ inputs.job_id || github.run_id }}"
+        env:
+          VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}

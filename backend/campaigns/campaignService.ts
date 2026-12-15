@@ -1,10 +1,12 @@
 import { supabase, isSupabaseConfigured } from '../supabaseClient';
 import {
+  CampaignEdition,
   CampaignRole,
   CampaignSummary,
   CreateCampaignResult,
   JoinCampaignResult,
 } from '../../frontend/types/campaign';
+import { normalizeCampaignEdition } from '../../frontend/utils/campaignEdition';
 
 function normalizeRole(rawRole: unknown): CampaignRole {
   return String(rawRole ?? '').trim().toLowerCase() === 'gm' ? 'gm' : 'player';
@@ -23,6 +25,7 @@ function mapCampaignRow(
       typeof campaignRow.description === 'string' && campaignRow.description.trim()
         ? campaignRow.description
         : null,
+    edition: normalizeCampaignEdition(campaignRow.campaign_edition),
     joinCode:
       typeof campaignRow.join_code === 'string'
         ? campaignRow.join_code
@@ -308,7 +311,8 @@ export async function fetchUserCampaigns(
 export async function createCampaignRpc(
   name: string,
   description: string,
-  creatorName?: string
+  creatorName?: string,
+  edition: CampaignEdition = 'cyberpunk_red_2040s'
 ): Promise<CreateCampaignResult> {
   if (!isSupabaseConfigured || !supabase) {
     return { error: 'Supabase client is not configured.' };
@@ -377,18 +381,52 @@ export async function createCampaignRpc(
     };
   }
 
+  const finalCampaignId = campaignId || String(rawRecord.id || '');
+  const normalizedEdition = normalizeCampaignEdition(edition);
+
+  if (finalCampaignId && normalizedEdition === 'cyberpunk_edgerunners_2070s') {
+    const editionRes = await gmSetCampaignEditionRpc(finalCampaignId, normalizedEdition);
+    if (editionRes.success) {
+      rawRecord = { ...rawRecord, campaign_edition: normalizedEdition };
+    }
+  }
+
   return {
     campaign: mapCampaignRow(
       {
         ...rawRecord,
-        id: campaignId || rawRecord.id,
+        id: finalCampaignId,
         name: rawRecord.name ?? trimmedName,
         description: rawRecord.description ?? (trimmedDesc || null),
+        campaign_edition: rawRecord.campaign_edition ?? normalizedEdition,
       },
       'gm',
       new Date().toISOString(),
       creatorName || null
     ),
+  };
+}
+
+export async function gmSetCampaignEditionRpc(
+  campaignId: string,
+  edition: CampaignEdition
+): Promise<{ success: boolean; edition?: CampaignEdition; error?: string }> {
+  if (!isSupabaseConfigured || !supabase) {
+    return { success: false, error: 'Supabase client is not configured.' };
+  }
+  const normalized = normalizeCampaignEdition(edition);
+  const { data, error } = await supabase.rpc('gm_set_campaign_edition', {
+    p_campaign_id: campaignId,
+    p_edition: normalized,
+  });
+
+  if (error) {
+    return { success: false, error: error.message || 'Failed to switch campaign edition.' };
+  }
+  const rec = (data ?? {}) as Record<string, unknown>;
+  return {
+    success: true,
+    edition: normalizeCampaignEdition(rec.campaign_edition ?? normalized),
   };
 }
 

@@ -50,6 +50,7 @@ export const PlayerCampaignDashboard: React.FC<PlayerCampaignDashboardProps> = (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
       {/* Header Welcome Strip */}
       <div
+        data-tour="player-dashboard-hub"
         style={{
           background:
             'linear-gradient(95deg, rgba(0, 240, 255, 0.1) 0%, rgba(12, 12, 22, 0.96) 60%, rgba(255, 0, 60, 0.14) 100%)',
@@ -95,6 +96,7 @@ export const PlayerCampaignDashboard: React.FC<PlayerCampaignDashboardProps> = (
         <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap' }}>
           <button
             type="button"
+            data-tour="player-create-btn"
             onClick={() => {
               onClickSfx?.();
               onNavigate('getting-started');
@@ -116,6 +118,7 @@ export const PlayerCampaignDashboard: React.FC<PlayerCampaignDashboardProps> = (
 
           <button
             type="button"
+            data-tour="player-create-btn"
             onClick={() => {
               onClickSfx?.();
               setEditingCharacter(null);

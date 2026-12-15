@@ -1,5 +1,8 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
+import { useAuth } from '../../../backend/auth/AuthContext';
 import { useCampaign } from '../../../backend/campaigns/CampaignContext';
+import { readUiPreference, writeUiPreference } from '../../../backend/cache/campaignCache';
+import { DatabaseTopicId } from '../../utils/playerOnboarding';
 
 interface GmSidebarProps {
   activeId: string;
@@ -8,428 +11,608 @@ interface GmSidebarProps {
   onClickSfx?: () => void;
 }
 
+type GmGroupKey = 'dashboard' | 'characters' | 'management' | 'campaign' | 'reference';
+
+function resolveGroupForRoute(
+  activeId: string,
+  gmRosterInitialTab: 'player_characters' | 'npcs' | 'downtime' | 'ip_management'
+): GmGroupKey {
+  if (activeId === 'home' || activeId === 'general') return 'dashboard';
+  if (
+    activeId === 'character-creator' ||
+    (activeId === 'gm-roster' && gmRosterInitialTab !== 'downtime')
+  ) {
+    return 'characters';
+  }
+  if (
+    activeId === 'inventory' ||
+    activeId === 'weapon-stash' ||
+    activeId === 'weapons' ||
+    activeId === 'cybernetics' ||
+    activeId === 'marketplace' ||
+    activeId === 'vehicles-lifestyle' ||
+    activeId === 'trauma-team' ||
+    activeId === 'downtime' ||
+    (activeId === 'gm-roster' && gmRosterInitialTab === 'downtime')
+  ) {
+    return 'management';
+  }
+  if (activeId === 'map' || activeId === 'factions' || activeId === 'settings') {
+    return 'campaign';
+  }
+  if (activeId === 'night-city-db' || activeId === 'getting-started') {
+    return 'reference';
+  }
+  return 'dashboard';
+}
+
 export const GmSidebar: React.FC<GmSidebarProps> = ({
   activeId,
   onNavigate,
   onHover,
   onClickSfx,
 }) => {
+  const { user } = useAuth();
   const {
     activeCharacter,
+    activeEdition,
     activeDowntimeState,
     gmRosterInitialTab,
     setGmRosterInitialTab,
     setEditingCharacter,
+    databaseTopic,
+    setDatabaseTopic,
+    openTour,
   } = useCampaign();
 
-  const [openGroups, setOpenGroups] = useState<{
-    campaign: boolean;
-    characters: boolean;
-    equipment: boolean;
-    economy: boolean;
-    gmTools: boolean;
-  }>({
-    campaign: true,
-    characters: true,
-    equipment: true,
-    economy: true,
-    gmTools: true,
-  });
+  const currentRouteGroup = resolveGroupForRoute(activeId, gmRosterInitialTab);
+  const [expandedGroup, setExpandedGroup] = useState<GmGroupKey | null>(currentRouteGroup);
+  const [isCompactMode, setIsCompactMode] = useState<boolean>(() =>
+    readUiPreference<boolean>(user?.id, 'gm_sidebar_compact', false)
+  );
 
-  const toggleGroup = (key: keyof typeof openGroups) => {
+  // Expand only the category matching the newly navigated page (clean accordion navigation)
+  useEffect(() => {
+    setExpandedGroup(resolveGroupForRoute(activeId, gmRosterInitialTab));
+  }, [activeId, gmRosterInitialTab]);
+
+  const toggleGroup = (key: GmGroupKey) => {
     onClickSfx?.();
-    setOpenGroups((prev) => ({ ...prev, [key]: !prev[key] }));
+    setExpandedGroup((prev) => (prev === key ? null : key));
   };
 
-  const sectionHeaderStyle: React.CSSProperties = {
-    width: '100%',
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    padding: '8px 11px',
-    fontFamily: 'var(--font-display)',
-    fontSize: '12px',
-    fontWeight: 800,
-    letterSpacing: '1.2px',
-    textTransform: 'uppercase',
-    cursor: 'pointer',
-    border: 'none',
-    borderBottom: '1px solid rgba(255, 0, 60, 0.28)',
-    background: 'linear-gradient(90deg, rgba(255, 0, 60, 0.14) 0%, rgba(10, 10, 16, 0.96) 100%)',
-    color: '#ffffff',
+  const toggleCompactMode = () => {
+    onClickSfx?.();
+    setIsCompactMode((prev) => {
+      const next = !prev;
+      writeUiPreference(user?.id, 'gm_sidebar_compact', next);
+      return next;
+    });
   };
 
-  const itemBtnStyle = (isSelected: boolean): React.CSSProperties => ({
-    width: '100%',
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    gap: '8px',
-    padding: '7px 10px',
-    background: isSelected
-      ? 'var(--red-neon)'
-      : 'rgba(12, 12, 20, 0.85)',
-    border: `1px solid ${isSelected ? '#ff4d79' : 'rgba(255, 255, 255, 0.1)'}`,
-    color: '#ffffff',
-    fontFamily: 'var(--font-mono)',
-    fontSize: '11.5px',
-    fontWeight: isSelected ? 800 : 600,
-    cursor: 'pointer',
-    textAlign: 'left',
-    boxShadow: isSelected ? '0 0 12px rgba(255, 0, 60, 0.45)' : 'none',
-  });
+  const openRefTopic = (topic: DatabaseTopicId) => {
+    onClickSfx?.();
+    setDatabaseTopic(topic);
+    onNavigate('night-city-db');
+  };
 
   const isDashboardActive = activeId === 'home' || activeId === 'general';
 
   const downtimeBadge = !activeCharacter
-    ? 'NO ACTIVE'
+    ? 'NONE'
     : activeCharacter.characterType === 'npc'
-    ? 'NPC N/A'
+    ? 'NPC'
     : activeDowntimeState?.status === 'available'
     ? 'AVAIL'
     : activeDowntimeState?.status === 'cybernetics_install'
     ? 'CYBER'
     : 'LOCKED';
 
-  return (
-    <aside className="cyber-sidebar-scroll" style={{ gap: '11px' }}>
-      {/* SECTION 1: CAMPAIGN */}
-      <div style={{ border: '1px solid rgba(216, 17, 36, 0.4)', background: 'rgba(8, 8, 14, 0.92)' }}>
-        <button
-          type="button"
-          aria-expanded={openGroups.campaign}
-          onClick={() => toggleGroup('campaign')}
-          onMouseEnter={onHover}
-          style={sectionHeaderStyle}
-        >
-          <span>◈ CAMPAIGN</span>
-          <span style={{ color: '#00f0ff', fontFamily: 'var(--font-mono)' }}>
-            {openGroups.campaign ? '▾' : '▸'}
-          </span>
-        </button>
-        {openGroups.campaign && (
-          <div style={{ padding: '7px', display: 'flex', flexDirection: 'column', gap: '4px' }}>
-            <button
-              type="button"
-              onClick={() => {
-                onClickSfx?.();
-                onNavigate('home');
+  const groups: Array<{
+    key: GmGroupKey;
+    icon: string;
+    label: string;
+    accent: string;
+    tourId: string;
+    content: React.ReactNode;
+  }> = [
+    {
+      key: 'dashboard',
+      icon: '◈',
+      label: '1. DASHBOARD',
+      accent: 'var(--red-neon)',
+      tourId: 'gm-nav-dashboard',
+      content: (
+        <>
+          <NavSubButton
+            label="⬢ Campaign Overview"
+            active={isDashboardActive}
+            onClick={() => {
+              onClickSfx?.();
+              onNavigate('home');
+            }}
+            onHover={onHover}
+          />
+          <NavSubButton
+            label="⚡ Shortcuts & Telemetry"
+            active={false}
+            onClick={() => {
+              onClickSfx?.();
+              onNavigate('home');
+              setTimeout(() => {
+                document.getElementById('gm-recent-activity')?.scrollIntoView({ behavior: 'smooth' });
+              }, 80);
+            }}
+            onHover={onHover}
+          />
+          <NavSubButton
+            label="🧭 Launch GM Guided Tour"
+            active={false}
+            onClick={() => {
+              onClickSfx?.();
+              openTour();
+            }}
+            onHover={onHover}
+          />
+        </>
+      ),
+    },
+    {
+      key: 'characters',
+      icon: '👥',
+      label: '2. CHARACTERS',
+      accent: '#00f0ff',
+      tourId: 'gm-nav-characters',
+      content: (
+        <>
+          {activeCharacter && (
+            <div
+              style={{
+                background: 'rgba(0, 255, 136, 0.08)',
+                border: '1px solid rgba(0, 255, 136, 0.45)',
+                padding: '6px 8px',
+                fontFamily: 'var(--font-mono)',
+                fontSize: '10.5px',
+                marginBottom: '2px',
               }}
-              onMouseEnter={onHover}
-              style={itemBtnStyle(isDashboardActive)}
             >
-              <span>⬢ GM Dashboard</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                onClickSfx?.();
-                onNavigate('night-city-db');
-              }}
-              onMouseEnter={onHover}
-              style={itemBtnStyle(activeId === 'night-city-db')}
-            >
-              <span>📚 General Information</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                onClickSfx?.();
-                onNavigate('factions');
-              }}
-              onMouseEnter={onHover}
-              style={itemBtnStyle(activeId === 'factions')}
-            >
-              <span>🏴 Factions &amp; Orgs</span>
-            </button>
-          </div>
-        )}
-      </div>
-
-      {/* SECTION 2: CHARACTERS */}
-      <div style={{ border: '1px solid rgba(0, 240, 255, 0.35)', background: 'rgba(8, 8, 14, 0.92)' }}>
-        <button
-          type="button"
-          aria-expanded={openGroups.characters}
-          onClick={() => toggleGroup('characters')}
-          onMouseEnter={onHover}
-          style={{
-            ...sectionHeaderStyle,
-            background: 'linear-gradient(90deg, rgba(0, 240, 255, 0.12) 0%, rgba(10, 10, 16, 0.96) 100%)',
-            borderBottom: '1px solid rgba(0, 240, 255, 0.25)',
-          }}
-        >
-          <span>👤 CHARACTERS</span>
-          <span style={{ color: '#00f0ff', fontFamily: 'var(--font-mono)' }}>
-            {openGroups.characters ? '▾' : '▸'}
-          </span>
-        </button>
-        {openGroups.characters && (
-          <div style={{ padding: '7px', display: 'flex', flexDirection: 'column', gap: '4px' }}>
-            {activeCharacter && (
+              <div style={{ color: '#00ff88', fontWeight: 900 }}>
+                ● TARGET ({activeCharacter.characterType.toUpperCase()}):
+              </div>
               <div
                 style={{
-                  background: 'rgba(0, 255, 136, 0.08)',
-                  border: '1px solid rgba(0, 255, 136, 0.45)',
-                  padding: '6px 8px',
-                  fontFamily: 'var(--font-mono)',
-                  fontSize: '10.5px',
-                  marginBottom: '2px',
+                  color: '#fff',
+                  fontWeight: 700,
+                  overflow: 'hidden',
+                  textOverflow: 'ellipsis',
+                  whiteSpace: 'nowrap',
                 }}
               >
-                <div style={{ color: '#00ff88', fontWeight: 900 }}>
-                  ● ACTIVE ({activeCharacter.characterType.toUpperCase()}):
-                </div>
-                <div style={{ color: '#fff', fontWeight: 700, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-                  {activeCharacter.characterName}
-                </div>
+                {activeCharacter.characterName}
               </div>
-            )}
+            </div>
+          )}
+          <NavSubButton
+            label="👤 Players & Characters"
+            active={activeId === 'gm-roster' && gmRosterInitialTab === 'player_characters'}
+            onClick={() => {
+              onClickSfx?.();
+              setGmRosterInitialTab('player_characters');
+              onNavigate('gm-roster');
+            }}
+            onHover={onHover}
+          />
+          <NavSubButton
+            label="★ NPC Management"
+            active={activeId === 'gm-roster' && gmRosterInitialTab === 'npcs'}
+            onClick={() => {
+              onClickSfx?.();
+              setGmRosterInitialTab('npcs');
+              onNavigate('gm-roster');
+            }}
+            onHover={onHover}
+            tourId="gm-nav-npcs"
+          />
+          <NavSubButton
+            label="◈ Improvement Points"
+            active={activeId === 'gm-roster' && gmRosterInitialTab === 'ip_management'}
+            onClick={() => {
+              onClickSfx?.();
+              setGmRosterInitialTab('ip_management');
+              onNavigate('gm-roster');
+            }}
+            onHover={onHover}
+          />
+          <button
+            type="button"
+            onClick={() => {
+              onClickSfx?.();
+              setEditingCharacter(null);
+              onNavigate('character-creator');
+            }}
+            onMouseEnter={onHover}
+            style={{
+              width: '100%',
+              background:
+                activeId === 'character-creator'
+                  ? 'var(--red-neon)'
+                  : 'linear-gradient(135deg, rgba(255, 0, 60, 0.2) 0%, rgba(153, 0, 34, 0.35) 100%)',
+              border: '1px solid #ff3366',
+              color: '#ffffff',
+              fontFamily: 'var(--font-display)',
+              fontSize: '11.5px',
+              fontWeight: 800,
+              padding: '7px 9px',
+              cursor: 'pointer',
+              textAlign: 'center',
+              marginTop: '2px',
+            }}
+          >
+            + CREATE CHARACTER / NPC
+          </button>
+        </>
+      ),
+    },
+    {
+      key: 'management',
+      icon: '⚙',
+      label: '3. MANAGEMENT',
+      accent: '#ffb700',
+      tourId: 'gm-nav-management',
+      content: (
+        <>
+          <NavSubButton
+            label="🎒 Inventory & Give Item"
+            active={activeId === 'inventory'}
+            onClick={() => {
+              onClickSfx?.();
+              onNavigate('inventory');
+            }}
+            onHover={onHover}
+            tourId="gm-nav-inventory"
+          />
+          <NavSubButton
+            label="⚔ Weapon Stash"
+            active={activeId === 'weapons' || activeId === 'weapon-stash'}
+            onClick={() => {
+              onClickSfx?.();
+              onNavigate('weapon-stash');
+            }}
+            onHover={onHover}
+          />
+          <NavSubButton
+            label="🦾 Cyberware Management"
+            active={activeId === 'cybernetics'}
+            onClick={() => {
+              onClickSfx?.();
+              onNavigate('cybernetics');
+            }}
+            onHover={onHover}
+            tourId="gm-nav-cybernetics"
+          />
+          <NavSubButton
+            label={
+              activeEdition === 'cyberpunk_edgerunners_2070s'
+                ? '🛒 General Marketplace & EB'
+                : '🛒 24 Hour Market & EB'
+            }
+            active={activeId === 'marketplace'}
+            onClick={() => {
+              onClickSfx?.();
+              onNavigate('marketplace');
+            }}
+            onHover={onHover}
+          />
+          <NavSubButton
+            label="⏳ Downtime & Healing"
+            badge={downtimeBadge}
+            active={
+              activeId === 'downtime' ||
+              (activeId === 'gm-roster' && gmRosterInitialTab === 'downtime')
+            }
+            onClick={() => {
+              onClickSfx?.();
+              setGmRosterInitialTab('downtime');
+              onNavigate('gm-roster');
+            }}
+            onHover={onHover}
+            tourId="gm-nav-downtime"
+          />
+          <NavSubButton
+            label="🚗 Vehicles & Lifestyle"
+            active={activeId === 'vehicles-lifestyle'}
+            onClick={() => {
+              onClickSfx?.();
+              onNavigate('vehicles-lifestyle');
+            }}
+            onHover={onHover}
+          />
+          <NavSubButton
+            label="🚑 Trauma Team Plans"
+            active={activeId === 'trauma-team'}
+            onClick={() => {
+              onClickSfx?.();
+              onNavigate('trauma-team');
+            }}
+            onHover={onHover}
+          />
+        </>
+      ),
+    },
+    {
+      key: 'campaign',
+      icon: '🗺',
+      label: '4. CAMPAIGN',
+      accent: '#00ff88',
+      tourId: 'gm-nav-campaign',
+      content: (
+        <>
+          <NavSubButton
+            label="🗺 Interactive Map & Gigs"
+            active={activeId === 'map'}
+            onClick={() => {
+              onClickSfx?.();
+              onNavigate('map');
+            }}
+            onHover={onHover}
+            tourId="gm-nav-map"
+          />
+          <NavSubButton
+            label="🏴 Factions & Orgs"
+            active={activeId === 'factions'}
+            onClick={() => {
+              onClickSfx?.();
+              onNavigate('factions');
+            }}
+            onHover={onHover}
+            tourId="gm-nav-factions"
+          />
+          <NavSubButton
+            label="⚙ Campaign Settings"
+            active={activeId === 'settings'}
+            onClick={() => {
+              onClickSfx?.();
+              onNavigate('settings');
+            }}
+            onHover={onHover}
+            tourId="gm-nav-settings"
+          />
+        </>
+      ),
+    },
+    {
+      key: 'reference',
+      icon: '📚',
+      label: '5. REFERENCE',
+      accent: '#b478ff',
+      tourId: 'gm-nav-reference',
+      content: (
+        <>
+          <NavSubButton
+            label="🌐 General Information"
+            active={activeId === 'night-city-db' && databaseTopic === 'nightcity-world'}
+            onClick={() => openRefTopic('nightcity-world')}
+            onHover={onHover}
+          />
+          <NavSubButton
+            label="📖 Core Rules"
+            active={activeId === 'night-city-db' && databaseTopic === 'rules-intro'}
+            onClick={() => openRefTopic('rules-intro')}
+            onHover={onHover}
+          />
+          <NavSubButton
+            label="🧬 Lifepaths & Creation"
+            active={activeId === 'night-city-db' && databaseTopic === 'rules-creation'}
+            onClick={() => openRefTopic('rules-creation')}
+            onHover={onHover}
+          />
+          <NavSubButton
+            label="🎭 Roles / Classes"
+            active={activeId === 'night-city-db' && databaseTopic === 'rules-roles'}
+            onClick={() => openRefTopic('rules-roles')}
+            onHover={onHover}
+          />
+          <NavSubButton
+            label="🏙 Cyberpunk RED Lore"
+            active={activeId === 'night-city-db' && databaseTopic === 'nightcity-lore'}
+            onClick={() => openRefTopic('nightcity-lore')}
+            onHover={onHover}
+          />
+        </>
+      ),
+    },
+  ];
 
-            <button
-              type="button"
-              onClick={() => {
-                onClickSfx?.();
-                setGmRosterInitialTab('player_characters');
-                onNavigate('gm-roster');
-              }}
-              onMouseEnter={onHover}
-              style={itemBtnStyle(activeId === 'gm-roster' && gmRosterInitialTab === 'player_characters')}
-            >
-              <span>👥 Player Characters</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                onClickSfx?.();
-                setGmRosterInitialTab('npcs');
-                onNavigate('gm-roster');
-              }}
-              onMouseEnter={onHover}
-              style={itemBtnStyle(activeId === 'gm-roster' && gmRosterInitialTab === 'npcs')}
-            >
-              <span>★ NPCs Roster</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                onClickSfx?.();
-                setGmRosterInitialTab('ip_management');
-                onNavigate('gm-roster');
-              }}
-              onMouseEnter={onHover}
-              style={itemBtnStyle(activeId === 'gm-roster' && gmRosterInitialTab === 'ip_management')}
-            >
-              <span>◈ Improvement Points</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                onClickSfx?.();
-                setEditingCharacter(null);
-                onNavigate('character-creator');
-              }}
-              onMouseEnter={onHover}
+  return (
+    <aside
+      data-tour="gm-sidebar"
+      className="cyber-sidebar-scroll"
+      style={{
+        gap: '9px',
+        width: isCompactMode ? '100%' : undefined,
+      }}
+    >
+      {/* Compact Toggle Header */}
+      <div
+        style={{
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          gap: '6px',
+          padding: '6px 9px',
+          border: '1px solid rgba(0, 240, 255, 0.3)',
+          background: 'rgba(6, 6, 12, 0.94)',
+          fontFamily: 'var(--font-mono)',
+          fontSize: '10px',
+          color: '#00f0ff',
+        }}
+      >
+        <span style={{ fontWeight: 800, letterSpacing: '0.8px' }}>
+          {isCompactMode ? 'GM RAIL' : 'GM DIRECTORY'}
+        </span>
+        <button
+          type="button"
+          onClick={toggleCompactMode}
+          onMouseEnter={onHover}
+          title={isCompactMode ? 'Expand sidebar labels' : 'Compact navigation mode'}
+          style={{
+            background: 'rgba(0, 240, 255, 0.12)',
+            border: '1px solid rgba(0, 240, 255, 0.45)',
+            color: '#00f0ff',
+            fontFamily: 'var(--font-mono)',
+            fontSize: '10px',
+            fontWeight: 800,
+            padding: '2px 7px',
+            cursor: 'pointer',
+          }}
+        >
+          {isCompactMode ? 'EXPAND ▸' : '◂ COMPACT'}
+        </button>
+      </div>
+
+      {isCompactMode ? (
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(54px, 1fr))', gap: '6px' }}>
+          {groups.map((grp) => {
+            const isActiveGroup = currentRouteGroup === grp.key;
+            return (
+              <button
+                key={grp.key}
+                type="button"
+                data-tour={grp.tourId}
+                title={grp.label}
+                onClick={() => {
+                  onClickSfx?.();
+                  setIsCompactMode(false);
+                  writeUiPreference(user?.id, 'gm_sidebar_compact', false);
+                  setExpandedGroup(grp.key);
+                }}
+                style={{
+                  padding: '10px 6px',
+                  border: `1px solid ${isActiveGroup ? grp.accent : 'rgba(255,255,255,0.16)'}`,
+                  background: isActiveGroup ? 'rgba(255, 0, 60, 0.22)' : 'rgba(10, 10, 18, 0.92)',
+                  color: '#ffffff',
+                  fontFamily: 'var(--font-mono)',
+                  fontSize: '10px',
+                  fontWeight: 800,
+                  cursor: 'pointer',
+                  display: 'flex',
+                  flexDirection: 'column',
+                  alignItems: 'center',
+                  gap: '4px',
+                }}
+              >
+                <span style={{ fontSize: '16px' }}>{grp.icon}</span>
+                <span>{grp.label.split(' ')[1]?.slice(0, 4) || grp.key.toUpperCase()}</span>
+              </button>
+            );
+          })}
+        </div>
+      ) : (
+        groups.map((grp) => {
+          const isOpen = expandedGroup === grp.key;
+          const isActiveGroup = currentRouteGroup === grp.key;
+          return (
+            <div
+              key={grp.key}
+              data-tour={grp.tourId}
               style={{
-                width: '100%',
-                background: 'linear-gradient(135deg, rgba(255, 0, 60, 0.2) 0%, rgba(153, 0, 34, 0.35) 100%)',
-                border: '1px solid #ff3366',
-                color: '#ffffff',
-                fontFamily: 'var(--font-display)',
-                fontSize: '11.5px',
-                fontWeight: 800,
-                padding: '7px 9px',
-                cursor: 'pointer',
-                textAlign: 'center',
-                marginTop: '2px',
+                border: `1px solid ${isActiveGroup ? grp.accent : 'rgba(255, 255, 255, 0.16)'}`,
+                background: 'rgba(8, 8, 14, 0.94)',
+                boxShadow: isActiveGroup ? '0 0 12px rgba(255, 0, 60, 0.14)' : 'none',
               }}
             >
-              + CREATE NPC
-            </button>
-          </div>
-        )}
-      </div>
+              <button
+                type="button"
+                aria-expanded={isOpen}
+                onClick={() => toggleGroup(grp.key)}
+                onMouseEnter={onHover}
+                style={{
+                  width: '100%',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'space-between',
+                  padding: '9px 11px',
+                  fontFamily: 'var(--font-display)',
+                  fontSize: '12px',
+                  fontWeight: 800,
+                  letterSpacing: '1.1px',
+                  textTransform: 'uppercase',
+                  cursor: 'pointer',
+                  border: 'none',
+                  borderBottom: isOpen ? '1px solid rgba(255, 255, 255, 0.14)' : 'none',
+                  background: isActiveGroup
+                    ? 'linear-gradient(90deg, rgba(255, 0, 60, 0.2) 0%, rgba(10, 10, 18, 0.96) 100%)'
+                    : 'rgba(12, 12, 20, 0.96)',
+                  color: '#ffffff',
+                }}
+              >
+                <span style={{ display: 'flex', alignItems: 'center', gap: '7px' }}>
+                  <span>{grp.icon}</span>
+                  <span>{grp.label}</span>
+                </span>
+                <span style={{ color: grp.accent, fontFamily: 'var(--font-mono)' }}>
+                  {isOpen ? '▾' : '▸'}
+                </span>
+              </button>
 
-      {/* SECTION 3: INVENTORY & EQUIPMENT */}
-      <div style={{ border: '1px solid rgba(216, 17, 36, 0.35)', background: 'rgba(8, 8, 14, 0.92)' }}>
-        <button
-          type="button"
-          aria-expanded={openGroups.equipment}
-          onClick={() => toggleGroup('equipment')}
-          onMouseEnter={onHover}
-          style={sectionHeaderStyle}
-        >
-          <span>🎒 INVENTORY &amp; GEAR</span>
-          <span style={{ color: '#00f0ff', fontFamily: 'var(--font-mono)' }}>
-            {openGroups.equipment ? '▾' : '▸'}
-          </span>
-        </button>
-        {openGroups.equipment && (
-          <div style={{ padding: '7px', display: 'flex', flexDirection: 'column', gap: '4px' }}>
-            <button
-              type="button"
-              onClick={() => {
-                onClickSfx?.();
-                onNavigate('inventory');
-              }}
-              onMouseEnter={onHover}
-              style={itemBtnStyle(activeId === 'inventory')}
-            >
-              <span>🎒 Inventory Manager</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                onClickSfx?.();
-                onNavigate('vehicles-lifestyle');
-              }}
-              onMouseEnter={onHover}
-              style={itemBtnStyle(activeId === 'vehicles-lifestyle')}
-            >
-              <span>🚗 Vehicles &amp; Lifestyle</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                onClickSfx?.();
-                onNavigate('weapon-stash');
-              }}
-              onMouseEnter={onHover}
-              style={itemBtnStyle(activeId === 'weapons' || activeId === 'weapon-stash')}
-            >
-              <span>⚔ Weapon Stash</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                onClickSfx?.();
-                onNavigate('cybernetics');
-              }}
-              onMouseEnter={onHover}
-              style={itemBtnStyle(activeId === 'cybernetics')}
-            >
-              <span>🦾 Cybernetics</span>
-            </button>
-          </div>
-        )}
-      </div>
-
-      {/* SECTION 4: DOWNTIME, MARKETPLACE & MAP (Exact Unified Navigation Order) */}
-      <div style={{ border: '1px solid rgba(255, 183, 0, 0.35)', background: 'rgba(8, 8, 14, 0.92)' }}>
-        <button
-          type="button"
-          aria-expanded={openGroups.economy}
-          onClick={() => toggleGroup('economy')}
-          onMouseEnter={onHover}
-          style={{
-            ...sectionHeaderStyle,
-            background: 'linear-gradient(90deg, rgba(255, 183, 0, 0.14) 0%, rgba(10, 10, 16, 0.96) 100%)',
-            borderBottom: '1px solid rgba(255, 183, 0, 0.25)',
-          }}
-        >
-          <span>🛒 OPERATIONS &amp; WORLD</span>
-          <span style={{ color: '#ffb700', fontFamily: 'var(--font-mono)' }}>
-            {openGroups.economy ? '▾' : '▸'}
-          </span>
-        </button>
-        {openGroups.economy && (
-          <div style={{ padding: '7px', display: 'flex', flexDirection: 'column', gap: '4px' }}>
-            <button
-              type="button"
-              onClick={() => {
-                onClickSfx?.();
-                onNavigate('downtime');
-              }}
-              onMouseEnter={onHover}
-              style={itemBtnStyle(activeId === 'downtime')}
-            >
-              <span>⏳ Downtime</span>
-              <span style={{ fontSize: '9.5px', color: '#00f0ff' }}>{downtimeBadge}</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                onClickSfx?.();
-                onNavigate('marketplace');
-              }}
-              onMouseEnter={onHover}
-              style={itemBtnStyle(activeId === 'marketplace')}
-            >
-              <span>🛒 24 Hour Market</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                onClickSfx?.();
-                onNavigate('map');
-              }}
-              onMouseEnter={onHover}
-              style={itemBtnStyle(activeId === 'map')}
-            >
-              <span>🗺 Night City Map</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                onClickSfx?.();
-                onNavigate('trauma-team');
-              }}
-              onMouseEnter={onHover}
-              style={itemBtnStyle(activeId === 'trauma-team')}
-            >
-              <span>🚑 Trauma Team</span>
-            </button>
-          </div>
-        )}
-      </div>
-
-      {/* SECTION 5: GAME MASTER TOOLS */}
-      <div style={{ border: '1px solid rgba(0, 255, 136, 0.35)', background: 'rgba(8, 8, 14, 0.92)' }}>
-        <button
-          type="button"
-          aria-expanded={openGroups.gmTools}
-          onClick={() => toggleGroup('gmTools')}
-          onMouseEnter={onHover}
-          style={{
-            ...sectionHeaderStyle,
-            background: 'linear-gradient(90deg, rgba(0, 255, 136, 0.12) 0%, rgba(10, 10, 16, 0.96) 100%)',
-            borderBottom: '1px solid rgba(0, 255, 136, 0.25)',
-          }}
-        >
-          <span>🛡 GM TOOLS</span>
-          <span style={{ color: '#00ff88', fontFamily: 'var(--font-mono)' }}>
-            {openGroups.gmTools ? '▾' : '▸'}
-          </span>
-        </button>
-        {openGroups.gmTools && (
-          <div style={{ padding: '7px', display: 'flex', flexDirection: 'column', gap: '4px' }}>
-            <button
-              type="button"
-              onClick={() => {
-                onClickSfx?.();
-                setGmRosterInitialTab('downtime');
-                onNavigate('gm-roster');
-              }}
-              onMouseEnter={onHover}
-              style={itemBtnStyle(activeId === 'gm-roster' && gmRosterInitialTab === 'downtime')}
-            >
-              <span>⏳ Downtime Controls</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                onClickSfx?.();
-                onNavigate('settings');
-              }}
-              onMouseEnter={onHover}
-              style={itemBtnStyle(activeId === 'settings')}
-            >
-              <span>⚙ Campaign Settings</span>
-            </button>
-          </div>
-        )}
-      </div>
-
+              {isOpen && (
+                <div style={{ padding: '7px', display: 'flex', flexDirection: 'column', gap: '4px' }}>
+                  {grp.content}
+                </div>
+              )}
+            </div>
+          );
+        })
+      )}
     </aside>
   );
 };
+
+interface NavSubButtonProps {
+  label: string;
+  active: boolean;
+  badge?: string;
+  tourId?: string;
+  onClick: () => void;
+  onHover?: () => void;
+}
+
+const NavSubButton: React.FC<NavSubButtonProps> = ({
+  label,
+  active,
+  badge,
+  tourId,
+  onClick,
+  onHover,
+}) => (
+  <button
+    type="button"
+    data-tour={tourId}
+    onClick={onClick}
+    onMouseEnter={onHover}
+    style={{
+      width: '100%',
+      display: 'flex',
+      alignItems: 'center',
+      justifyContent: 'space-between',
+      gap: '8px',
+      padding: '7px 10px',
+      background: active ? 'var(--red-neon)' : 'rgba(12, 12, 20, 0.85)',
+      border: `1px solid ${active ? '#ff4d79' : 'rgba(255, 255, 255, 0.1)'}`,
+      color: '#ffffff',
+      fontFamily: 'var(--font-mono)',
+      fontSize: '11.5px',
+      fontWeight: active ? 800 : 600,
+      cursor: 'pointer',
+      textAlign: 'left',
+      boxShadow: active ? '0 0 10px rgba(255, 0, 60, 0.42)' : 'none',
+    }}
+  >
+    <span>{label}</span>
+    {badge && (
+      <span style={{ fontSize: '9.5px', color: active ? '#ffffff' : '#00f0ff', fontWeight: 800 }}>
+        {badge}
+      </span>
+    )}
+  </button>
+);

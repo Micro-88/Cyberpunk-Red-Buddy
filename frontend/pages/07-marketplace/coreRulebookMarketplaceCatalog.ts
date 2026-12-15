@@ -1,15 +1,16 @@
-// Generated from the project-supplied marketplace workbook.
+// Generated from the project-supplied marketplace workbook + RTG-CPR-DLC-NightMarketIndexv1.1.pdf.
 import type { MarketplaceItemInput } from '../../types/campaign';
+import { NIGHT_MARKET_INDEX_CATALOG } from './nightMarketIndexCatalog';
 
 export const CORE_RULEBOOK_SEED_CATEGORIES = [
   { id: 'weapons', label: 'Weapons' },
   { id: 'armor', label: 'Armor' },
   { id: 'cyberware', label: 'Cyberware' },
   { id: 'clothing_fashion', label: 'Clothing and Fashion' },
-  { id: 'gear_general', label: 'Gear and General Equipment' },
+  { id: 'gear_general', label: 'Gear, Drones, and NET Stuff' },
   { id: 'ammunition_accessories', label: 'Ammunition and Accessories' },
-  { id: 'medical_consumables', label: 'Medical and Consumable Items' },
-  { id: 'miscellaneous', label: 'Miscellaneous Equipment' },
+  { id: 'medical_consumables', label: 'Medical, Food, Drinks, and Drugs' },
+  { id: 'miscellaneous', label: 'Vehicles, Housing, Services, and Elflines' },
 ] as const;
 
 export type CoreRulebookSeedCategoryId =
@@ -47,7 +48,7 @@ export interface CoreRulebookImportIssue {
   reason: string;
 }
 
-export const CORE_RULEBOOK_MARKETPLACE_CATALOG: CoreRulebookCatalogItem[] = [
+export const WORKBOOK_MARKETPLACE_CATALOG: CoreRulebookCatalogItem[] = [
   {
     "itemName": "Bayonet",
     "itemType": "Weapon Attachments",
@@ -7821,6 +7822,11 @@ export const CORE_RULEBOOK_MARKETPLACE_CATALOG: CoreRulebookCatalogItem[] = [
   }
 ];
 
+export const CORE_RULEBOOK_MARKETPLACE_CATALOG: CoreRulebookCatalogItem[] = [
+  ...WORKBOOK_MARKETPLACE_CATALOG,
+  ...NIGHT_MARKET_INDEX_CATALOG,
+];
+
 export const CORE_RULEBOOK_MARKETPLACE_SHELF_RULES: ImportedShelfRule[] = [
   {
     "sourceKey": "OnShelves_0_100:3:food_drugs",
@@ -7869,7 +7875,6 @@ export const CORE_RULEBOOK_MARKETPLACE_SHELF_RULES: ImportedShelfRule[] = [
       "itemTypes": [
         "Medium Pistol"
       ],
-      "sourceIdPrefix": "workbook:Weapon_Seed_List:",
       "randomSingleMatch": true
     }
   },
@@ -7902,8 +7907,7 @@ export const CORE_RULEBOOK_MARKETPLACE_SHELF_RULES: ImportedShelfRule[] = [
     "matchData": {
       "itemTypes": [
         "Bag Lady Chic"
-      ],
-      "sourceIdPrefix": "workbook:Fashion:"
+      ]
     }
   },
   {
@@ -7966,7 +7970,6 @@ export const CORE_RULEBOOK_MARKETPLACE_SHELF_RULES: ImportedShelfRule[] = [
         "Heavy Pistol",
         "Very Heavy Pistol"
       ],
-      "sourceIdPrefix": "workbook:Weapon_Seed_List:",
       "randomSingleMatch": true
     }
   },
@@ -7999,8 +8002,7 @@ export const CORE_RULEBOOK_MARKETPLACE_SHELF_RULES: ImportedShelfRule[] = [
     "matchData": {
       "itemTypes": [
         "Gang Colors"
-      ],
-      "sourceIdPrefix": "workbook:Fashion:"
+      ]
     }
   },
   {
@@ -8067,7 +8069,6 @@ export const CORE_RULEBOOK_MARKETPLACE_SHELF_RULES: ImportedShelfRule[] = [
       "itemTypes": [
         "SMG"
       ],
-      "sourceIdPrefix": "workbook:Weapon_Seed_List:",
       "randomSingleMatch": true
     }
   },
@@ -8100,8 +8101,7 @@ export const CORE_RULEBOOK_MARKETPLACE_SHELF_RULES: ImportedShelfRule[] = [
     "matchData": {
       "itemTypes": [
         "Generic Chic"
-      ],
-      "sourceIdPrefix": "workbook:Fashion:"
+      ]
     }
   },
   {
@@ -8168,7 +8168,6 @@ export const CORE_RULEBOOK_MARKETPLACE_SHELF_RULES: ImportedShelfRule[] = [
       "itemTypes": [
         "Heavy SMG"
       ],
-      "sourceIdPrefix": "workbook:Weapon_Seed_List:",
       "randomSingleMatch": true
     }
   },
@@ -8201,8 +8200,7 @@ export const CORE_RULEBOOK_MARKETPLACE_SHELF_RULES: ImportedShelfRule[] = [
     "matchData": {
       "itemTypes": [
         "Bohemian"
-      ],
-      "sourceIdPrefix": "workbook:Fashion:"
+      ]
     }
   },
   {
@@ -8272,7 +8270,6 @@ export const CORE_RULEBOOK_MARKETPLACE_SHELF_RULES: ImportedShelfRule[] = [
       "itemTypes": [
         "Shotgun"
       ],
-      "sourceIdPrefix": "workbook:Weapon_Seed_List:",
       "randomSingleMatch": true
     }
   },
@@ -8305,8 +8302,7 @@ export const CORE_RULEBOOK_MARKETPLACE_SHELF_RULES: ImportedShelfRule[] = [
     "matchData": {
       "itemTypes": [
         "Leisurewear"
-      ],
-      "sourceIdPrefix": "workbook:Fashion:"
+      ]
     }
   },
   {
@@ -8373,7 +8369,6 @@ export const CORE_RULEBOOK_MARKETPLACE_SHELF_RULES: ImportedShelfRule[] = [
       "itemTypes": [
         "Assault Rifle"
       ],
-      "sourceIdPrefix": "workbook:Weapon_Seed_List:",
       "randomSingleMatch": true
     }
   },
@@ -8402,8 +8397,7 @@ export const CORE_RULEBOOK_MARKETPLACE_SHELF_RULES: ImportedShelfRule[] = [
     "matchData": {
       "itemTypes": [
         "Nomad Leathers"
-      ],
-      "sourceIdPrefix": "workbook:Fashion:"
+      ]
     }
   },
   {
@@ -8434,8 +8428,7 @@ export const CORE_RULEBOOK_MARKETPLACE_SHELF_RULES: ImportedShelfRule[] = [
     "priceMin": null,
     "priceMax": 20,
     "matchData": {
-      "itemType": "Street Drugs",
-      "sourceIdPrefix": "workbook:Street_Drugs:"
+      "itemType": "Street Drugs"
     }
   },
   {
@@ -8469,7 +8462,6 @@ export const CORE_RULEBOOK_MARKETPLACE_SHELF_RULES: ImportedShelfRule[] = [
       "itemTypes": [
         "Sniper Rifle"
       ],
-      "sourceIdPrefix": "workbook:Weapon_Seed_List:",
       "randomSingleMatch": true
     }
   },
@@ -8498,8 +8490,7 @@ export const CORE_RULEBOOK_MARKETPLACE_SHELF_RULES: ImportedShelfRule[] = [
     "matchData": {
       "itemTypes": [
         "Asia Pop"
-      ],
-      "sourceIdPrefix": "workbook:Fashion:"
+      ]
     }
   },
   {
@@ -8566,7 +8557,6 @@ export const CORE_RULEBOOK_MARKETPLACE_SHELF_RULES: ImportedShelfRule[] = [
       "itemTypes": [
         "Bows & Crossbows"
       ],
-      "sourceIdPrefix": "workbook:Weapon_Seed_List:",
       "randomSingleMatch": true
     }
   },
@@ -8595,8 +8585,7 @@ export const CORE_RULEBOOK_MARKETPLACE_SHELF_RULES: ImportedShelfRule[] = [
     "matchData": {
       "itemTypes": [
         "Urban Flash"
-      ],
-      "sourceIdPrefix": "workbook:Fashion:"
+      ]
     }
   },
   {
@@ -8666,7 +8655,6 @@ export const CORE_RULEBOOK_MARKETPLACE_SHELF_RULES: ImportedShelfRule[] = [
         "Grenade Launcher",
         "Rocket Launcher"
       ],
-      "sourceIdPrefix": "workbook:Weapon_Seed_List:",
       "randomSingleMatch": true
     }
   },
@@ -8695,8 +8683,7 @@ export const CORE_RULEBOOK_MARKETPLACE_SHELF_RULES: ImportedShelfRule[] = [
     "matchData": {
       "itemTypes": [
         "Businesswear"
-      ],
-      "sourceIdPrefix": "workbook:Fashion:"
+      ]
     }
   },
   {
@@ -8781,8 +8768,7 @@ export const CORE_RULEBOOK_MARKETPLACE_SHELF_RULES: ImportedShelfRule[] = [
     "matchData": {
       "itemTypes": [
         "High Fashion"
-      ],
-      "sourceIdPrefix": "workbook:Fashion:"
+      ]
     }
   },
   {
@@ -8873,7 +8859,6 @@ export const CORE_RULEBOOK_MARKETPLACE_SHELF_RULES: ImportedShelfRule[] = [
       "itemCategories": [
         "clothing"
       ],
-      "sourceIdPrefix": "workbook:Fashion:",
       "randomSingleMatch": true
     }
   },
@@ -8941,7 +8926,6 @@ export const CORE_RULEBOOK_MARKETPLACE_SHELF_RULES: ImportedShelfRule[] = [
       "itemTypes": [
         "Light Melee Weapon"
       ],
-      "sourceIdPrefix": "workbook:Weapon_Seed_List:",
       "randomSingleMatch": true
     }
   },
@@ -9041,7 +9025,6 @@ export const CORE_RULEBOOK_MARKETPLACE_SHELF_RULES: ImportedShelfRule[] = [
       "itemTypes": [
         "Medium Melee Weapon"
       ],
-      "sourceIdPrefix": "workbook:Weapon_Seed_List:",
       "randomSingleMatch": true
     }
   },
@@ -9100,7 +9083,6 @@ export const CORE_RULEBOOK_MARKETPLACE_SHELF_RULES: ImportedShelfRule[] = [
         "gear",
         "consumables"
       ],
-      "sourceIdPrefix": "workbook:Master_Gear:",
       "randomSingleMatch": true
     }
   },
@@ -9151,7 +9133,6 @@ export const CORE_RULEBOOK_MARKETPLACE_SHELF_RULES: ImportedShelfRule[] = [
       "itemTypes": [
         "Heavy Melee Weapon"
       ],
-      "sourceIdPrefix": "workbook:Weapon_Seed_List:",
       "randomSingleMatch": true
     }
   },
@@ -9279,7 +9260,6 @@ export const CORE_RULEBOOK_MARKETPLACE_SHELF_RULES: ImportedShelfRule[] = [
       "itemCategories": [
         "clothing"
       ],
-      "sourceIdPrefix": "workbook:Fashion:",
       "randomSingleMatch": true
     }
   },
@@ -9371,7 +9351,6 @@ export const CORE_RULEBOOK_MARKETPLACE_SHELF_RULES: ImportedShelfRule[] = [
       "itemCategories": [
         "clothing"
       ],
-      "sourceIdPrefix": "workbook:Fashion:",
       "randomSingleMatch": true
     }
   },
@@ -9463,7 +9442,6 @@ export const CORE_RULEBOOK_MARKETPLACE_SHELF_RULES: ImportedShelfRule[] = [
       "itemCategories": [
         "clothing"
       ],
-      "sourceIdPrefix": "workbook:Fashion:",
       "randomSingleMatch": true
     }
   },
@@ -9554,8 +9532,7 @@ export const CORE_RULEBOOK_MARKETPLACE_SHELF_RULES: ImportedShelfRule[] = [
     "matchData": {
       "itemTypes": [
         "Generic Chic"
-      ],
-      "sourceIdPrefix": "workbook:Fashion:"
+      ]
     }
   },
   {
@@ -9645,8 +9622,7 @@ export const CORE_RULEBOOK_MARKETPLACE_SHELF_RULES: ImportedShelfRule[] = [
     "matchData": {
       "itemTypes": [
         "Leisurewear"
-      ],
-      "sourceIdPrefix": "workbook:Fashion:"
+      ]
     }
   },
   {
@@ -9680,8 +9656,7 @@ export const CORE_RULEBOOK_MARKETPLACE_SHELF_RULES: ImportedShelfRule[] = [
     "priceMax": 50,
     "matchData": {
       "itemType": "Street Drugs",
-      "randomSingleMatch": true,
-      "sourceIdPrefix": "workbook:Street_Drugs:"
+      "randomSingleMatch": true
     }
   },
   {
@@ -9738,8 +9713,7 @@ export const CORE_RULEBOOK_MARKETPLACE_SHELF_RULES: ImportedShelfRule[] = [
     "matchData": {
       "itemTypes": [
         "Gang Colors"
-      ],
-      "sourceIdPrefix": "workbook:Fashion:"
+      ]
     }
   },
   {

@@ -139,7 +139,7 @@ export const MarketplaceCatalogSeedModal: React.FC<
                 letterSpacing: '1px',
               }}
             >
-              SEED CORE RULEBOOK ITEMS
+              SEED RULEBOOK &amp; NIGHT MARKET INDEX
             </h2>
             <p
               style={{
@@ -150,7 +150,7 @@ export const MarketplaceCatalogSeedModal: React.FC<
                 lineHeight: 1.5,
               }}
             >
-              Import equipment into the Marketplace for {campaignName} only.
+              Import Core Rulebook and Night Market Index v1.1 items into the main Marketplace table for {campaignName}.
             </p>
           </div>
           <button

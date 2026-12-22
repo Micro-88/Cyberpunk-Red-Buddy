@@ -28,7 +28,7 @@ export const ActiveCampaignPill: React.FC<ActiveCampaignPillProps> = ({
           alignItems: 'center',
           gap: '8px',
           background: 'rgba(12, 12, 20, 0.9)',
-          border: `1px solid ${isGm ? 'rgba(255, 0, 60, 0.55)' : 'rgba(0, 240, 255, 0.45)'}`,
+          border: `1px solid ${isGm ? 'var(--red-tint-border-strong)' : 'rgba(0, 240, 255, 0.45)'}`,
           padding: '4px 10px',
           fontFamily: 'var(--font-mono)',
         }}
@@ -38,7 +38,7 @@ export const ActiveCampaignPill: React.FC<ActiveCampaignPillProps> = ({
             style={{
               fontSize: '9px',
               letterSpacing: '1px',
-              color: isGm ? '#ff4d6d' : '#00f0ff',
+              color: isGm ? 'var(--red-neon)' : '#00f0ff',
               fontWeight: 800,
             }}
           >
@@ -68,9 +68,9 @@ export const ActiveCampaignPill: React.FC<ActiveCampaignPillProps> = ({
           onMouseEnter={onHover}
           title="Return to Campaign Dashboard"
           style={{
-            background: 'rgba(255, 0, 60, 0.14)',
-            border: '1px solid rgba(255, 0, 60, 0.5)',
-            color: '#ff6685',
+            background: 'var(--red-tint-sm)',
+            border: '1px solid var(--red-tint-border-strong)',
+            color: 'var(--accent-label)',
             fontFamily: 'var(--font-mono)',
             fontSize: '11px',
             fontWeight: 700,
@@ -90,14 +90,14 @@ export const ActiveCampaignPill: React.FC<ActiveCampaignPillProps> = ({
     <div
       style={{
         background: 'rgba(12, 12, 20, 0.92)',
-        border: `1px solid ${isGm ? 'rgba(255, 0, 60, 0.55)' : 'rgba(0, 240, 255, 0.45)'}`,
+        border: `1px solid ${isGm ? 'var(--red-tint-border-strong)' : 'rgba(0, 240, 255, 0.45)'}`,
         padding: '10px 12px',
         fontFamily: 'var(--font-mono)',
         display: 'flex',
         flexDirection: 'column',
         gap: '8px',
         boxShadow: isGm
-          ? '0 0 12px rgba(255, 0, 60, 0.15)'
+          ? '0 0 12px var(--red-glow-soft)'
           : '0 0 12px rgba(0, 240, 255, 0.12)',
       }}
     >
@@ -117,9 +117,9 @@ export const ActiveCampaignPill: React.FC<ActiveCampaignPillProps> = ({
             fontWeight: 800,
             letterSpacing: '1px',
             padding: '2px 6px',
-            background: isGm ? 'rgba(255, 0, 60, 0.2)' : 'rgba(0, 240, 255, 0.14)',
+            background: isGm ? 'var(--red-tint-md)' : 'rgba(0, 240, 255, 0.14)',
             border: `1px solid ${isGm ? 'var(--red-neon)' : '#00f0ff'}`,
-            color: isGm ? '#ff4d6d' : '#00f0ff',
+            color: isGm ? 'var(--accent-highlight)' : '#00f0ff',
           }}
         >
           {isGm ? 'GAME MASTER' : 'PLAYER'}
@@ -149,9 +149,9 @@ export const ActiveCampaignPill: React.FC<ActiveCampaignPillProps> = ({
         onMouseEnter={onHover}
         style={{
           width: '100%',
-          background: 'rgba(255, 0, 60, 0.12)',
-          border: '1px solid rgba(255, 0, 60, 0.45)',
-          color: '#ff6685',
+          background: 'var(--red-tint-sm)',
+          border: '1px solid var(--red-tint-border)',
+          color: 'var(--accent-label)',
           fontFamily: 'var(--font-mono)',
           fontSize: '11.5px',
           fontWeight: 700,

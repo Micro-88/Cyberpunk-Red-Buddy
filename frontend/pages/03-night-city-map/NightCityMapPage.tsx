@@ -23,7 +23,8 @@ export const NightCityMapPage: React.FC<NightCityMapPageProps> = ({
   onNavigateTab
 }) => {
   const { playClickSfx, playHoverSfx } = useCyberAudio();
-  const { activeRole } = useCampaign();
+  const { activeRole, activeEdition } = useCampaign();
+  const isEdgerunners = activeEdition === 'cyberpunk_edgerunners_2070s';
   const roleNavItems = getNavigationItemsForRole(activeRole);
 
   const handleNavSelect = (item: any) => {
@@ -47,7 +48,7 @@ export const NightCityMapPage: React.FC<NightCityMapPageProps> = ({
           border: '1.5px solid var(--red-border)',
           position: 'relative',
           background: 'rgba(8, 8, 12, 0.95)',
-          boxShadow: '0 0 25px rgba(255, 0, 60, 0.15), inset 0 0 35px rgba(255, 0, 60, 0.04)',
+          boxShadow: '0 0 25px var(--red-glow-soft), inset 0 0 35px var(--red-tint-xs)',
           padding: '16px 22px 14px 22px'
         }}
       >
@@ -80,7 +81,7 @@ export const NightCityMapPage: React.FC<NightCityMapPageProps> = ({
                 letterSpacing: '2px',
                 textTransform: 'uppercase',
                 margin: 0,
-                textShadow: '0 0 10px rgba(255, 0, 60, 0.65)'
+                textShadow: '0 0 10px var(--red-tint-border-strong)'
               }}
             >
               NIGHT CITY TACTICAL MAP
@@ -122,7 +123,7 @@ export const NightCityMapPage: React.FC<NightCityMapPageProps> = ({
               onClick={onNavigateCharacterCreator}
               onMouseEnter={playHoverSfx}
               style={{
-                background: 'rgba(255, 0, 60, 0.15)',
+                background: 'var(--red-tint-md)',
                 border: '1px solid var(--red-border)',
                 color: '#ffffff',
                 fontFamily: 'var(--font-display)',
@@ -195,12 +196,12 @@ export const NightCityMapPage: React.FC<NightCityMapPageProps> = ({
                   overflow: 'hidden',
                   display: 'flex',
                   flexDirection: 'column',
-                  boxShadow: 'inset 0 0 20px rgba(0, 0, 0, 0.8), 0 0 10px rgba(255, 0, 60, 0.15)'
+                  boxShadow: 'inset 0 0 20px rgba(0, 0, 0, 0.8), 0 0 10px var(--red-glow-soft)'
                 }}
               >
                 <img
-                  src={getAssetUrl('/images/skyline.jpg')}
-                  alt="Night City Skyline"
+                  src={getAssetUrl(isEdgerunners ? '/images/skyline-edgerunners.jpg' : '/images/skyline.jpg')}
+                  alt={isEdgerunners ? 'Night City 2077 Skyline' : 'Night City Skyline'}
                   style={{
                     width: '100%',
                     height: '320px',
@@ -229,7 +230,7 @@ export const NightCityMapPage: React.FC<NightCityMapPageProps> = ({
                       letterSpacing: '2.5px',
                       lineHeight: '1.1',
                       textTransform: 'uppercase',
-                      textShadow: '0 0 12px rgba(255, 0, 60, 0.9), 2px 2px 0px #000000',
+                      textShadow: '0 0 12px var(--red-tint-border-strong), 2px 2px 0px #000000',
                       transform: 'rotate(-4deg)'
                     }}
                   >
@@ -249,7 +250,7 @@ export const NightCityMapPage: React.FC<NightCityMapPageProps> = ({
                     right: 0,
                     padding: '6px 10px',
                     background: 'rgba(3, 3, 5, 0.9)',
-                    borderTop: '1px solid rgba(255, 0, 60, 0.4)',
+                    borderTop: '1px solid var(--red-tint-border)',
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'space-between',
@@ -271,7 +272,7 @@ export const NightCityMapPage: React.FC<NightCityMapPageProps> = ({
             style={{
               border: '1.5px solid var(--red-border)',
               background: '#040407',
-              boxShadow: '0 0 20px rgba(255, 0, 60, 0.15)',
+              boxShadow: '0 0 20px var(--red-tint-md)',
               display: 'flex',
               flexDirection: 'column',
               overflow: 'hidden',

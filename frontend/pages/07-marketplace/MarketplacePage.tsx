@@ -700,7 +700,7 @@ export const MarketplacePage: React.FC<MarketplacePageProps> = ({ onNavigate }) 
           border: '1.5px solid var(--red-border)',
           position: 'relative',
           background: 'rgba(8, 8, 12, 0.95)',
-          boxShadow: '0 0 25px rgba(255, 0, 60, 0.15), inset 0 0 35px rgba(255, 0, 60, 0.04)',
+          boxShadow: '0 0 25px var(--red-tint-md), inset 0 0 35px var(--red-tint-xs)',
           padding: '16px 22px 14px 22px',
         }}
       >
@@ -804,7 +804,7 @@ export const MarketplacePage: React.FC<MarketplacePageProps> = ({ onNavigate }) 
                   }}
                   style={{
                     background: 'var(--red-neon)',
-                    border: '1px solid #ff3366',
+                    border: '1px solid var(--accent-highlight)',
                     color: '#ffffff',
                     fontFamily: 'var(--font-display)',
                     fontSize: '11.5px',
@@ -832,7 +832,7 @@ export const MarketplacePage: React.FC<MarketplacePageProps> = ({ onNavigate }) 
                 flexWrap: 'wrap',
                 gap: '10px',
                 background: 'rgba(12, 12, 20, 0.92)',
-                border: `1px solid ${isOwnedActivePc ? 'rgba(0, 255, 136, 0.45)' : 'rgba(255, 0, 60, 0.35)'}`,
+                border: `1px solid ${isOwnedActivePc ? 'rgba(0, 255, 136, 0.45)' : 'var(--red-tint-border)'}`,
                 padding: '10px 14px',
                 fontFamily: 'var(--font-mono)',
                 fontSize: '12.5px',
@@ -841,7 +841,7 @@ export const MarketplacePage: React.FC<MarketplacePageProps> = ({ onNavigate }) 
               <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap', flex: '1 1 280px' }}>
                 {isGm ? (
                   <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap', width: '100%' }}>
-                    <span style={{ color: '#ff6685', fontWeight: 800 }}>
+                    <span style={{ color: 'var(--accent-label)', fontWeight: 800 }}>
                       ★ GM ASSISTED BUY FOR:
                     </span>
                     <select
@@ -941,7 +941,7 @@ export const MarketplacePage: React.FC<MarketplacePageProps> = ({ onNavigate }) 
                   }}
                   style={{
                     background: 'transparent',
-                    border: '1px solid rgba(255, 0, 60, 0.45)',
+                    border: '1px solid var(--red-tint-border)',
                     color: '#e0e0f0',
                     fontFamily: 'var(--font-mono)',
                     fontSize: '12px',
@@ -1024,7 +1024,7 @@ export const MarketplacePage: React.FC<MarketplacePageProps> = ({ onNavigate }) 
                       onMouseEnter={playHoverSfx}
                       style={{
                         background: 'linear-gradient(135deg, var(--red-neon) 0%, #990022 100%)',
-                        border: '1.5px solid #ff3366',
+                        border: '1.5px solid var(--accent-highlight)',
                         color: '#ffffff',
                         fontFamily: 'var(--font-display)',
                         fontSize: '12.5px',
@@ -1088,9 +1088,9 @@ export const MarketplacePage: React.FC<MarketplacePageProps> = ({ onNavigate }) 
               <div
                 style={{
                   background:
-                    feedback.type === 'error' ? 'rgba(255, 0, 60, 0.2)' : 'rgba(0, 255, 136, 0.14)',
-                  border: `1.5px solid ${feedback.type === 'error' ? '#ff003c' : '#00ff88'}`,
-                  color: feedback.type === 'error' ? '#ff6685' : '#00ff88',
+                    feedback.type === 'error' ? 'var(--red-tint-md)' : 'rgba(0, 255, 136, 0.14)',
+                  border: `1.5px solid ${feedback.type === 'error' ? 'var(--red-neon)' : '#00ff88'}`,
+                  color: feedback.type === 'error' ? 'var(--accent-label)' : '#00ff88',
                   fontFamily: 'var(--font-mono)',
                   fontSize: '13px',
                   fontWeight: 700,
@@ -1115,7 +1115,7 @@ export const MarketplacePage: React.FC<MarketplacePageProps> = ({ onNavigate }) 
                     <button
                       type="button"
                       onClick={() => onNavigate('weapon-stash')}
-                      style={{ background: 'rgba(255, 0, 60, 0.2)', border: '1px solid var(--red-neon)', color: '#ffffff', fontFamily: 'var(--font-mono)', fontSize: '11px', fontWeight: 700, padding: '4px 8px', cursor: 'pointer' }}
+                      style={{ background: 'var(--red-tint-md)', border: '1px solid var(--red-neon)', color: '#ffffff', fontFamily: 'var(--font-mono)', fontSize: '11px', fontWeight: 700, padding: '4px 8px', cursor: 'pointer' }}
                     >
                       OPEN WEAPON STASH &rarr;
                     </button>
@@ -1125,7 +1125,7 @@ export const MarketplacePage: React.FC<MarketplacePageProps> = ({ onNavigate }) 
             )}
 
             {itemsError && (
-              <div style={{ background: 'rgba(255, 0, 60, 0.15)', border: '1px solid #ff003c', color: '#ff6685', fontFamily: 'var(--font-mono)', fontSize: '13px', padding: '10px 14px' }}>
+              <div style={{ background: 'var(--red-tint-md)', border: '1px solid var(--red-neon)', color: 'var(--accent-label)', fontFamily: 'var(--font-mono)', fontSize: '13px', padding: '10px 14px' }}>
                 ⚠ {itemsError}
               </div>
             )}
@@ -1152,7 +1152,7 @@ export const MarketplacePage: React.FC<MarketplacePageProps> = ({ onNavigate }) 
                 </div>
 
                 {purchaseHistoryError ? (
-                  <div style={{ padding: '18px', textAlign: 'center', fontFamily: 'var(--font-mono)', color: '#ff6685', border: '1px solid rgba(255, 0, 60, 0.4)' }}>
+                  <div style={{ padding: '18px', textAlign: 'center', fontFamily: 'var(--font-mono)', color: 'var(--accent-label)', border: '1px solid var(--red-tint-border)' }}>
                     ⚠ {purchaseHistoryError}
                   </div>
                 ) : isLoadingPurchases ? (
@@ -1179,7 +1179,7 @@ export const MarketplacePage: React.FC<MarketplacePageProps> = ({ onNavigate }) 
                             gap: '10px',
                             alignItems: 'center',
                             background: 'rgba(6, 6, 10, 0.9)',
-                            border: '1px solid rgba(255, 0, 60, 0.25)',
+                            border: '1px solid var(--red-tint-md)',
                             padding: '10px 12px',
                             fontFamily: 'var(--font-mono)',
                             fontSize: '12px',
@@ -1261,8 +1261,8 @@ export const MarketplacePage: React.FC<MarketplacePageProps> = ({ onNavigate }) 
                       letterSpacing: '1px',
                       cursor: 'pointer',
                       color: activeTab === 'all' ? '#ffffff' : 'var(--red-bright)',
-                      background: activeTab === 'all' ? 'var(--red-neon)' : 'rgba(255, 0, 60, 0.08)',
-                      border: '1px solid ' + (activeTab === 'all' ? '#ff3366' : 'rgba(216, 17, 36, 0.4)'),
+                      background: activeTab === 'all' ? 'var(--red-neon)' : 'var(--red-tint-sm)',
+                      border: '1px solid ' + (activeTab === 'all' ? 'var(--accent-highlight)' : 'var(--red-tint-border)'),
                       whiteSpace: 'nowrap',
                     }}
                   >
@@ -1291,8 +1291,8 @@ export const MarketplacePage: React.FC<MarketplacePageProps> = ({ onNavigate }) 
                           color: isActive ? '#ffffff' : 'var(--red-bright)',
                           background: isActive
                             ? 'var(--red-neon)'
-                            : 'rgba(255, 0, 60, 0.08)',
-                          border: '1px solid ' + (isActive ? '#ff3366' : 'rgba(216, 17, 36, 0.4)'),
+                            : 'var(--red-tint-sm)',
+                          border: '1px solid ' + (isActive ? 'var(--accent-highlight)' : 'var(--red-tint-border)'),
                           whiteSpace: 'nowrap',
                         }}
                       >
@@ -1327,7 +1327,7 @@ export const MarketplacePage: React.FC<MarketplacePageProps> = ({ onNavigate }) 
                           flex: 1,
                           minWidth: '180px',
                           background: '#07070b',
-                          border: '1px solid rgba(255, 0, 60, 0.4)',
+                          border: '1px solid var(--red-tint-border)',
                           color: '#ffffff',
                           fontFamily: 'var(--font-mono)',
                           fontSize: '12.5px',
@@ -1342,7 +1342,7 @@ export const MarketplacePage: React.FC<MarketplacePageProps> = ({ onNavigate }) 
                         }
                         style={{
                           background: '#07070b',
-                          border: '1px solid rgba(255, 0, 60, 0.4)',
+                          border: '1px solid var(--red-tint-border)',
                           color: '#ffffff',
                           fontFamily: 'var(--font-mono)',
                           fontSize: '12px',
@@ -1363,7 +1363,7 @@ export const MarketplacePage: React.FC<MarketplacePageProps> = ({ onNavigate }) 
                         ⚡ LOADING NIGHT MARKET INVENTORY...
                       </div>
                     ) : filteredItems.length === 0 ? (
-                      <div style={{ padding: '40px 18px', textAlign: 'center', fontFamily: 'var(--font-mono)', color: '#b8b8cb', border: '1px dashed rgba(255, 0, 60, 0.35)', background: 'rgba(6, 6, 10, 0.7)' }}>
+                      <div style={{ padding: '40px 18px', textAlign: 'center', fontFamily: 'var(--font-mono)', color: '#b8b8cb', border: '1px dashed var(--red-tint-border)', background: 'rgba(6, 6, 10, 0.7)' }}>
                         <div style={{ fontSize: '26px', marginBottom: '8px', color: 'var(--red-neon)' }}>🛒</div>
                         <strong style={{ color: '#ffffff', display: 'block', marginBottom: '6px' }}>
                           NO LISTINGS FOUND
@@ -1404,10 +1404,10 @@ export const MarketplacePage: React.FC<MarketplacePageProps> = ({ onNavigate }) 
                               onMouseEnter={playHoverSfx}
                               style={{
                                 background: isSelected
-                                  ? 'rgba(255, 0, 60, 0.18)'
+                                  ? 'var(--red-tint-md)'
                                   : 'rgba(15, 15, 22, 0.78)',
                                 border: `1.5px solid ${
-                                  isSelected ? 'var(--red-neon)' : 'rgba(255, 0, 60, 0.28)'
+                                  isSelected ? 'var(--red-neon)' : 'var(--red-tint-strong)'
                                 }`,
                                 padding: '10px',
                                 display: 'flex',
@@ -1416,7 +1416,7 @@ export const MarketplacePage: React.FC<MarketplacePageProps> = ({ onNavigate }) 
                                 gap: '8px',
                                 cursor: 'pointer',
                                 opacity: item.isAvailable ? 1 : 0.6,
-                                boxShadow: isSelected ? '0 0 14px rgba(255, 0, 60, 0.45)' : 'none',
+                                boxShadow: isSelected ? '0 0 14px var(--red-tint-border)' : 'none',
                                 transition: 'all 0.15s ease',
                               }}
                             >
@@ -1424,7 +1424,7 @@ export const MarketplacePage: React.FC<MarketplacePageProps> = ({ onNavigate }) 
                                 <span style={{ fontSize: '12px' }}>{catMeta?.icon || '📦'}</span>
                                 <div style={{ display: 'flex', gap: '4px', alignItems: 'center' }}>
                                   {accessCheck.isRestrictedTier && !accessCheck.allowed && (
-                                    <span style={{ fontFamily: 'var(--font-mono)', fontSize: '9px', fontWeight: 800, color: '#ff96ab', border: '1px solid rgba(255,0,60,0.6)', padding: '1px 5px' }}>
+                                    <span style={{ fontFamily: 'var(--font-mono)', fontSize: '9px', fontWeight: 800, color: '#ff96ab', border: '1px solid var(--red-tint-border-strong)', padding: '1px 5px' }}>
                                       🔒 FIXER R{accessCheck.requiredFixerRank}
                                     </span>
                                   )}
@@ -1444,7 +1444,7 @@ export const MarketplacePage: React.FC<MarketplacePageProps> = ({ onNavigate }) 
                                   alignItems: 'center',
                                   justifyContent: 'center',
                                   background: '#050508',
-                                  border: '1px solid rgba(255, 0, 60, 0.18)',
+                                  border: '1px solid var(--red-tint-md)',
                                   overflow: 'hidden',
                                   padding: '4px',
                                 }}
@@ -1503,7 +1503,7 @@ export const MarketplacePage: React.FC<MarketplacePageProps> = ({ onNavigate }) 
                           onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
                           style={{
                             background: 'transparent',
-                            border: '1px solid rgba(255, 0, 60, 0.35)',
+                            border: '1px solid var(--red-tint-border)',
                             color: safePage <= 1 ? '#666678' : '#ffffff',
                             fontFamily: 'var(--font-mono)',
                             fontSize: '11.5px',
@@ -1522,7 +1522,7 @@ export const MarketplacePage: React.FC<MarketplacePageProps> = ({ onNavigate }) 
                           onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
                           style={{
                             background: 'transparent',
-                            border: '1px solid rgba(255, 0, 60, 0.35)',
+                            border: '1px solid var(--red-tint-border)',
                             color: safePage >= totalPages ? '#666678' : '#ffffff',
                             fontFamily: 'var(--font-mono)',
                             fontSize: '11.5px',
@@ -1545,7 +1545,7 @@ export const MarketplacePage: React.FC<MarketplacePageProps> = ({ onNavigate }) 
                       display: 'flex',
                       flexDirection: 'column',
                       gap: '12px',
-                      boxShadow: '0 0 15px rgba(255, 0, 60, 0.2)',
+                      boxShadow: '0 0 15px var(--red-tint-md)',
                       clipPath: 'polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 0 100%)',
                     }}
                   >
@@ -1601,8 +1601,8 @@ export const MarketplacePage: React.FC<MarketplacePageProps> = ({ onNavigate }) 
                           style={{
                             width: '100%',
                             height: '150px',
-                            background: 'radial-gradient(circle at center, rgba(255, 0, 60, 0.18) 0%, #060609 80%)',
-                            border: '1px solid rgba(255, 0, 60, 0.35)',
+                            background: 'radial-gradient(circle at center, var(--red-tint-md) 0%, #060609 80%)',
+                            border: '1px solid var(--red-tint-border)',
                             display: 'flex',
                             alignItems: 'center',
                             justifyContent: 'center',
@@ -1619,7 +1619,7 @@ export const MarketplacePage: React.FC<MarketplacePageProps> = ({ onNavigate }) 
                         </p>
 
                         {/* Category-Specific Technical Specifications */}
-                        <div style={{ background: 'rgba(5, 5, 8, 0.72)', border: '1px solid rgba(255, 0, 60, 0.25)', padding: '12px', display: 'flex', flexDirection: 'column', gap: '8px' }}>
+                        <div style={{ background: 'rgba(5, 5, 8, 0.72)', border: '1px solid var(--red-tint-md)', padding: '12px', display: 'flex', flexDirection: 'column', gap: '8px' }}>
                           <span style={{ fontFamily: 'var(--font-display)', fontSize: '11.5px', color: 'var(--red-bright)', letterSpacing: '1px' }}>
                             {selectedItem.category.toUpperCase()} SPECIFICATIONS
                           </span>
@@ -1640,7 +1640,7 @@ export const MarketplacePage: React.FC<MarketplacePageProps> = ({ onNavigate }) 
                             Array.isArray(selectedItem.itemData?.availableAttachments) &&
                             selectedItem.itemData.availableAttachments.length > 0 && (
                               <div style={{ marginTop: '4px' }}>
-                                <span style={{ fontFamily: 'var(--font-mono)', fontSize: '10.5px', color: '#ff6685', fontWeight: 700, display: 'block', marginBottom: '4px' }}>
+                                <span style={{ fontFamily: 'var(--font-mono)', fontSize: '10.5px', color: 'var(--accent-label)', fontWeight: 700, display: 'block', marginBottom: '4px' }}>
                                   AVAILABLE ATTACHMENTS
                                 </span>
                                 <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap' }}>
@@ -1688,7 +1688,7 @@ export const MarketplacePage: React.FC<MarketplacePageProps> = ({ onNavigate }) 
                                 style={{
                                   width: '62px',
                                   background: '#050508',
-                                  border: '1px solid rgba(255, 0, 60, 0.45)',
+                                  border: '1px solid var(--red-tint-border)',
                                   color: '#ffffff',
                                   fontFamily: 'var(--font-mono)',
                                   fontSize: '13px',
@@ -1760,7 +1760,7 @@ export const MarketplacePage: React.FC<MarketplacePageProps> = ({ onNavigate }) 
                                 !isSelectedTierAllowed ||
                                 !hasSufficientCash
                                   ? 'rgba(255, 255, 255, 0.2)'
-                                  : '#ff3366'
+                                  : 'var(--accent-highlight)'
                               }`,
                               color: '#ffffff',
                               fontFamily: 'var(--font-display)',
@@ -1831,7 +1831,7 @@ export const MarketplacePage: React.FC<MarketplacePageProps> = ({ onNavigate }) 
 
                         {/* GM Listing Management Controls */}
                         {isGm && (
-                          <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', paddingTop: '4px', borderTop: '1px solid rgba(255, 0, 60, 0.25)' }}>
+                          <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', paddingTop: '4px', borderTop: '1px solid var(--red-tint-md)' }}>
                             <button
                               type="button"
                               onClick={() => handleOpenEditListing(selectedItem)}
@@ -1870,9 +1870,9 @@ export const MarketplacePage: React.FC<MarketplacePageProps> = ({ onNavigate }) 
                               type="button"
                               onClick={() => handleDeleteListing(selectedItem)}
                               style={{
-                                background: 'rgba(255, 0, 60, 0.16)',
-                                border: '1px solid #ff003c',
-                                color: '#ff6685',
+                                background: 'var(--red-tint-md)',
+                                border: '1px solid var(--red-neon)',
+                                color: 'var(--accent-label)',
                                 fontFamily: 'var(--font-mono)',
                                 fontSize: '12px',
                                 fontWeight: 700,

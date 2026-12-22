@@ -43,9 +43,9 @@ export const CyberneticsAnatomyFigure: React.FC<CyberneticsAnatomyFigureProps> =
         alignItems: 'center',
         justifyContent: 'center',
         background:
-          'radial-gradient(ellipse at 50% 45%, rgba(255, 0, 60, 0.16) 0%, rgba(0, 240, 255, 0.05) 45%, rgba(6, 7, 12, 0.92) 78%)',
-        border: '1px solid rgba(255, 0, 60, 0.35)',
-        boxShadow: 'inset 0 0 40px rgba(255, 0, 60, 0.08)',
+          'radial-gradient(ellipse at 50% 45%, var(--red-tint-md) 0%, rgba(0, 240, 255, 0.05) 45%, rgba(6, 7, 12, 0.92) 78%)',
+        border: '1px solid var(--red-tint-border)',
+        boxShadow: 'inset 0 0 40px var(--red-tint-sm)',
         overflow: 'hidden',
         padding: '10px',
       }}
@@ -71,7 +71,7 @@ export const CyberneticsAnatomyFigure: React.FC<CyberneticsAnatomyFigureProps> =
           right: '10px',
           fontFamily: 'var(--font-mono)',
           fontSize: '9px',
-          color: 'rgba(255, 0, 60, 0.75)',
+          color: 'var(--red-tint-border-strong)',
           letterSpacing: '1px',
           pointerEvents: 'none',
         }}
@@ -84,7 +84,7 @@ export const CyberneticsAnatomyFigure: React.FC<CyberneticsAnatomyFigureProps> =
           position: 'absolute',
           inset: 0,
           backgroundImage:
-            'linear-gradient(rgba(255, 0, 60, 0.05) 1px, transparent 1px), linear-gradient(90deg, rgba(0, 240, 255, 0.03) 1px, transparent 1px)',
+            'linear-gradient(var(--red-tint-xs) 1px, transparent 1px), linear-gradient(90deg, rgba(0, 240, 255, 0.03) 1px, transparent 1px)',
           backgroundSize: '26px 26px',
           pointerEvents: 'none',
         }}
@@ -99,22 +99,22 @@ export const CyberneticsAnatomyFigure: React.FC<CyberneticsAnatomyFigureProps> =
           maxHeight: '470px',
           position: 'relative',
           zIndex: 1,
-          filter: 'drop-shadow(0 0 10px rgba(255, 0, 60, 0.32))',
+          filter: 'drop-shadow(0 0 10px var(--red-tint-strong))',
         }}
       >
         <defs>
           <linearGradient id="cybBodyGrad" x1="0%" y1="0%" x2="0%" y2="100%">
             <stop offset="0%" stopColor="#ff1a4b" stopOpacity="0.48" />
-            <stop offset="50%" stopColor="#ff003c" stopOpacity="0.24" />
+            <stop offset="50%" stopColor="var(--red-neon)" stopOpacity="0.24" />
             <stop offset="100%" stopColor="#990024" stopOpacity="0.4" />
           </linearGradient>
           <radialGradient id="cybCoreGlow" cx="50%" cy="38%" r="48%">
             <stop offset="0%" stopColor="#00f0ff" stopOpacity="0.24" />
-            <stop offset="100%" stopColor="#ff003c" stopOpacity="0" />
+            <stop offset="100%" stopColor="var(--red-neon)" stopOpacity="0" />
           </radialGradient>
         </defs>
 
-        <ellipse cx="150" cy="420" rx="92" ry="12" fill="none" stroke="rgba(255, 0, 60, 0.45)" strokeWidth="1.2" />
+        <ellipse cx="150" cy="420" rx="92" ry="12" fill="none" stroke="var(--red-tint-border)" strokeWidth="1.2" />
         <ellipse cx="150" cy="420" rx="64" ry="7" fill="none" stroke="rgba(0, 240, 255, 0.45)" strokeWidth="1" strokeDasharray="4 4" />
         <circle cx="150" cy="175" r="105" fill="url(#cybCoreGlow)" />
 
@@ -135,7 +135,7 @@ export const CyberneticsAnatomyFigure: React.FC<CyberneticsAnatomyFigureProps> =
           <circle cx="150" cy="44" r="10" stroke="rgba(0, 240, 255, 0.55)" />
           <path d="M126,112 H174 M124,126 H176 M127,140 H173 M132,154 H168" strokeOpacity="0.45" />
           <path d="M134,58 H166" stroke="#00f0ff" strokeWidth="1.8" />
-          <circle cx="163" cy="128" r="8" stroke="#ff003c" strokeWidth="1.4" />
+          <circle cx="163" cy="128" r="8" stroke="var(--red-neon)" strokeWidth="1.4" />
           <line x1="99" y1="115" x2="80" y2="212" strokeOpacity="0.4" />
           <line x1="201" y1="115" x2="220" y2="212" strokeOpacity="0.4" />
           <line x1="132" y1="255" x2="125" y2="402" strokeOpacity="0.4" />
@@ -146,7 +146,7 @@ export const CyberneticsAnatomyFigure: React.FC<CyberneticsAnatomyFigureProps> =
           const spot = SYSTEM_HOTSPOTS[def.id];
           const count = (installedBySystem[def.id] || []).length;
           const isSelected = selectedSystem === def.id;
-          const activeColor = isSelected ? '#00f0ff' : count > 0 ? '#ff003c' : '#6f778d';
+          const activeColor = isSelected ? '#00f0ff' : count > 0 ? 'var(--red-neon)' : '#6f778d';
 
           return (
             <g

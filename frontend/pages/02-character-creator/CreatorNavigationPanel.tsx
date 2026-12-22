@@ -93,7 +93,7 @@ export const CreatorNavigationPanel: React.FC<CreatorNavigationPanelProps> = ({
           fontFamily: 'var(--font-mono)',
         }}
       >
-        <div style={{ borderBottom: '1px solid rgba(255, 0, 60, 0.25)', paddingBottom: '8px' }}>
+        <div style={{ borderBottom: '1px solid var(--red-tint-md)', paddingBottom: '8px' }}>
           <div style={{ fontSize: '10px', color: 'var(--cyan)', letterSpacing: '1.2px', fontWeight: 700 }}>
             CREATION SECTIONS
           </div>
@@ -125,7 +125,7 @@ export const CreatorNavigationPanel: React.FC<CreatorNavigationPanelProps> = ({
                   padding: '9px 10px',
                   cursor: 'pointer',
                   background: isActive
-                    ? 'linear-gradient(135deg, rgba(255, 0, 60, 0.24), rgba(14, 15, 24, 0.96))'
+                    ? 'linear-gradient(135deg, var(--red-tint-md), rgba(14, 15, 24, 0.96))'
                     : 'rgba(255, 255, 255, 0.02)',
                   border: `1px solid ${isActive ? 'var(--red-neon)' : styleMeta.border}`,
                   display: 'flex',
@@ -234,9 +234,9 @@ export const CreatorNavigationPanel: React.FC<CreatorNavigationPanelProps> = ({
             onMouseEnter={onHover}
             style={{
               width: '100%',
-              background: 'rgba(255, 0, 60, 0.08)',
-              border: '1px solid rgba(255, 0, 60, 0.35)',
-              color: '#ff6685',
+              background: 'var(--red-tint-sm)',
+              border: '1px solid var(--red-tint-border)',
+              color: 'var(--accent-label)',
               fontFamily: 'var(--font-mono)',
               fontSize: '11px',
               fontWeight: 700,

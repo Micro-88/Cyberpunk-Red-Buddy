@@ -20,7 +20,7 @@ export const CoordinatesBar: React.FC<CoordinatesBarProps> = ({
         fontFamily: 'var(--font-mono)',
         fontSize: '12px',
         color: 'var(--red-bright)',
-        borderTop: '1px solid rgba(255, 0, 60, 0.25)'
+        borderTop: '1px solid var(--red-tint-md)'
       }}
     >
       <div style={{ display: 'flex', flexDirection: 'column', gap: '3px', letterSpacing: '1px' }}>

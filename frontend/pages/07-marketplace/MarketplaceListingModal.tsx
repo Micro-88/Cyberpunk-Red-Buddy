@@ -30,7 +30,7 @@ const inputStyle: React.CSSProperties = {
   width: '100%',
   boxSizing: 'border-box',
   background: '#050508',
-  border: '1px solid rgba(255, 0, 60, 0.45)',
+  border: '1px solid var(--red-tint-border)',
   color: '#ffffff',
   fontFamily: 'var(--font-mono)',
   fontSize: '12.5px',
@@ -42,7 +42,7 @@ const labelStyle: React.CSSProperties = {
   display: 'block',
   fontFamily: 'var(--font-mono)',
   fontSize: '11px',
-  color: '#ff6685',
+  color: 'var(--accent-label)',
   fontWeight: 700,
   marginBottom: '4px',
   letterSpacing: '0.8px',
@@ -377,21 +377,21 @@ export const MarketplaceListingModal: React.FC<MarketplaceListingModalProps> = (
           overflowY: 'auto',
           background: '#0a0a10',
           border: '1.5px solid var(--red-neon)',
-          boxShadow: '0 0 32px rgba(255, 0, 60, 0.3)',
+          boxShadow: '0 0 32px var(--red-tint-strong)',
           padding: '22px',
           display: 'flex',
           flexDirection: 'column',
           gap: '14px',
         }}
       >
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '10px', borderBottom: '1px solid rgba(255, 0, 60, 0.35)', paddingBottom: '10px' }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '10px', borderBottom: '1px solid var(--red-tint-border)', paddingBottom: '10px' }}>
           <h2 style={{ fontFamily: 'var(--font-display)', fontSize: '20px', fontWeight: 900, color: '#ffffff', margin: 0, letterSpacing: '1.4px' }}>
             {editingItem ? `✎ EDIT CATALOG ITEM: ${editingItem.itemName.toUpperCase()}` : '+ CREATE HOMEBREW / CATALOG ITEM'}
           </h2>
           <button
             type="button"
             onClick={onClose}
-            style={{ background: 'transparent', border: '1px solid rgba(255,0,60,0.45)', color: '#ff6685', fontFamily: 'var(--font-mono)', fontSize: '12px', padding: '4px 10px', cursor: 'pointer' }}
+            style={{ background: 'transparent', border: '1px solid var(--red-tint-border)', color: 'var(--accent-label)', fontFamily: 'var(--font-mono)', fontSize: '12px', padding: '4px 10px', cursor: 'pointer' }}
           >
             ✕ CLOSE
           </button>
@@ -484,8 +484,8 @@ export const MarketplaceListingModal: React.FC<MarketplaceListingModalProps> = (
         </div>
 
         {/* Image Selection / Upload */}
-        <div style={{ background: 'rgba(255, 0, 60, 0.05)', border: '1px solid rgba(255, 0, 60, 0.28)', padding: '12px', display: 'grid', gridTemplateColumns: '96px 1fr', gap: '12px', alignItems: 'center' }}>
-          <div style={{ width: '96px', height: '82px', background: '#050508', border: '1px solid rgba(255, 0, 60, 0.35)', display: 'flex', alignItems: 'center', justifyContent: 'center', overflow: 'hidden', padding: '4px' }}>
+        <div style={{ background: 'var(--red-tint-xs)', border: '1px solid var(--red-tint-strong)', padding: '12px', display: 'grid', gridTemplateColumns: '96px 1fr', gap: '12px', alignItems: 'center' }}>
+          <div style={{ width: '96px', height: '82px', background: '#050508', border: '1px solid var(--red-tint-border)', display: 'flex', alignItems: 'center', justifyContent: 'center', overflow: 'hidden', padding: '4px' }}>
             {imageUrl ? (
               <img src={imageUrl} alt="Preview" style={{ width: '100%', height: '100%', objectFit: 'contain' }} />
             ) : (
@@ -537,7 +537,7 @@ export const MarketplaceListingModal: React.FC<MarketplaceListingModalProps> = (
                 <button
                   type="button"
                   onClick={() => setImageUrl('')}
-                  style={{ background: 'transparent', border: '1px solid rgba(255,0,60,0.4)', color: '#ff6685', fontFamily: 'var(--font-mono)', fontSize: '11px', padding: '5px 10px', cursor: 'pointer' }}
+                  style={{ background: 'transparent', border: '1px solid var(--red-tint-border)', color: 'var(--accent-label)', fontFamily: 'var(--font-mono)', fontSize: '11px', padding: '5px 10px', cursor: 'pointer' }}
                 >
                   USE VECTOR ICON INSTEAD
                 </button>
@@ -547,7 +547,7 @@ export const MarketplaceListingModal: React.FC<MarketplaceListingModalProps> = (
         </div>
 
         {/* Category-Specific Technical Properties */}
-        <div style={{ background: 'rgba(12, 12, 20, 0.9)', border: '1px solid rgba(255, 0, 60, 0.3)', padding: '12px', display: 'flex', flexDirection: 'column', gap: '10px' }}>
+        <div style={{ background: 'rgba(12, 12, 20, 0.9)', border: '1px solid var(--red-tint-strong)', padding: '12px', display: 'flex', flexDirection: 'column', gap: '10px' }}>
           <div style={{ fontFamily: 'var(--font-display)', fontSize: '12px', color: '#00f0ff', fontWeight: 800, letterSpacing: '1px' }}>
             {category.toUpperCase()} TECHNICAL SPECIFICATIONS
           </div>
@@ -772,7 +772,7 @@ export const MarketplaceListingModal: React.FC<MarketplaceListingModalProps> = (
         </label>
 
         {displayError && (
-          <div style={{ background: 'rgba(255, 0, 60, 0.14)', border: '1px solid #ff003c', padding: '9px 12px', color: '#ff6685', fontFamily: 'var(--font-mono)', fontSize: '12.5px' }}>
+          <div style={{ background: 'var(--red-tint-sm)', border: '1px solid var(--red-neon)', padding: '9px 12px', color: 'var(--accent-label)', fontFamily: 'var(--font-mono)', fontSize: '12.5px' }}>
             ⚠ {displayError}
           </div>
         )}
@@ -789,7 +789,7 @@ export const MarketplaceListingModal: React.FC<MarketplaceListingModalProps> = (
           <button
             type="submit"
             disabled={isSubmitting || isUploadingImg}
-            style={{ background: 'var(--red-neon)', border: '1.5px solid #ff3366', color: '#ffffff', fontFamily: 'var(--font-display)', fontSize: '13.5px', fontWeight: 800, padding: '9px 20px', cursor: isSubmitting ? 'not-allowed' : 'pointer', letterSpacing: '1.2px' }}
+            style={{ background: 'var(--red-neon)', border: '1.5px solid var(--accent-highlight)', color: '#ffffff', fontFamily: 'var(--font-display)', fontSize: '13.5px', fontWeight: 800, padding: '9px 20px', cursor: isSubmitting ? 'not-allowed' : 'pointer', letterSpacing: '1.2px' }}
           >
             {isSubmitting ? 'SAVING...' : editingItem ? 'SAVE LISTING CHANGES' : 'CREATE LISTING'}
           </button>

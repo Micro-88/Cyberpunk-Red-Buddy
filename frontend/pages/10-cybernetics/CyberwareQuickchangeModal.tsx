@@ -226,7 +226,7 @@ export const CyberwareQuickchangeModal: React.FC<CyberwareQuickchangeModalProps>
         </div>
 
         {localError && (
-          <div role="alert" style={{ padding: '8px 10px', border: '1px solid #ff335e', color: '#ff8ea2', fontSize: '12px' }}>
+          <div role="alert" style={{ padding: '8px 10px', border: '1px solid var(--accent-highlight)', color: '#ff8ea2', fontSize: '12px' }}>
             {localError}
           </div>
         )}
@@ -269,8 +269,8 @@ export const CyberwareQuickchangeModal: React.FC<CyberwareQuickchangeModalProps>
                       disabled={isBusy}
                       onClick={() => void handleRemoveModule(inst)}
                       style={{
-                        background: 'rgba(255, 0, 60, 0.14)',
-                        border: '1px solid #ff335e',
+                        background: 'var(--red-tint-sm)',
+                        border: '1px solid var(--accent-highlight)',
                         color: '#ff8ea2',
                         fontSize: '10.5px',
                         fontWeight: 700,
@@ -369,7 +369,7 @@ export const CyberwareQuickchangeModal: React.FC<CyberwareQuickchangeModalProps>
                       </div>
                     )}
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '6px' }}>
-                      <span style={{ color: '#ff6685', fontSize: '10.5px' }}>
+                      <span style={{ color: 'var(--accent-label)', fontSize: '10.5px' }}>
                         HL -{entry.humanityLoss} // {getBodySystemLabel(entry.targetSystem)}
                       </span>
                       <button

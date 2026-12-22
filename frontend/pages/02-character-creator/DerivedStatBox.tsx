@@ -57,7 +57,7 @@ export const DerivedStatBox: React.FC<DerivedStatBoxProps> = ({
               fontFamily: 'var(--font-mono)',
               fontSize: '10px',
               padding: '1px 5px',
-              background: 'rgba(255, 0, 60, 0.2)',
+              background: 'var(--red-tint-md)',
               border: '1px solid var(--red-neon)',
               color: '#ffffff',
               borderRadius: '2px',
@@ -77,7 +77,7 @@ export const DerivedStatBox: React.FC<DerivedStatBoxProps> = ({
             fontSize: '19px',
             fontWeight: 800,
             color: '#ffffff',
-            textShadow: '0 0 8px rgba(255, 0, 60, 0.6)',
+            textShadow: '0 0 8px var(--red-tint-border-strong)',
             flexShrink: 0
           }}
         >

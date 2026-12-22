@@ -52,7 +52,7 @@ export const CharacterProfilePanel: React.FC<CharacterProfilePanelProps> = ({
         background: 'rgba(10, 10, 15, 0.92)',
         padding: '14px 16px',
         position: 'relative',
-        boxShadow: '0 0 15px rgba(255, 0, 60, 0.1)',
+        boxShadow: '0 0 15px var(--red-tint-sm)',
         clipPath: 'polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 10px 100%, 0 calc(100% - 10px))'
       }}
     >
@@ -64,7 +64,7 @@ export const CharacterProfilePanel: React.FC<CharacterProfilePanelProps> = ({
           gap: '8px',
           marginBottom: '14px',
           paddingBottom: '8px',
-          borderBottom: '1px solid rgba(255, 0, 60, 0.25)'
+          borderBottom: '1px solid var(--red-tint-md)'
         }}
       >
         <span style={{ color: 'var(--red-neon)', fontSize: '15px' }}>👤</span>
@@ -97,7 +97,7 @@ export const CharacterProfilePanel: React.FC<CharacterProfilePanelProps> = ({
               justifyContent: 'center',
               overflow: 'hidden',
               position: 'relative',
-              boxShadow: 'inset 0 0 15px rgba(0, 0, 0, 0.9), 0 0 10px rgba(255, 0, 60, 0.2)'
+              boxShadow: 'inset 0 0 15px rgba(0, 0, 0, 0.9), 0 0 10px var(--red-tint-md)'
             }}
           >
             {profile.portraitUrl ? (
@@ -114,18 +114,18 @@ export const CharacterProfilePanel: React.FC<CharacterProfilePanelProps> = ({
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
-                  background: 'radial-gradient(circle at center, rgba(255, 0, 60, 0.25) 0%, #08080c 70%)'
+                  background: 'radial-gradient(circle at center, var(--red-tint-md) 0%, #08080c 70%)'
                 }}
               >
                 {/* Red Cyber Silhouette SVG */}
                 <svg viewBox="0 0 80 100" style={{ width: '70px', height: '90px' }}>
                   <path
                     d="M40 18 C30 18 24 25 24 35 C24 45 30 52 40 52 C50 52 56 45 56 35 C56 25 50 18 40 18 Z"
-                    fill="rgba(255, 0, 60, 0.85)"
+                    fill="var(--red-tint-border-strong)"
                   />
                   <path
                     d="M16 88 C16 66 26 58 40 58 C54 58 64 66 64 88 Z"
-                    fill="rgba(255, 0, 60, 0.85)"
+                    fill="var(--red-tint-border-strong)"
                   />
                   <line x1="10" y1="92" x2="70" y2="92" stroke="var(--red-neon)" strokeWidth="1.5" />
                 </svg>
@@ -146,7 +146,7 @@ export const CharacterProfilePanel: React.FC<CharacterProfilePanelProps> = ({
             onClick={() => fileInputRef.current?.click()}
             onMouseEnter={onHover}
             style={{
-              background: 'rgba(255, 0, 60, 0.1)',
+              background: 'var(--red-tint-sm)',
               border: '1px solid var(--red-border)',
               color: 'var(--red-bright)',
               fontFamily: 'var(--font-mono)',
@@ -183,7 +183,7 @@ export const CharacterProfilePanel: React.FC<CharacterProfilePanelProps> = ({
                 style={{
                   width: '100%',
                   background: '#07070b',
-                  border: '1px solid rgba(255, 0, 60, 0.4)',
+                  border: '1px solid var(--red-tint-border)',
                   color: '#ffffff',
                   fontFamily: 'var(--font-mono)',
                   fontSize: '15px',
@@ -205,7 +205,7 @@ export const CharacterProfilePanel: React.FC<CharacterProfilePanelProps> = ({
                 style={{
                   width: '100%',
                   background: '#07070b',
-                  border: '1px solid rgba(255, 0, 60, 0.4)',
+                  border: '1px solid var(--red-tint-border)',
                   color: '#ffffff',
                   fontFamily: 'var(--font-mono)',
                   fontSize: '15px',
@@ -231,7 +231,7 @@ export const CharacterProfilePanel: React.FC<CharacterProfilePanelProps> = ({
                   onMouseEnter={onHover}
                   title="Streetrat: Official rulebook template. 1d10 Stat Table + preset Role Skill Package (86 pts)"
                   style={{
-                    background: 'rgba(255, 0, 60, 0.12)',
+                    background: 'var(--red-tint-sm)',
                     border: '1px solid var(--red-border)',
                     color: 'var(--red-bright)',
                     fontFamily: 'var(--font-mono)',
@@ -247,11 +247,11 @@ export const CharacterProfilePanel: React.FC<CharacterProfilePanelProps> = ({
                     transition: 'all 0.15s ease'
                   }}
                   onMouseOver={(e) => {
-                    (e.currentTarget as HTMLButtonElement).style.background = 'rgba(255, 0, 60, 0.28)';
+                    (e.currentTarget as HTMLButtonElement).style.background = 'var(--red-tint-strong)';
                     (e.currentTarget as HTMLButtonElement).style.color = '#ffffff';
                   }}
                   onMouseOut={(e) => {
-                    (e.currentTarget as HTMLButtonElement).style.background = 'rgba(255, 0, 60, 0.12)';
+                    (e.currentTarget as HTMLButtonElement).style.background = 'var(--red-tint-sm)';
                     (e.currentTarget as HTMLButtonElement).style.color = 'var(--red-bright)';
                   }}
                 >
@@ -310,7 +310,7 @@ export const CharacterProfilePanel: React.FC<CharacterProfilePanelProps> = ({
                 style={{
                   width: '100%',
                   background: '#07070b',
-                  border: '1px solid rgba(255, 0, 60, 0.4)',
+                  border: '1px solid var(--red-tint-border)',
                   color: '#ffffff',
                   fontFamily: 'var(--font-mono)',
                   fontSize: '15px',
@@ -335,7 +335,7 @@ export const CharacterProfilePanel: React.FC<CharacterProfilePanelProps> = ({
                 style={{
                   width: '100%',
                   background: '#07070b',
-                  border: '1px solid rgba(255, 0, 60, 0.4)',
+                  border: '1px solid var(--red-tint-border)',
                   color: '#ffffff',
                   fontFamily: 'var(--font-mono)',
                   fontSize: '15px',
@@ -363,8 +363,8 @@ export const CharacterProfilePanel: React.FC<CharacterProfilePanelProps> = ({
                     onMouseEnter={onHover}
                     title="Increase notes height"
                     style={{
-                      background: 'rgba(255, 0, 60, 0.15)',
-                      border: '1px solid rgba(255, 0, 60, 0.4)',
+                      background: 'var(--red-tint-md)',
+                      border: '1px solid var(--red-tint-border)',
                       color: 'var(--red-bright)',
                       fontFamily: 'var(--font-mono)',
                       fontSize: '10.5px',
@@ -382,8 +382,8 @@ export const CharacterProfilePanel: React.FC<CharacterProfilePanelProps> = ({
                     onMouseEnter={onHover}
                     title="Decrease notes height"
                     style={{
-                      background: 'rgba(255, 0, 60, 0.15)',
-                      border: '1px solid rgba(255, 0, 60, 0.4)',
+                      background: 'var(--red-tint-md)',
+                      border: '1px solid var(--red-tint-border)',
                       color: 'var(--red-bright)',
                       fontFamily: 'var(--font-mono)',
                       fontSize: '10.5px',
@@ -411,7 +411,7 @@ export const CharacterProfilePanel: React.FC<CharacterProfilePanelProps> = ({
                 minHeight: '85px',
                 height: `${notesHeight}px`,
                 background: '#07070b',
-                border: '1px solid rgba(255, 0, 60, 0.4)',
+                border: '1px solid var(--red-tint-border)',
                 color: '#ffffff',
                 fontFamily: 'var(--font-mono)',
                 fontSize: '14px',

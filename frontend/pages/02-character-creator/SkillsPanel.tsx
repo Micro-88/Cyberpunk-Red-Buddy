@@ -105,7 +105,7 @@ export const SkillsPanel: React.FC<SkillsPanelProps> = ({
         background: 'rgba(10, 10, 15, 0.92)',
         padding: '14px 16px',
         position: 'relative',
-        boxShadow: '0 0 15px rgba(255, 0, 60, 0.1)',
+        boxShadow: '0 0 15px var(--red-tint-sm)',
         clipPath: 'polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 10px 100%, 0 calc(100% - 10px))'
       }}
     >
@@ -119,7 +119,7 @@ export const SkillsPanel: React.FC<SkillsPanelProps> = ({
           gap: '8px',
           marginBottom: '12px',
           paddingBottom: '8px',
-          borderBottom: '1px solid rgba(255, 0, 60, 0.25)'
+          borderBottom: '1px solid var(--red-tint-md)'
         }}
       >
         <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
@@ -143,9 +143,9 @@ export const SkillsPanel: React.FC<SkillsPanelProps> = ({
               fontSize: '12.5px',
               fontWeight: 700,
               color: totalSkillPoints >= targetSkillPoints ? '#00ff66' : 'var(--red-bright)',
-              background: totalSkillPoints >= targetSkillPoints ? 'rgba(0, 255, 102, 0.12)' : 'rgba(255, 0, 60, 0.12)',
+              background: totalSkillPoints >= targetSkillPoints ? 'rgba(0, 255, 102, 0.12)' : 'var(--red-tint-sm)',
               padding: '3px 10px',
-              border: '1px solid ' + (totalSkillPoints >= targetSkillPoints ? 'rgba(0, 255, 102, 0.4)' : 'rgba(255, 0, 60, 0.35)'),
+              border: '1px solid ' + (totalSkillPoints >= targetSkillPoints ? 'rgba(0, 255, 102, 0.4)' : 'var(--red-tint-border)'),
               borderRadius: '2px'
             }}
           >
@@ -161,7 +161,7 @@ export const SkillsPanel: React.FC<SkillsPanelProps> = ({
           onChange={(e) => setFilterText(e.target.value)}
           style={{
             background: '#07070b',
-            border: '1px solid rgba(255, 0, 60, 0.4)',
+            border: '1px solid var(--red-tint-border)',
             color: '#ffffff',
             fontFamily: 'var(--font-mono)',
             fontSize: '12.5px',
@@ -189,7 +189,7 @@ export const SkillsPanel: React.FC<SkillsPanelProps> = ({
             <div
               key={cat}
               style={{
-                border: '1px solid rgba(216, 17, 36, 0.3)',
+                border: '1px solid var(--red-tint-strong)',
                 background: '#07070a',
                 padding: '6px',
                 clipPath: 'polygon(0 0, calc(100% - 6px) 0, 100% 6px, 100% 100%, 0 100%)'
@@ -202,7 +202,7 @@ export const SkillsPanel: React.FC<SkillsPanelProps> = ({
                   gridTemplateColumns: '1fr 44px 44px 48px',
                   alignItems: 'center',
                   padding: '4px 6px',
-                  background: 'rgba(255, 0, 60, 0.15)',
+                  background: 'var(--red-tint-md)',
                   borderBottom: '1px solid var(--red-border)',
                   marginBottom: '2px'
                 }}
@@ -282,13 +282,13 @@ export const SkillsPanel: React.FC<SkillsPanelProps> = ({
               padding: '20px',
               maxWidth: '480px',
               width: '100%',
-              boxShadow: '0 0 30px rgba(255, 0, 60, 0.4)',
+              boxShadow: '0 0 30px var(--red-tint-border)',
               clipPath: 'polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 12px 100%, 0 calc(100% - 12px))',
               position: 'relative'
             }}
           >
             {/* Modal Title */}
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '14px', borderBottom: '1px solid rgba(255, 0, 60, 0.3)', paddingBottom: '8px' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '14px', borderBottom: '1px solid var(--red-tint-strong)', paddingBottom: '8px' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                 <span style={{ color: 'var(--red-neon)', fontSize: '18px' }}>⚡</span>
                 <h3 style={{ fontFamily: 'var(--font-display)', color: '#ffffff', fontSize: '16px', margin: 0, letterSpacing: '1px' }}>
@@ -317,8 +317,8 @@ export const SkillsPanel: React.FC<SkillsPanelProps> = ({
                       type="button"
                       onClick={() => setCustomName(preset)}
                       style={{
-                        background: customName === preset ? 'rgba(255, 0, 60, 0.3)' : 'rgba(255, 0, 60, 0.08)',
-                        border: '1px solid ' + (customName === preset ? 'var(--red-neon)' : 'rgba(255, 0, 60, 0.25)'),
+                        background: customName === preset ? 'var(--red-tint-strong)' : 'var(--red-tint-sm)',
+                        border: '1px solid ' + (customName === preset ? 'var(--red-neon)' : 'var(--red-tint-md)'),
                         color: customName === preset ? '#ffffff' : 'rgba(255, 255, 255, 0.8)',
                         fontFamily: 'var(--font-mono)',
                         fontSize: '11.5px',
@@ -348,7 +348,7 @@ export const SkillsPanel: React.FC<SkillsPanelProps> = ({
                 style={{
                   width: '100%',
                   background: '#060609',
-                  border: '1px solid rgba(255, 0, 60, 0.5)',
+                  border: '1px solid var(--red-tint-border-strong)',
                   color: '#ffffff',
                   fontFamily: 'var(--font-mono)',
                   fontSize: '14px',
@@ -371,7 +371,7 @@ export const SkillsPanel: React.FC<SkillsPanelProps> = ({
                   style={{
                     width: '100%',
                     background: '#060609',
-                    border: '1px solid rgba(255, 0, 60, 0.5)',
+                    border: '1px solid var(--red-tint-border-strong)',
                     color: '#ffffff',
                     fontFamily: 'var(--font-mono)',
                     fontSize: '14px',
@@ -413,7 +413,7 @@ export const SkillsPanel: React.FC<SkillsPanelProps> = ({
                         style={{
                           width: '100%',
                           background: '#060609',
-                          border: '1px solid rgba(255, 0, 60, 0.5)',
+                          border: '1px solid var(--red-tint-border-strong)',
                           color: '#ffffff',
                           fontFamily: 'var(--font-mono)',
                           fontSize: '14px',
@@ -433,8 +433,8 @@ export const SkillsPanel: React.FC<SkillsPanelProps> = ({
             {/* Dynamic Preview */}
             <div
               style={{
-                background: 'rgba(255, 0, 60, 0.08)',
-                border: '1px solid rgba(255, 0, 60, 0.25)',
+                background: 'var(--red-tint-sm)',
+                border: '1px solid var(--red-tint-md)',
                 padding: '10px 14px',
                 marginBottom: '16px',
                 fontFamily: 'var(--font-mono)',
@@ -480,7 +480,7 @@ export const SkillsPanel: React.FC<SkillsPanelProps> = ({
                 disabled={!customName.trim()}
                 onClick={handleConfirmAddSubSkill}
                 style={{
-                  background: customName.trim() ? 'var(--red-neon)' : 'rgba(255, 0, 60, 0.3)',
+                  background: customName.trim() ? 'var(--red-neon)' : 'var(--red-tint-strong)',
                   border: 'none',
                   color: '#ffffff',
                   fontFamily: 'var(--font-mono)',

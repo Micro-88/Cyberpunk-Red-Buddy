@@ -78,12 +78,12 @@ export const CoreStatsSection: React.FC<CoreStatsSectionProps> = ({
         <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
           <div
             style={{
-              background: isManualNew && totalSpent > MANUAL_STAT_BUDGET ? 'rgba(255, 0, 60, 0.2)' : 'rgba(255, 255, 255, 0.05)',
+              background: isManualNew && totalSpent > MANUAL_STAT_BUDGET ? 'var(--red-tint-md)' : 'rgba(255, 255, 255, 0.05)',
               border: `1px solid ${
                 totalSpent === MANUAL_STAT_BUDGET
                   ? '#00ff88'
                   : isManualNew && totalSpent > MANUAL_STAT_BUDGET
-                  ? '#ff003c'
+                  ? 'var(--red-neon)'
                   : '#ffb700'
               }`,
               padding: '6px 12px',
@@ -93,7 +93,7 @@ export const CoreStatsSection: React.FC<CoreStatsSectionProps> = ({
                 totalSpent === MANUAL_STAT_BUDGET
                   ? '#00ff88'
                   : isManualNew && totalSpent > MANUAL_STAT_BUDGET
-                  ? '#ff6685'
+                  ? 'var(--accent-label)'
                   : '#ffb700',
             }}
           >
@@ -128,7 +128,7 @@ export const CoreStatsSection: React.FC<CoreStatsSectionProps> = ({
             onClick={onApplyRecommendedStats}
             onMouseEnter={onHover}
             style={{
-              background: 'rgba(255, 0, 60, 0.14)',
+              background: 'var(--red-tint-sm)',
               border: '1px solid var(--red-border)',
               color: '#ffffff',
               fontFamily: 'var(--font-mono)',
@@ -162,7 +162,7 @@ export const CoreStatsSection: React.FC<CoreStatsSectionProps> = ({
               onMouseEnter={onHover}
               style={{
                 background: 'rgba(10, 11, 18, 0.94)',
-                border: `1px solid ${isValid ? 'rgba(255, 0, 60, 0.35)' : '#ffb700'}`,
+                border: `1px solid ${isValid ? 'var(--red-tint-border)' : '#ffb700'}`,
                 padding: '12px',
                 display: 'flex',
                 flexDirection: 'column',
@@ -195,7 +195,7 @@ export const CoreStatsSection: React.FC<CoreStatsSectionProps> = ({
                   style={{
                     width: '30px',
                     height: '30px',
-                    background: 'rgba(255, 0, 60, 0.14)',
+                    background: 'var(--red-tint-sm)',
                     border: '1px solid var(--red-border)',
                     color: val <= meta.min ? 'rgba(255,255,255,0.25)' : '#ffffff',
                     fontWeight: 800,
@@ -235,7 +235,7 @@ export const CoreStatsSection: React.FC<CoreStatsSectionProps> = ({
                   style={{
                     width: '30px',
                     height: '30px',
-                    background: 'rgba(255, 0, 60, 0.14)',
+                    background: 'var(--red-tint-sm)',
                     border: '1px solid var(--red-border)',
                     color: val >= meta.max ? 'rgba(255,255,255,0.25)' : '#ffffff',
                     fontWeight: 800,
@@ -324,7 +324,7 @@ export const CoreStatsSection: React.FC<CoreStatsSectionProps> = ({
           onMouseEnter={onHover}
           style={{
             background: 'var(--red-neon)',
-            border: '1px solid #ff3366',
+            border: '1px solid var(--accent-highlight)',
             color: '#ffffff',
             fontFamily: 'var(--font-display)',
             fontSize: '13px',

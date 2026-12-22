@@ -462,7 +462,7 @@ export const GmDowntimeManagementPanel: React.FC<GmDowntimeManagementPanelProps>
       )}
 
       {errorMsg && (
-        <div style={{ background: 'rgba(255, 0, 60, 0.16)', border: '1.5px solid #ff003c', color: '#ff8da1', padding: '10px 14px', fontSize: '12.5px', fontWeight: 700 }}>
+        <div style={{ background: 'var(--red-tint-md)', border: '1.5px solid var(--red-neon)', color: '#ff8da1', padding: '10px 14px', fontSize: '12.5px', fontWeight: 700 }}>
           ⚠ {errorMsg}
         </div>
       )}
@@ -552,7 +552,7 @@ export const GmDowntimeManagementPanel: React.FC<GmDowntimeManagementPanelProps>
                     type="button"
                     disabled={isBusy}
                     onClick={() => void handleSetSelectedStatus('locked')}
-                    style={{ background: 'rgba(255, 0, 60, 0.16)', border: '1px solid #ff3366', color: '#ff8da1', fontSize: '11.5px', fontWeight: 800, padding: '6px 11px', cursor: 'pointer' }}
+                    style={{ background: 'var(--red-tint-md)', border: '1px solid var(--accent-highlight)', color: '#ff8da1', fontSize: '11.5px', fontWeight: 800, padding: '6px 11px', cursor: 'pointer' }}
                   >
                     LOCK SELECTED ({selectedIdsList.length})
                   </button>
@@ -571,7 +571,7 @@ export const GmDowntimeManagementPanel: React.FC<GmDowntimeManagementPanelProps>
                 type="button"
                 disabled={isBusy || eligiblePcs.length === 0}
                 onClick={() => void handleBulkAllStatus('locked')}
-                style={{ background: 'var(--red-neon)', border: '1px solid #ff3366', color: '#fff', fontFamily: 'var(--font-display)', fontSize: '11.5px', fontWeight: 900, padding: '7px 12px', cursor: 'pointer' }}
+                style={{ background: 'var(--red-neon)', border: '1px solid var(--accent-highlight)', color: '#fff', fontFamily: 'var(--font-display)', fontSize: '11.5px', fontWeight: 900, padding: '7px 12px', cursor: 'pointer' }}
               >
                 🔒 LOCK ALL ELIGIBLE PCs
               </button>
@@ -701,7 +701,7 @@ export const GmDowntimeManagementPanel: React.FC<GmDowntimeManagementPanelProps>
                         ? '#00ff88'
                         : status === 'cybernetics_install'
                         ? '#00f0ff'
-                        : '#ff6685';
+                        : 'var(--accent-label)';
 
                     return (
                       <tr key={pc.id} style={{ borderBottom: '1px solid rgba(255,255,255,0.08)' }}>
@@ -782,7 +782,7 @@ export const GmDowntimeManagementPanel: React.FC<GmDowntimeManagementPanelProps>
                               type="button"
                               disabled={isBusy}
                               onClick={() => void handleSetIndividualStatus(pc, 'locked')}
-                              style={{ background: 'rgba(255, 0, 60, 0.16)', border: '1px solid #ff3366', color: '#ff8da1', fontSize: '11px', fontWeight: 800, padding: '5px 10px', cursor: 'pointer' }}
+                              style={{ background: 'var(--red-tint-md)', border: '1px solid var(--accent-highlight)', color: '#ff8da1', fontSize: '11px', fontWeight: 800, padding: '5px 10px', cursor: 'pointer' }}
                             >
                               LOCK
                             </button>
@@ -828,7 +828,7 @@ export const GmDowntimeManagementPanel: React.FC<GmDowntimeManagementPanelProps>
                 sub.status === 'approved'
                   ? '#00ff88'
                   : sub.status === 'rejected'
-                  ? '#ff4d6d'
+                  ? 'var(--accent-highlight)'
                   : sub.status === 'changes_requested'
                   ? '#ffb700'
                   : '#00f0ff';
@@ -904,7 +904,7 @@ export const GmDowntimeManagementPanel: React.FC<GmDowntimeManagementPanelProps>
                         type="button"
                         disabled={isBusy}
                         onClick={() => void handleReviewSubmission(sub, 'rejected')}
-                        style={{ background: 'rgba(255, 0, 60, 0.16)', border: '1px solid #ff3366', color: '#ff8da1', fontSize: '11px', fontWeight: 900, padding: '6px 12px', cursor: 'pointer' }}
+                        style={{ background: 'var(--red-tint-md)', border: '1px solid var(--accent-highlight)', color: '#ff8da1', fontSize: '11px', fontWeight: 900, padding: '6px 12px', cursor: 'pointer' }}
                       >
                         ✕ REJECT
                       </button>

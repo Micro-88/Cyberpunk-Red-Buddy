@@ -31,7 +31,7 @@ export const CoreStatsPanel: React.FC<CoreStatsPanelProps> = ({
         background: 'rgba(10, 10, 15, 0.92)',
         padding: '14px 16px',
         position: 'relative',
-        boxShadow: '0 0 15px rgba(255, 0, 60, 0.1)',
+        boxShadow: '0 0 15px var(--red-tint-sm)',
         clipPath: 'polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 10px 100%, 0 calc(100% - 10px))'
       }}
     >
@@ -43,7 +43,7 @@ export const CoreStatsPanel: React.FC<CoreStatsPanelProps> = ({
           alignItems: 'center',
           marginBottom: '12px',
           paddingBottom: '8px',
-          borderBottom: '1px solid rgba(255, 0, 60, 0.25)'
+          borderBottom: '1px solid var(--red-tint-md)'
         }}
       >
         <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
@@ -69,10 +69,10 @@ export const CoreStatsPanel: React.FC<CoreStatsPanelProps> = ({
               fontFamily: 'var(--font-mono)',
               fontSize: '12.5px',
               fontWeight: 700,
-              color: totalSpent > targetPoints ? '#ff3366' : 'var(--red-bright)',
-              background: 'rgba(255, 0, 60, 0.12)',
+              color: totalSpent > targetPoints ? 'var(--accent-highlight)' : 'var(--red-bright)',
+              background: 'var(--red-tint-sm)',
               padding: '3px 10px',
-              border: '1px solid rgba(255, 0, 60, 0.35)',
+              border: '1px solid var(--red-tint-border)',
               borderRadius: '2px'
             }}
           >
@@ -171,7 +171,7 @@ export const CoreStatsPanel: React.FC<CoreStatsPanelProps> = ({
             style={{
               width: '100%',
               background: '#07070b',
-              border: '1px solid rgba(255, 0, 60, 0.4)',
+              border: '1px solid var(--red-tint-border)',
               color: '#ffffff',
               fontFamily: 'var(--font-mono)',
               fontSize: '13.5px',
@@ -200,7 +200,7 @@ export const CoreStatsPanel: React.FC<CoreStatsPanelProps> = ({
             style={{
               width: '100%',
               background: '#07070b',
-              border: '1px solid rgba(255, 0, 60, 0.4)',
+              border: '1px solid var(--red-tint-border)',
               color: '#ffffff',
               fontFamily: 'var(--font-mono)',
               fontSize: '13.5px',

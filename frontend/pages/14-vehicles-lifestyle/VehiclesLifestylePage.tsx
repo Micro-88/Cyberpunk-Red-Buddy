@@ -87,7 +87,7 @@ export const VehiclesLifestylePage: React.FC<VehiclesLifestylePageProps> = ({ on
           border: '1.5px solid var(--red-border)',
           position: 'relative',
           background: 'rgba(8, 8, 12, 0.95)',
-          boxShadow: '0 0 25px rgba(255, 0, 60, 0.15), inset 0 0 35px rgba(255, 0, 60, 0.04)',
+          boxShadow: '0 0 25px var(--red-tint-md), inset 0 0 35px var(--red-tint-xs)',
           padding: '16px 22px 14px',
         }}
       >

@@ -92,7 +92,7 @@ export const PersistentCharacterOverview: React.FC<PersistentCharacterOverviewPr
               style={{
                 width: '56px',
                 height: '64px',
-                border: `1px solid ${profile.portraitUrl ? '#00f0ff' : 'rgba(255, 0, 60, 0.45)'}`,
+                border: `1px solid ${profile.portraitUrl ? '#00f0ff' : 'var(--red-tint-border)'}`,
                 background: '#050508',
                 display: 'flex',
                 alignItems: 'center',
@@ -108,7 +108,7 @@ export const PersistentCharacterOverview: React.FC<PersistentCharacterOverviewPr
                   style={{ width: '100%', height: '100%', objectFit: 'cover' }}
                 />
               ) : (
-                <span style={{ fontSize: '20px', color: 'rgba(255, 0, 60, 0.65)' }}>👤</span>
+                <span style={{ fontSize: '20px', color: 'var(--red-tint-border-strong)' }}>👤</span>
               )}
             </div>
 
@@ -161,7 +161,7 @@ export const PersistentCharacterOverview: React.FC<PersistentCharacterOverviewPr
                     key={k}
                     style={{
                       background: '#06070c',
-                      border: `1px solid ${v >= 2 ? 'rgba(255, 0, 60, 0.25)' : 'rgba(255, 183, 0, 0.35)'}`,
+                      border: `1px solid ${v >= 2 ? 'var(--red-tint-md)' : 'rgba(255, 183, 0, 0.35)'}`,
                       padding: '3px 2px',
                     }}
                   >
@@ -177,17 +177,17 @@ export const PersistentCharacterOverview: React.FC<PersistentCharacterOverviewPr
 
           {/* Derived Combat Vitals */}
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '6px', textAlign: 'center' }}>
-            <div style={{ background: '#07080e', border: '1px solid rgba(255, 0, 60, 0.25)', padding: '6px 4px' }}>
+            <div style={{ background: '#07080e', border: '1px solid var(--red-tint-md)', padding: '6px 4px' }}>
               <div style={{ fontSize: '9px', color: 'rgba(255,255,255,0.55)' }}>MAX HP</div>
               <div style={{ fontSize: '14px', fontWeight: 800, color: '#ffffff' }}>{stats.maxHp || '—'}</div>
             </div>
-            <div style={{ background: '#07080e', border: '1px solid rgba(255, 0, 60, 0.25)', padding: '6px 4px' }}>
+            <div style={{ background: '#07080e', border: '1px solid var(--red-tint-md)', padding: '6px 4px' }}>
               <div style={{ fontSize: '9px', color: 'rgba(255,255,255,0.55)' }}>SER. WOUNDED</div>
               <div style={{ fontSize: '14px', fontWeight: 800, color: '#ffb700' }}>{stats.seriouslyWounded || '—'}</div>
             </div>
-            <div style={{ background: '#07080e', border: '1px solid rgba(255, 0, 60, 0.25)', padding: '6px 4px' }}>
+            <div style={{ background: '#07080e', border: '1px solid var(--red-tint-md)', padding: '6px 4px' }}>
               <div style={{ fontSize: '9px', color: 'rgba(255,255,255,0.55)' }}>DEATH SAVE</div>
-              <div style={{ fontSize: '14px', fontWeight: 800, color: '#ff6685' }}>{stats.deathSave || '—'}</div>
+              <div style={{ fontSize: '14px', fontWeight: 800, color: 'var(--accent-label)' }}>{stats.deathSave || '—'}</div>
             </div>
           </div>
 
@@ -210,7 +210,7 @@ export const PersistentCharacterOverview: React.FC<PersistentCharacterOverviewPr
                     validation.skillPointsSpent === STARTING_SKILL_BUDGET
                       ? '#00ff88'
                       : validation.skillPointsSpent > STARTING_SKILL_BUDGET
-                      ? '#ff4d6d'
+                      ? 'var(--accent-highlight)'
                       : '#ffb700',
                 }}
               >
@@ -226,7 +226,7 @@ export const PersistentCharacterOverview: React.FC<PersistentCharacterOverviewPr
                     validation.skillPointsSpent === STARTING_SKILL_BUDGET
                       ? '#00ff88'
                       : validation.skillPointsSpent > STARTING_SKILL_BUDGET
-                      ? '#ff003c'
+                      ? 'var(--red-neon)'
                       : '#00f0ff',
                   transition: 'width 0.2s ease',
                 }}
@@ -274,11 +274,11 @@ export const PersistentCharacterOverview: React.FC<PersistentCharacterOverviewPr
               onClick={() => onJumpSection('review_save')}
               style={{
                 cursor: 'pointer',
-                background: 'rgba(255, 0, 60, 0.12)',
-                border: '1px solid #ff003c',
+                background: 'var(--red-tint-sm)',
+                border: '1px solid var(--red-neon)',
                 padding: '7px 9px',
                 fontSize: '10.5px',
-                color: '#ff6685',
+                color: 'var(--accent-label)',
                 fontWeight: 700,
               }}
             >

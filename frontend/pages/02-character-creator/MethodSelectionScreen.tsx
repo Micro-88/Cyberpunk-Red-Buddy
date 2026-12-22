@@ -226,8 +226,8 @@ export const MethodSelectionScreen: React.FC<MethodSelectionScreenProps> = ({
               onMouseEnter={onHover}
               style={{
                 background: 'transparent',
-                border: '1px solid rgba(255, 0, 60, 0.5)',
-                color: '#ff6685',
+                border: '1px solid var(--red-tint-border-strong)',
+                color: 'var(--accent-label)',
                 fontFamily: 'var(--font-mono)',
                 fontSize: '11.5px',
                 fontWeight: 700,

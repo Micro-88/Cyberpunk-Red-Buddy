@@ -36,7 +36,7 @@ const THREAT_COLORS: Record<ThreatLevel, string> = {
   Moderate: '#00f0ff',
   High: '#ffb700',
   'Very High': '#ff6600',
-  Extreme: '#ff003c',
+  Extreme: 'var(--red-neon)',
 };
 
 const CATEGORY_LABELS: Record<FactionCategory, string> = {
@@ -299,7 +299,7 @@ export const FactionsPage: React.FC<FactionsPageProps> = ({ onNavigate }) => {
             width: size,
             height: size,
             objectFit: 'cover',
-            border: `1px solid ${f.accentColor || '#ff003c'}`,
+            border: `1px solid ${f.accentColor || 'var(--red-neon)'}`,
             background: '#050508',
           }}
         />
@@ -325,7 +325,7 @@ export const FactionsPage: React.FC<FactionsPageProps> = ({ onNavigate }) => {
           border: '1.5px solid var(--red-border)',
           position: 'relative',
           background: 'rgba(8, 8, 12, 0.96)',
-          boxShadow: '0 0 25px rgba(255, 0, 60, 0.15), inset 0 0 35px rgba(255, 0, 60, 0.04)',
+          boxShadow: '0 0 25px var(--red-tint-md), inset 0 0 35px var(--red-tint-xs)',
           padding: '16px 22px 22px 22px',
         }}
       >
@@ -387,7 +387,7 @@ export const FactionsPage: React.FC<FactionsPageProps> = ({ onNavigate }) => {
             {errorMsg && (
               <div
                 style={{
-                  background: 'rgba(255, 0, 60, 0.14)',
+                  background: 'var(--red-tint-sm)',
                   border: '1px solid var(--red-neon)',
                   color: '#ff96ab',
                   fontFamily: 'var(--font-mono)',
@@ -403,7 +403,7 @@ export const FactionsPage: React.FC<FactionsPageProps> = ({ onNavigate }) => {
             <div
               style={{
                 background: 'rgba(10, 10, 18, 0.94)',
-                border: '1px solid rgba(255, 0, 60, 0.35)',
+                border: '1px solid var(--red-tint-border)',
                 padding: '12px 14px',
                 display: 'flex',
                 flexDirection: 'column',
@@ -433,7 +433,7 @@ export const FactionsPage: React.FC<FactionsPageProps> = ({ onNavigate }) => {
                         }}
                         style={{
                           background: active ? 'var(--red-neon)' : 'rgba(12, 12, 20, 0.9)',
-                          border: `1px solid ${active ? '#ff4d79' : 'rgba(255,255,255,0.16)'}`,
+                          border: `1px solid ${active ? 'var(--accent-highlight)' : 'rgba(255,255,255,0.16)'}`,
                           color: '#ffffff',
                           fontFamily: 'var(--font-mono)',
                           fontSize: '11px',
@@ -457,7 +457,7 @@ export const FactionsPage: React.FC<FactionsPageProps> = ({ onNavigate }) => {
                       onClick={() => openCreateModal('faction')}
                       style={{
                         background: 'var(--red-neon)',
-                        border: '1px solid #ff4d79',
+                        border: '1px solid var(--accent-highlight)',
                         color: '#ffffff',
                         fontFamily: 'var(--font-mono)',
                         fontSize: '11px',
@@ -501,7 +501,7 @@ export const FactionsPage: React.FC<FactionsPageProps> = ({ onNavigate }) => {
                   style={{
                     flex: '1 1 220px',
                     background: 'rgba(5, 5, 10, 0.95)',
-                    border: '1px solid rgba(255, 0, 60, 0.35)',
+                    border: '1px solid var(--red-tint-border)',
                     color: '#ffffff',
                     fontFamily: 'var(--font-mono)',
                     fontSize: '12px',
@@ -578,7 +578,7 @@ export const FactionsPage: React.FC<FactionsPageProps> = ({ onNavigate }) => {
               <div
                 style={{
                   background: 'rgba(10, 10, 18, 0.94)',
-                  border: '1px solid rgba(255, 0, 60, 0.3)',
+                  border: '1px solid var(--red-tint-strong)',
                   padding: '24px',
                   fontFamily: 'var(--font-mono)',
                   color: '#a8a8be',
@@ -611,9 +611,9 @@ export const FactionsPage: React.FC<FactionsPageProps> = ({ onNavigate }) => {
                         }}
                         onMouseEnter={playHoverSfx}
                         style={{
-                          background: isSelected ? 'rgba(255, 0, 60, 0.14)' : 'rgba(10, 10, 18, 0.94)',
+                          background: isSelected ? 'var(--red-tint-sm)' : 'rgba(10, 10, 18, 0.94)',
                           border: `1px solid ${isSelected ? f.accentColor || 'var(--red-neon)' : 'rgba(255, 255, 255, 0.12)'}`,
-                          borderLeft: `4px solid ${f.accentColor || '#ff003c'}`,
+                          borderLeft: `4px solid ${f.accentColor || 'var(--red-neon)'}`,
                           padding: '10px 12px',
                           cursor: 'pointer',
                           display: 'flex',
@@ -665,7 +665,7 @@ export const FactionsPage: React.FC<FactionsPageProps> = ({ onNavigate }) => {
                                   fontFamily: 'var(--font-mono)',
                                   fontSize: '9px',
                                   fontWeight: 800,
-                                  color: f.isActiveInCampaign ? '#00ff88' : '#ff6685',
+                                  color: f.isActiveInCampaign ? '#00ff88' : 'var(--accent-label)',
                                 }}
                               >
                                 {f.isActiveInCampaign ? '● ACTIVE' : '○ INACTIVE'}
@@ -816,9 +816,9 @@ export const FactionsPage: React.FC<FactionsPageProps> = ({ onNavigate }) => {
                                 disabled={migrationPending}
                                 onClick={() => setConfirmAction({ mode: 'delete', record: selectedFaction })}
                                 style={{
-                                  background: 'rgba(255, 0, 60, 0.16)',
+                                  background: 'var(--red-tint-md)',
                                   border: '1px solid var(--red-neon)',
-                                  color: '#ff6685',
+                                  color: 'var(--accent-label)',
                                   fontFamily: 'var(--font-mono)',
                                   fontSize: '10.5px',
                                   fontWeight: 800,
@@ -889,7 +889,7 @@ export const FactionsPage: React.FC<FactionsPageProps> = ({ onNavigate }) => {
                       )}
                       {selectedFaction.signatureGear.length > 0 && (
                         <div>
-                          <div style={{ fontFamily: 'var(--font-mono)', fontSize: '10.5px', color: '#ff6685', marginBottom: '4px' }}>SIGNATURE GEAR</div>
+                          <div style={{ fontFamily: 'var(--font-mono)', fontSize: '10.5px', color: 'var(--accent-label)', marginBottom: '4px' }}>SIGNATURE GEAR</div>
                           <ul style={{ margin: 0, paddingLeft: '18px', fontFamily: 'var(--font-body)', fontSize: '14px', color: '#d0d0e4' }}>
                             {selectedFaction.signatureGear.map((g, i) => <li key={i}>{g}</li>)}
                           </ul>
@@ -903,7 +903,7 @@ export const FactionsPage: React.FC<FactionsPageProps> = ({ onNavigate }) => {
                               <div><strong style={{ color: '#00ff88' }}>Allies:</strong> {selectedFaction.allies.join(', ')}</div>
                             )}
                             {selectedFaction.enemies.length > 0 && (
-                              <div><strong style={{ color: '#ff6685' }}>Rivals:</strong> {selectedFaction.enemies.join(', ')}</div>
+                              <div><strong style={{ color: 'var(--accent-label)' }}>Rivals:</strong> {selectedFaction.enemies.join(', ')}</div>
                             )}
                           </div>
                         </div>
@@ -921,7 +921,7 @@ export const FactionsPage: React.FC<FactionsPageProps> = ({ onNavigate }) => {
 
                     {selectedFaction.tacticalProfile && (
                       <div>
-                        <div style={{ fontFamily: 'var(--font-mono)', fontSize: '10.5px', color: '#ff6685', marginBottom: '4px' }}>TACTICAL PROFILE</div>
+                        <div style={{ fontFamily: 'var(--font-mono)', fontSize: '10.5px', color: 'var(--accent-label)', marginBottom: '4px' }}>TACTICAL PROFILE</div>
                         <p style={{ fontFamily: 'var(--font-body)', fontSize: '14.5px', color: '#d8d8ea', margin: 0, lineHeight: 1.5 }}>
                           {selectedFaction.tacticalProfile}
                         </p>
@@ -1027,7 +1027,7 @@ export const FactionsPage: React.FC<FactionsPageProps> = ({ onNavigate }) => {
                 onClick={() => void executeConfirmedAction()}
                 style={{
                   background: 'var(--red-neon)',
-                  border: '1px solid #ff4d79',
+                  border: '1px solid var(--accent-highlight)',
                   color: '#ffffff',
                   fontFamily: 'var(--font-mono)',
                   fontSize: '12px',

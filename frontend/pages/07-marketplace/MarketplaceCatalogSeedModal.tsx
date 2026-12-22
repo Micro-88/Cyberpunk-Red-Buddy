@@ -160,8 +160,8 @@ export const MarketplaceCatalogSeedModal: React.FC<
             aria-label="Close catalog import"
             style={{
               background: 'transparent',
-              border: '1px solid rgba(255, 0, 60, 0.45)',
-              color: '#ff6685',
+              border: '1px solid var(--red-tint-border)',
+              color: 'var(--accent-label)',
               fontFamily: 'var(--font-mono)',
               fontSize: '12px',
               padding: '5px 9px',
@@ -292,12 +292,12 @@ export const MarketplaceCatalogSeedModal: React.FC<
             role={summary.error ? 'alert' : 'status'}
             style={{
               padding: '12px',
-              color: summary.error ? '#ff6685' : '#b8f7cf',
+              color: summary.error ? 'var(--accent-label)' : '#b8f7cf',
               background: summary.error
-                ? 'rgba(255, 0, 60, 0.08)'
+                ? 'var(--red-tint-sm)'
                 : 'rgba(0, 255, 128, 0.06)',
               border: `1px solid ${
-                summary.error ? 'rgba(255, 0, 60, 0.4)' : 'rgba(0, 255, 128, 0.3)'
+                summary.error ? 'var(--red-tint-border)' : 'rgba(0, 255, 128, 0.3)'
               }`,
               fontFamily: 'var(--font-mono)',
               fontSize: '12px',

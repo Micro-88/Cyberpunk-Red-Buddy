@@ -13,7 +13,7 @@ export const LoreModalContent: React.FC = () => {
         style={{
           display: 'flex',
           gap: '8px',
-          borderBottom: '1px solid rgba(255, 0, 60, 0.35)',
+          borderBottom: '1px solid var(--red-tint-border)',
           paddingBottom: '10px',
           overflowX: 'auto'
         }}
@@ -26,8 +26,8 @@ export const LoreModalContent: React.FC = () => {
               type="button"
               onClick={() => setSelectedEraId(era.id)}
               style={{
-                background: isSelected ? 'var(--red-neon)' : 'rgba(255, 0, 60, 0.1)',
-                border: '1.5px solid ' + (isSelected ? '#ff3366' : 'rgba(216, 17, 36, 0.4)'),
+                background: isSelected ? 'var(--red-neon)' : 'var(--red-tint-sm)',
+                border: '1.5px solid ' + (isSelected ? 'var(--accent-highlight)' : 'var(--red-tint-border)'),
                 color: '#ffffff',
                 fontFamily: 'var(--font-mono)',
                 fontSize: '15px',
@@ -35,7 +35,7 @@ export const LoreModalContent: React.FC = () => {
                 padding: '10px 18px',
                 cursor: 'pointer',
                 clipPath: 'polygon(0 0, calc(100% - 6px) 0, 100% 6px, 100% 100%, 0 100%)',
-                boxShadow: isSelected ? '0 0 12px rgba(255, 0, 60, 0.6)' : 'none',
+                boxShadow: isSelected ? '0 0 12px var(--red-tint-border-strong)' : 'none',
                 whiteSpace: 'nowrap'
               }}
             >
@@ -48,9 +48,9 @@ export const LoreModalContent: React.FC = () => {
       {/* Main Era Banner */}
       <div
         style={{
-          background: 'linear-gradient(90deg, rgba(255, 0, 60, 0.18) 0%, rgba(12, 12, 20, 0.95) 100%)',
+          background: 'linear-gradient(90deg, var(--red-tint-md) 0%, rgba(12, 12, 20, 0.95) 100%)',
           borderLeft: '5px solid var(--red-neon)',
-          borderRight: '1px solid rgba(255, 0, 60, 0.3)',
+          borderRight: '1px solid var(--red-tint-strong)',
           padding: '20px 24px',
           display: 'flex',
           flexDirection: 'column',
@@ -96,7 +96,7 @@ export const LoreModalContent: React.FC = () => {
       {/* Key Figures & Major Factions */}
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '14px' }}>
         {/* Key Figures */}
-        <div style={{ background: 'rgba(12, 12, 20, 0.9)', border: '1px solid rgba(255, 0, 60, 0.3)', padding: '16px' }}>
+        <div style={{ background: 'rgba(12, 12, 20, 0.9)', border: '1px solid var(--red-tint-strong)', padding: '16px' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '10px' }}>
             <span style={{ color: '#00f0ff', fontSize: '17px' }}>👤</span>
             <h4 style={{ fontFamily: 'var(--font-display)', fontSize: '15px', color: '#00f0ff', letterSpacing: '1px', margin: 0 }}>
@@ -113,7 +113,7 @@ export const LoreModalContent: React.FC = () => {
         </div>
 
         {/* Major Factions */}
-        <div style={{ background: 'rgba(12, 12, 20, 0.9)', border: '1px solid rgba(255, 0, 60, 0.3)', padding: '16px' }}>
+        <div style={{ background: 'rgba(12, 12, 20, 0.9)', border: '1px solid var(--red-tint-strong)', padding: '16px' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '10px' }}>
             <span style={{ color: 'var(--red-neon)', fontSize: '17px' }}>🏢</span>
             <h4 style={{ fontFamily: 'var(--font-display)', fontSize: '15px', color: 'var(--red-neon)', letterSpacing: '1px', margin: 0 }}>

@@ -177,8 +177,8 @@ export const GmCampaignDashboard: React.FC<GmCampaignDashboardProps> = ({
         data-tour="gm-dashboard-overview"
         style={{
           background:
-            'linear-gradient(95deg, rgba(255, 0, 60, 0.16) 0%, rgba(12, 12, 22, 0.96) 55%, rgba(0, 240, 255, 0.1) 100%)',
-          border: '1.5px solid rgba(255, 0, 60, 0.5)',
+            'linear-gradient(95deg, var(--red-tint-md) 0%, rgba(12, 12, 22, 0.96) 55%, rgba(0, 240, 255, 0.1) 100%)',
+          border: '1.5px solid var(--red-tint-border-strong)',
           padding: '18px 22px',
           display: 'flex',
           justifyContent: 'space-between',
@@ -322,7 +322,7 @@ export const GmCampaignDashboard: React.FC<GmCampaignDashboardProps> = ({
               <span>⏳ <strong>{counts.pendingDowntime}</strong> PC(s) awaiting Downtime resolution</span>
             )}
             {counts.unstabilizedInjured > 0 && (
-              <span style={{ color: '#ff8da6' }}>
+              <span style={{ color: 'var(--accent-label)' }}>
                 🩹 <strong>{counts.unstabilizedInjured}</strong> injured PC(s) unstabilized (0 natural HP recovery)
               </span>
             )}
@@ -393,7 +393,7 @@ export const GmCampaignDashboard: React.FC<GmCampaignDashboardProps> = ({
         <KpiCard
           label="PLAYER CHARACTERS"
           value={isLoading ? '...' : counts.pcs}
-          accent="#ff6685"
+          accent="var(--accent-label)"
           actionLabel="INSPECT PCs →"
           onAction={() => {
             onClickSfx?.();
@@ -429,7 +429,7 @@ export const GmCampaignDashboard: React.FC<GmCampaignDashboardProps> = ({
         data-tour="gm-quick-actions"
         style={{
           background: 'rgba(10, 10, 18, 0.94)',
-          border: '1px solid rgba(255, 0, 60, 0.35)',
+          border: '1px solid var(--red-tint-border)',
           padding: '14px 16px',
           display: 'flex',
           flexDirection: 'column',
@@ -462,7 +462,7 @@ export const GmCampaignDashboard: React.FC<GmCampaignDashboardProps> = ({
             icon="★"
             label="Manage NPCs"
             sub="Roster & quick create"
-            accent="#ff4d79"
+            accent="var(--red-neon)"
             onClick={() => {
               onClickSfx?.();
               setGmRosterInitialTab('npcs');
@@ -519,7 +519,7 @@ export const GmCampaignDashboard: React.FC<GmCampaignDashboardProps> = ({
             icon="✚"
             label="Create NPC"
             sub="Open character builder"
-            accent="#ff4d79"
+            accent="var(--accent-highlight)"
             onClick={() => {
               onClickSfx?.();
               setEditingCharacter(null);
@@ -620,9 +620,9 @@ export const GmCampaignDashboard: React.FC<GmCampaignDashboardProps> = ({
                           void quickActivateCharacterId(p.activeCharacterId!, p.activeCharacterName!, 'inventory')
                         }
                         style={{
-                          background: 'rgba(255, 0, 60, 0.14)',
+                          background: 'var(--red-tint-sm)',
                           border: '1px solid var(--red-neon)',
-                          color: '#ff6685',
+                          color: 'var(--accent-label)',
                           fontFamily: 'var(--font-mono)',
                           fontSize: '10.5px',
                           fontWeight: 700,
@@ -799,9 +799,9 @@ export const GmCampaignDashboard: React.FC<GmCampaignDashboardProps> = ({
                       type="button"
                       onClick={() => void quickActivateCharacterId(npc.id, npc.characterName, 'weapon-stash')}
                       style={{
-                        background: 'rgba(255, 0, 60, 0.12)',
+                        background: 'var(--red-tint-sm)',
                         border: '1px solid var(--red-neon)',
-                        color: '#ff6685',
+                        color: 'var(--accent-label)',
                         fontFamily: 'var(--font-mono)',
                         fontSize: '10px',
                         fontWeight: 700,

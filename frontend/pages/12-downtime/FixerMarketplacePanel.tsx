@@ -226,7 +226,7 @@ export const FixerMarketplacePanel: React.FC<FixerMarketplacePanelProps> = ({
       case 'luxury':
         return '#ff77aa';
       case 'super_luxury':
-        return '#ff003c';
+        return 'var(--red-neon)';
     }
   };
 
@@ -290,8 +290,8 @@ export const FixerMarketplacePanel: React.FC<FixerMarketplacePanelProps> = ({
         {rankMechanic.hasSuperLuxuryCooldown && (
           <div
             style={{
-              background: isSuperLuxuryLocked ? 'rgba(255, 0, 60, 0.14)' : 'rgba(0, 255, 136, 0.08)',
-              border: `1px solid ${isSuperLuxuryLocked ? '#ff003c' : '#00ff88'}`,
+              background: isSuperLuxuryLocked ? 'var(--red-tint-sm)' : 'rgba(0, 255, 136, 0.08)',
+              border: `1px solid ${isSuperLuxuryLocked ? 'var(--red-neon)' : '#00ff88'}`,
               padding: '7px 10px',
               fontSize: '11.5px',
               color: isSuperLuxuryLocked ? '#ff9db0' : '#9dffcc',
@@ -389,8 +389,8 @@ export const FixerMarketplacePanel: React.FC<FixerMarketplacePanelProps> = ({
       {errorMsg && (
         <div
           style={{
-            background: 'rgba(255, 0, 60, 0.16)',
-            border: '1.5px solid #ff003c',
+            background: 'var(--red-tint-md)',
+            border: '1.5px solid var(--red-neon)',
             color: '#ff8da1',
             padding: '10px 14px',
             fontFamily: 'var(--font-mono)',
@@ -468,7 +468,7 @@ export const FixerMarketplacePanel: React.FC<FixerMarketplacePanelProps> = ({
         <div
           style={{
             background: 'rgba(10, 10, 16, 0.94)',
-            border: '1px solid rgba(255, 0, 60, 0.35)',
+            border: '1px solid var(--red-tint-border)',
             padding: '12px',
             display: 'flex',
             flexDirection: 'column',
@@ -485,7 +485,7 @@ export const FixerMarketplacePanel: React.FC<FixerMarketplacePanelProps> = ({
                 flex: 1,
                 minWidth: '170px',
                 background: '#050508',
-                border: '1px solid rgba(255, 0, 60, 0.4)',
+                border: '1px solid var(--red-tint-border)',
                 color: '#fff',
                 fontFamily: 'var(--font-mono)',
                 fontSize: '12px',
@@ -565,7 +565,7 @@ export const FixerMarketplacePanel: React.FC<FixerMarketplacePanelProps> = ({
                     style={{
                       background: eligible ? 'rgba(16, 17, 27, 0.96)' : 'rgba(12, 12, 16, 0.55)',
                       border: `1px solid ${
-                        eligible ? 'rgba(255, 255, 255, 0.16)' : 'rgba(255, 0, 60, 0.25)'
+                        eligible ? 'rgba(255, 255, 255, 0.16)' : 'var(--red-tint-md)'
                       }`,
                       padding: '9px',
                       display: 'flex',
@@ -647,7 +647,7 @@ export const FixerMarketplacePanel: React.FC<FixerMarketplacePanelProps> = ({
               <button
                 type="button"
                 onClick={() => setCart([])}
-                style={{ background: 'transparent', border: 'none', color: '#ff6685', fontSize: '11px', cursor: 'pointer', textDecoration: 'underline' }}
+                style={{ background: 'transparent', border: 'none', color: 'var(--accent-label)', fontSize: '11px', cursor: 'pointer', textDecoration: 'underline' }}
               >
                 Clear
               </button>
@@ -666,7 +666,7 @@ export const FixerMarketplacePanel: React.FC<FixerMarketplacePanelProps> = ({
                     key={line.itemId}
                     style={{
                       background: 'rgba(255,255,255,0.03)',
-                      border: `1px solid ${line.eligible ? 'rgba(255,255,255,0.14)' : '#ff003c'}`,
+                      border: `1px solid ${line.eligible ? 'rgba(255,255,255,0.14)' : 'var(--red-neon)'}`,
                       padding: '8px',
                       display: 'flex',
                       flexDirection: 'column',
@@ -679,7 +679,7 @@ export const FixerMarketplacePanel: React.FC<FixerMarketplacePanelProps> = ({
                       <button
                         type="button"
                         onClick={() => removeFromCart(line.itemId)}
-                        style={{ background: 'transparent', border: 'none', color: '#ff6685', cursor: 'pointer', fontSize: '12px' }}
+                        style={{ background: 'transparent', border: 'none', color: 'var(--accent-label)', cursor: 'pointer', fontSize: '12px' }}
                       >
                         ✕
                       </button>
@@ -788,7 +788,7 @@ export const FixerMarketplacePanel: React.FC<FixerMarketplacePanelProps> = ({
                 onClick={() => void handleCheckout()}
                 style={{
                   background: isDowntimeAvailable ? 'var(--red-neon)' : 'rgba(255,255,255,0.1)',
-                  border: '1.5px solid #ff3366',
+                  border: '1.5px solid var(--accent-highlight)',
                   color: '#fff',
                   fontFamily: 'var(--font-display)',
                   fontSize: '13px',

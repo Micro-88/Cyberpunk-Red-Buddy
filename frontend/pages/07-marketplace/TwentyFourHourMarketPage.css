@@ -4,8 +4,8 @@
   align-items: center;
   justify-content: center;
   padding: 8px 12px;
-  border: 1px solid rgba(216, 17, 36, 0.55);
-  background: rgba(255, 0, 60, 0.08);
+  border: 1px solid var(--red-border);
+  background: var(--red-tint-sm);
   color: var(--red-bright);
   cursor: pointer;
   font-family: var(--font-display);
@@ -19,10 +19,10 @@
 }
 
 .market24h-page .market24h-button:hover:not(:disabled) {
-  border-color: #ff3366;
+  border-color: var(--accent-highlight);
   background: var(--red-neon);
-  color: #fff;
-  box-shadow: 0 0 12px rgba(255, 0, 60, 0.28);
+  color: var(--accent-contrast-text);
+  box-shadow: 0 0 12px var(--red-glow);
 }
 
 .market24h-page .market24h-button:focus-visible {
@@ -40,14 +40,15 @@
 
 .market24h-page .market24h-button--primary,
 .market24h-page .market24h-button[aria-pressed='true'] {
-  border-color: #ff3366;
+  border-color: var(--accent-highlight);
   background: var(--red-neon);
-  color: #fff;
+  color: var(--accent-contrast-text);
 }
 
 .market24h-page .market24h-button--primary:hover:not(:disabled),
 .market24h-page .market24h-button[aria-pressed='true']:hover:not(:disabled) {
-  background: #d90035;
+  background: var(--red-bright);
+  filter: brightness(0.92);
 }
 
 .market24h-page .market24h-button--secondary {

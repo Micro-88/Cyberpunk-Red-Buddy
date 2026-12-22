@@ -142,7 +142,7 @@ export const MapGigCompletionModal: React.FC<MapGigCompletionModalProps> = ({
         </div>
 
         {localError && (
-          <div role="alert" style={{ padding: '8px 10px', border: '1px solid #ff335e', color: '#ff8297', fontSize: '12px' }}>
+          <div role="alert" style={{ padding: '8px 10px', border: '1px solid var(--accent-highlight)', color: '#ff8297', fontSize: '12px' }}>
             {localError}
           </div>
         )}

@@ -380,7 +380,7 @@ export const CampaignTourOverlay: React.FC<CampaignTourOverlayProps> = ({
             onClick={() => void handleNext()}
             style={{
               background: activeRole === 'gm' ? 'var(--red-neon)' : '#00f0ff',
-              border: `1px solid ${activeRole === 'gm' ? '#ff4d79' : '#80f8ff'}`,
+              border: `1px solid ${activeRole === 'gm' ? 'var(--accent-highlight)' : '#80f8ff'}`,
               color: activeRole === 'gm' ? '#ffffff' : '#05050a',
               fontFamily: 'var(--font-display)',
               fontSize: '13px',

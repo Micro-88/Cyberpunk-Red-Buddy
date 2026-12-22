@@ -58,7 +58,7 @@ const CyberwareTableCard: React.FC<CyberwareTableCardProps> = ({
       onMouseEnter={onHover}
       style={{
         background: '#07070b',
-        border: '1px solid ' + (baseInstalled || !baseRequiresCheckbox ? 'rgba(255, 0, 60, 0.35)' : 'rgba(255, 255, 255, 0.12)'),
+        border: '1px solid ' + (baseInstalled || !baseRequiresCheckbox ? 'var(--red-tint-border)' : 'rgba(255, 255, 255, 0.12)'),
         padding: '10px 12px',
         display: 'flex',
         flexDirection: 'column',
@@ -73,7 +73,7 @@ const CyberwareTableCard: React.FC<CyberwareTableCardProps> = ({
           display: 'flex',
           justifyContent: 'space-between',
           alignItems: 'center',
-          borderBottom: '1px solid rgba(255, 0, 60, 0.2)',
+          borderBottom: '1px solid var(--red-tint-md)',
           paddingBottom: '6px'
         }}
       >
@@ -96,7 +96,7 @@ const CyberwareTableCard: React.FC<CyberwareTableCardProps> = ({
               fontFamily: 'var(--font-mono)',
               fontSize: '10px',
               color: 'var(--red-bright)',
-              background: 'rgba(255, 0, 60, 0.1)',
+              background: 'var(--red-tint-sm)',
               padding: '1px 5px',
               borderRadius: '2px'
             }}
@@ -114,8 +114,8 @@ const CyberwareTableCard: React.FC<CyberwareTableCardProps> = ({
               gap: '6px',
               cursor: 'pointer',
               userSelect: 'none',
-              background: baseInstalled ? 'rgba(0, 255, 102, 0.12)' : 'rgba(255, 0, 60, 0.08)',
-              border: '1px solid ' + (baseInstalled ? '#00ff66' : 'rgba(255, 0, 60, 0.3)'),
+              background: baseInstalled ? 'rgba(0, 255, 102, 0.12)' : 'var(--red-tint-sm)',
+              border: '1px solid ' + (baseInstalled ? '#00ff66' : 'var(--red-tint-strong)'),
               padding: '2px 8px',
               borderRadius: '2px'
             }}
@@ -168,7 +168,7 @@ const CyberwareTableCard: React.FC<CyberwareTableCardProps> = ({
               display: 'grid',
               gridTemplateColumns: '1.2fr 1.8fr 45px 24px',
               gap: '4px',
-              background: 'rgba(255, 0, 60, 0.12)',
+              background: 'var(--red-tint-sm)',
               padding: '3px 6px',
               fontFamily: 'var(--font-mono)',
               fontSize: '9.5px',
@@ -192,7 +192,7 @@ const CyberwareTableCard: React.FC<CyberwareTableCardProps> = ({
                 gap: '4px',
                 alignItems: 'center',
                 background: 'rgba(20, 20, 28, 0.85)',
-                border: '1px solid rgba(255, 0, 60, 0.15)',
+                border: '1px solid var(--red-tint-md)',
                 padding: '4px 6px',
                 fontSize: '11px'
               }}
@@ -254,7 +254,7 @@ const CyberwareTableCard: React.FC<CyberwareTableCardProps> = ({
                 style={{
                   background: 'transparent',
                   border: 'none',
-                  color: '#ff3366',
+                  color: 'var(--accent-highlight)',
                   cursor: 'pointer',
                   fontSize: '12px',
                   lineHeight: '14px',
@@ -278,7 +278,7 @@ const CyberwareTableCard: React.FC<CyberwareTableCardProps> = ({
               fontSize: '10.5px',
               color: 'rgba(255, 255, 255, 0.4)',
               textAlign: 'center',
-              border: '1px dashed rgba(255, 0, 60, 0.15)'
+              border: '1px dashed var(--red-tint-md)'
             }}
           >
             No cybernetics installed in this table. Add below:
@@ -312,7 +312,7 @@ const CyberwareTableCard: React.FC<CyberwareTableCardProps> = ({
             width: '100%',
             boxSizing: 'border-box',
             background: '#09090e',
-            border: '1px solid rgba(255, 0, 60, 0.3)',
+            border: '1px solid var(--red-tint-strong)',
             color: '#ffffff',
             fontFamily: 'var(--font-mono)',
             fontSize: '11px',
@@ -333,7 +333,7 @@ const CyberwareTableCard: React.FC<CyberwareTableCardProps> = ({
             width: '100%',
             boxSizing: 'border-box',
             background: '#09090e',
-            border: '1px solid rgba(255, 0, 60, 0.3)',
+            border: '1px solid var(--red-tint-strong)',
             color: '#ffffff',
             fontFamily: 'var(--font-mono)',
             fontSize: '11px',
@@ -356,7 +356,7 @@ const CyberwareTableCard: React.FC<CyberwareTableCardProps> = ({
             width: '100%',
             boxSizing: 'border-box',
             background: '#09090e',
-            border: '1px solid rgba(255, 0, 60, 0.3)',
+            border: '1px solid var(--red-tint-strong)',
             color: 'var(--red-neon)',
             fontFamily: 'var(--font-mono)',
             fontSize: '11px',
@@ -375,7 +375,7 @@ const CyberwareTableCard: React.FC<CyberwareTableCardProps> = ({
             width: '100%',
             boxSizing: 'border-box',
             whiteSpace: 'nowrap',
-            background: canAddOptions && newName.trim() ? 'var(--red-neon)' : 'rgba(255, 0, 60, 0.15)',
+            background: canAddOptions && newName.trim() ? 'var(--red-neon)' : 'var(--red-tint-md)',
             border: '1px solid var(--red-border)',
             color: '#ffffff',
             fontFamily: 'var(--font-mono)',
@@ -548,7 +548,7 @@ export const CyberwarePanel: React.FC<CyberwarePanelProps> = ({
         background: 'rgba(10, 10, 15, 0.94)',
         padding: '14px 16px',
         position: 'relative',
-        boxShadow: '0 0 15px rgba(255, 0, 60, 0.1)',
+        boxShadow: '0 0 15px var(--red-tint-sm)',
         clipPath: 'polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 10px 100%, 0 calc(100% - 10px))'
       }}
     >
@@ -562,7 +562,7 @@ export const CyberwarePanel: React.FC<CyberwarePanelProps> = ({
           gap: '10px',
           marginBottom: '14px',
           paddingBottom: '10px',
-          borderBottom: '1px solid rgba(255, 0, 60, 0.25)'
+          borderBottom: '1px solid var(--red-tint-md)'
         }}
       >
         <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
@@ -585,7 +585,7 @@ export const CyberwarePanel: React.FC<CyberwarePanelProps> = ({
               fontFamily: 'var(--font-mono)',
               fontSize: '11px',
               color: 'var(--red-bright)',
-              background: 'rgba(255, 0, 60, 0.12)',
+              background: 'var(--red-tint-sm)',
               padding: '2px 8px',
               border: '1px solid var(--red-border)',
               borderRadius: '2px'
@@ -602,7 +602,7 @@ export const CyberwarePanel: React.FC<CyberwarePanelProps> = ({
               fontFamily: 'var(--font-mono)',
               fontSize: '12px',
               color: '#ffffff',
-              background: 'rgba(255, 0, 60, 0.15)',
+              background: 'var(--red-tint-md)',
               padding: '4px 10px',
               border: '1px solid var(--red-border)',
               borderRadius: '2px'
@@ -610,7 +610,7 @@ export const CyberwarePanel: React.FC<CyberwarePanelProps> = ({
           >
             TOTAL HL: <strong style={{ color: 'var(--red-neon)' }}>{totalHL} HL</strong>
             {empPenalty > 0 && (
-              <span style={{ marginLeft: '6px', color: '#ff3366', fontWeight: 700 }}>
+              <span style={{ marginLeft: '6px', color: 'var(--accent-highlight)', fontWeight: 700 }}>
                 (-{empPenalty} EMP)
               </span>
             )}
@@ -642,7 +642,7 @@ export const CyberwarePanel: React.FC<CyberwarePanelProps> = ({
             onMouseEnter={onHover}
             style={{
               background: activeFilter === tab.id ? 'var(--red-neon)' : '#07070b',
-              border: '1px solid ' + (activeFilter === tab.id ? 'var(--red-bright)' : 'rgba(255, 0, 60, 0.3)'),
+              border: '1px solid ' + (activeFilter === tab.id ? 'var(--red-bright)' : 'var(--red-tint-strong)'),
               color: '#ffffff',
               fontFamily: 'var(--font-mono)',
               fontSize: '11.5px',

@@ -16,9 +16,10 @@ export const GlobalAuthenticatedNavbar: React.FC<GlobalAuthenticatedNavbarProps>
   onNavigate,
 }) => {
   const { user } = useAuth();
-  const { activeCampaign } = useCampaign();
+  const { activeCampaign, activeEdition } = useCampaign();
   const { playClickSfx, playHoverSfx, playModalSfx } = useCyberAudio();
   const [isCrewModalOpen, setIsCrewModalOpen] = useState(false);
+  const isEdgerunners = Boolean(activeCampaign && activeEdition === 'cyberpunk_edgerunners_2070s');
 
   if (!user) return null;
 
@@ -35,7 +36,11 @@ export const GlobalAuthenticatedNavbar: React.FC<GlobalAuthenticatedNavbarProps>
           onMouseEnter={playHoverSfx}
           aria-label="Go to campaign home"
         >
-          <img src={getAssetUrl('/images/logo.png')} alt="Cyberpunk RED Buddy" />
+          <img
+            src={getAssetUrl(isEdgerunners ? '/images/edgerunners-logo.png' : '/images/logo.png')}
+            alt={isEdgerunners ? 'Cyberpunk Edgerunners Buddy' : 'Cyberpunk RED Buddy'}
+            className={isEdgerunners ? 'global-nav-logo--edgerunners' : ''}
+          />
         </button>
         <div className="global-nav-actions">
           {activeCampaign ? (

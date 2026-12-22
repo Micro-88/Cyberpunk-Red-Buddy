@@ -18,7 +18,7 @@ interface IdentityRoleSectionProps {
 const inputStyle: React.CSSProperties = {
   width: '100%',
   background: '#07070c',
-  border: '1px solid rgba(255, 0, 60, 0.42)',
+  border: '1px solid var(--red-tint-border)',
   color: '#ffffff',
   fontFamily: 'var(--font-mono)',
   fontSize: '14px',
@@ -100,7 +100,7 @@ export const IdentityRoleSection: React.FC<IdentityRoleSectionProps> = ({
       <div
         style={{
           background: 'rgba(10, 11, 18, 0.94)',
-          border: '1px solid rgba(255, 0, 60, 0.35)',
+          border: '1px solid var(--red-tint-border)',
           padding: '16px',
           display: 'grid',
           gridTemplateColumns: 'minmax(125px, 145px) 1fr',
@@ -132,11 +132,11 @@ export const IdentityRoleSection: React.FC<IdentityRoleSectionProps> = ({
               <svg viewBox="0 0 80 100" style={{ width: '70px', height: '90px' }}>
                 <path
                   d="M40 18 C30 18 24 25 24 35 C24 45 30 52 40 52 C50 52 56 45 56 35 C56 25 50 18 40 18 Z"
-                  fill="rgba(255, 0, 60, 0.78)"
+                  fill="var(--red-tint-border-strong)"
                 />
                 <path
                   d="M16 88 C16 66 26 58 40 58 C54 58 64 66 64 88 Z"
-                  fill="rgba(255, 0, 60, 0.78)"
+                  fill="var(--red-tint-border-strong)"
                 />
               </svg>
             )}
@@ -155,7 +155,7 @@ export const IdentityRoleSection: React.FC<IdentityRoleSectionProps> = ({
             onMouseEnter={onHover}
             style={{
               width: '100%',
-              background: 'rgba(255, 0, 60, 0.14)',
+              background: 'var(--red-tint-sm)',
               border: '1px solid var(--red-border)',
               color: '#ffffff',
               fontFamily: 'var(--font-mono)',
@@ -256,7 +256,7 @@ export const IdentityRoleSection: React.FC<IdentityRoleSectionProps> = ({
       <div
         style={{
           background: 'rgba(10, 11, 18, 0.94)',
-          border: '1px solid rgba(255, 0, 60, 0.35)',
+          border: '1px solid var(--red-tint-border)',
           padding: '16px',
           display: 'flex',
           flexDirection: 'column',
@@ -318,7 +318,7 @@ export const IdentityRoleSection: React.FC<IdentityRoleSectionProps> = ({
                   cursor: roleRankLocked ? 'not-allowed' : 'pointer',
                   opacity: isProgressionLocked ? 0.7 : 1,
                   background: isSelected
-                    ? 'linear-gradient(135deg, rgba(255, 0, 60, 0.22), rgba(14, 15, 24, 0.96))'
+                    ? 'linear-gradient(135deg, var(--red-tint-md), rgba(14, 15, 24, 0.96))'
                     : 'rgba(7, 8, 13, 0.9)',
                   border: `1.5px solid ${isSelected ? 'var(--red-neon)' : 'rgba(255, 255, 255, 0.14)'}`,
                   display: 'flex',
@@ -336,7 +336,7 @@ export const IdentityRoleSection: React.FC<IdentityRoleSectionProps> = ({
                       fontSize: '9.5px',
                       fontWeight: 700,
                       color: isSelected ? '#00f0ff' : 'var(--red-bright)',
-                      border: `1px solid ${isSelected ? '#00f0ff' : 'rgba(255, 0, 60, 0.35)'}`,
+                      border: `1px solid ${isSelected ? '#00f0ff' : 'var(--red-tint-border)'}`,
                       padding: '1px 6px',
                     }}
                   >
@@ -392,7 +392,7 @@ export const IdentityRoleSection: React.FC<IdentityRoleSectionProps> = ({
               style={{
                 width: '28px',
                 height: '28px',
-                background: 'rgba(255, 0, 60, 0.14)',
+                background: 'var(--red-tint-sm)',
                 border: '1px solid var(--red-border)',
                 color: '#ffffff',
                 cursor: isProgressionLocked ? 'not-allowed' : 'pointer',
@@ -434,7 +434,7 @@ export const IdentityRoleSection: React.FC<IdentityRoleSectionProps> = ({
               style={{
                 width: '28px',
                 height: '28px',
-                background: 'rgba(255, 0, 60, 0.14)',
+                background: 'var(--red-tint-sm)',
                 border: '1px solid var(--red-border)',
                 color: '#ffffff',
                 cursor: roleRankLocked ? 'not-allowed' : 'pointer',
@@ -456,7 +456,7 @@ export const IdentityRoleSection: React.FC<IdentityRoleSectionProps> = ({
           onMouseEnter={onHover}
           style={{
             background: 'var(--red-neon)',
-            border: '1px solid #ff3366',
+            border: '1px solid var(--accent-highlight)',
             color: '#ffffff',
             fontFamily: 'var(--font-display)',
             fontSize: '13px',

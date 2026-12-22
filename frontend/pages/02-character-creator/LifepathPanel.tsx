@@ -38,7 +38,7 @@ export const LifepathPanel: React.FC<LifepathPanelProps> = ({
         background: 'rgba(10, 10, 15, 0.92)',
         padding: '14px 16px',
         position: 'relative',
-        boxShadow: '0 0 15px rgba(255, 0, 60, 0.1)',
+        boxShadow: '0 0 15px var(--red-tint-sm)',
         clipPath: 'polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 10px 100%, 0 calc(100% - 10px))'
       }}
     >
@@ -50,7 +50,7 @@ export const LifepathPanel: React.FC<LifepathPanelProps> = ({
           alignItems: 'center',
           marginBottom: '14px',
           paddingBottom: '8px',
-          borderBottom: '1px solid rgba(255, 0, 60, 0.25)'
+          borderBottom: '1px solid var(--red-tint-md)'
         }}
       >
         <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
@@ -75,7 +75,7 @@ export const LifepathPanel: React.FC<LifepathPanelProps> = ({
           onClick={rollRandomLifepath}
           onMouseEnter={onHover}
           style={{
-            background: 'rgba(255, 0, 60, 0.15)',
+            background: 'var(--red-tint-md)',
             border: '1px solid var(--red-border)',
             color: '#ffffff',
             fontFamily: 'var(--font-mono)',
@@ -102,7 +102,7 @@ export const LifepathPanel: React.FC<LifepathPanelProps> = ({
           marginBottom: '14px',
           background: '#07070a',
           padding: '8px 10px',
-          border: '1px solid rgba(216, 17, 36, 0.3)'
+          border: '1px solid var(--red-tint-strong)'
         }}
       >
         <div>
@@ -166,7 +166,7 @@ export const LifepathPanel: React.FC<LifepathPanelProps> = ({
           <select
             value={lifepath.culturalOrigins}
             onChange={(e) => onChange({ culturalOrigins: e.target.value })}
-            style={{ width: '100%', background: '#07070b', border: '1px solid rgba(255,0,60,0.3)', color: '#ffffff', fontFamily: 'var(--font-mono)', fontSize: '11px', padding: '5px', borderRadius: '2px' }}
+            style={{ width: '100%', background: '#07070b', border: '1px solid var(--red-tint-strong)', color: '#ffffff', fontFamily: 'var(--font-mono)', fontSize: '11px', padding: '5px', borderRadius: '2px' }}
           >
             {LIFEPATH_TABLES.culturalOrigins.map(o => <option key={o} value={o}>{o}</option>)}
           </select>
@@ -179,7 +179,7 @@ export const LifepathPanel: React.FC<LifepathPanelProps> = ({
           <select
             value={lifepath.personality}
             onChange={(e) => onChange({ personality: e.target.value })}
-            style={{ width: '100%', background: '#07070b', border: '1px solid rgba(255,0,60,0.3)', color: '#ffffff', fontFamily: 'var(--font-mono)', fontSize: '11px', padding: '5px', borderRadius: '2px' }}
+            style={{ width: '100%', background: '#07070b', border: '1px solid var(--red-tint-strong)', color: '#ffffff', fontFamily: 'var(--font-mono)', fontSize: '11px', padding: '5px', borderRadius: '2px' }}
           >
             {LIFEPATH_TABLES.personalities.map(o => <option key={o} value={o}>{o}</option>)}
           </select>
@@ -192,7 +192,7 @@ export const LifepathPanel: React.FC<LifepathPanelProps> = ({
           <select
             value={lifepath.clothingStyle}
             onChange={(e) => onChange({ clothingStyle: e.target.value })}
-            style={{ width: '100%', background: '#07070b', border: '1px solid rgba(255,0,60,0.3)', color: '#ffffff', fontFamily: 'var(--font-mono)', fontSize: '11px', padding: '5px', borderRadius: '2px' }}
+            style={{ width: '100%', background: '#07070b', border: '1px solid var(--red-tint-strong)', color: '#ffffff', fontFamily: 'var(--font-mono)', fontSize: '11px', padding: '5px', borderRadius: '2px' }}
           >
             {LIFEPATH_TABLES.clothingStyles.map(o => <option key={o} value={o}>{o}</option>)}
           </select>
@@ -205,7 +205,7 @@ export const LifepathPanel: React.FC<LifepathPanelProps> = ({
           <select
             value={lifepath.hairstyle}
             onChange={(e) => onChange({ hairstyle: e.target.value })}
-            style={{ width: '100%', background: '#07070b', border: '1px solid rgba(255,0,60,0.3)', color: '#ffffff', fontFamily: 'var(--font-mono)', fontSize: '11px', padding: '5px', borderRadius: '2px' }}
+            style={{ width: '100%', background: '#07070b', border: '1px solid var(--red-tint-strong)', color: '#ffffff', fontFamily: 'var(--font-mono)', fontSize: '11px', padding: '5px', borderRadius: '2px' }}
           >
             {LIFEPATH_TABLES.hairstyles.map(o => <option key={o} value={o}>{o}</option>)}
           </select>
@@ -218,7 +218,7 @@ export const LifepathPanel: React.FC<LifepathPanelProps> = ({
           <select
             value={lifepath.valueMost}
             onChange={(e) => onChange({ valueMost: e.target.value })}
-            style={{ width: '100%', background: '#07070b', border: '1px solid rgba(255,0,60,0.3)', color: '#ffffff', fontFamily: 'var(--font-mono)', fontSize: '11px', padding: '5px', borderRadius: '2px' }}
+            style={{ width: '100%', background: '#07070b', border: '1px solid var(--red-tint-strong)', color: '#ffffff', fontFamily: 'var(--font-mono)', fontSize: '11px', padding: '5px', borderRadius: '2px' }}
           >
             {LIFEPATH_TABLES.valueMost.map(o => <option key={o} value={o}>{o}</option>)}
           </select>
@@ -231,7 +231,7 @@ export const LifepathPanel: React.FC<LifepathPanelProps> = ({
           <select
             value={lifepath.feelingsAboutPeople}
             onChange={(e) => onChange({ feelingsAboutPeople: e.target.value })}
-            style={{ width: '100%', background: '#07070b', border: '1px solid rgba(255,0,60,0.3)', color: '#ffffff', fontFamily: 'var(--font-mono)', fontSize: '11px', padding: '5px', borderRadius: '2px' }}
+            style={{ width: '100%', background: '#07070b', border: '1px solid var(--red-tint-strong)', color: '#ffffff', fontFamily: 'var(--font-mono)', fontSize: '11px', padding: '5px', borderRadius: '2px' }}
           >
             {LIFEPATH_TABLES.feelingsAboutPeople.map(o => <option key={o} value={o}>{o}</option>)}
           </select>
@@ -244,7 +244,7 @@ export const LifepathPanel: React.FC<LifepathPanelProps> = ({
           <select
             value={lifepath.mostValuedPerson}
             onChange={(e) => onChange({ mostValuedPerson: e.target.value })}
-            style={{ width: '100%', background: '#07070b', border: '1px solid rgba(255,0,60,0.3)', color: '#ffffff', fontFamily: 'var(--font-mono)', fontSize: '11px', padding: '5px', borderRadius: '2px' }}
+            style={{ width: '100%', background: '#07070b', border: '1px solid var(--red-tint-strong)', color: '#ffffff', fontFamily: 'var(--font-mono)', fontSize: '11px', padding: '5px', borderRadius: '2px' }}
           >
             {LIFEPATH_TABLES.mostValuedPerson.map(o => <option key={o} value={o}>{o}</option>)}
           </select>
@@ -257,7 +257,7 @@ export const LifepathPanel: React.FC<LifepathPanelProps> = ({
           <select
             value={lifepath.mostValuedPossession}
             onChange={(e) => onChange({ mostValuedPossession: e.target.value })}
-            style={{ width: '100%', background: '#07070b', border: '1px solid rgba(255,0,60,0.3)', color: '#ffffff', fontFamily: 'var(--font-mono)', fontSize: '11px', padding: '5px', borderRadius: '2px' }}
+            style={{ width: '100%', background: '#07070b', border: '1px solid var(--red-tint-strong)', color: '#ffffff', fontFamily: 'var(--font-mono)', fontSize: '11px', padding: '5px', borderRadius: '2px' }}
           >
             {LIFEPATH_TABLES.mostValuedPossession.map(o => <option key={o} value={o}>{o}</option>)}
           </select>
@@ -270,7 +270,7 @@ export const LifepathPanel: React.FC<LifepathPanelProps> = ({
           <select
             value={lifepath.familyBackground}
             onChange={(e) => onChange({ familyBackground: e.target.value })}
-            style={{ width: '100%', background: '#07070b', border: '1px solid rgba(255,0,60,0.3)', color: '#ffffff', fontFamily: 'var(--font-mono)', fontSize: '11px', padding: '5px', borderRadius: '2px' }}
+            style={{ width: '100%', background: '#07070b', border: '1px solid var(--red-tint-strong)', color: '#ffffff', fontFamily: 'var(--font-mono)', fontSize: '11px', padding: '5px', borderRadius: '2px' }}
           >
             {LIFEPATH_TABLES.familyBackgrounds.map(o => <option key={o} value={o}>{o}</option>)}
           </select>
@@ -283,7 +283,7 @@ export const LifepathPanel: React.FC<LifepathPanelProps> = ({
           <select
             value={lifepath.childhoodEnvironment}
             onChange={(e) => onChange({ childhoodEnvironment: e.target.value })}
-            style={{ width: '100%', background: '#07070b', border: '1px solid rgba(255,0,60,0.3)', color: '#ffffff', fontFamily: 'var(--font-mono)', fontSize: '11px', padding: '5px', borderRadius: '2px' }}
+            style={{ width: '100%', background: '#07070b', border: '1px solid var(--red-tint-strong)', color: '#ffffff', fontFamily: 'var(--font-mono)', fontSize: '11px', padding: '5px', borderRadius: '2px' }}
           >
             {LIFEPATH_TABLES.childhoodEnvironments.map(o => <option key={o} value={o}>{o}</option>)}
           </select>
@@ -296,7 +296,7 @@ export const LifepathPanel: React.FC<LifepathPanelProps> = ({
           <select
             value={lifepath.familyCrisis}
             onChange={(e) => onChange({ familyCrisis: e.target.value })}
-            style={{ width: '100%', background: '#07070b', border: '1px solid rgba(255,0,60,0.3)', color: '#ffffff', fontFamily: 'var(--font-mono)', fontSize: '11px', padding: '5px', borderRadius: '2px' }}
+            style={{ width: '100%', background: '#07070b', border: '1px solid var(--red-tint-strong)', color: '#ffffff', fontFamily: 'var(--font-mono)', fontSize: '11px', padding: '5px', borderRadius: '2px' }}
           >
             {LIFEPATH_TABLES.familyCrises.map(o => <option key={o} value={o}>{o}</option>)}
           </select>
@@ -309,7 +309,7 @@ export const LifepathPanel: React.FC<LifepathPanelProps> = ({
           <select
             value={lifepath.lifeGoals}
             onChange={(e) => onChange({ lifeGoals: e.target.value })}
-            style={{ width: '100%', background: '#07070b', border: '1px solid rgba(255,0,60,0.3)', color: '#ffffff', fontFamily: 'var(--font-mono)', fontSize: '11px', padding: '5px', borderRadius: '2px' }}
+            style={{ width: '100%', background: '#07070b', border: '1px solid var(--red-tint-strong)', color: '#ffffff', fontFamily: 'var(--font-mono)', fontSize: '11px', padding: '5px', borderRadius: '2px' }}
           >
             {LIFEPATH_TABLES.lifeGoals.map(o => <option key={o} value={o}>{o}</option>)}
           </select>
@@ -317,7 +317,7 @@ export const LifepathPanel: React.FC<LifepathPanelProps> = ({
       </div>
 
       {/* Role-Specific Lifepath */}
-      <div style={{ background: '#07070a', border: '1px solid rgba(216, 17, 36, 0.3)', padding: '10px' }}>
+      <div style={{ background: '#07070a', border: '1px solid var(--red-tint-strong)', padding: '10px' }}>
         <label style={{ display: 'block', fontFamily: 'var(--font-mono)', fontSize: '11px', color: 'var(--red-bright)', fontWeight: 700, marginBottom: '4px' }}>
           Role Specific Lifepath
         </label>
@@ -326,7 +326,7 @@ export const LifepathPanel: React.FC<LifepathPanelProps> = ({
           value={lifepath.roleSpecificLifepath}
           onChange={(e) => onChange({ roleSpecificLifepath: e.target.value })}
           placeholder="Personal code, moral boundaries, faction loyalties, corporate sponsorship..."
-          style={{ width: '100%', background: '#09090e', border: '1px solid rgba(255, 0, 60, 0.3)', color: '#ffffff', fontFamily: 'var(--font-mono)', fontSize: '11px', padding: '6px 8px', outline: 'none', resize: 'vertical' }}
+          style={{ width: '100%', background: '#09090e', border: '1px solid var(--red-tint-strong)', color: '#ffffff', fontFamily: 'var(--font-mono)', fontSize: '11px', padding: '6px 8px', outline: 'none', resize: 'vertical' }}
         />
       </div>
     </div>

@@ -180,7 +180,7 @@ export const TraumaTeamPage: React.FC<TraumaTeamPageProps> = ({ onNavigate }) =>
       : effectiveStatus === 'company_sponsored'
       ? '#00f0ff'
       : effectiveStatus === 'payment_failed'
-      ? '#ff4d6d'
+      ? 'var(--accent-highlight)'
       : effectiveStatus === 'canceled'
       ? '#ffb700'
       : '#8e8ea8';
@@ -207,7 +207,7 @@ export const TraumaTeamPage: React.FC<TraumaTeamPageProps> = ({ onNavigate }) =>
           border: '1.5px solid var(--red-border)',
           position: 'relative',
           background: 'rgba(8, 8, 12, 0.96)',
-          boxShadow: '0 0 25px rgba(255, 0, 60, 0.15), inset 0 0 35px rgba(255, 0, 60, 0.04)',
+          boxShadow: '0 0 25px var(--red-tint-md), inset 0 0 35px var(--red-tint-xs)',
           padding: '16px 22px 22px 22px',
         }}
       >
@@ -240,7 +240,7 @@ export const TraumaTeamPage: React.FC<TraumaTeamPageProps> = ({ onNavigate }) =>
               <div
                 style={{
                   background: 'rgba(12, 12, 20, 0.94)',
-                  border: '1px solid rgba(255, 0, 60, 0.4)',
+                  border: '1px solid var(--red-tint-border)',
                   padding: '10px 14px',
                   display: 'flex',
                   alignItems: 'center',
@@ -251,7 +251,7 @@ export const TraumaTeamPage: React.FC<TraumaTeamPageProps> = ({ onNavigate }) =>
                   fontSize: '12px',
                 }}
               >
-                <span style={{ color: '#ff6685', fontWeight: 800 }}>★ GM INSPECT / MANAGE CHARACTER:</span>
+                <span style={{ color: 'var(--accent-label)', fontWeight: 800 }}>★ GM INSPECT / MANAGE CHARACTER:</span>
                 <select
                   value={activeCharacter?.id || ''}
                   onChange={(e) => {
@@ -302,7 +302,7 @@ export const TraumaTeamPage: React.FC<TraumaTeamPageProps> = ({ onNavigate }) =>
             )}
 
             {errorMsg && (
-              <div style={{ background: 'rgba(255, 0, 60, 0.15)', border: '1px solid #ff003c', color: '#ff8da1', fontFamily: 'var(--font-mono)', fontSize: '12.5px', padding: '9px 12px' }}>
+              <div style={{ background: 'var(--red-tint-md)', border: '1px solid var(--red-neon)', color: '#ff8da1', fontFamily: 'var(--font-mono)', fontSize: '12.5px', padding: '9px 12px' }}>
                 ⚠ {errorMsg}
               </div>
             )}
@@ -312,7 +312,7 @@ export const TraumaTeamPage: React.FC<TraumaTeamPageProps> = ({ onNavigate }) =>
                 ⚡ SYNCING TRAUMA TEAM BIOMETRIC RECORDS...
               </div>
             ) : !activeCharacter ? (
-              <div style={{ padding: '34px 20px', textAlign: 'center', background: 'rgba(10, 10, 16, 0.88)', border: '1.5px dashed rgba(255, 0, 60, 0.45)', fontFamily: 'var(--font-mono)', color: '#c8c8dc' }}>
+              <div style={{ padding: '34px 20px', textAlign: 'center', background: 'rgba(10, 10, 16, 0.88)', border: '1.5px dashed var(--red-tint-border)', fontFamily: 'var(--font-mono)', color: '#c8c8dc' }}>
                 Select an Active Character above to view or purchase individual Trauma Team coverage.
               </div>
             ) : (
@@ -320,7 +320,7 @@ export const TraumaTeamPage: React.FC<TraumaTeamPageProps> = ({ onNavigate }) =>
                 {/* Current Subscription Status Panel */}
                 <div
                   style={{
-                    background: 'linear-gradient(120deg, rgba(255, 0, 60, 0.12) 0%, rgba(10, 12, 20, 0.96) 60%)',
+                    background: 'linear-gradient(120deg, var(--red-tint-sm) 0%, rgba(10, 12, 20, 0.96) 60%)',
                     border: `1.5px solid ${statusColor}`,
                     padding: '18px 20px',
                     display: 'flex',
@@ -381,9 +381,9 @@ export const TraumaTeamPage: React.FC<TraumaTeamPageProps> = ({ onNavigate }) =>
                       style={{
                         background:
                           effectiveStatus === 'payment_failed'
-                            ? 'rgba(255, 0, 60, 0.16)'
+                            ? 'var(--red-tint-md)'
                             : 'rgba(255, 183, 0, 0.1)',
-                        border: `1px solid ${effectiveStatus === 'payment_failed' ? '#ff003c' : '#ffb700'}`,
+                        border: `1px solid ${effectiveStatus === 'payment_failed' ? 'var(--red-neon)' : '#ffb700'}`,
                         color: effectiveStatus === 'payment_failed' ? '#ff96ab' : '#ffd27d',
                         fontFamily: 'var(--font-mono)',
                         fontSize: '12px',
@@ -441,9 +441,9 @@ export const TraumaTeamPage: React.FC<TraumaTeamPageProps> = ({ onNavigate }) =>
                         disabled={isBusy}
                         onClick={() => void handleCancelSubscription()}
                         style={{
-                          background: 'rgba(255, 0, 60, 0.14)',
-                          border: '1px solid #ff003c',
-                          color: '#ff6685',
+                          background: 'var(--red-tint-sm)',
+                          border: '1px solid var(--red-neon)',
+                          color: 'var(--accent-label)',
                           fontFamily: 'var(--font-mono)',
                           fontSize: '11.5px',
                           fontWeight: 800,
@@ -506,7 +506,7 @@ export const TraumaTeamPage: React.FC<TraumaTeamPageProps> = ({ onNavigate }) =>
                           key={plan.id}
                           style={{
                             background: 'rgba(10, 10, 18, 0.94)',
-                            border: `1.5px solid ${isCurrentPlan ? '#00ff88' : 'rgba(255, 0, 60, 0.35)'}`,
+                            border: `1.5px solid ${isCurrentPlan ? '#00ff88' : 'var(--red-tint-border)'}`,
                             padding: '14px',
                             display: 'flex',
                             flexDirection: 'column',
@@ -545,7 +545,7 @@ export const TraumaTeamPage: React.FC<TraumaTeamPageProps> = ({ onNavigate }) =>
                                     : !canAfford || !plan.isActive
                                     ? 'rgba(100,100,120,0.25)'
                                     : 'var(--red-neon)',
-                                  border: `1px solid ${isCurrentPlan ? '#00ff88' : '#ff3366'}`,
+                                  border: `1px solid ${isCurrentPlan ? '#00ff88' : 'var(--accent-highlight)'}`,
                                   color: '#ffffff',
                                   fontFamily: 'var(--font-mono)',
                                   fontSize: '11.5px',
@@ -615,7 +615,7 @@ export const TraumaTeamPage: React.FC<TraumaTeamPageProps> = ({ onNavigate }) =>
                           key={n.id}
                           style={{
                             background: 'rgba(6, 6, 12, 0.9)',
-                            borderLeft: `3px solid ${n.notificationType === 'payment_failed' || n.notificationType === 'canceled' ? '#ff003c' : '#00ff88'}`,
+                            borderLeft: `3px solid ${n.notificationType === 'payment_failed' || n.notificationType === 'canceled' ? 'var(--red-neon)' : '#00ff88'}`,
                             padding: '7px 10px',
                             fontFamily: 'var(--font-mono)',
                             fontSize: '11.5px',

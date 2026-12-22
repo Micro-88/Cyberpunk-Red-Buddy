@@ -26,7 +26,7 @@ const CATEGORY_OPTIONS: { value: FactionCategory; label: string }[] = [
   { value: 'faction', label: 'Custom Faction / Cell' },
 ];
 
-const ACCENT_PRESETS = ['#ff003c', '#00f0ff', '#ffb700', '#00ff88', '#b478ff', '#ff5500'];
+const ACCENT_PRESETS = ['var(--red-neon)', '#00f0ff', '#ffb700', '#00ff88', '#b478ff', '#ff5500'];
 
 function listToText(items?: string[]): string {
   return Array.isArray(items) ? items.join('\n') : '';
@@ -70,7 +70,7 @@ export const FactionEditorModal: React.FC<FactionEditorModalProps> = ({
   const [edgerunnerAdvisory, setEdgerunnerAdvisory] = useState('');
   const [additionalInfo, setAdditionalInfo] = useState('');
   const [imageUrl, setImageUrl] = useState('');
-  const [accentColor, setAccentColor] = useState('#ff003c');
+  const [accentColor, setAccentColor] = useState('var(--red-neon)');
   const [isActiveInCampaign, setIsActiveInCampaign] = useState(true);
   const [isUploadingImage, setIsUploadingImage] = useState(false);
   const [localError, setLocalError] = useState<string | null>(null);
@@ -100,7 +100,7 @@ export const FactionEditorModal: React.FC<FactionEditorModalProps> = ({
       setEdgerunnerAdvisory(initialRecord.edgerunnerAdvisory || '');
       setAdditionalInfo(initialRecord.additionalInfo || '');
       setImageUrl(initialRecord.imageUrl || '');
-      setAccentColor(initialRecord.accentColor || '#ff003c');
+      setAccentColor(initialRecord.accentColor || 'var(--red-neon)');
       setIsActiveInCampaign(initialRecord.isActiveInCampaign ?? true);
     } else {
       setName('');
@@ -124,7 +124,7 @@ export const FactionEditorModal: React.FC<FactionEditorModalProps> = ({
       setEdgerunnerAdvisory('');
       setAdditionalInfo('');
       setImageUrl('');
-      setAccentColor(defaultCategory === 'organization' ? '#00f0ff' : '#ff003c');
+      setAccentColor(defaultCategory === 'organization' ? '#00f0ff' : 'var(--red-neon)');
       setIsActiveInCampaign(true);
     }
   }, [isOpen, initialRecord, defaultCategory]);
@@ -176,7 +176,7 @@ export const FactionEditorModal: React.FC<FactionEditorModalProps> = ({
       edgerunnerAdvisory: edgerunnerAdvisory.trim(),
       additionalInfo: additionalInfo.trim(),
       imageUrl: imageUrl.trim() || null,
-      accentColor: accentColor.trim() || '#ff003c',
+      accentColor: accentColor.trim() || 'var(--red-neon)',
       isActiveInCampaign,
     });
   };
@@ -187,7 +187,7 @@ export const FactionEditorModal: React.FC<FactionEditorModalProps> = ({
 
   const inputStyle: React.CSSProperties = {
     background: 'rgba(6, 6, 12, 0.96)',
-    border: '1px solid rgba(255, 0, 60, 0.35)',
+    border: '1px solid var(--red-tint-border)',
     color: '#ffffff',
     fontFamily: 'var(--font-mono)',
     fontSize: '12.5px',
@@ -227,7 +227,7 @@ export const FactionEditorModal: React.FC<FactionEditorModalProps> = ({
           overflowY: 'auto',
           background: '#0b0b12',
           border: '1.5px solid var(--red-neon)',
-          boxShadow: '0 0 32px rgba(255, 0, 60, 0.25)',
+          boxShadow: '0 0 32px var(--red-tint-md)',
           padding: '20px 22px',
           display: 'flex',
           flexDirection: 'column',
@@ -268,7 +268,7 @@ export const FactionEditorModal: React.FC<FactionEditorModalProps> = ({
         {(localError || errorMessage) && (
           <div
             style={{
-              background: 'rgba(255, 0, 60, 0.14)',
+              background: 'var(--red-tint-sm)',
               border: '1px solid var(--red-neon)',
               color: '#ff96ab',
               fontFamily: 'var(--font-mono)',
@@ -511,7 +511,7 @@ export const FactionEditorModal: React.FC<FactionEditorModalProps> = ({
               disabled={isSaving || isUploadingImage}
               style={{
                 background: 'var(--red-neon)',
-                border: '1px solid #ff4d79',
+                border: '1px solid var(--accent-highlight)',
                 color: '#ffffff',
                 fontFamily: 'var(--font-mono)',
                 fontSize: '12px',

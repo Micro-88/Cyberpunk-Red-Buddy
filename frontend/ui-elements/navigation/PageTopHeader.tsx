@@ -59,7 +59,7 @@ export const PageTopHeader: React.FC<PageTopHeaderProps> = ({
             letterSpacing: '2px',
             textTransform: 'uppercase',
             margin: 0,
-            textShadow: '0 0 10px rgba(255, 0, 60, 0.65)'
+            textShadow: '0 0 10px var(--red-tint-border-strong)'
           }}
         >
           {title}
@@ -138,7 +138,7 @@ export const PageTopHeader: React.FC<PageTopHeaderProps> = ({
               width: '28px',
               height: '28px',
               borderRadius: '50%',
-              background: 'rgba(255, 0, 60, 0.15)',
+              background: 'var(--red-tint-md)',
               border: '1px solid var(--red-neon)',
               display: 'flex',
               alignItems: 'center',

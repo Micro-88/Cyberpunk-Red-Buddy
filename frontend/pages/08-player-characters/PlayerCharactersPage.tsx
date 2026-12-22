@@ -114,7 +114,7 @@ export const PlayerCharactersPage: React.FC<PlayerCharactersPageProps> = ({ onNa
           border: '1.5px solid var(--red-border)',
           position: 'relative',
           background: 'rgba(8, 8, 12, 0.96)',
-          boxShadow: '0 0 25px rgba(255, 0, 60, 0.15), inset 0 0 35px rgba(255, 0, 60, 0.04)',
+          boxShadow: '0 0 25px var(--red-tint-md), inset 0 0 35px var(--red-tint-xs)',
           padding: '16px 22px 20px 22px',
         }}
       >
@@ -200,7 +200,7 @@ export const PlayerCharactersPage: React.FC<PlayerCharactersPageProps> = ({ onNa
                 background: activeCharacter
                   ? 'rgba(0, 255, 136, 0.08)'
                   : 'rgba(12, 12, 20, 0.85)',
-                border: `1px solid ${activeCharacter ? '#00ff88' : 'rgba(255, 0, 60, 0.3)'}`,
+                border: `1px solid ${activeCharacter ? '#00ff88' : 'var(--red-tint-strong)'}`,
                 padding: '10px 14px',
                 fontFamily: 'var(--font-mono)',
                 fontSize: '13px',
@@ -221,8 +221,8 @@ export const PlayerCharactersPage: React.FC<PlayerCharactersPageProps> = ({ onNa
                   onClick={handleClearActive}
                   style={{
                     background: 'transparent',
-                    border: '1px solid rgba(255, 0, 60, 0.5)',
-                    color: '#ff6685',
+                    border: '1px solid var(--red-tint-border-strong)',
+                    color: 'var(--accent-label)',
                     fontFamily: 'var(--font-mono)',
                     fontSize: '11.5px',
                     fontWeight: 700,
@@ -254,10 +254,10 @@ export const PlayerCharactersPage: React.FC<PlayerCharactersPageProps> = ({ onNa
             {activeCharacterError && (
               <div
                 style={{
-                  background: 'rgba(255, 0, 60, 0.14)',
-                  border: '1px solid #ff003c',
+                  background: 'var(--red-tint-sm)',
+                  border: '1px solid var(--red-neon)',
                   padding: '10px 14px',
-                  color: '#ff6685',
+                  color: 'var(--accent-label)',
                   fontFamily: 'var(--font-mono)',
                   fontSize: '13.5px',
                 }}
@@ -314,7 +314,7 @@ export const PlayerCharactersPage: React.FC<PlayerCharactersPageProps> = ({ onNa
                       onMouseEnter={playHoverSfx}
                       style={{
                         background: 'transparent',
-                        border: '1px solid rgba(255, 0, 60, 0.45)',
+                        border: '1px solid var(--red-tint-border)',
                         color: '#e0e0f0',
                         fontFamily: 'var(--font-mono)',
                         fontSize: '13px',
@@ -335,7 +335,7 @@ export const PlayerCharactersPage: React.FC<PlayerCharactersPageProps> = ({ onNa
                       onMouseEnter={playHoverSfx}
                       style={{
                         background: 'linear-gradient(135deg, var(--red-neon) 0%, #990022 100%)',
-                        border: '1.5px solid #ff3366',
+                        border: '1.5px solid var(--accent-highlight)',
                         color: '#ffffff',
                         fontFamily: 'var(--font-display)',
                         fontSize: '13px',
@@ -353,10 +353,10 @@ export const PlayerCharactersPage: React.FC<PlayerCharactersPageProps> = ({ onNa
                 {errorMessage && (
                   <div
                     style={{
-                      background: 'rgba(255, 0, 60, 0.14)',
-                      border: '1.5px solid #ff003c',
+                      background: 'var(--red-tint-sm)',
+                      border: '1.5px solid var(--red-neon)',
                       padding: '14px 16px',
-                      color: '#ff6685',
+                      color: 'var(--accent-label)',
                       fontFamily: 'var(--font-mono)',
                       fontSize: '14px',
                       display: 'flex',
@@ -448,7 +448,7 @@ export const PlayerCharactersPage: React.FC<PlayerCharactersPageProps> = ({ onNa
                       style={{
                         marginTop: '6px',
                         background: 'linear-gradient(135deg, var(--red-neon) 0%, #990022 100%)',
-                        border: '1.5px solid #ff3366',
+                        border: '1.5px solid var(--accent-highlight)',
                         color: '#ffffff',
                         fontFamily: 'var(--font-display)',
                         fontSize: '14px',

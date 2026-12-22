@@ -77,8 +77,8 @@ export const ReviewSaveSection: React.FC<ReviewSaveSectionProps> = ({
       {(validation.blockingErrors.length > 0 || validation.warnings.length > 0) && (
         <div
           style={{
-            background: hasBlockingErrors ? 'rgba(255, 0, 60, 0.14)' : 'rgba(255, 183, 0, 0.1)',
-            border: `1.5px solid ${hasBlockingErrors ? '#ff003c' : '#ffb700'}`,
+            background: hasBlockingErrors ? 'var(--red-tint-sm)' : 'rgba(255, 183, 0, 0.1)',
+            border: `1.5px solid ${hasBlockingErrors ? 'var(--red-neon)' : '#ffb700'}`,
             padding: '12px 16px',
             display: 'flex',
             flexDirection: 'column',
@@ -87,7 +87,7 @@ export const ReviewSaveSection: React.FC<ReviewSaveSectionProps> = ({
         >
           {validation.blockingErrors.length > 0 && (
             <div>
-              <div style={{ fontSize: '12px', fontWeight: 800, color: '#ff6685', marginBottom: '4px' }}>
+              <div style={{ fontSize: '12px', fontWeight: 800, color: 'var(--accent-label)', marginBottom: '4px' }}>
                 ⛔ REQUIRED ITEMS BEFORE SAVING:
               </div>
               <ul style={{ margin: 0, paddingLeft: '18px', fontSize: '12px', color: '#ffffff' }}>
@@ -115,7 +115,7 @@ export const ReviewSaveSection: React.FC<ReviewSaveSectionProps> = ({
 
       {/* 1. Identity & Role + 3. Role Ability */}
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '14px' }}>
-        <div style={{ background: 'rgba(10, 11, 18, 0.94)', border: '1px solid rgba(255, 0, 60, 0.3)', padding: '14px' }}>
+        <div style={{ background: 'rgba(10, 11, 18, 0.94)', border: '1px solid var(--red-tint-strong)', padding: '14px' }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
             <h3 style={{ margin: 0, fontFamily: 'var(--font-display)', fontSize: '14px', color: '#ffffff' }}>
               1. IDENTITY &amp; ROLE
@@ -131,7 +131,7 @@ export const ReviewSaveSection: React.FC<ReviewSaveSectionProps> = ({
           <div style={{ fontSize: '12.5px', display: 'flex', flexDirection: 'column', gap: '4px' }}>
             <div>
               <span style={{ color: 'rgba(255,255,255,0.55)' }}>Name: </span>
-              <strong style={{ color: character.profile.name.trim() ? '#fff' : '#ff4d6d' }}>
+              <strong style={{ color: character.profile.name.trim() ? '#fff' : 'var(--accent-highlight)' }}>
                 {character.profile.name.trim() || 'MISSING'}
               </strong>
             </div>
@@ -150,7 +150,7 @@ export const ReviewSaveSection: React.FC<ReviewSaveSectionProps> = ({
           </div>
         </div>
 
-        <div style={{ background: 'rgba(10, 11, 18, 0.94)', border: '1px solid rgba(255, 0, 60, 0.3)', padding: '14px' }}>
+        <div style={{ background: 'rgba(10, 11, 18, 0.94)', border: '1px solid var(--red-tint-strong)', padding: '14px' }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
             <h3 style={{ margin: 0, fontFamily: 'var(--font-display)', fontSize: '14px', color: '#ffffff' }}>
               3. ROLE ABILITY &amp; 5. DERIVED STATS
@@ -187,7 +187,7 @@ export const ReviewSaveSection: React.FC<ReviewSaveSectionProps> = ({
       </div>
 
       {/* 2. Core Statistics */}
-      <div style={{ background: 'rgba(10, 11, 18, 0.94)', border: '1px solid rgba(255, 0, 60, 0.3)', padding: '14px' }}>
+      <div style={{ background: 'rgba(10, 11, 18, 0.94)', border: '1px solid var(--red-tint-strong)', padding: '14px' }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '10px' }}>
           <h3 style={{ margin: 0, fontFamily: 'var(--font-display)', fontSize: '14px', color: '#ffffff' }}>
             2. CORE STATISTICS ({validation.statPointsSpent} PTS)
@@ -211,7 +211,7 @@ export const ReviewSaveSection: React.FC<ReviewSaveSectionProps> = ({
       </div>
 
       {/* 4. Skills */}
-      <div style={{ background: 'rgba(10, 11, 18, 0.94)', border: '1px solid rgba(255, 0, 60, 0.3)', padding: '14px' }}>
+      <div style={{ background: 'rgba(10, 11, 18, 0.94)', border: '1px solid var(--red-tint-strong)', padding: '14px' }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '10px' }}>
           <h3 style={{ margin: 0, fontFamily: 'var(--font-display)', fontSize: '14px', color: '#ffffff' }}>
             4. TRAINED SKILLS ({validation.skillPointsSpent} / {STARTING_SKILL_BUDGET} PTS · {trainedSkills.length} SKILLS)
@@ -248,7 +248,7 @@ export const ReviewSaveSection: React.FC<ReviewSaveSectionProps> = ({
                     {sk.name}
                   </span>
                   <span style={{ color: 'var(--cyan)', fontWeight: 700 }}>
-                    +{sk.level} <span style={{ color: '#ff6685' }}>(B{sk.level + statVal})</span>
+                    +{sk.level} <span style={{ color: 'var(--accent-label)' }}>(B{sk.level + statVal})</span>
                   </span>
                 </div>
               );
@@ -258,7 +258,7 @@ export const ReviewSaveSection: React.FC<ReviewSaveSectionProps> = ({
       </div>
 
       {/* 6. Lifepath Profile */}
-      <div style={{ background: 'rgba(10, 11, 18, 0.94)', border: '1px solid rgba(255, 0, 60, 0.3)', padding: '14px' }}>
+      <div style={{ background: 'rgba(10, 11, 18, 0.94)', border: '1px solid var(--red-tint-strong)', padding: '14px' }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '10px' }}>
           <h3 style={{ margin: 0, fontFamily: 'var(--font-display)', fontSize: '14px', color: '#ffffff' }}>
             6. LIFEPATH BACKGROUND ({validation.lifepathFilledCount} / {validation.lifepathTotalCount})
@@ -388,7 +388,7 @@ export const ReviewSaveSection: React.FC<ReviewSaveSectionProps> = ({
             onMouseEnter={onHover}
             style={{
               background: hasBlockingErrors ? 'rgba(100, 100, 120, 0.35)' : 'var(--red-neon)',
-              border: `1px solid ${hasBlockingErrors ? 'rgba(255,255,255,0.2)' : '#ff3366'}`,
+              border: `1px solid ${hasBlockingErrors ? 'rgba(255,255,255,0.2)' : 'var(--accent-highlight)'}`,
               color: '#ffffff',
               fontFamily: 'var(--font-display)',
               fontSize: '13.5px',

@@ -886,7 +886,7 @@ export const TwentyFourHourMarketPage: React.FC<TwentyFourHourMarketPageProps> =
       key={entry.id}
       style={{
         padding: '15px',
-        border: '1px solid rgba(255, 0, 60, 0.4)',
+        border: '1px solid var(--red-tint-border)',
         background: 'rgba(14, 14, 20, 0.92)',
         display: 'flex',
         flexDirection: 'column',
@@ -940,7 +940,7 @@ export const TwentyFourHourMarketPage: React.FC<TwentyFourHourMarketPageProps> =
         border: '1.5px solid var(--red-border)',
         position: 'relative',
         background: 'rgba(8, 8, 12, 0.95)',
-        boxShadow: '0 0 25px rgba(255, 0, 60, 0.15), inset 0 0 35px rgba(255, 0, 60, 0.04)',
+        boxShadow: '0 0 25px var(--red-tint-md), inset 0 0 35px var(--red-tint-xs)',
         padding: '16px 22px 22px',
       }}>
         <CyberCorner position="tl" />
@@ -968,7 +968,7 @@ export const TwentyFourHourMarketPage: React.FC<TwentyFourHourMarketPageProps> =
               <div role="status" style={{ color: '#ffd166' }}>Select a campaign to access its market.</div>
             )}
             {error && (
-              <div role="alert" style={{ padding: '12px', color: '#ff8297', border: '1px solid #ff335e' }}>
+              <div role="alert" style={{ padding: '12px', color: '#ff8297', border: '1px solid var(--accent-highlight)' }}>
                 {error}
               </div>
             )}
@@ -1193,7 +1193,7 @@ export const TwentyFourHourMarketPage: React.FC<TwentyFourHourMarketPageProps> =
               </details>
             )}
             {isGm && (
-              <details style={{ border: '1px solid rgba(255, 0, 60, 0.45)', padding: '12px' }}>
+              <details style={{ border: '1px solid var(--red-tint-border)', padding: '12px' }}>
                 <summary style={{ cursor: 'pointer', color: '#ff8297', fontFamily: 'var(--font-display)' }}>
                   CHARACTER INVENTORY MANAGER // REMOVE ITEMS (
                   {managedCharacter

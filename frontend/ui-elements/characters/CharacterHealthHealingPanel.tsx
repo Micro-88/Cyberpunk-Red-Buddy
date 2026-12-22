@@ -31,7 +31,7 @@ const COMMON_CRITICAL_INJURIES = [
 
 const inputStyle: React.CSSProperties = {
   background: '#050509',
-  border: '1px solid rgba(255, 0, 60, 0.45)',
+  border: '1px solid var(--red-tint-border)',
   color: '#ffffff',
   fontFamily: 'var(--font-mono)',
   fontSize: '12px',
@@ -109,7 +109,7 @@ export const CharacterHealthHealingPanel: React.FC<CharacterHealthHealingPanelPr
     eligibilityDetail = 'Character is at full Hit Points.';
   } else if (pushedSelf || !isStabilized) {
     eligibilityLabel = 'NOT ELIGIBLE — STABILIZATION REQUIRED';
-    eligibilityColor = '#ff4d6d';
+    eligibilityColor = 'var(--accent-highlight)';
     eligibilityDetail = pushedSelf
       ? 'Character pushed themselves instead of resting and must be stabilized again before natural healing resumes.'
       : 'Character must be stabilized (First Aid / Paramedic / Medtech) before natural HP recovery can begin.';
@@ -156,9 +156,9 @@ export const CharacterHealthHealingPanel: React.FC<CharacterHealthHealingPanelPr
             padding: '4px 9px',
             fontSize: '10.5px',
             fontWeight: 800,
-            color: isStabilized && !pushedSelf ? '#00ff88' : '#ff6685',
-            background: isStabilized && !pushedSelf ? 'rgba(0, 255, 136, 0.12)' : 'rgba(255, 0, 60, 0.15)',
-            border: `1px solid ${isStabilized && !pushedSelf ? '#00ff88' : '#ff335e'}`,
+            color: isStabilized && !pushedSelf ? '#00ff88' : 'var(--accent-label)',
+            background: isStabilized && !pushedSelf ? 'rgba(0, 255, 136, 0.12)' : 'var(--red-tint-md)',
+            border: `1px solid ${isStabilized && !pushedSelf ? '#00ff88' : 'var(--accent-highlight)'}`,
           }}
         >
           {isStabilized && !pushedSelf ? '✓ STABILIZED' : '⚠ UNSTABILIZED'}
@@ -166,7 +166,7 @@ export const CharacterHealthHealingPanel: React.FC<CharacterHealthHealingPanelPr
       </div>
 
       {error && (
-        <div role="alert" style={{ padding: '8px 10px', border: '1px solid #ff335e', color: '#ff8ea2', fontSize: '12px' }}>
+        <div role="alert" style={{ padding: '8px 10px', border: '1px solid var(--accent-highlight)', color: '#ff8ea2', fontSize: '12px' }}>
           {error}
         </div>
       )}
@@ -318,8 +318,8 @@ export const CharacterHealthHealingPanel: React.FC<CharacterHealthHealingPanelPr
                 )
               }
               style={{
-                background: isStabilized ? 'rgba(255,0,60,0.16)' : 'rgba(0,255,136,0.16)',
-                border: `1px solid ${isStabilized ? '#ff335e' : '#00ff88'}`,
+                background: isStabilized ? 'var(--red-tint-md)' : 'rgba(0,255,136,0.16)',
+                border: `1px solid ${isStabilized ? 'var(--accent-highlight)' : '#00ff88'}`,
                 color: isStabilized ? '#ff8ea2' : '#00ff88',
                 fontWeight: 700,
                 fontSize: '11px',
@@ -402,7 +402,7 @@ export const CharacterHealthHealingPanel: React.FC<CharacterHealthHealingPanelPr
       {/* Critical Injuries Section (Separate from HP Recovery!) */}
       <div style={{ borderTop: '1px solid rgba(255,255,255,0.12)', paddingTop: '10px', display: 'grid', gap: '8px' }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '8px' }}>
-          <strong style={{ color: '#ff6685', fontSize: '12px' }}>
+          <strong style={{ color: 'var(--accent-label)', fontSize: '12px' }}>
             CRITICAL INJURIES ({injuries.filter((i) => !i.isResolved).length} ACTIVE)
           </strong>
           {isGm && (
@@ -410,8 +410,8 @@ export const CharacterHealthHealingPanel: React.FC<CharacterHealthHealingPanelPr
               type="button"
               onClick={() => setShowAddInjury((v) => !v)}
               style={{
-                background: 'rgba(255, 0, 60, 0.14)',
-                border: '1px solid #ff335e',
+                background: 'var(--red-tint-sm)',
+                border: '1px solid var(--accent-highlight)',
                 color: '#ffffff',
                 fontSize: '11px',
                 fontWeight: 700,
@@ -433,8 +433,8 @@ export const CharacterHealthHealingPanel: React.FC<CharacterHealthHealingPanelPr
         {isGm && showAddInjury && (
           <div
             style={{
-              background: 'rgba(255,0,60,0.06)',
-              border: '1px solid rgba(255,0,60,0.35)',
+              background: 'var(--red-tint-xs)',
+              border: '1px solid var(--red-tint-border)',
               padding: '10px',
               display: 'grid',
               gap: '8px',
@@ -533,8 +533,8 @@ export const CharacterHealthHealingPanel: React.FC<CharacterHealthHealingPanelPr
                   flexWrap: 'wrap',
                   gap: '8px',
                   padding: '8px 10px',
-                  background: inj.isResolved ? 'rgba(0, 255, 136, 0.04)' : 'rgba(255, 0, 60, 0.08)',
-                  border: `1px solid ${inj.isResolved ? 'rgba(0,255,136,0.28)' : 'rgba(255,0,60,0.4)'}`,
+                  background: inj.isResolved ? 'rgba(0, 255, 136, 0.04)' : 'var(--red-tint-sm)',
+                  border: `1px solid ${inj.isResolved ? 'rgba(0,255,136,0.28)' : 'var(--red-tint-border)'}`,
                   fontSize: '11.5px',
                 }}
               >

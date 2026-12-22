@@ -2,31 +2,47 @@
    CYBERPUNK EDGERUNNERS (2070s) EDITION VISUAL THEME
    Scoped to [data-campaign-edition="cyberpunk_edgerunners_2070s"] so
    Cyberpunk RED (2040s), Landing, and Campaign Dashboard preserve original styling.
-   Inspired by Design Inspire/Cyberpunk Edgerunner UI example.png
+   Strict Palette: Cyber Yellow (#fcee09), Electric Blue/Cyan (#00f0ff / #2979ff),
+   Neon Green (#00ff88), and Deep Obsidian Black (#05080b / #0a1014). ZERO red.
    ========================================================================== */
 
 [data-campaign-edition="cyberpunk_edgerunners_2070s"] {
-  --bg-dark: #06090b;
-  --bg-panel: #0a1014;
-  --bg-card: rgba(11, 17, 21, 0.92);
+  --bg-dark: #05080b;
+  --bg-panel: #090f14;
+  --bg-card: rgba(9, 15, 20, 0.92);
   --red-neon: #fcee09;
   --red-bright: #fcee09;
-  --red-dark: #252b0d;
-  --red-border: rgba(252, 238, 9, 0.58);
-  --red-glow: rgba(252, 238, 9, 0.35);
+  --red-dark: #11241a;
+  --red-border: rgba(252, 238, 9, 0.62);
+  --red-glow: rgba(0, 240, 255, 0.34);
+  --red-glow-soft: rgba(0, 240, 255, 0.14);
+  --red-tint-xs: rgba(0, 240, 255, 0.05);
+  --red-tint-sm: rgba(252, 238, 9, 0.10);
+  --red-tint-md: rgba(0, 240, 255, 0.18);
+  --red-tint-strong: rgba(252, 238, 9, 0.24);
+  --red-tint-border: rgba(0, 240, 255, 0.40);
+  --red-tint-border-strong: rgba(252, 238, 9, 0.68);
+  --accent-label: #00ff88;
+  --accent-highlight: #00f0ff;
+  --accent-contrast-text: #05080b;
+  --accent-blue: #00f0ff;
+  --accent-green: #00ff88;
   --edgerunner-yellow: #fcee09;
   --edgerunner-cyan: #00f0ff;
-  --edgerunner-olive: #171d12;
+  --edgerunner-green: #00ff88;
+  --edgerunner-blue: #2979ff;
+  --edgerunner-black: #05080b;
   --text-white: #f4f7f5;
   --text-muted: #b5c3bd;
 }
 
 body[data-campaign-edition="cyberpunk_edgerunners_2070s"] {
-  background-color: #06090b;
+  background-color: #05080b;
   background-image:
-    radial-gradient(circle at 82% 16%, rgba(0, 240, 255, 0.13) 0%, transparent 52%),
-    radial-gradient(circle at 18% 82%, rgba(252, 238, 9, 0.10) 0%, transparent 50%),
-    linear-gradient(180deg, rgba(10, 16, 20, 0.97), rgba(5, 8, 10, 0.99));
+    radial-gradient(circle at 82% 14%, rgba(0, 240, 255, 0.14) 0%, transparent 50%),
+    radial-gradient(circle at 18% 82%, rgba(252, 238, 9, 0.10) 0%, transparent 48%),
+    radial-gradient(circle at 50% 50%, rgba(0, 255, 136, 0.05) 0%, transparent 60%),
+    linear-gradient(180deg, rgba(9, 15, 20, 0.97), rgba(5, 8, 11, 0.99));
 }
 
 body[data-campaign-edition="cyberpunk_edgerunners_2070s"] ::-webkit-scrollbar-thumb {
@@ -34,25 +50,71 @@ body[data-campaign-edition="cyberpunk_edgerunners_2070s"] ::-webkit-scrollbar-th
 }
 
 [data-campaign-edition="cyberpunk_edgerunners_2070s"] .global-auth-navbar {
-  border-bottom-color: rgba(252, 238, 9, 0.55);
-  background: linear-gradient(90deg, rgba(10, 15, 19, 0.98) 0%, rgba(24, 28, 11, 0.96) 100%);
+  border-bottom-color: rgba(252, 238, 9, 0.62);
+  background: linear-gradient(90deg, rgba(6, 10, 14, 0.98) 0%, rgba(18, 25, 14, 0.96) 55%, rgba(6, 18, 26, 0.98) 100%);
+  box-shadow: 0 4px 20px rgba(0, 240, 255, 0.14);
+}
+
+[data-campaign-edition="cyberpunk_edgerunners_2070s"] .global-nav-brand img.global-nav-logo--edgerunners {
+  height: 46px;
+  max-width: min(46vw, 240px);
+  filter: drop-shadow(0 0 10px rgba(252, 238, 9, 0.55));
 }
 
 [data-campaign-edition="cyberpunk_edgerunners_2070s"] .cyber-sidebar-scroll {
-  scrollbar-color: #fcee09 rgba(10, 15, 19, 0.9);
+  scrollbar-color: #fcee09 rgba(6, 10, 14, 0.92);
 }
 
-/* Crisp dark ink contrast when selected tabs/buttons use Edgerunners Cyber-Yellow */
-[data-campaign-edition="cyberpunk_edgerunners_2070s"] button[style*="var(--red-neon)"]:not([style*="rgba"]) {
-  color: #06090c !important;
-  border-color: #fff675 !important;
-  box-shadow: 0 0 14px rgba(252, 238, 9, 0.42) !important;
+/* Crisp dark ink contrast whenever active tabs, badges, or primary buttons use Cyber Yellow fill */
+[data-campaign-edition="cyberpunk_edgerunners_2070s"] button[style*="background: var(--red-neon)"],
+[data-campaign-edition="cyberpunk_edgerunners_2070s"] button[style*="background-color: var(--red-neon)"],
+[data-campaign-edition="cyberpunk_edgerunners_2070s"] button[style*="background: var(--red-bright)"],
+[data-campaign-edition="cyberpunk_edgerunners_2070s"] button[style*="background-color: var(--red-bright)"],
+[data-campaign-edition="cyberpunk_edgerunners_2070s"] span[style*="background: var(--red-neon)"],
+[data-campaign-edition="cyberpunk_edgerunners_2070s"] div[style*="background: var(--red-neon)"] {
+  color: #05080b !important;
+  border-color: #00f0ff !important;
+  box-shadow: 0 0 14px rgba(252, 238, 9, 0.38) !important;
 }
 
-[data-campaign-edition="cyberpunk_edgerunners_2070s"] button[style*="var(--red-neon)"]:not([style*="rgba"]) span {
-  color: #06090c !important;
+[data-campaign-edition="cyberpunk_edgerunners_2070s"] button[style*="background: var(--red-neon)"] span,
+[data-campaign-edition="cyberpunk_edgerunners_2070s"] button[style*="background-color: var(--red-neon)"] span,
+[data-campaign-edition="cyberpunk_edgerunners_2070s"] button[style*="background: var(--red-bright)"] span,
+[data-campaign-edition="cyberpunk_edgerunners_2070s"] button[style*="background-color: var(--red-bright)"] span {
+  color: #05080b !important;
 }
 
-[data-campaign-edition="cyberpunk_edgerunners_2070s"] .nc-map-jump {
-  border-color: rgba(252, 238, 9, 0.45);
+/* Eliminating residual inline crimson borders/highlights inside Edgerunners campaigns */
+[data-campaign-edition="cyberpunk_edgerunners_2070s"] [style*="#ff003c"],
+[data-campaign-edition="cyberpunk_edgerunners_2070s"] [style*="#ff3366"],
+[data-campaign-edition="cyberpunk_edgerunners_2070s"] [style*="#ff4d79"],
+[data-campaign-edition="cyberpunk_edgerunners_2070s"] [style*="#d81124"] {
+  border-color: rgba(252, 238, 9, 0.58) !important;
+}
+
+[data-campaign-edition="cyberpunk_edgerunners_2070s"] .nc-btn--active {
+  background: #fcee09;
+  color: #05080b;
+  border-color: #00f0ff;
+  box-shadow: 0 0 12px rgba(252, 238, 9, 0.45);
+}
+
+[data-campaign-edition="cyberpunk_edgerunners_2070s"] .market24h-page .market24h-button--primary,
+[data-campaign-edition="cyberpunk_edgerunners_2070s"] .market24h-page .market24h-button[aria-pressed='true'],
+[data-campaign-edition="cyberpunk_edgerunners_2070s"] .market24h-page .market24h-button:hover:not(:disabled) {
+  color: #05080b;
+  border-color: #00f0ff;
+}
+
+[data-campaign-edition="cyberpunk_edgerunners_2070s"] .progression-tabs button.active,
+[data-campaign-edition="cyberpunk_edgerunners_2070s"] .progression-filter-row button.active {
+  background: #fcee09;
+  border-color: #00f0ff;
+  color: #05080b;
+}
+
+[data-campaign-edition="cyberpunk_edgerunners_2070s"] .gm-ip-primary,
+[data-campaign-edition="cyberpunk_edgerunners_2070s"] .vehicles-save-button {
+  color: #05080b;
+  border-color: #00f0ff;
 }

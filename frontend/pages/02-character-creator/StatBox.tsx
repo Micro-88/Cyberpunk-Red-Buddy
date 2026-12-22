@@ -65,8 +65,8 @@ export const StatBox: React.FC<StatBoxProps> = ({
           onClick={handleDecrement}
           disabled={value <= min}
           style={{
-            background: 'rgba(255, 0, 60, 0.1)',
-            border: '1px solid rgba(216, 17, 36, 0.4)',
+            background: 'var(--red-tint-sm)',
+            border: '1px solid var(--red-tint-border)',
             color: value <= min ? 'rgba(255, 255, 255, 0.2)' : 'var(--red-bright)',
             width: '20px',
             height: '20px',
@@ -92,7 +92,7 @@ export const StatBox: React.FC<StatBoxProps> = ({
             color: '#ffffff',
             minWidth: '20px',
             textAlign: 'center',
-            textShadow: '0 0 6px rgba(255, 0, 60, 0.5)'
+            textShadow: '0 0 6px var(--red-tint-border-strong)'
           }}
         >
           {value}
@@ -103,8 +103,8 @@ export const StatBox: React.FC<StatBoxProps> = ({
           onClick={handleIncrement}
           disabled={value >= max}
           style={{
-            background: 'rgba(255, 0, 60, 0.1)',
-            border: '1px solid rgba(216, 17, 36, 0.4)',
+            background: 'var(--red-tint-sm)',
+            border: '1px solid var(--red-tint-border)',
             color: value >= max ? 'rgba(255, 255, 255, 0.2)' : 'var(--red-bright)',
             width: '20px',
             height: '20px',

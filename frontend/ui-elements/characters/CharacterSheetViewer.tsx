@@ -73,7 +73,7 @@ const ConnectionsSummaryBlock: React.FC<{
         ))}
       </div>
       <div>
-        <div style={{ fontSize: '11px', color: '#ff6685', fontWeight: 800, marginBottom: '4px' }}>
+        <div style={{ fontSize: '11px', color: 'var(--accent-label)', fontWeight: 800, marginBottom: '4px' }}>
           ENEMIES ({enemies.length})
         </div>
         {enemies.map((en, i) => (
@@ -138,7 +138,7 @@ export const CharacterSheetViewer: React.FC<CharacterSheetViewerProps> = ({
             onMouseEnter={onHover}
             style={{
               background: 'transparent',
-              border: '1px solid rgba(255, 0, 60, 0.5)',
+              border: '1px solid var(--red-tint-border-strong)',
               color: 'var(--red-bright)',
               fontFamily: 'var(--font-mono)',
               fontSize: '13px',
@@ -170,9 +170,9 @@ export const CharacterSheetViewer: React.FC<CharacterSheetViewerProps> = ({
                   fontSize: '11px',
                   fontWeight: 800,
                   padding: '2px 8px',
-                  background: isNpc ? 'rgba(255, 0, 60, 0.2)' : 'rgba(0, 240, 255, 0.14)',
+                  background: isNpc ? 'var(--red-tint-md)' : 'rgba(0, 240, 255, 0.14)',
                   border: `1px solid ${isNpc ? 'var(--red-neon)' : '#00f0ff'}`,
-                  color: isNpc ? '#ff4d6d' : '#00f0ff',
+                  color: isNpc ? 'var(--accent-highlight)' : '#00f0ff',
                 }}
               >
                 {isNpc ? 'NPC SHEET' : onEdit ? 'PLAYER CHARACTER SHEET' : 'PC SHEET // READ-ONLY'}
@@ -295,9 +295,9 @@ export const CharacterSheetViewer: React.FC<CharacterSheetViewerProps> = ({
                 }}
                 onMouseEnter={onHover}
                 style={{
-                  background: 'rgba(255, 0, 60, 0.16)',
+                  background: 'var(--red-tint-md)',
                   border: '1.5px solid var(--red-neon)',
-                  color: '#ff6685',
+                  color: 'var(--accent-label)',
                   fontFamily: 'var(--font-display)',
                   fontSize: '13px',
                   fontWeight: 800,
@@ -319,9 +319,9 @@ export const CharacterSheetViewer: React.FC<CharacterSheetViewerProps> = ({
                 }}
                 onMouseEnter={onHover}
                 style={{
-                  background: 'rgba(255, 0, 60, 0.15)',
-                  border: '1.5px solid #ff003c',
-                  color: '#ff6685',
+                  background: 'var(--red-tint-md)',
+                  border: '1.5px solid var(--red-neon)',
+                  color: 'var(--accent-label)',
                   fontFamily: 'var(--font-display)',
                   fontSize: '13px',
                   fontWeight: 800,
@@ -346,15 +346,15 @@ export const CharacterSheetViewer: React.FC<CharacterSheetViewerProps> = ({
           fontFamily: 'var(--font-mono)',
         }}
       >
-        <div style={{ background: 'rgba(12, 13, 22, 0.92)', border: '1px solid rgba(255, 0, 60, 0.3)', padding: '8px 10px' }}>
+        <div style={{ background: 'rgba(12, 13, 22, 0.92)', border: '1px solid var(--red-tint-strong)', padding: '8px 10px' }}>
           <div style={{ fontSize: '9.5px', color: 'rgba(255,255,255,0.58)' }}>HIT POINTS</div>
           <div style={{ fontSize: '15px', fontWeight: 900, color: '#ffffff' }}>
             {character.stats.currentHp} / {character.stats.maxHp}
           </div>
         </div>
-        <div style={{ background: 'rgba(12, 13, 22, 0.92)', border: '1px solid rgba(255, 0, 60, 0.3)', padding: '8px 10px' }}>
+        <div style={{ background: 'rgba(12, 13, 22, 0.92)', border: '1px solid var(--red-tint-strong)', padding: '8px 10px' }}>
           <div style={{ fontSize: '9.5px', color: 'rgba(255,255,255,0.58)' }}>HUMANITY (LIVE)</div>
-          <div style={{ fontSize: '15px', fontWeight: 900, color: cyberEffects.humanitySummary.cyberpsychosisRisk ? '#ff4d6d' : '#00f0ff' }}>
+          <div style={{ fontSize: '15px', fontWeight: 900, color: cyberEffects.humanitySummary.cyberpsychosisRisk ? 'var(--accent-highlight)' : '#00f0ff' }}>
             {cyberEffects.humanitySummary.currentHumanity} / {cyberEffects.humanitySummary.effectiveMaxHumanity}
           </div>
         </div>

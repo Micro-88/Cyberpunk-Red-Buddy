@@ -18,8 +18,9 @@ export const CyberSidebar: React.FC<CyberSidebarProps> = ({
   onNavigate,
   onHover
 }) => {
-  const { activeRole } = useCampaign();
+  const { activeRole, activeEdition } = useCampaign();
   const { playClickSfx } = useCyberAudio();
+  const isEdgerunners = activeEdition === 'cyberpunk_edgerunners_2070s';
 
   if (activeRole === 'player') {
     return (
@@ -72,13 +73,13 @@ export const CyberSidebar: React.FC<CyberSidebarProps> = ({
           flexDirection: 'column',
           minHeight: '260px',
           flex: 1,
-          boxShadow: 'inset 0 0 20px rgba(0, 0, 0, 0.8), 0 0 10px rgba(255, 0, 60, 0.15)',
+          boxShadow: 'inset 0 0 20px rgba(0, 0, 0, 0.8), 0 0 10px var(--red-glow)',
           clipPath: 'polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 10px 100%, 0 calc(100% - 10px))'
         }}
       >
         <img
-          src={getAssetUrl('/images/skyline.jpg')}
-          alt="Night City Skyline"
+          src={getAssetUrl(isEdgerunners ? '/images/skyline-edgerunners.jpg' : '/images/skyline.jpg')}
+          alt={isEdgerunners ? 'Night City 2077 Skyline' : 'Night City Skyline'}
           style={{
             width: '100%',
             height: '100%',
@@ -99,7 +100,7 @@ export const CyberSidebar: React.FC<CyberSidebarProps> = ({
             lineHeight: '1.05',
             letterSpacing: '1px',
             transform: 'rotate(-5deg)',
-            textShadow: '0 0 12px rgba(255, 0, 60, 0.9), 2px 2px 0 #000',
+            textShadow: '0 0 12px var(--red-tint-border-strong), 2px 2px 0 #000',
             userSelect: 'none'
           }}
         >

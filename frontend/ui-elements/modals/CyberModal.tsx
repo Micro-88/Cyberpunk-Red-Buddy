@@ -60,7 +60,7 @@ export const CyberModal: React.FC<CyberModalProps> = ({
           maxWidth: '1350px',
           background: '#09090f',
           border: '2px solid var(--red-neon)',
-          boxShadow: '0 0 45px rgba(255, 0, 60, 0.55), inset 0 0 30px rgba(255, 0, 60, 0.12)',
+          boxShadow: '0 0 45px var(--red-glow), inset 0 0 30px var(--red-tint-sm)',
           position: 'relative',
           clipPath: 'polygon(0 0, calc(100% - 16px) 0, 100% 16px, 100% 100%, 16px 100%, 0 calc(100% - 16px))',
           padding: '26px 30px',

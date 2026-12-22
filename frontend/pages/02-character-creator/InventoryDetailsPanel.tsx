@@ -59,7 +59,7 @@ export const InventoryDetailsPanel: React.FC<InventoryDetailsPanelProps> = ({
         background: 'rgba(10, 10, 15, 0.92)',
         padding: '14px 16px',
         position: 'relative',
-        boxShadow: '0 0 15px rgba(255, 0, 60, 0.1)',
+        boxShadow: '0 0 15px var(--red-tint-sm)',
         clipPath: 'polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 10px 100%, 0 calc(100% - 10px))'
       }}
     >
@@ -71,7 +71,7 @@ export const InventoryDetailsPanel: React.FC<InventoryDetailsPanelProps> = ({
           alignItems: 'center',
           marginBottom: '12px',
           paddingBottom: '8px',
-          borderBottom: '1px solid rgba(255, 0, 60, 0.25)'
+          borderBottom: '1px solid var(--red-tint-md)'
         }}
       >
         <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
@@ -141,7 +141,7 @@ export const InventoryDetailsPanel: React.FC<InventoryDetailsPanelProps> = ({
               onClick={handleAddGear}
               onMouseEnter={onHover}
               style={{
-                background: 'rgba(255, 0, 60, 0.1)',
+                background: 'var(--red-tint-sm)',
                 border: '1px solid var(--red-border)',
                 color: 'var(--red-bright)',
                 fontFamily: 'var(--font-mono)',
@@ -163,7 +163,7 @@ export const InventoryDetailsPanel: React.FC<InventoryDetailsPanelProps> = ({
                   fontSize: '10.5px',
                   padding: '12px 8px',
                   textAlign: 'center',
-                  border: '1px dashed rgba(255, 0, 60, 0.2)',
+                  border: '1px dashed var(--red-tint-md)',
                   background: 'rgba(5, 5, 8, 0.5)'
                 }}
               >
@@ -178,7 +178,7 @@ export const InventoryDetailsPanel: React.FC<InventoryDetailsPanelProps> = ({
                   gridTemplateColumns: '1fr 1fr 20px',
                   gap: '6px',
                   background: '#07070b',
-                  border: '1px solid rgba(255,0,60,0.2)',
+                  border: '1px solid var(--red-tint-md)',
                   padding: '3px 6px',
                   alignItems: 'center'
                 }}
@@ -198,7 +198,7 @@ export const InventoryDetailsPanel: React.FC<InventoryDetailsPanelProps> = ({
                 <button
                   type="button"
                   onClick={() => handleRemoveGear(g.id)}
-                  style={{ background: 'transparent', border: 'none', color: '#ff3366', cursor: 'pointer', fontSize: '11px', padding: 0 }}
+                  style={{ background: 'transparent', border: 'none', color: 'var(--accent-highlight)', cursor: 'pointer', fontSize: '11px', padding: 0 }}
                 >
                   ✕
                 </button>
@@ -233,7 +233,7 @@ export const InventoryDetailsPanel: React.FC<InventoryDetailsPanelProps> = ({
                     fontSize: '10px',
                     padding: '8px 6px',
                     textAlign: 'center',
-                    border: '1px dashed rgba(255, 0, 60, 0.2)',
+                    border: '1px dashed var(--red-tint-md)',
                     background: 'rgba(5, 5, 8, 0.5)'
                   }}
                 >
@@ -241,7 +241,7 @@ export const InventoryDetailsPanel: React.FC<InventoryDetailsPanelProps> = ({
                 </div>
               )}
               {inventory.ammo.map(a => (
-                <div key={a.id} style={{ display: 'grid', gridTemplateColumns: '1fr 50px 18px', gap: '4px', background: '#07070b', border: '1px solid rgba(255,0,60,0.2)', padding: '2px 4px', alignItems: 'center' }}>
+                <div key={a.id} style={{ display: 'grid', gridTemplateColumns: '1fr 50px 18px', gap: '4px', background: '#07070b', border: '1px solid var(--red-tint-md)', padding: '2px 4px', alignItems: 'center' }}>
                   <input
                     type="text"
                     value={a.type}
@@ -258,7 +258,7 @@ export const InventoryDetailsPanel: React.FC<InventoryDetailsPanelProps> = ({
                   <button
                     type="button"
                     onClick={() => handleRemoveAmmo(a.id)}
-                    style={{ background: 'transparent', border: 'none', color: '#ff3366', cursor: 'pointer', fontSize: '10px', padding: 0 }}
+                    style={{ background: 'transparent', border: 'none', color: 'var(--accent-highlight)', cursor: 'pointer', fontSize: '10px', padding: 0 }}
                   >
                     ✕
                   </button>
@@ -268,7 +268,7 @@ export const InventoryDetailsPanel: React.FC<InventoryDetailsPanelProps> = ({
           </div>
 
           {/* Housing & Lifestyle */}
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '6px', background: '#07070a', border: '1px solid rgba(216,17,36,0.3)', padding: '6px' }}>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '6px', background: '#07070a', border: '1px solid var(--red-tint-strong)', padding: '6px' }}>
             <div>
               <label style={{ display: 'block', fontFamily: 'var(--font-mono)', fontSize: '9.5px', color: 'rgba(255,255,255,0.6)' }}>
                 Housing Location
@@ -277,7 +277,7 @@ export const InventoryDetailsPanel: React.FC<InventoryDetailsPanelProps> = ({
                 type="text"
                 value={inventory.housingLocation}
                 onChange={(e) => onChange({ housingLocation: e.target.value })}
-                style={{ width: '100%', background: '#07070b', border: '1px solid rgba(255,0,60,0.3)', color: '#ffffff', fontFamily: 'var(--font-mono)', fontSize: '10.5px', padding: '3px 4px' }}
+                style={{ width: '100%', background: '#07070b', border: '1px solid var(--red-tint-strong)', color: '#ffffff', fontFamily: 'var(--font-mono)', fontSize: '10.5px', padding: '3px 4px' }}
               />
             </div>
 
@@ -290,7 +290,7 @@ export const InventoryDetailsPanel: React.FC<InventoryDetailsPanelProps> = ({
                   type="text"
                   value={inventory.housingRent}
                   onChange={(e) => onChange({ housingRent: e.target.value })}
-                  style={{ width: '100%', background: '#07070b', border: '1px solid rgba(255,0,60,0.3)', color: '#ffffff', fontFamily: 'var(--font-mono)', fontSize: '10.5px', padding: '3px 4px' }}
+                  style={{ width: '100%', background: '#07070b', border: '1px solid var(--red-tint-strong)', color: '#ffffff', fontFamily: 'var(--font-mono)', fontSize: '10.5px', padding: '3px 4px' }}
                 />
               </div>
 
@@ -302,7 +302,7 @@ export const InventoryDetailsPanel: React.FC<InventoryDetailsPanelProps> = ({
                   type="text"
                   value={inventory.lifestyle}
                   onChange={(e) => onChange({ lifestyle: e.target.value })}
-                  style={{ width: '100%', background: '#07070b', border: '1px solid rgba(255,0,60,0.3)', color: '#ffffff', fontFamily: 'var(--font-mono)', fontSize: '10.5px', padding: '3px 4px' }}
+                  style={{ width: '100%', background: '#07070b', border: '1px solid var(--red-tint-strong)', color: '#ffffff', fontFamily: 'var(--font-mono)', fontSize: '10.5px', padding: '3px 4px' }}
                 />
               </div>
             </div>

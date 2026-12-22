@@ -18,8 +18,8 @@
 
 .gm-ip-heading {
   padding: 14px 16px;
-  border: 1px solid rgba(255, 0, 60, 0.48);
-  background: linear-gradient(110deg, rgba(255, 0, 60, 0.12), rgba(8, 8, 14, 0.95) 52%);
+  border: 1px solid var(--red-tint-border-strong);
+  background: linear-gradient(110deg, var(--red-tint-sm), rgba(8, 8, 14, 0.95) 52%);
 }
 
 .gm-ip-heading span,
@@ -69,13 +69,13 @@
 
 .gm-ip-section-title {
   align-items: flex-start;
-  border-bottom: 1px solid rgba(255, 0, 60, 0.28);
+  border-bottom: 1px solid var(--red-tint-border);
   padding-bottom: 10px;
 }
 
 .gm-ip-section-title h3 {
   margin: 0;
-  color: #ff6685;
+  color: var(--accent-label);
   font-family: var(--font-display);
   font-size: 15px;
   letter-spacing: 1px;
@@ -137,7 +137,7 @@
 }
 
 .gm-ip-recipient-tools strong {
-  color: #ff6685;
+  color: var(--accent-label);
   font-size: 11px;
   letter-spacing: 0.6px;
 }
@@ -162,7 +162,7 @@
   width: 16px;
   min-height: 16px;
   margin: 0;
-  accent-color: #ff003c;
+  accent-color: var(--red-neon);
 }
 
 .gm-ip-recipient.is-unavailable {
@@ -202,9 +202,9 @@
 
 .gm-ip-primary {
   align-self: flex-start;
-  border: 1px solid #ff6685;
+  border: 1px solid var(--accent-highlight);
   background: var(--red-neon);
-  color: #fff;
+  color: var(--accent-contrast-text);
   padding: 11px 16px;
   font-family: var(--font-display);
   font-size: 12px;
@@ -282,7 +282,7 @@
 }
 
 .gm-ip-ledger-result .is-negative {
-  color: #ff6685;
+  color: var(--accent-label);
 }
 
 .gm-ip-empty,
@@ -307,9 +307,9 @@
 }
 
 .gm-ip-error {
-  border: 1px solid #ff003c;
-  background: rgba(255, 0, 60, 0.1);
-  color: #ff9aaf;
+  border: 1px solid var(--red-neon);
+  background: var(--red-tint-sm);
+  color: var(--accent-label);
 }
 
 @media (max-width: 680px) {

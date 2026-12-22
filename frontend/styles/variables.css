@@ -7,6 +7,18 @@
   --red-dark: #8b001d;
   --red-border: #d81124;
   --red-glow: rgba(255, 0, 60, 0.4);
+  --red-glow-soft: rgba(255, 0, 60, 0.16);
+  --red-tint-xs: rgba(255, 0, 60, 0.05);
+  --red-tint-sm: rgba(255, 0, 60, 0.10);
+  --red-tint-md: rgba(255, 0, 60, 0.18);
+  --red-tint-strong: rgba(255, 0, 60, 0.28);
+  --red-tint-border: rgba(255, 0, 60, 0.38);
+  --red-tint-border-strong: rgba(255, 0, 60, 0.62);
+  --accent-label: #ff6685;
+  --accent-highlight: #ff3366;
+  --accent-contrast-text: #ffffff;
+  --accent-blue: #00f0ff;
+  --accent-green: #00ff88;
   --text-white: #f8f8fc;
   --text-muted: #b8b8cb;
   --font-display: 'Orbitron', sans-serif;

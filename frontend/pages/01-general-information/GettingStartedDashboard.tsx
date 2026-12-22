@@ -45,13 +45,13 @@ export const GettingStartedDashboard: React.FC<GettingStartedDashboardProps> = (
       <div
         style={{
           background:
-            'linear-gradient(125deg, rgba(255, 0, 60, 0.18) 0%, rgba(12, 12, 22, 0.96) 55%, rgba(0, 240, 255, 0.1) 100%)',
+            'linear-gradient(125deg, var(--red-tint-md) 0%, rgba(12, 12, 22, 0.96) 55%, rgba(0, 240, 255, 0.1) 100%)',
           border: '1.5px solid var(--red-border)',
           borderLeft: '5px solid var(--red-neon)',
           padding: '24px 26px',
           position: 'relative',
           clipPath: 'polygon(0 0, calc(100% - 16px) 0, 100% 16px, 100% 100%, 0 100%)',
-          boxShadow: '0 0 24px rgba(255, 0, 60, 0.16)',
+          boxShadow: '0 0 24px var(--red-tint-md)',
         }}
       >
         <div
@@ -99,7 +99,7 @@ export const GettingStartedDashboard: React.FC<GettingStartedDashboardProps> = (
             letterSpacing: '1.8px',
             margin: '0 0 10px 0',
             textTransform: 'uppercase',
-            textShadow: '0 0 12px rgba(255, 0, 60, 0.5)',
+            textShadow: '0 0 12px var(--red-tint-border-strong)',
           }}
         >
           WELCOME TO NIGHT CITY, {displayName.toUpperCase()}
@@ -130,7 +130,7 @@ export const GettingStartedDashboard: React.FC<GettingStartedDashboardProps> = (
             onMouseEnter={onHover}
             style={{
               background: 'linear-gradient(135deg, var(--red-neon) 0%, #990022 100%)',
-              border: '1.5px solid #ff3366',
+              border: '1.5px solid var(--accent-highlight)',
               color: '#ffffff',
               fontFamily: 'var(--font-display)',
               fontSize: '14px',
@@ -138,7 +138,7 @@ export const GettingStartedDashboard: React.FC<GettingStartedDashboardProps> = (
               padding: '11px 22px',
               cursor: 'pointer',
               letterSpacing: '1.3px',
-              boxShadow: '0 0 16px rgba(255, 0, 60, 0.45)',
+              boxShadow: '0 0 16px var(--red-tint-border)',
             }}
           >
             {playerCharacters.length === 0
@@ -191,7 +191,7 @@ export const GettingStartedDashboard: React.FC<GettingStartedDashboardProps> = (
       <div
         style={{
           background: 'rgba(10, 10, 16, 0.94)',
-          border: '1.5px solid rgba(255, 0, 60, 0.4)',
+          border: '1.5px solid var(--red-tint-border)',
           padding: '20px',
           display: 'flex',
           flexDirection: 'column',
@@ -205,7 +205,7 @@ export const GettingStartedDashboard: React.FC<GettingStartedDashboardProps> = (
             alignItems: 'center',
             flexWrap: 'wrap',
             gap: '10px',
-            borderBottom: '1px solid rgba(255, 0, 60, 0.25)',
+            borderBottom: '1px solid var(--red-tint-md)',
             paddingBottom: '10px',
           }}
         >
@@ -253,7 +253,7 @@ export const GettingStartedDashboard: React.FC<GettingStartedDashboardProps> = (
             const borderColor = step.isCompleted
               ? '#00ff88'
               : step.isRecommended
-              ? '#ff3366'
+              ? 'var(--accent-highlight)'
               : !step.isUnlocked
               ? 'rgba(255, 255, 255, 0.14)'
               : 'rgba(0, 240, 255, 0.4)';
@@ -286,7 +286,7 @@ export const GettingStartedDashboard: React.FC<GettingStartedDashboardProps> = (
                       border: `2px solid ${borderColor}`,
                       background: step.isCompleted
                         ? 'rgba(0, 255, 136, 0.18)'
-                        : 'rgba(255, 0, 60, 0.12)',
+                        : 'var(--red-tint-sm)',
                       color: step.isCompleted ? '#00ff88' : '#ffffff',
                       fontFamily: 'var(--font-mono)',
                       fontSize: '14px',
@@ -323,13 +323,13 @@ export const GettingStartedDashboard: React.FC<GettingStartedDashboardProps> = (
                           background: step.isCompleted
                             ? 'rgba(0, 255, 136, 0.16)'
                             : step.isRecommended
-                            ? 'rgba(255, 0, 60, 0.2)'
+                            ? 'var(--red-tint-md)'
                             : 'rgba(255, 183, 0, 0.12)',
                           border: `1px solid ${borderColor}`,
                           color: step.isCompleted
                             ? '#00ff88'
                             : step.isRecommended
-                            ? '#ff6685'
+                            ? 'var(--accent-label)'
                             : '#ffd27d',
                         }}
                       >
@@ -422,7 +422,7 @@ export const GettingStartedDashboard: React.FC<GettingStartedDashboardProps> = (
                       onMouseEnter={onHover}
                       style={{
                         background: 'var(--red-neon)',
-                        border: '1.5px solid #ff3366',
+                        border: '1.5px solid var(--accent-highlight)',
                         color: '#ffffff',
                         fontFamily: 'var(--font-display)',
                         fontSize: '12.5px',
@@ -498,9 +498,9 @@ export const GettingStartedDashboard: React.FC<GettingStartedDashboardProps> = (
                               onNavigate('cybernetics');
                             }}
                             style={{
-                              background: 'rgba(255, 0, 60, 0.12)',
-                              border: '1px solid rgba(255, 0, 60, 0.5)',
-                              color: '#ff6685',
+                              background: 'var(--red-tint-sm)',
+                              border: '1px solid var(--red-tint-border-strong)',
+                              color: 'var(--accent-label)',
                               fontFamily: 'var(--font-mono)',
                               fontSize: '11px',
                               fontWeight: 700,

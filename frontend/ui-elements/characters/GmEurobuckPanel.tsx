@@ -151,7 +151,7 @@ export const GmEurobuckPanel: React.FC<GmEurobuckPanelProps> = ({
       </div>
 
       {error && (
-        <div role="alert" style={{ padding: '8px 10px', border: '1px solid #ff335e', color: '#ff8ea2', fontSize: '12px' }}>
+        <div role="alert" style={{ padding: '8px 10px', border: '1px solid var(--accent-highlight)', color: '#ff8ea2', fontSize: '12px' }}>
           {error}
         </div>
       )}
@@ -221,7 +221,7 @@ export const GmEurobuckPanel: React.FC<GmEurobuckPanelProps> = ({
           type="submit"
           disabled={isSubmitting || !targetChar}
           style={{
-            background: action === 'add' ? '#00ff88' : '#ff335e',
+            background: action === 'add' ? '#00ff88' : 'var(--accent-highlight)',
             color: action === 'add' ? '#05060a' : '#ffffff',
             border: 'none',
             fontFamily: 'var(--font-display)',
@@ -256,7 +256,7 @@ export const GmEurobuckPanel: React.FC<GmEurobuckPanelProps> = ({
                   gap: '8px',
                   padding: '6px 9px',
                   background: 'rgba(255, 255, 255, 0.03)',
-                  borderLeft: `3px solid ${tx.actionType === 'add' ? '#00ff88' : '#ff335e'}`,
+                  borderLeft: `3px solid ${tx.actionType === 'add' ? '#00ff88' : 'var(--accent-highlight)'}`,
                   fontSize: '11px',
                 }}
               >
@@ -264,7 +264,7 @@ export const GmEurobuckPanel: React.FC<GmEurobuckPanelProps> = ({
                   <strong style={{ color: '#ffffff' }}>
                     {charNameMap[tx.characterId] || 'Character'}
                   </strong>{' '}
-                  <span style={{ color: tx.actionType === 'add' ? '#00ff88' : '#ff6685', fontWeight: 800 }}>
+                  <span style={{ color: tx.actionType === 'add' ? '#00ff88' : 'var(--accent-label)', fontWeight: 800 }}>
                     {tx.actionType === 'add' ? '+' : '-'}
                     {tx.adjustmentAmount.toLocaleString()} eb
                   </span>{' '}

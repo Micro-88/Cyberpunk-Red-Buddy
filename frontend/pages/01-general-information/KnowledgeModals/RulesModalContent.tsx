@@ -54,7 +54,7 @@ export const RulesModalContent: React.FC = () => {
         style={{
           display: 'flex',
           gap: '8px',
-          borderBottom: '1px solid rgba(255, 0, 60, 0.35)',
+          borderBottom: '1px solid var(--red-tint-border)',
           paddingBottom: '10px'
         }}
       >
@@ -70,8 +70,8 @@ export const RulesModalContent: React.FC = () => {
               type="button"
               onClick={() => setActiveTab(t.id)}
               style={{
-                background: isActive ? 'var(--red-neon)' : 'rgba(255, 0, 60, 0.1)',
-                border: '1.5px solid ' + (isActive ? '#ff3366' : 'rgba(216, 17, 36, 0.4)'),
+                background: isActive ? 'var(--red-neon)' : 'var(--red-tint-sm)',
+                border: '1.5px solid ' + (isActive ? 'var(--accent-highlight)' : 'var(--red-tint-border)'),
                 color: '#ffffff',
                 fontFamily: 'var(--font-mono)',
                 fontSize: '15px',
@@ -79,7 +79,7 @@ export const RulesModalContent: React.FC = () => {
                 padding: '10px 18px',
                 cursor: 'pointer',
                 clipPath: 'polygon(0 0, calc(100% - 6px) 0, 100% 6px, 100% 100%, 0 100%)',
-                boxShadow: isActive ? '0 0 12px rgba(255, 0, 60, 0.6)' : 'none',
+                boxShadow: isActive ? '0 0 12px var(--red-tint-border-strong)' : 'none',
                 display: 'flex',
                 alignItems: 'center',
                 gap: '8px'
@@ -98,9 +98,9 @@ export const RulesModalContent: React.FC = () => {
           {/* Universal Rule Banner */}
           <div
             style={{
-              background: 'linear-gradient(90deg, rgba(255, 0, 60, 0.15) 0%, rgba(10, 10, 18, 0.95) 100%)',
+              background: 'linear-gradient(90deg, var(--red-tint-md) 0%, rgba(10, 10, 18, 0.95) 100%)',
               borderLeft: '4px solid var(--red-neon)',
-              borderRight: '1px solid rgba(255, 0, 60, 0.3)',
+              borderRight: '1px solid var(--red-tint-strong)',
               padding: '14px 18px',
               display: 'flex',
               flexDirection: 'column',
@@ -132,7 +132,7 @@ export const RulesModalContent: React.FC = () => {
               </p>
             </div>
 
-            <div style={{ background: 'rgba(255, 0, 60, 0.08)', border: '1.5px solid rgba(255, 0, 60, 0.4)', padding: '14px 16px' }}>
+            <div style={{ background: 'var(--red-tint-sm)', border: '1.5px solid var(--red-tint-border)', padding: '14px 16px' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '8px' }}>
                 <span style={{ color: 'var(--red-neon)', fontSize: '18px' }}>💀</span>
                 <strong style={{ fontFamily: 'var(--font-display)', fontSize: '16px', color: 'var(--red-neon)' }}>
@@ -153,19 +153,19 @@ export const RulesModalContent: React.FC = () => {
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(130px, 1fr)) auto', gap: '12px', alignItems: 'flex-end' }}>
               <div>
                 <label style={{ display: 'block', fontFamily: 'var(--font-mono)', fontSize: '13px', color: 'rgba(255,255,255,0.8)', marginBottom: '4px' }}>STAT (2-8)</label>
-                <input type="number" min={2} max={10} value={simStat} onChange={(e) => setSimStat(parseInt(e.target.value) || 0)} style={{ width: '100%', background: '#09090d', border: '1px solid rgba(255,0,60,0.4)', color: '#fff', padding: '8px', fontFamily: 'var(--font-mono)', fontSize: '15px' }} />
+                <input type="number" min={2} max={10} value={simStat} onChange={(e) => setSimStat(parseInt(e.target.value) || 0)} style={{ width: '100%', background: '#09090d', border: '1px solid var(--red-tint-border)', color: '#fff', padding: '8px', fontFamily: 'var(--font-mono)', fontSize: '15px' }} />
               </div>
               <div>
                 <label style={{ display: 'block', fontFamily: 'var(--font-mono)', fontSize: '13px', color: 'rgba(255,255,255,0.8)', marginBottom: '4px' }}>SKILL (0-10)</label>
-                <input type="number" min={0} max={10} value={simSkill} onChange={(e) => setSimSkill(parseInt(e.target.value) || 0)} style={{ width: '100%', background: '#09090d', border: '1px solid rgba(255,0,60,0.4)', color: '#fff', padding: '8px', fontFamily: 'var(--font-mono)', fontSize: '15px' }} />
+                <input type="number" min={0} max={10} value={simSkill} onChange={(e) => setSimSkill(parseInt(e.target.value) || 0)} style={{ width: '100%', background: '#09090d', border: '1px solid var(--red-tint-border)', color: '#fff', padding: '8px', fontFamily: 'var(--font-mono)', fontSize: '15px' }} />
               </div>
               <div>
                 <label style={{ display: 'block', fontFamily: 'var(--font-mono)', fontSize: '13px', color: 'rgba(255,255,255,0.8)', marginBottom: '4px' }}>LUCK SPENT</label>
-                <input type="number" min={0} max={10} value={simLuck} onChange={(e) => setSimLuck(parseInt(e.target.value) || 0)} style={{ width: '100%', background: '#09090d', border: '1px solid rgba(255,0,60,0.4)', color: '#fff', padding: '8px', fontFamily: 'var(--font-mono)', fontSize: '15px' }} />
+                <input type="number" min={0} max={10} value={simLuck} onChange={(e) => setSimLuck(parseInt(e.target.value) || 0)} style={{ width: '100%', background: '#09090d', border: '1px solid var(--red-tint-border)', color: '#fff', padding: '8px', fontFamily: 'var(--font-mono)', fontSize: '15px' }} />
               </div>
               <div>
                 <label style={{ display: 'block', fontFamily: 'var(--font-mono)', fontSize: '13px', color: 'rgba(255,255,255,0.8)', marginBottom: '4px' }}>DIFFICULTY (DV)</label>
-                <select value={simDv} onChange={(e) => setSimDv(parseInt(e.target.value))} style={{ width: '100%', background: '#09090d', border: '1px solid rgba(255,0,60,0.4)', color: '#fff', padding: '8px', fontFamily: 'var(--font-mono)', fontSize: '14px' }}>
+                <select value={simDv} onChange={(e) => setSimDv(parseInt(e.target.value))} style={{ width: '100%', background: '#09090d', border: '1px solid var(--red-tint-border)', color: '#fff', padding: '8px', fontFamily: 'var(--font-mono)', fontSize: '14px' }}>
                   <option value={9}>DV 9 (Simple)</option>
                   <option value={13}>DV 13 (Everyday)</option>
                   <option value={15}>DV 15 (Difficult)</option>
@@ -179,7 +179,7 @@ export const RulesModalContent: React.FC = () => {
                 onClick={handleRollTest}
                 style={{
                   background: 'var(--red-neon)',
-                  border: '1px solid #ff3366',
+                  border: '1px solid var(--accent-highlight)',
                   color: '#ffffff',
                   fontFamily: 'var(--font-display)',
                   fontSize: '13px',
@@ -194,11 +194,11 @@ export const RulesModalContent: React.FC = () => {
             </div>
 
             {rollResult && (
-              <div style={{ background: rollResult.success ? 'rgba(0, 204, 85, 0.15)' : 'rgba(255, 0, 60, 0.15)', border: `1px solid ${rollResult.success ? '#00ff66' : '#ff003c'}`, padding: '10px 14px', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+              <div style={{ background: rollResult.success ? 'rgba(0, 204, 85, 0.15)' : 'var(--red-tint-md)', border: `1px solid ${rollResult.success ? '#00ff66' : 'var(--red-neon)'}`, padding: '10px 14px', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
                 <div style={{ fontFamily: 'var(--font-mono)', fontSize: '13px' }}>
-                  Roll: [<strong>{rollResult.d10}</strong>] {rollResult.isCritSuccess && <span style={{ color: '#00f0ff' }}>CRIT +{rollResult.extraRoll}!</span>} {rollResult.isCritFumble && <span style={{ color: '#ff003c' }}>FUMBLE -{rollResult.extraRoll}!</span>} + Stat ({simStat}) + Skill ({simSkill}) {simLuck > 0 && `+ Luck (${simLuck})`} = <strong style={{ fontSize: '16px', color: '#fff' }}>{rollResult.total}</strong> vs DV {simDv}
+                  Roll: [<strong>{rollResult.d10}</strong>] {rollResult.isCritSuccess && <span style={{ color: '#00f0ff' }}>CRIT +{rollResult.extraRoll}!</span>} {rollResult.isCritFumble && <span style={{ color: 'var(--red-neon)' }}>FUMBLE -{rollResult.extraRoll}!</span>} + Stat ({simStat}) + Skill ({simSkill}) {simLuck > 0 && `+ Luck (${simLuck})`} = <strong style={{ fontSize: '16px', color: '#fff' }}>{rollResult.total}</strong> vs DV {simDv}
                 </div>
-                <div style={{ fontFamily: 'var(--font-display)', fontSize: '16px', fontWeight: 900, color: rollResult.success ? '#00ff66' : '#ff3366' }}>
+                <div style={{ fontFamily: 'var(--font-display)', fontSize: '16px', fontWeight: 900, color: rollResult.success ? '#00ff66' : 'var(--accent-highlight)' }}>
                   {rollResult.success ? '✓ SUCCESS!' : '✕ FAILED!'}
                 </div>
               </div>
@@ -212,7 +212,7 @@ export const RulesModalContent: React.FC = () => {
             </span>
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '8px' }}>
               {DIFFICULTY_VALUES_TABLE.map(item => (
-                <div key={item.dv} style={{ background: 'rgba(12, 12, 18, 0.9)', border: '1px solid rgba(255, 0, 60, 0.25)', padding: '8px 12px' }}>
+                <div key={item.dv} style={{ background: 'rgba(12, 12, 18, 0.9)', border: '1px solid var(--red-tint-md)', padding: '8px 12px' }}>
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '4px' }}>
                     <strong style={{ fontFamily: 'var(--font-mono)', fontSize: '14px', color: 'var(--red-neon)' }}>DV {item.dv}</strong>
                     <span style={{ fontFamily: 'var(--font-mono)', fontSize: '11px', color: '#00f0ff', fontWeight: 700 }}>{item.label.toUpperCase()}</span>
@@ -232,7 +232,7 @@ export const RulesModalContent: React.FC = () => {
           {/* Methods */}
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '10px' }}>
             {CHARACTER_CREATION_METHODS.map(m => (
-              <div key={m.name} style={{ background: 'rgba(15, 15, 24, 0.9)', border: '1px solid rgba(255, 0, 60, 0.3)', padding: '12px' }}>
+              <div key={m.name} style={{ background: 'rgba(15, 15, 24, 0.9)', border: '1px solid var(--red-tint-strong)', padding: '12px' }}>
                 <span style={{ fontFamily: 'var(--font-mono)', fontSize: '10px', color: '#00f0ff', letterSpacing: '1px' }}>{m.type}</span>
                 <h4 style={{ fontFamily: 'var(--font-display)', fontSize: '14px', color: '#fff', margin: '4px 0 6px 0' }}>{m.name}</h4>
                 <p style={{ fontFamily: 'var(--font-body)', fontSize: '12px', color: 'rgba(255,255,255,0.8)', margin: 0, lineHeight: '1.4' }}>{m.summary}</p>
@@ -281,7 +281,7 @@ export const RulesModalContent: React.FC = () => {
             </span>
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: '8px' }}>
               {CORE_STATS_GUIDE.map(s => (
-                <div key={s.stat} style={{ background: 'rgba(10, 10, 16, 0.9)', border: '1px solid rgba(255, 0, 60, 0.25)', padding: '8px 10px' }}>
+                <div key={s.stat} style={{ background: 'rgba(10, 10, 16, 0.9)', border: '1px solid var(--red-tint-md)', padding: '8px 10px' }}>
                   <div style={{ display: 'flex', justifyContent: 'space-between' }}>
                     <strong style={{ fontFamily: 'var(--font-mono)', fontSize: '13px', color: '#ffffff' }}>{s.stat} ({s.fullName})</strong>
                   </div>
@@ -324,21 +324,21 @@ export const RulesModalContent: React.FC = () => {
 
             {/* IP Cost Formula */}
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '10px' }}>
-              <div style={{ background: 'rgba(5, 5, 8, 0.8)', padding: '10px', border: '1px solid rgba(255,0,60,0.3)' }}>
+              <div style={{ background: 'rgba(5, 5, 8, 0.8)', padding: '10px', border: '1px solid var(--red-tint-strong)' }}>
                 <span style={{ fontFamily: 'var(--font-mono)', fontSize: '11px', color: 'var(--red-bright)' }}>STANDARD SKILL (x1)</span>
                 <div style={{ fontFamily: 'var(--font-mono)', fontSize: '15px', fontWeight: 800, color: '#fff', margin: '4px 0' }}>
                   Next Level × 20 IP
                 </div>
                 <span style={{ fontFamily: 'var(--font-mono)', fontSize: '10px', color: 'rgba(255,255,255,0.5)' }}>Level 5 to 6 = 120 IP</span>
               </div>
-              <div style={{ background: 'rgba(5, 5, 8, 0.8)', padding: '10px', border: '1px solid rgba(255,0,60,0.3)' }}>
+              <div style={{ background: 'rgba(5, 5, 8, 0.8)', padding: '10px', border: '1px solid var(--red-tint-strong)' }}>
                 <span style={{ fontFamily: 'var(--font-mono)', fontSize: '11px', color: 'var(--red-bright)' }}>DIFFICULT SKILL (x2)</span>
                 <div style={{ fontFamily: 'var(--font-mono)', fontSize: '15px', fontWeight: 800, color: '#ffb700', margin: '4px 0' }}>
                   Next Level × 40 IP
                 </div>
                 <span style={{ fontFamily: 'var(--font-mono)', fontSize: '10px', color: 'rgba(255,255,255,0.5)' }}>Autofire, Martial Arts, etc.</span>
               </div>
-              <div style={{ background: 'rgba(5, 5, 8, 0.8)', padding: '10px', border: '1px solid rgba(255,0,60,0.3)' }}>
+              <div style={{ background: 'rgba(5, 5, 8, 0.8)', padding: '10px', border: '1px solid var(--red-tint-strong)' }}>
                 <span style={{ fontFamily: 'var(--font-mono)', fontSize: '11px', color: 'var(--red-bright)' }}>ROLE ABILITY</span>
                 <div style={{ fontFamily: 'var(--font-mono)', fontSize: '15px', fontWeight: 800, color: '#00f0ff', margin: '4px 0' }}>
                   Next Rank × 60 IP

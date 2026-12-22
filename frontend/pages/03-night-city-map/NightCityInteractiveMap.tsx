@@ -41,8 +41,6 @@ import {
   DRAWING_COLOR_PALETTE,
   DRAWING_TOOLS,
   GIG_STATUS_META,
-  NIGHT_CITY_2045_DISTRICTS,
-  NIGHT_CITY_2077_DISTRICTS,
   POI_CATEGORY_META,
 } from './mapConstants';
 import {
@@ -92,7 +90,6 @@ export const NightCityInteractiveMap: React.FC<NightCityInteractiveMapProps> = (
   const [categoryFilter, setCategoryFilter] = useState<MapPoiCategory | 'all'>('all');
   const [hiddenLayerIds, setHiddenLayerIds] = useState<Record<string, boolean>>({});
   const [showLayersPanel, setShowLayersPanel] = useState(false);
-  const [showDistrictJump, setShowDistrictJump] = useState(true);
   const [newLayerName, setNewLayerName] = useState('');
   const [newLayerPlayerVisible, setNewLayerPlayerVisible] = useState(true);
 
@@ -105,9 +102,9 @@ export const NightCityInteractiveMap: React.FC<NightCityInteractiveMapProps> = (
   const [isPlacingPoi, setIsPlacingPoi] = useState(false);
   const [activeTool, setActiveTool] = useState<MapDrawingTool>('pan');
   const [activeStyle, setActiveStyle] = useState<MapDrawingStyle>({
-    color: '#ff003c',
+    color: 'var(--red-neon)',
     strokeWidth: 4,
-    fillColor: '#ff003c',
+    fillColor: 'var(--red-neon)',
     fillOpacity: 0.16,
     fontSize: 18,
     dashed: false,
@@ -586,7 +583,7 @@ export const NightCityInteractiveMap: React.FC<NightCityInteractiveMapProps> = (
   return (
     <div className="nc-map-shell">
       {error && (
-        <div role="alert" style={{ padding: '10px 14px', background: 'rgba(255,0,60,0.12)', borderBottom: '1px solid #ff335e', color: '#ff8ea2', fontFamily: 'var(--font-mono)', fontSize: '12px' }}>
+        <div role="alert" style={{ padding: '10px 14px', background: 'var(--red-tint-sm)', borderBottom: '1px solid var(--accent-highlight)', color: '#ff8ea2', fontFamily: 'var(--font-mono)', fontSize: '12px' }}>
           {error}
         </div>
       )}
@@ -620,20 +617,6 @@ export const NightCityInteractiveMap: React.FC<NightCityInteractiveMapProps> = (
               ))}
             </select>
           </label>
-
-          {activeMap?.defaultMapId && (
-            <button
-              type="button"
-              className={`nc-btn ${showDistrictJump ? 'nc-btn--active' : ''}`}
-              onClick={() => {
-                onClickSFX?.();
-                setShowDistrictJump((v) => !v);
-              }}
-              onMouseEnter={onHover}
-            >
-              DISTRICTS
-            </button>
-          )}
 
           <button
             type="button"
@@ -945,7 +928,7 @@ export const NightCityInteractiveMap: React.FC<NightCityInteractiveMapProps> = (
               style={{
                 maxWidth: '540px',
                 width: '100%',
-                border: `1.5px solid ${activeMap.processingStatus === 'FAILED' ? '#ff335e' : '#00f0ff'}`,
+                border: `1.5px solid ${activeMap.processingStatus === 'FAILED' ? 'var(--accent-highlight)' : '#00f0ff'}`,
                 background: 'rgba(10, 10, 18, 0.96)',
                 padding: '24px',
                 display: 'grid',
@@ -953,7 +936,7 @@ export const NightCityInteractiveMap: React.FC<NightCityInteractiveMapProps> = (
                 fontFamily: 'var(--font-mono)',
               }}
             >
-              <div style={{ fontSize: '11px', color: activeMap.processingStatus === 'FAILED' ? '#ff6685' : '#00f0ff' }}>
+              <div style={{ fontSize: '11px', color: activeMap.processingStatus === 'FAILED' ? 'var(--accent-label)' : '#00f0ff' }}>
                 MAP PROCESSING STATUS // {activeMap.processingStatus}
               </div>
               <h3 style={{ margin: 0, color: '#ffffff', fontFamily: 'var(--font-display)', fontSize: '20px' }}>
@@ -962,7 +945,7 @@ export const NightCityInteractiveMap: React.FC<NightCityInteractiveMapProps> = (
 
               {activeMap.processingStatus === 'FAILED' ? (
                 <>
-                  <div style={{ color: '#ff8ea2', fontSize: '12.5px', lineHeight: 1.5 }}>
+                  <div style={{ color: 'var(--accent-label)', fontSize: '12.5px', lineHeight: 1.5 }}>
                     {activeMap.processingError || 'Map tile generation failed.'}
                   </div>
                   {isGm && activeMap.mapType === 'custom' && (
@@ -1041,44 +1024,6 @@ export const NightCityInteractiveMap: React.FC<NightCityInteractiveMapProps> = (
                 onCursorMove={setCursorCoords}
                 onZoomChange={setCurrentZoom}
               />
-
-              {/* District Fast Jump for Night City 2045 Atlas */}
-              {activeMap.defaultMapId && showDistrictJump && (
-                <div className="nc-map-jump">
-                  <span style={{ fontFamily: 'var(--font-display)', fontSize: '11px', color: 'var(--red-neon)', fontWeight: 800, letterSpacing: '1px' }}>
-                    {activeEdition === 'cyberpunk_edgerunners_2070s' ? 'SECTOR JUMP // 2077' : 'SECTOR JUMP // 2045'}
-                  </span>
-                  {(activeEdition === 'cyberpunk_edgerunners_2070s' ? NIGHT_CITY_2077_DISTRICTS : NIGHT_CITY_2045_DISTRICTS).map((zone) => (
-                    <button
-                      key={zone.id}
-                      type="button"
-                      onClick={() => {
-                        onClickSFX?.();
-                        canvasRef.current?.flyToNormalized(zone.x, zone.y, zone.zoomLevel);
-                      }}
-                      onMouseEnter={onHover}
-                      style={{
-                        background: 'rgba(255, 0, 60, 0.08)',
-                        border: '1px solid rgba(255, 0, 60, 0.28)',
-                        color: '#ffffff',
-                        fontFamily: 'var(--font-mono)',
-                        fontSize: '10.5px',
-                        textAlign: 'left',
-                        padding: '4px 7px',
-                        cursor: 'pointer',
-                        display: 'flex',
-                        justifyContent: 'space-between',
-                        gap: '6px',
-                      }}
-                    >
-                      <span>{zone.name}</span>
-                      <span style={{ color: zone.threat === 'EXTREME' ? '#ff335e' : '#00f0ff', fontWeight: 700 }}>
-                        {zone.threat}
-                      </span>
-                    </button>
-                  ))}
-                </div>
-              )}
 
               {/* Bottom Telemetry HUD */}
               <div className="nc-map-hud">
@@ -1267,7 +1212,7 @@ export const NightCityInteractiveMap: React.FC<NightCityInteractiveMapProps> = (
                                         height: '16px',
                                         borderRadius: '50%',
                                         background: '#16070d',
-                                        border: '1px solid #ff335e',
+                                        border: '1px solid var(--accent-highlight)',
                                         color: '#ff8ea2',
                                         fontSize: '10px',
                                         lineHeight: '14px',
@@ -1420,8 +1365,8 @@ export const NightCityInteractiveMap: React.FC<NightCityInteractiveMapProps> = (
 
                 {/* Faction Location Details */}
                 {selectedPoi.category === 'faction_location' && (
-                  <div style={{ border: '1px solid rgba(255,0,60,0.4)', padding: '10px', fontFamily: 'var(--font-mono)', fontSize: '12px', display: 'grid', gap: '5px', background: 'rgba(255,0,60,0.05)' }}>
-                    <div style={{ color: '#ff6685', fontWeight: 700 }}>
+                  <div style={{ border: '1px solid var(--red-tint-border)', padding: '10px', fontFamily: 'var(--font-mono)', fontSize: '12px', display: 'grid', gap: '5px', background: 'var(--red-tint-xs)' }}>
+                    <div style={{ color: 'var(--accent-label)', fontWeight: 700 }}>
                       FACTION // {linkedFaction?.name || selectedPoi.additionalData.factionName || 'Unassigned'}
                     </div>
                     {linkedFaction?.overview && (
@@ -1497,7 +1442,7 @@ export const NightCityInteractiveMap: React.FC<NightCityInteractiveMapProps> = (
                   </button>
                 </div>
 
-                <label style={{ display: 'grid', gap: '4px', fontFamily: 'var(--font-mono)', fontSize: '11px', color: '#ff6685' }}>
+                <label style={{ display: 'grid', gap: '4px', fontFamily: 'var(--font-mono)', fontSize: '11px', color: 'var(--accent-label)' }}>
                   DESCRIPTION
                   <textarea
                     className="nc-input"
@@ -1511,7 +1456,7 @@ export const NightCityInteractiveMap: React.FC<NightCityInteractiveMapProps> = (
                   />
                 </label>
 
-                <label style={{ display: 'grid', gap: '4px', fontFamily: 'var(--font-mono)', fontSize: '11px', color: '#ff6685' }}>
+                <label style={{ display: 'grid', gap: '4px', fontFamily: 'var(--font-mono)', fontSize: '11px', color: 'var(--accent-label)' }}>
                   LAYER
                   <select
                     className="nc-select"

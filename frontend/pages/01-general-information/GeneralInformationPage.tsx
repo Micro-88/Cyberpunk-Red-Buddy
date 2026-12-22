@@ -168,7 +168,7 @@ export const GeneralInformationPage: React.FC<GeneralInformationPageProps> = ({
         <div style={{ display: 'flex', flexDirection: 'column', gap: '18px', color: '#eaeaf5', fontFamily: 'var(--font-body)' }}>
           <div
             style={{
-              background: 'linear-gradient(90deg, rgba(255, 0, 60, 0.18) 0%, rgba(12, 12, 20, 0.95) 100%)',
+              background: 'linear-gradient(90deg, var(--red-tint-md) 0%, rgba(12, 12, 20, 0.95) 100%)',
               borderLeft: '5px solid var(--red-neon)',
               padding: '16px 20px',
               display: 'flex',
@@ -216,7 +216,7 @@ export const GeneralInformationPage: React.FC<GeneralInformationPageProps> = ({
             </div>
 
             {/* Feature 2: Streetrat & Edgerunner Quick Builders */}
-            <div style={{ background: 'rgba(12, 12, 20, 0.9)', border: '1px solid rgba(255, 0, 60, 0.35)', padding: '16px', borderLeft: '3px solid var(--red-neon)' }}>
+            <div style={{ background: 'rgba(12, 12, 20, 0.9)', border: '1px solid var(--red-tint-border)', padding: '16px', borderLeft: '3px solid var(--red-neon)' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '8px' }}>
                 <span style={{ fontSize: '18px' }}>🎲</span>
                 <h4 style={{ fontFamily: 'var(--font-display)', fontSize: '16px', color: 'var(--red-bright)', margin: 0 }}>
@@ -255,7 +255,7 @@ export const GeneralInformationPage: React.FC<GeneralInformationPageProps> = ({
             </div>
 
             {/* Feature 5: Core Stats Layout & Responsive Fixes */}
-            <div style={{ background: 'rgba(12, 12, 20, 0.9)', border: '1px solid rgba(255, 0, 60, 0.35)', padding: '16px', borderLeft: '3px solid var(--red-neon)' }}>
+            <div style={{ background: 'rgba(12, 12, 20, 0.9)', border: '1px solid var(--red-tint-border)', padding: '16px', borderLeft: '3px solid var(--red-neon)' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '8px' }}>
                 <span style={{ fontSize: '18px' }}>⚡</span>
                 <h4 style={{ fontFamily: 'var(--font-display)', fontSize: '16px', color: 'var(--red-bright)', margin: 0 }}>
@@ -283,8 +283,8 @@ export const GeneralInformationPage: React.FC<GeneralInformationPageProps> = ({
 
           <div
             style={{
-              background: 'rgba(255, 0, 60, 0.08)',
-              border: '1px solid rgba(255, 0, 60, 0.35)',
+              background: 'var(--red-tint-sm)',
+              border: '1px solid var(--red-tint-border)',
               padding: '12px 18px',
               display: 'flex',
               alignItems: 'center',
@@ -311,7 +311,7 @@ export const GeneralInformationPage: React.FC<GeneralInformationPageProps> = ({
       <div style={{ display: 'flex', flexDirection: 'column', gap: '18px', color: '#eaeaf5', fontFamily: 'var(--font-body)' }}>
         <div
           style={{
-            background: 'linear-gradient(90deg, rgba(255, 0, 60, 0.18) 0%, rgba(12, 12, 20, 0.95) 100%)',
+            background: 'linear-gradient(90deg, var(--red-tint-md) 0%, rgba(12, 12, 20, 0.95) 100%)',
             borderLeft: '5px solid var(--red-neon)',
             padding: '16px 20px',
             display: 'flex',
@@ -359,7 +359,7 @@ export const GeneralInformationPage: React.FC<GeneralInformationPageProps> = ({
           </div>
 
           {/* Feature 2: Factions & Gangs */}
-          <div style={{ background: 'rgba(12, 12, 20, 0.9)', border: '1px solid rgba(255, 0, 60, 0.35)', padding: '16px', borderLeft: '3px solid var(--red-neon)' }}>
+          <div style={{ background: 'rgba(12, 12, 20, 0.9)', border: '1px solid var(--red-tint-border)', padding: '16px', borderLeft: '3px solid var(--red-neon)' }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '8px' }}>
               <span style={{ fontSize: '18px' }}>🏢</span>
               <h4 style={{ fontFamily: 'var(--font-display)', fontSize: '16px', color: 'var(--red-bright)', margin: 0 }}>
@@ -398,7 +398,7 @@ export const GeneralInformationPage: React.FC<GeneralInformationPageProps> = ({
           </div>
 
           {/* Feature 5: Rules & FNFF Combat */}
-          <div style={{ background: 'rgba(12, 12, 20, 0.9)', border: '1px solid rgba(255, 0, 60, 0.35)', padding: '16px', borderLeft: '3px solid var(--red-neon)' }}>
+          <div style={{ background: 'rgba(12, 12, 20, 0.9)', border: '1px solid var(--red-tint-border)', padding: '16px', borderLeft: '3px solid var(--red-neon)' }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '8px' }}>
               <span style={{ fontSize: '18px' }}>⚔️</span>
               <h4 style={{ fontFamily: 'var(--font-display)', fontSize: '16px', color: 'var(--red-bright)', margin: 0 }}>
@@ -426,8 +426,8 @@ export const GeneralInformationPage: React.FC<GeneralInformationPageProps> = ({
 
         <div
           style={{
-            background: 'rgba(255, 0, 60, 0.08)',
-            border: '1px solid rgba(255, 0, 60, 0.35)',
+            background: 'var(--red-tint-sm)',
+            border: '1px solid var(--red-tint-border)',
             padding: '12px 18px',
             display: 'flex',
             alignItems: 'center',

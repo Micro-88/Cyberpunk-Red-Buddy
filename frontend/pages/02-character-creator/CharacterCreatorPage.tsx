@@ -494,7 +494,7 @@ export const CharacterCreatorPage: React.FC<CharacterCreatorPageProps> = ({
           border: '1.5px solid var(--red-border)',
           position: 'relative',
           background: 'rgba(8, 8, 12, 0.96)',
-          boxShadow: '0 0 28px rgba(255, 0, 60, 0.16), inset 0 0 35px rgba(255, 0, 60, 0.04)',
+          boxShadow: '0 0 28px var(--red-tint-md), inset 0 0 35px var(--red-tint-xs)',
           padding: '16px 22px 20px 22px',
           display: 'flex',
           flexDirection: 'column',
@@ -528,7 +528,7 @@ export const CharacterCreatorPage: React.FC<CharacterCreatorPageProps> = ({
                 letterSpacing: '2px',
                 textTransform: 'uppercase',
                 margin: 0,
-                textShadow: '0 0 10px rgba(255, 0, 60, 0.55)',
+                textShadow: '0 0 10px var(--red-tint-border-strong)',
               }}
             >
               CHARACTER CREATOR
@@ -666,9 +666,9 @@ export const CharacterCreatorPage: React.FC<CharacterCreatorPageProps> = ({
         {saveError && (
           <div
             style={{
-              background: 'rgba(255, 0, 60, 0.16)',
-              border: '1.5px solid #ff003c',
-              color: '#ff6685',
+              background: 'var(--red-tint-md)',
+              border: '1.5px solid var(--red-neon)',
+              color: 'var(--accent-label)',
               fontFamily: 'var(--font-mono)',
               fontSize: '13px',
               fontWeight: 700,
@@ -682,7 +682,7 @@ export const CharacterCreatorPage: React.FC<CharacterCreatorPageProps> = ({
             <button
               type="button"
               onClick={() => setSaveError(null)}
-              style={{ background: 'none', border: 'none', color: '#ff6685', cursor: 'pointer', fontWeight: 800 }}
+              style={{ background: 'none', border: 'none', color: 'var(--accent-label)', cursor: 'pointer', fontWeight: 800 }}
             >
               ✕
             </button>

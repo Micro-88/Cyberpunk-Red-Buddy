@@ -539,7 +539,7 @@ export const GmRosterPage: React.FC<GmRosterPageProps> = ({ onNavigate }) => {
           border: '1.5px solid var(--red-border)',
           position: 'relative',
           background: 'rgba(8, 8, 12, 0.96)',
-          boxShadow: '0 0 25px rgba(255, 0, 60, 0.15), inset 0 0 35px rgba(255, 0, 60, 0.04)',
+          boxShadow: '0 0 25px var(--red-tint-md), inset 0 0 35px var(--red-tint-xs)',
           padding: '16px 22px 20px 22px',
         }}
       >
@@ -571,7 +571,7 @@ export const GmRosterPage: React.FC<GmRosterPageProps> = ({ onNavigate }) => {
                 letterSpacing: '2px',
                 textTransform: 'uppercase',
                 margin: 0,
-                textShadow: '0 0 10px rgba(255, 0, 60, 0.65)',
+                textShadow: '0 0 10px var(--red-tint-border-strong)',
               }}
             >
               NPCs &amp; PLAYERS
@@ -625,7 +625,7 @@ export const GmRosterPage: React.FC<GmRosterPageProps> = ({ onNavigate }) => {
                 background: activeCharacter
                   ? 'rgba(0, 255, 136, 0.08)'
                   : 'rgba(12, 12, 20, 0.85)',
-                border: `1px solid ${activeCharacter ? '#00ff88' : 'rgba(255, 0, 60, 0.35)'}`,
+                border: `1px solid ${activeCharacter ? '#00ff88' : 'var(--red-tint-border)'}`,
                 padding: '10px 14px',
                 fontFamily: 'var(--font-mono)',
                 fontSize: '13px',
@@ -646,12 +646,12 @@ export const GmRosterPage: React.FC<GmRosterPageProps> = ({ onNavigate }) => {
                       padding: '2px 7px',
                       background:
                         activeCharacter.characterType === 'npc'
-                          ? 'rgba(255, 0, 60, 0.2)'
+                          ? 'var(--red-tint-md)'
                           : 'rgba(0, 240, 255, 0.14)',
                       border: `1px solid ${
                         activeCharacter.characterType === 'npc' ? 'var(--red-neon)' : '#00f0ff'
                       }`,
-                      color: activeCharacter.characterType === 'npc' ? '#ff4d6d' : '#00f0ff',
+                      color: activeCharacter.characterType === 'npc' ? 'var(--accent-highlight)' : '#00f0ff',
                     }}
                   >
                     {activeCharacter.characterType === 'npc' ? 'NPC' : 'PC'}
@@ -666,8 +666,8 @@ export const GmRosterPage: React.FC<GmRosterPageProps> = ({ onNavigate }) => {
                   onClick={handleClearActive}
                   style={{
                     background: 'transparent',
-                    border: '1px solid rgba(255, 0, 60, 0.5)',
-                    color: '#ff6685',
+                    border: '1px solid var(--red-tint-border-strong)',
+                    color: 'var(--accent-label)',
                     fontFamily: 'var(--font-mono)',
                     fontSize: '11.5px',
                     fontWeight: 700,
@@ -699,10 +699,10 @@ export const GmRosterPage: React.FC<GmRosterPageProps> = ({ onNavigate }) => {
             {activeCharacterError && (
               <div
                 style={{
-                  background: 'rgba(255, 0, 60, 0.14)',
-                  border: '1px solid #ff003c',
+                  background: 'var(--red-tint-sm)',
+                  border: '1px solid var(--red-neon)',
                   padding: '10px 14px',
-                  color: '#ff6685',
+                  color: 'var(--accent-label)',
                   fontFamily: 'var(--font-mono)',
                   fontSize: '13.5px',
                 }}
@@ -744,7 +744,7 @@ export const GmRosterPage: React.FC<GmRosterPageProps> = ({ onNavigate }) => {
                       : 'rgba(0, 240, 255, 0.08)',
                   border:
                     '1px solid ' +
-                    (activeTab === 'player_characters' ? '#ff3366' : 'rgba(0, 240, 255, 0.4)'),
+                    (activeTab === 'player_characters' ? 'var(--accent-highlight)' : 'rgba(0, 240, 255, 0.4)'),
                   borderBottom: 'none',
                   clipPath: 'polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 0 100%)',
                 }}
@@ -771,10 +771,10 @@ export const GmRosterPage: React.FC<GmRosterPageProps> = ({ onNavigate }) => {
                   background:
                     activeTab === 'npcs'
                       ? 'var(--red-neon)'
-                      : 'rgba(255, 0, 60, 0.08)',
+                      : 'var(--red-tint-sm)',
                   border:
                     '1px solid ' +
-                    (activeTab === 'npcs' ? '#ff3366' : 'rgba(216, 17, 36, 0.45)'),
+                    (activeTab === 'npcs' ? 'var(--accent-highlight)' : 'var(--red-tint-border)'),
                   borderBottom: 'none',
                   clipPath: 'polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 0 100%)',
                 }}
@@ -804,7 +804,7 @@ export const GmRosterPage: React.FC<GmRosterPageProps> = ({ onNavigate }) => {
                       : 'rgba(0, 255, 136, 0.08)',
                   border:
                     '1px solid ' +
-                    (activeTab === 'downtime' ? '#ff3366' : 'rgba(0, 255, 136, 0.45)'),
+                    (activeTab === 'downtime' ? 'var(--accent-highlight)' : 'rgba(0, 255, 136, 0.45)'),
                   borderBottom: 'none',
                   clipPath: 'polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 0 100%)',
                 }}
@@ -834,7 +834,7 @@ export const GmRosterPage: React.FC<GmRosterPageProps> = ({ onNavigate }) => {
                       : 'rgba(245, 203, 75, 0.08)',
                   border:
                     '1px solid ' +
-                    (activeTab === 'ip_management' ? '#ff3366' : 'rgba(245, 203, 75, 0.45)'),
+                    (activeTab === 'ip_management' ? 'var(--accent-highlight)' : 'rgba(245, 203, 75, 0.45)'),
                   borderBottom: 'none',
                   clipPath: 'polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 0 100%)',
                 }}
@@ -911,7 +911,7 @@ export const GmRosterPage: React.FC<GmRosterPageProps> = ({ onNavigate }) => {
                     {selectedPlayerChar && (
                       <>
                         <span style={{ color: '#6b6b82' }}>/</span>
-                        <span style={{ color: '#ff4d6d', fontWeight: 700 }}>
+                        <span style={{ color: 'var(--accent-highlight)', fontWeight: 700 }}>
                           {selectedPlayerChar.characterName.toUpperCase()}
                         </span>
                       </>
@@ -930,7 +930,7 @@ export const GmRosterPage: React.FC<GmRosterPageProps> = ({ onNavigate }) => {
                     }}
                     style={{
                       background: 'transparent',
-                      border: '1px solid rgba(255, 0, 60, 0.4)',
+                      border: '1px solid var(--red-tint-border)',
                       color: '#e0e0f0',
                       fontFamily: 'var(--font-mono)',
                       fontSize: '12px',
@@ -959,7 +959,7 @@ export const GmRosterPage: React.FC<GmRosterPageProps> = ({ onNavigate }) => {
                           </span>
                           <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap' }}>
                             <button type="button" onClick={() => void handleActivateAndNavigate(selectedPlayerChar, 'inventory')} style={{ background: 'rgba(0,240,255,0.12)', border: '1px solid #00f0ff', color: '#00f0ff', fontFamily: 'var(--font-mono)', fontSize: '10.5px', fontWeight: 800, padding: '5px 10px', cursor: 'pointer' }}>🎒 MANAGE INVENTORY</button>
-                            <button type="button" onClick={() => void handleActivateAndNavigate(selectedPlayerChar, 'weapon-stash')} style={{ background: 'rgba(255,0,60,0.14)', border: '1px solid var(--red-neon)', color: '#ff6685', fontFamily: 'var(--font-mono)', fontSize: '10.5px', fontWeight: 800, padding: '5px 10px', cursor: 'pointer' }}>⚔ WEAPON STASH</button>
+                            <button type="button" onClick={() => void handleActivateAndNavigate(selectedPlayerChar, 'weapon-stash')} style={{ background: 'var(--red-tint-sm)', border: '1px solid var(--red-neon)', color: 'var(--accent-label)', fontFamily: 'var(--font-mono)', fontSize: '10.5px', fontWeight: 800, padding: '5px 10px', cursor: 'pointer' }}>⚔ WEAPON STASH</button>
                             <button type="button" onClick={() => void handleActivateAndNavigate(selectedPlayerChar, 'cybernetics')} style={{ background: 'rgba(0,255,136,0.12)', border: '1px solid #00ff88', color: '#00ff88', fontFamily: 'var(--font-mono)', fontSize: '10.5px', fontWeight: 800, padding: '5px 10px', cursor: 'pointer' }}>🦾 CYBERWARE</button>
                           </div>
                         </div>
@@ -1017,7 +1017,7 @@ export const GmRosterPage: React.FC<GmRosterPageProps> = ({ onNavigate }) => {
                         }}
                         style={{
                           background: 'transparent',
-                          border: '1px solid rgba(255, 0, 60, 0.45)',
+                          border: '1px solid var(--red-tint-border)',
                           color: 'var(--red-bright)',
                           fontFamily: 'var(--font-mono)',
                           fontSize: '12.5px',
@@ -1032,10 +1032,10 @@ export const GmRosterPage: React.FC<GmRosterPageProps> = ({ onNavigate }) => {
                     {playerCharsError && (
                       <div
                         style={{
-                          background: 'rgba(255, 0, 60, 0.14)',
-                          border: '1px solid #ff003c',
+                          background: 'var(--red-tint-sm)',
+                          border: '1px solid var(--red-neon)',
                           padding: '12px 14px',
-                          color: '#ff6685',
+                          color: 'var(--accent-label)',
                           fontFamily: 'var(--font-mono)',
                           fontSize: '14px',
                         }}
@@ -1107,7 +1107,7 @@ export const GmRosterPage: React.FC<GmRosterPageProps> = ({ onNavigate }) => {
                               <button
                                 type="button"
                                 onClick={() => void handleActivateAndNavigate(charRecord, 'weapon-stash')}
-                                style={{ background: 'rgba(255, 0, 60, 0.1)', border: '1px solid rgba(255, 0, 60, 0.45)', color: '#ff6685', fontFamily: 'var(--font-mono)', fontSize: '10.5px', fontWeight: 700, padding: '4px 9px', cursor: 'pointer' }}
+                                style={{ background: 'var(--red-tint-sm)', border: '1px solid var(--red-tint-border)', color: 'var(--accent-label)', fontFamily: 'var(--font-mono)', fontSize: '10.5px', fontWeight: 700, padding: '4px 9px', cursor: 'pointer' }}
                               >
                                 ⌖ WEAPONS
                               </button>
@@ -1265,7 +1265,7 @@ export const GmRosterPage: React.FC<GmRosterPageProps> = ({ onNavigate }) => {
                                     <button
                                       type="button"
                                       onClick={() => void handleActivateAndNavigate(pc, 'weapon-stash')}
-                                      style={{ background: 'rgba(255, 0, 60, 0.1)', border: '1px solid rgba(255, 0, 60, 0.45)', color: '#ff6685', fontFamily: 'var(--font-mono)', fontSize: '10.5px', fontWeight: 700, padding: '4px 9px', cursor: 'pointer' }}
+                                      style={{ background: 'var(--red-tint-sm)', border: '1px solid var(--red-tint-border)', color: 'var(--accent-label)', fontFamily: 'var(--font-mono)', fontSize: '10.5px', fontWeight: 700, padding: '4px 9px', cursor: 'pointer' }}
                                     >
                                       ⌖ WEAPONS
                                     </button>
@@ -1289,10 +1289,10 @@ export const GmRosterPage: React.FC<GmRosterPageProps> = ({ onNavigate }) => {
                     {playersError && (
                       <div
                         style={{
-                          background: 'rgba(255, 0, 60, 0.14)',
-                          border: '1px solid #ff003c',
+                          background: 'var(--red-tint-sm)',
+                          border: '1px solid var(--red-neon)',
                           padding: '12px 14px',
-                          color: '#ff6685',
+                          color: 'var(--accent-label)',
                           fontFamily: 'var(--font-mono)',
                           fontSize: '14px',
                         }}
@@ -1319,7 +1319,7 @@ export const GmRosterPage: React.FC<GmRosterPageProps> = ({ onNavigate }) => {
                           padding: '36px 24px',
                           textAlign: 'center',
                           background: 'rgba(10, 10, 16, 0.85)',
-                          border: '1px dashed rgba(255, 0, 60, 0.35)',
+                          border: '1px dashed var(--red-tint-border)',
                           fontFamily: 'var(--font-body)',
                           fontSize: '16px',
                           color: '#b8b8cb',
@@ -1422,13 +1422,13 @@ export const GmRosterPage: React.FC<GmRosterPageProps> = ({ onNavigate }) => {
               <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
                 {selectedNpc ? (
                   <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
-                    <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', padding: '10px 12px', background: 'rgba(10,10,16,0.9)', border: '1px solid rgba(255, 0, 60, 0.35)', alignItems: 'center', justifyContent: 'space-between' }}>
-                      <span style={{ fontFamily: 'var(--font-mono)', fontSize: '11px', color: '#ff6685', fontWeight: 800 }}>
+                    <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', padding: '10px 12px', background: 'rgba(10,10,16,0.9)', border: '1px solid var(--red-tint-border)', alignItems: 'center', justifyContent: 'space-between' }}>
+                      <span style={{ fontFamily: 'var(--font-mono)', fontSize: '11px', color: 'var(--accent-label)', fontWeight: 800 }}>
                         NPC CONTEXTUAL WORKBENCH // {selectedNpc.characterName.toUpperCase()}
                       </span>
                       <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap' }}>
                         <button type="button" onClick={() => void handleActivateAndNavigate(selectedNpc, 'inventory')} style={{ background: 'rgba(0,240,255,0.12)', border: '1px solid #00f0ff', color: '#00f0ff', fontFamily: 'var(--font-mono)', fontSize: '10.5px', fontWeight: 800, padding: '5px 10px', cursor: 'pointer' }}>🎒 INVENTORY</button>
-                        <button type="button" onClick={() => void handleActivateAndNavigate(selectedNpc, 'weapon-stash')} style={{ background: 'rgba(255,0,60,0.14)', border: '1px solid var(--red-neon)', color: '#ff6685', fontFamily: 'var(--font-mono)', fontSize: '10.5px', fontWeight: 800, padding: '5px 10px', cursor: 'pointer' }}>⚔ WEAPONS</button>
+                        <button type="button" onClick={() => void handleActivateAndNavigate(selectedNpc, 'weapon-stash')} style={{ background: 'var(--red-tint-sm)', border: '1px solid var(--red-neon)', color: 'var(--accent-label)', fontFamily: 'var(--font-mono)', fontSize: '10.5px', fontWeight: 800, padding: '5px 10px', cursor: 'pointer' }}>⚔ WEAPONS</button>
                         <button type="button" onClick={() => void handleActivateAndNavigate(selectedNpc, 'cybernetics')} style={{ background: 'rgba(0,255,136,0.12)', border: '1px solid #00ff88', color: '#00ff88', fontFamily: 'var(--font-mono)', fontSize: '10.5px', fontWeight: 800, padding: '5px 10px', cursor: 'pointer' }}>🦾 CYBERWARE</button>
                       </div>
                     </div>
@@ -1463,14 +1463,14 @@ export const GmRosterPage: React.FC<GmRosterPageProps> = ({ onNavigate }) => {
                         flexWrap: 'wrap',
                         gap: '12px',
                         background: 'rgba(12, 12, 20, 0.9)',
-                        border: '1px solid rgba(255, 0, 60, 0.4)',
+                        border: '1px solid var(--red-tint-border)',
                         padding: '12px 16px',
                       }}
                     >
                       <div style={{ display: 'flex', alignItems: 'center', gap: '12px', flex: 1, flexWrap: 'wrap' }}>
                         <div style={{ fontFamily: 'var(--font-mono)', fontSize: '14px', color: '#c8c8dc', whiteSpace: 'nowrap' }}>
                           CAMPAIGN NPCs:{' '}
-                          <strong style={{ color: '#ff4d6d' }}>
+                          <strong style={{ color: 'var(--accent-highlight)' }}>
                             {filteredNpcs.length}
                             {normalizedNpcSearch ? ` / ${npcs.length}` : ''}{' '}
                             {filteredNpcs.length === 1 ? 'NPC' : 'NPCs'}
@@ -1488,7 +1488,7 @@ export const GmRosterPage: React.FC<GmRosterPageProps> = ({ onNavigate }) => {
                             style={{
                               width: '100%',
                               background: '#050508',
-                              border: '1px solid rgba(255, 0, 60, 0.45)',
+                              border: '1px solid var(--red-tint-border)',
                               color: '#ffffff',
                               fontFamily: 'var(--font-mono)',
                               fontSize: '13px',
@@ -1502,9 +1502,9 @@ export const GmRosterPage: React.FC<GmRosterPageProps> = ({ onNavigate }) => {
                               onClick={() => setNpcSearchQuery('')}
                               title="Clear NPC search"
                               style={{
-                                background: 'rgba(255, 0, 60, 0.14)',
-                                border: '1px solid rgba(255, 0, 60, 0.45)',
-                                color: '#ff6685',
+                                background: 'var(--red-tint-sm)',
+                                border: '1px solid var(--red-tint-border)',
+                                color: 'var(--accent-label)',
                                 fontFamily: 'var(--font-mono)',
                                 fontSize: '12px',
                                 padding: '7px 10px',
@@ -1522,7 +1522,7 @@ export const GmRosterPage: React.FC<GmRosterPageProps> = ({ onNavigate }) => {
                           aria-label="Filter NPCs by role"
                           style={{
                             background: '#050508',
-                            border: '1px solid rgba(255, 0, 60, 0.45)',
+                            border: '1px solid var(--red-tint-border)',
                             color: '#ff96ab',
                             fontFamily: 'var(--font-mono)',
                             fontSize: '12px',
@@ -1549,7 +1549,7 @@ export const GmRosterPage: React.FC<GmRosterPageProps> = ({ onNavigate }) => {
                           onMouseEnter={playHoverSfx}
                           style={{
                             background: 'transparent',
-                            border: '1px solid rgba(255, 0, 60, 0.45)',
+                            border: '1px solid var(--red-tint-border)',
                             color: '#e0e0f0',
                             fontFamily: 'var(--font-mono)',
                             fontSize: '13px',
@@ -1566,7 +1566,7 @@ export const GmRosterPage: React.FC<GmRosterPageProps> = ({ onNavigate }) => {
                           onMouseEnter={playHoverSfx}
                           style={{
                             background: 'linear-gradient(135deg, var(--red-neon) 0%, #990022 100%)',
-                            border: '1.5px solid #ff3366',
+                            border: '1.5px solid var(--accent-highlight)',
                             color: '#ffffff',
                             fontFamily: 'var(--font-display)',
                             fontSize: '13px',
@@ -1584,10 +1584,10 @@ export const GmRosterPage: React.FC<GmRosterPageProps> = ({ onNavigate }) => {
                     {npcsError && (
                       <div
                         style={{
-                          background: 'rgba(255, 0, 60, 0.14)',
-                          border: '1.5px solid #ff003c',
+                          background: 'var(--red-tint-sm)',
+                          border: '1.5px solid var(--red-neon)',
                           padding: '12px 16px',
-                          color: '#ff6685',
+                          color: 'var(--accent-label)',
                           fontFamily: 'var(--font-mono)',
                           fontSize: '14px',
                         }}
@@ -1602,8 +1602,8 @@ export const GmRosterPage: React.FC<GmRosterPageProps> = ({ onNavigate }) => {
                           padding: '40px',
                           textAlign: 'center',
                           fontFamily: 'var(--font-mono)',
-                          color: '#ff4d6d',
-                          border: '1px dashed rgba(255, 0, 60, 0.35)',
+                          color: 'var(--accent-highlight)',
+                          border: '1px dashed var(--red-tint-border)',
                         }}
                       >
                         ⚡ LOADING CAMPAIGN NPCs...
@@ -1620,7 +1620,7 @@ export const GmRosterPage: React.FC<GmRosterPageProps> = ({ onNavigate }) => {
                           padding: '32px 24px',
                           gap: '14px',
                           background: 'rgba(10, 10, 16, 0.85)',
-                          border: '1.5px dashed rgba(255, 0, 60, 0.45)',
+                          border: '1.5px dashed var(--red-tint-border)',
                         }}
                       >
                         <div style={{ fontSize: '32px', color: 'var(--red-neon)' }}>★</div>
@@ -1652,7 +1652,7 @@ export const GmRosterPage: React.FC<GmRosterPageProps> = ({ onNavigate }) => {
                           style={{
                             marginTop: '6px',
                             background: 'linear-gradient(135deg, var(--red-neon) 0%, #990022 100%)',
-                            border: '1.5px solid #ff3366',
+                            border: '1.5px solid var(--accent-highlight)',
                             color: '#ffffff',
                             fontFamily: 'var(--font-display)',
                             fontSize: '14px',
@@ -1677,7 +1677,7 @@ export const GmRosterPage: React.FC<GmRosterPageProps> = ({ onNavigate }) => {
                           padding: '28px 24px',
                           gap: '12px',
                           background: 'rgba(10, 10, 16, 0.85)',
-                          border: '1.5px dashed rgba(255, 0, 60, 0.45)',
+                          border: '1.5px dashed var(--red-tint-border)',
                         }}
                       >
                         <div style={{ fontSize: '26px', color: 'var(--red-neon)' }}>⌕</div>
@@ -1705,7 +1705,7 @@ export const GmRosterPage: React.FC<GmRosterPageProps> = ({ onNavigate }) => {
                           type="button"
                           onClick={() => setNpcSearchQuery('')}
                           style={{
-                            background: 'rgba(255, 0, 60, 0.14)',
+                            background: 'var(--red-tint-sm)',
                             border: '1px solid var(--red-neon)',
                             color: '#ffffff',
                             fontFamily: 'var(--font-mono)',
@@ -1752,7 +1752,7 @@ export const GmRosterPage: React.FC<GmRosterPageProps> = ({ onNavigate }) => {
                               <button
                                 type="button"
                                 onClick={() => void handleActivateAndNavigate(npc, 'weapon-stash')}
-                                style={{ background: 'rgba(255, 0, 60, 0.1)', border: '1px solid rgba(255, 0, 60, 0.45)', color: '#ff6685', fontFamily: 'var(--font-mono)', fontSize: '10.5px', fontWeight: 700, padding: '4px 9px', cursor: 'pointer' }}
+                                style={{ background: 'var(--red-tint-sm)', border: '1px solid var(--red-tint-border)', color: 'var(--accent-label)', fontFamily: 'var(--font-mono)', fontSize: '10.5px', fontWeight: 700, padding: '4px 9px', cursor: 'pointer' }}
                               >
                                 ⌖ WEAPONS
                               </button>
@@ -1867,9 +1867,9 @@ export const GmRosterPage: React.FC<GmRosterPageProps> = ({ onNavigate }) => {
                 style={{
                   fontFamily: 'var(--font-mono)',
                   fontSize: '12.5px',
-                  color: '#ff6685',
-                  border: '1px solid #ff003c',
-                  background: 'rgba(255, 0, 60, 0.12)',
+                  color: 'var(--accent-label)',
+                  border: '1px solid var(--red-neon)',
+                  background: 'var(--red-tint-sm)',
                   padding: '10px 12px',
                 }}
               >
@@ -1910,10 +1910,10 @@ export const GmRosterPage: React.FC<GmRosterPageProps> = ({ onNavigate }) => {
             {transferError && (
               <div
                 style={{
-                  background: 'rgba(255, 0, 60, 0.14)',
-                  border: '1px solid #ff003c',
+                  background: 'var(--red-tint-sm)',
+                  border: '1px solid var(--red-neon)',
                   padding: '9px 12px',
-                  color: '#ff6685',
+                  color: 'var(--accent-label)',
                   fontFamily: 'var(--font-mono)',
                   fontSize: '12.5px',
                 }}
@@ -1986,7 +1986,7 @@ export const GmRosterPage: React.FC<GmRosterPageProps> = ({ onNavigate }) => {
               width: 'min(100%, 480px)',
               background: '#0a0a10',
               border: '1.5px solid var(--red-neon)',
-              boxShadow: '0 0 30px rgba(255, 0, 60, 0.3)',
+              boxShadow: '0 0 30px var(--red-tint-strong)',
               padding: '22px',
               display: 'flex',
               flexDirection: 'column',
@@ -1999,7 +1999,7 @@ export const GmRosterPage: React.FC<GmRosterPageProps> = ({ onNavigate }) => {
                 fontFamily: 'var(--font-display)',
                 fontSize: '19px',
                 fontWeight: 900,
-                color: '#ff4d6d',
+                color: 'var(--accent-highlight)',
                 margin: 0,
                 letterSpacing: '1.2px',
               }}
@@ -2012,8 +2012,8 @@ export const GmRosterPage: React.FC<GmRosterPageProps> = ({ onNavigate }) => {
                 fontFamily: 'var(--font-mono)',
                 fontSize: '12.5px',
                 color: '#e6e6f2',
-                background: 'rgba(255, 0, 60, 0.1)',
-                border: '1px solid rgba(255, 0, 60, 0.45)',
+                background: 'var(--red-tint-sm)',
+                border: '1px solid var(--red-tint-border)',
                 padding: '12px',
                 display: 'flex',
                 flexDirection: 'column',
@@ -2038,10 +2038,10 @@ export const GmRosterPage: React.FC<GmRosterPageProps> = ({ onNavigate }) => {
             {transferError && (
               <div
                 style={{
-                  background: 'rgba(255, 0, 60, 0.14)',
-                  border: '1px solid #ff003c',
+                  background: 'var(--red-tint-sm)',
+                  border: '1px solid var(--red-neon)',
                   padding: '9px 12px',
-                  color: '#ff6685',
+                  color: 'var(--accent-label)',
                   fontFamily: 'var(--font-mono)',
                   fontSize: '12.5px',
                 }}
@@ -2078,7 +2078,7 @@ export const GmRosterPage: React.FC<GmRosterPageProps> = ({ onNavigate }) => {
                 onClick={handleConfirmTakeFromPlayer}
                 style={{
                   background: 'var(--red-neon)',
-                  border: '1.5px solid #ff3366',
+                  border: '1.5px solid var(--accent-highlight)',
                   color: '#ffffff',
                   fontFamily: 'var(--font-display)',
                   fontSize: '13px',
@@ -2113,14 +2113,14 @@ export const GmRosterPage: React.FC<GmRosterPageProps> = ({ onNavigate }) => {
               width: 'min(100%, 480px)',
               background: '#0a0a10',
               border: '1.5px solid var(--red-neon)',
-              boxShadow: '0 0 32px rgba(255, 0, 60, 0.3)',
+              boxShadow: '0 0 32px var(--red-tint-strong)',
               padding: '22px',
               display: 'flex',
               flexDirection: 'column',
               gap: '14px',
             }}
           >
-            <h3 style={{ fontFamily: 'var(--font-display)', fontSize: '19px', fontWeight: 900, color: '#ff4d6d', margin: 0 }}>
+            <h3 style={{ fontFamily: 'var(--font-display)', fontSize: '19px', fontWeight: 900, color: 'var(--accent-highlight)', margin: 0 }}>
               ✕ DELETE {confirmDeleteChar.characterType === 'npc' ? 'CAMPAIGN NPC' : 'PLAYER CHARACTER'}
             </h3>
             <p style={{ fontFamily: 'var(--font-body)', fontSize: '15px', color: '#e6e6f2', margin: 0, lineHeight: 1.5 }}>
@@ -2151,7 +2151,7 @@ export const GmRosterPage: React.FC<GmRosterPageProps> = ({ onNavigate }) => {
                 onClick={() => void handleConfirmDeleteCharacter()}
                 style={{
                   background: 'var(--red-neon)',
-                  border: '1.5px solid #ff3366',
+                  border: '1.5px solid var(--accent-highlight)',
                   color: '#ffffff',
                   fontFamily: 'var(--font-display)',
                   fontSize: '13px',

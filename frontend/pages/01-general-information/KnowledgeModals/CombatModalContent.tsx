@@ -11,7 +11,7 @@ export const CombatModalContent: React.FC = () => {
         style={{
           display: 'flex',
           gap: '8px',
-          borderBottom: '1px solid rgba(255, 0, 60, 0.35)',
+          borderBottom: '1px solid var(--red-tint-border)',
           paddingBottom: '10px',
           overflowX: 'auto'
         }}
@@ -29,8 +29,8 @@ export const CombatModalContent: React.FC = () => {
               type="button"
               onClick={() => setActiveTab(t.id)}
               style={{
-                background: isActive ? 'var(--red-neon)' : 'rgba(255, 0, 60, 0.1)',
-                border: '1.5px solid ' + (isActive ? '#ff3366' : 'rgba(216, 17, 36, 0.4)'),
+                background: isActive ? 'var(--red-neon)' : 'var(--red-tint-sm)',
+                border: '1.5px solid ' + (isActive ? 'var(--accent-highlight)' : 'var(--red-tint-border)'),
                 color: '#ffffff',
                 fontFamily: 'var(--font-mono)',
                 fontSize: '15px',
@@ -38,7 +38,7 @@ export const CombatModalContent: React.FC = () => {
                 padding: '10px 18px',
                 cursor: 'pointer',
                 clipPath: 'polygon(0 0, calc(100% - 6px) 0, 100% 6px, 100% 100%, 0 100%)',
-                boxShadow: isActive ? '0 0 12px rgba(255, 0, 60, 0.6)' : 'none',
+                boxShadow: isActive ? '0 0 12px var(--red-tint-border-strong)' : 'none',
                 display: 'flex',
                 alignItems: 'center',
                 gap: '8px',
@@ -56,7 +56,7 @@ export const CombatModalContent: React.FC = () => {
       {activeTab === 'initiative' && (
         <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
           {/* Initiative Formula */}
-          <div style={{ background: 'rgba(255, 0, 60, 0.1)', borderLeft: '4px solid var(--red-neon)', padding: '14px 18px' }}>
+          <div style={{ background: 'var(--red-tint-sm)', borderLeft: '4px solid var(--red-neon)', padding: '14px 18px' }}>
             <span style={{ fontFamily: 'var(--font-mono)', fontSize: '13px', color: '#00f0ff', letterSpacing: '1px' }}>
               FRIDAY NIGHT FIREFIGHT // COMBAT TURN ORDER
             </span>
@@ -77,13 +77,13 @@ export const CombatModalContent: React.FC = () => {
               On your turn, an edgerunner may take <strong>1 Move Action</strong> and <strong>1 Action</strong> in any order.
             </p>
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: '12px' }}>
-              <div style={{ background: 'rgba(5, 5, 8, 0.8)', padding: '12px 14px', border: '1px solid rgba(255,0,60,0.25)' }}>
+              <div style={{ background: 'rgba(5, 5, 8, 0.8)', padding: '12px 14px', border: '1px solid var(--red-tint-md)' }}>
                 <strong style={{ color: '#00f0ff', fontFamily: 'var(--font-mono)', fontSize: '15px' }}>1 MOVE ACTION</strong>
                 <p style={{ fontFamily: 'var(--font-body)', fontSize: '14.5px', color: 'rgba(255,255,255,0.85)', margin: '6px 0 0 0', lineHeight: '1.5' }}>
                   Move up to your <strong>MOVE stat in meters/yards</strong> (or 2m squares). Can be split before and after your main Action (e.g. step out from cover, shoot, and step back).
                 </p>
               </div>
-              <div style={{ background: 'rgba(5, 5, 8, 0.8)', padding: '12px 14px', border: '1px solid rgba(255,0,60,0.25)' }}>
+              <div style={{ background: 'rgba(5, 5, 8, 0.8)', padding: '12px 14px', border: '1px solid var(--red-tint-md)' }}>
                 <strong style={{ color: 'var(--red-neon)', fontFamily: 'var(--font-mono)', fontSize: '15px' }}>1 MAIN ACTION</strong>
                 <p style={{ fontFamily: 'var(--font-body)', fontSize: '14.5px', color: 'rgba(255,255,255,0.85)', margin: '6px 0 0 0', lineHeight: '1.5' }}>
                   Attack (Ranged or Melee), Aimed Shot, Autofire, Suppressive Fire, Reload, Run (dash for extra MOVE), First Aid, Netrunner Action, or use Cyberware.
@@ -94,7 +94,7 @@ export const CombatModalContent: React.FC = () => {
 
           {/* Aimed Shots & Cover */}
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '14px' }}>
-            <div style={{ background: 'rgba(12, 12, 20, 0.9)', border: '1px solid rgba(255,0,60,0.3)', padding: '14px 16px' }}>
+            <div style={{ background: 'rgba(12, 12, 20, 0.9)', border: '1px solid var(--red-tint-strong)', padding: '14px 16px' }}>
               <strong style={{ fontFamily: 'var(--font-display)', fontSize: '15px', color: '#ffb700' }}>
                 🎯 AIMED SHOTS (-8 PENALTY)
               </strong>
@@ -108,7 +108,7 @@ export const CombatModalContent: React.FC = () => {
               </ul>
             </div>
 
-            <div style={{ background: 'rgba(12, 12, 20, 0.9)', border: '1px solid rgba(255,0,60,0.3)', padding: '12px' }}>
+            <div style={{ background: 'rgba(12, 12, 20, 0.9)', border: '1px solid var(--red-tint-strong)', padding: '12px' }}>
               <strong style={{ fontFamily: 'var(--font-display)', fontSize: '13.5px', color: '#00f0ff' }}>
                 🛡️ HARD COVER & COVER HP
               </strong>
@@ -147,7 +147,7 @@ export const CombatModalContent: React.FC = () => {
             <div style={{ overflowX: 'auto' }}>
               <table style={{ width: '100%', borderCollapse: 'collapse', fontFamily: 'var(--font-mono)', fontSize: '12px', textAlign: 'center', background: '#0a0a10' }}>
                 <thead>
-                  <tr style={{ background: 'rgba(255, 0, 60, 0.2)', color: 'var(--red-bright)', borderBottom: '1px solid var(--red-border)' }}>
+                  <tr style={{ background: 'var(--red-tint-md)', color: 'var(--red-bright)', borderBottom: '1px solid var(--red-border)' }}>
                     <th style={{ padding: '8px', textAlign: 'left' }}>WEAPON TYPE</th>
                     <th style={{ padding: '8px' }}>0-6m</th>
                     <th style={{ padding: '8px' }}>7-12m</th>
@@ -160,7 +160,7 @@ export const CombatModalContent: React.FC = () => {
                 </thead>
                 <tbody>
                   {FRIDAY_NIGHT_RANGE_DVS.map((r, i) => (
-                    <tr key={i} style={{ borderBottom: '1px solid rgba(255,0,60,0.15)', background: i % 2 === 0 ? 'rgba(255,255,255,0.02)' : 'transparent' }}>
+                    <tr key={i} style={{ borderBottom: '1px solid var(--red-tint-md)', background: i % 2 === 0 ? 'rgba(255,255,255,0.02)' : 'transparent' }}>
                       <td style={{ padding: '8px', textAlign: 'left', fontWeight: 700, color: '#fff' }}>{r.weaponType}</td>
                       <td style={{ padding: '8px', color: r.range0_6 === '-' ? '#555' : 'var(--red-neon)' }}>{r.range0_6}</td>
                       <td style={{ padding: '8px', color: r.range7_12 === '-' ? '#555' : 'var(--red-neon)' }}>{r.range7_12}</td>
@@ -203,7 +203,7 @@ export const CombatModalContent: React.FC = () => {
               <div>
                 <strong style={{ color: '#00f0ff' }}>2. COMPARE TO STOPPING POWER (SP):</strong> Look at the target’s armor SP in that hit location (Standard body armor = SP 11).
               </div>
-              <div style={{ background: 'rgba(255, 0, 60, 0.08)', padding: '8px 12px', borderLeft: '3px solid var(--red-neon)' }}>
+              <div style={{ background: 'var(--red-tint-sm)', padding: '8px 12px', borderLeft: '3px solid var(--red-neon)' }}>
                 <strong>IF DAMAGE ≤ SP:</strong> Armor deflects the bullet completely! 0 damage penetrates, and SP remains unaffected.
               </div>
               <div style={{ background: 'rgba(0, 240, 255, 0.08)', padding: '8px 12px', borderLeft: '3px solid #00f0ff' }}>
@@ -223,7 +223,7 @@ export const CombatModalContent: React.FC = () => {
             </span>
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: '8px' }}>
               {ARMOR_TIERS_TABLE.map(a => (
-                <div key={a.type} style={{ background: 'rgba(12, 12, 18, 0.9)', border: '1px solid rgba(255, 0, 60, 0.25)', padding: '10px 12px' }}>
+                <div key={a.type} style={{ background: 'rgba(12, 12, 18, 0.9)', border: '1px solid var(--red-tint-md)', padding: '10px 12px' }}>
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                     <strong style={{ fontFamily: 'var(--font-body)', fontSize: '13px', color: '#fff' }}>{a.type}</strong>
                     <span style={{ fontFamily: 'var(--font-mono)', fontSize: '14px', fontWeight: 800, color: 'var(--red-neon)' }}>SP {a.sp}</span>
@@ -242,7 +242,7 @@ export const CombatModalContent: React.FC = () => {
       {activeTab === 'criticals' && (
         <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
           {/* Two 6s Rule */}
-          <div style={{ background: 'linear-gradient(90deg, rgba(255, 0, 60, 0.2) 0%, rgba(10, 10, 18, 0.95) 100%)', borderLeft: '4px solid var(--red-neon)', padding: '12px 16px' }}>
+          <div style={{ background: 'linear-gradient(90deg, var(--red-tint-md) 0%, rgba(10, 10, 18, 0.95) 100%)', borderLeft: '4px solid var(--red-neon)', padding: '12px 16px' }}>
             <span style={{ fontFamily: 'var(--font-mono)', fontSize: '11px', color: '#00f0ff', letterSpacing: '1px' }}>
               THE CRITICAL INJURY RULE
             </span>
@@ -268,7 +268,7 @@ export const CombatModalContent: React.FC = () => {
                 Suffer a <strong>-2 penalty to all Actions and MOVE</strong> until treated.
               </p>
             </div>
-            <div style={{ background: 'rgba(10, 10, 16, 0.9)', border: '1px solid rgba(255, 0, 60, 0.5)', padding: '10px' }}>
+            <div style={{ background: 'rgba(10, 10, 16, 0.9)', border: '1px solid var(--red-tint-border-strong)', padding: '10px' }}>
               <span style={{ fontFamily: 'var(--font-mono)', fontSize: '11px', color: 'var(--red-neon)', fontWeight: 700 }}>MORTALLY WOUNDED (0 HP)</span>
               <p style={{ fontFamily: 'var(--font-body)', fontSize: '12px', color: 'rgba(255,255,255,0.75)', margin: '4px 0 0 0' }}>
                 Take <strong>-4 penalty</strong>. Must roll <strong>1D10 under BODY</strong> every turn or flatline! (+1 penalty per turn).
@@ -283,7 +283,7 @@ export const CombatModalContent: React.FC = () => {
             </span>
             <div style={{ display: 'flex', flexDirection: 'column', gap: '6px', maxHeight: '300px', overflowY: 'auto' }}>
               {CRITICAL_INJURIES_TABLE.map(ci => (
-                <div key={ci.roll} style={{ background: 'rgba(10, 10, 16, 0.85)', border: '1px solid rgba(255, 0, 60, 0.2)', padding: '8px 12px', display: 'grid', gridTemplateColumns: '40px 1.4fr 2fr 1.2fr', alignItems: 'center', gap: '10px' }}>
+                <div key={ci.roll} style={{ background: 'rgba(10, 10, 16, 0.85)', border: '1px solid var(--red-tint-md)', padding: '8px 12px', display: 'grid', gridTemplateColumns: '40px 1.4fr 2fr 1.2fr', alignItems: 'center', gap: '10px' }}>
                   <span style={{ fontFamily: 'var(--font-mono)', fontSize: '14px', fontWeight: 800, color: 'var(--red-neon)' }}>[{ci.roll}]</span>
                   <strong style={{ fontFamily: 'var(--font-mono)', fontSize: '12.5px', color: '#ffffff' }}>{ci.injury}</strong>
                   <span style={{ fontFamily: 'var(--font-body)', fontSize: '12px', color: 'rgba(255,255,255,0.8)' }}>{ci.effect}</span>

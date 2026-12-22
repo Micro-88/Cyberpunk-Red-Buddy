@@ -26,7 +26,7 @@ export const NightCityMapPanel: React.FC<NightCityMapPanelProps> = ({
           display: 'flex',
           flexDirection: 'column',
           gap: '14px',
-          boxShadow: '0 0 20px rgba(255, 0, 60, 0.2)',
+          boxShadow: '0 0 20px var(--red-tint-md)',
           position: 'relative',
           height: '100%',
           clipPath: 'polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 10px 100%, 0 calc(100% - 10px))'
@@ -38,7 +38,7 @@ export const NightCityMapPanel: React.FC<NightCityMapPanelProps> = ({
             alignItems: 'center',
             gap: '12px',
             paddingBottom: '10px',
-            borderBottom: '1px solid rgba(255, 0, 60, 0.3)'
+            borderBottom: '1px solid var(--red-tint-strong)'
           }}
         >
           <div style={{ width: '18px', height: '18px', filter: 'drop-shadow(0 0 6px var(--red-neon))' }}>
@@ -80,7 +80,7 @@ export const NightCityMapPanel: React.FC<NightCityMapPanelProps> = ({
             width: '100%',
             flex: 1,
             minHeight: 'clamp(360px, 48vh, 620px)',
-            border: '1px solid rgba(216, 17, 36, 0.45)',
+            border: '1px solid var(--red-tint-border)',
             background: '#040406',
             overflow: 'hidden',
             cursor: 'crosshair'

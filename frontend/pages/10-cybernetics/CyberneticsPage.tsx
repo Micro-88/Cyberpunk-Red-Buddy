@@ -960,7 +960,7 @@ const CYBERWARE_MARKETPLACE_MAX_PRICE_EXCLUSIVE = 500;
             isSelected
               ? 'var(--cyan)'
               : allInSys.length > 0
-              ? 'rgba(255, 0, 60, 0.45)'
+              ? 'var(--red-tint-border)'
               : 'rgba(255, 255, 255, 0.14)'
           }`,
           boxShadow: isSelected ? '0 0 14px rgba(0, 240, 255, 0.2)' : 'none',
@@ -1056,7 +1056,7 @@ const CYBERWARE_MARKETPLACE_MAX_PRICE_EXCLUSIVE = 500;
                 <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', maxWidth: '130px' }}>
                   {it.name}
                 </span>
-                <span style={{ color: it.armorSp > 0 ? 'var(--cyan)' : '#ff6685', fontSize: '9px', fontWeight: 700 }}>
+                <span style={{ color: it.armorSp > 0 ? 'var(--cyan)' : 'var(--accent-label)', fontSize: '9px', fontWeight: 700 }}>
                   {it.armorSp > 0 ? `SP${it.armorSp}` : `-${it.humanityLoss}HL`}
                 </span>
               </div>
@@ -1079,7 +1079,7 @@ const CYBERWARE_MARKETPLACE_MAX_PRICE_EXCLUSIVE = 500;
           border: '1.5px solid var(--red-border)',
           position: 'relative',
           background: 'rgba(8, 8, 12, 0.95)',
-          boxShadow: '0 0 25px rgba(255, 0, 60, 0.15), inset 0 0 35px rgba(255, 0, 60, 0.04)',
+          boxShadow: '0 0 25px var(--red-tint-md), inset 0 0 35px var(--red-tint-xs)',
           padding: '16px 22px 18px 22px',
         }}
       >
@@ -1265,9 +1265,9 @@ const CYBERWARE_MARKETPLACE_MAX_PRICE_EXCLUSIVE = 500;
                   fontFamily: 'var(--font-mono)',
                   fontSize: '12px',
                   fontWeight: 700,
-                  background: feedback.type === 'success' ? 'rgba(0, 255, 136, 0.12)' : 'rgba(255, 0, 60, 0.16)',
-                  border: `1px solid ${feedback.type === 'success' ? '#00ff88' : '#ff003c'}`,
-                  color: feedback.type === 'success' ? '#00ff88' : '#ff6685',
+                  background: feedback.type === 'success' ? 'rgba(0, 255, 136, 0.12)' : 'var(--red-tint-md)',
+                  border: `1px solid ${feedback.type === 'success' ? '#00ff88' : 'var(--red-neon)'}`,
+                  color: feedback.type === 'success' ? '#00ff88' : 'var(--accent-label)',
                 }}
               >
                 {feedback.type === 'success' ? '✓ ' : '⚠ '}
@@ -1299,7 +1299,7 @@ const CYBERWARE_MARKETPLACE_MAX_PRICE_EXCLUSIVE = 500;
                 alignItems: 'center',
                 gap: '10px',
                 background: 'rgba(12, 13, 22, 0.94)',
-                border: '1px solid rgba(255, 0, 60, 0.35)',
+                border: '1px solid var(--red-tint-border)',
                 padding: '10px 14px',
                 fontFamily: 'var(--font-mono)',
               }}
@@ -1307,7 +1307,7 @@ const CYBERWARE_MARKETPLACE_MAX_PRICE_EXCLUSIVE = 500;
               <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
                 {isGm ? (
                   <>
-                    <span style={{ color: '#ff6685', fontWeight: 800, fontSize: '11.5px' }}>
+                    <span style={{ color: 'var(--accent-label)', fontWeight: 800, fontSize: '11.5px' }}>
                       ★ GM TARGET SUBJECT:
                     </span>
                     <select
@@ -1419,9 +1419,9 @@ const CYBERWARE_MARKETPLACE_MAX_PRICE_EXCLUSIVE = 500;
                   fontFamily: 'var(--font-mono)',
                 }}
               >
-                <div style={{ background: 'rgba(13, 14, 24, 0.92)', border: '1px solid rgba(255, 0, 60, 0.35)', padding: '8px 10px' }}>
+                <div style={{ background: 'rgba(13, 14, 24, 0.92)', border: '1px solid var(--red-tint-border)', padding: '8px 10px' }}>
                   <div style={{ fontSize: '9.5px', color: 'rgba(255,255,255,0.58)' }}>TOTAL HUMANITY</div>
-                  <div style={{ fontSize: '15px', fontWeight: 900, color: humanityStats.cyberpsychosisRisk ? '#ff4d6d' : '#00f0ff' }}>
+                  <div style={{ fontSize: '15px', fontWeight: 900, color: humanityStats.cyberpsychosisRisk ? 'var(--accent-highlight)' : '#00f0ff' }}>
                     {humanityStats.currentHumanity} / {humanityStats.effectiveMaxHumanity}
                   </div>
                 </div>
@@ -1429,14 +1429,14 @@ const CYBERWARE_MARKETPLACE_MAX_PRICE_EXCLUSIVE = 500;
                   <div style={{ fontSize: '9.5px', color: 'rgba(255,255,255,0.58)' }}>BASE / MAX CAP</div>
                   <div style={{ fontSize: '14px', fontWeight: 800, color: '#fff' }}>
                     {humanityStats.baseMaxHumanity}{' '}
-                    <span style={{ fontSize: '10.5px', color: '#ff6685' }}>
+                    <span style={{ fontSize: '10.5px', color: 'var(--accent-label)' }}>
                       (-{humanityStats.maxHumanityReduction} cap)
                     </span>
                   </div>
                 </div>
                 <div style={{ background: 'rgba(13, 14, 24, 0.92)', border: '1px solid rgba(255, 255, 255, 0.14)', padding: '8px 10px' }}>
                   <div style={{ fontSize: '9.5px', color: 'rgba(255,255,255,0.58)' }}>HUMANITY LOSS</div>
-                  <div style={{ fontSize: '15px', fontWeight: 900, color: '#ff6685' }}>
+                  <div style={{ fontSize: '15px', fontWeight: 900, color: 'var(--accent-label)' }}>
                     -{humanityStats.totalHumanityLoss} HL{' '}
                     <span style={{ fontSize: '10px', color: '#ffb700' }}>(-{humanityStats.empPenalty} EMP)</span>
                   </div>
@@ -1552,7 +1552,7 @@ const CYBERWARE_MARKETPLACE_MAX_PRICE_EXCLUSIVE = 500;
                   className="cybernetics-gauge-vertical"
                   style={{
                     background: 'rgba(10, 11, 18, 0.94)',
-                    border: '1px solid rgba(255, 0, 60, 0.4)',
+                    border: '1px solid var(--red-tint-border)',
                     padding: '10px 6px',
                     display: 'flex',
                     flexDirection: 'column',
@@ -1587,7 +1587,7 @@ const CYBERWARE_MARKETPLACE_MAX_PRICE_EXCLUSIVE = 500;
                             : 0
                         }%`,
                         background: humanityStats.cyberpsychosisRisk
-                          ? 'linear-gradient(to top, #ff003c, #ff6685)'
+                          ? 'linear-gradient(to top, var(--red-neon), var(--accent-label))'
                           : 'linear-gradient(to top, #ff9900, #ffd54f)',
                         boxShadow: '0 0 12px rgba(255, 183, 0, 0.5)',
                         transition: 'height 0.25s ease',
@@ -1770,7 +1770,7 @@ const CYBERWARE_MARKETPLACE_MAX_PRICE_EXCLUSIVE = 500;
                           key={imp.slotId}
                           style={{
                             background: 'rgba(255,255,255,0.03)',
-                            border: `1px solid ${imp.isFoundationalBase ? 'rgba(0, 255, 136, 0.35)' : 'rgba(255, 0, 60, 0.3)'}`,
+                            border: `1px solid ${imp.isFoundationalBase ? 'rgba(0, 255, 136, 0.35)' : 'var(--red-tint-strong)'}`,
                             padding: '9px 10px',
                             display: 'flex',
                             flexDirection: 'column',
@@ -1790,7 +1790,7 @@ const CYBERWARE_MARKETPLACE_MAX_PRICE_EXCLUSIVE = 500;
                           </div>
                           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: '10.5px', flexWrap: 'wrap', gap: '6px' }}>
                             <div style={{ display: 'flex', gap: '8px' }}>
-                              <span style={{ color: '#ff6685', fontWeight: 700 }}>HL -{imp.humanityLoss}</span>
+                              <span style={{ color: 'var(--accent-label)', fontWeight: 700 }}>HL -{imp.humanityLoss}</span>
                               {imp.armorSp > 0 && <span style={{ color: 'var(--cyan)', fontWeight: 700 }}>SP {imp.armorSp}</span>}
                               {imp.price > 0 && <span style={{ color: '#ffb700' }}>{imp.price.toLocaleString()} eb</span>}
                             </div>
@@ -1821,9 +1821,9 @@ const CYBERWARE_MARKETPLACE_MAX_PRICE_EXCLUSIVE = 500;
                                   setRemoveTarget(imp);
                                 }}
                                 style={{
-                                  background: 'rgba(255, 0, 60, 0.14)',
+                                  background: 'var(--red-tint-sm)',
                                   border: '1px solid var(--red-bright)',
-                                  color: '#ff6685',
+                                  color: 'var(--accent-label)',
                                   fontFamily: 'var(--font-mono)',
                                   fontSize: '10px',
                                   fontWeight: 700,
@@ -1961,7 +1961,7 @@ const CYBERWARE_MARKETPLACE_MAX_PRICE_EXCLUSIVE = 500;
                 <div
                   style={{
                     background: 'rgba(12, 13, 22, 0.94)',
-                    border: '1px solid rgba(255, 0, 60, 0.35)',
+                    border: '1px solid var(--red-tint-border)',
                     padding: '12px',
                     display: 'grid',
                     gridTemplateColumns: 'repeat(auto-fit, minmax(175px, 1fr))',
@@ -1974,7 +1974,7 @@ const CYBERWARE_MARKETPLACE_MAX_PRICE_EXCLUSIVE = 500;
                     value={mktSearch}
                     onChange={(e) => setMktSearch(e.target.value)}
                     placeholder="Search Cyberpunk RED cyberware..."
-                    style={{ background: '#07080d', border: '1px solid rgba(255,0,60,0.4)', color: '#fff', padding: '7px 10px', fontFamily: 'var(--font-mono)', fontSize: '12px' }}
+                    style={{ background: '#07080d', border: '1px solid var(--red-tint-border)', color: '#fff', padding: '7px 10px', fontFamily: 'var(--font-mono)', fontSize: '12px' }}
                   />
                   <select
                     value={mktSystemFilter}
@@ -2053,7 +2053,7 @@ const CYBERWARE_MARKETPLACE_MAX_PRICE_EXCLUSIVE = 500;
                         </p>
                         <div style={{ fontSize: '11px', color: 'rgba(255,255,255,0.7)', display: 'flex', flexWrap: 'wrap', gap: '12px' }}>
                           <span>PRICE: <strong style={{ color: '#ffb700' }}>{spec.price.toLocaleString()} eb</strong></span>
-                          <span>HUMANITY LOSS: <strong style={{ color: '#ff6685' }}>-{spec.humanityLoss} ({spec.humanityLossLabel})</strong></span>
+                          <span>HUMANITY LOSS: <strong style={{ color: 'var(--accent-label)' }}>-{spec.humanityLoss} ({spec.humanityLossLabel})</strong></span>
                           <span>REQ: <strong>{spec.requirementText}</strong></span>
                           {spec.armorSp > 0 && <span>ARMOR: <strong style={{ color: 'var(--cyan)' }}>SP {spec.armorSp}</strong></span>}
                         </div>
@@ -2108,7 +2108,7 @@ const CYBERWARE_MARKETPLACE_MAX_PRICE_EXCLUSIVE = 500;
                           style={{
                             cursor: 'pointer',
                             background: 'rgba(11, 12, 20, 0.94)',
-                            border: `1px solid ${isInstalled ? '#00ff88' : isHb ? 'rgba(0, 240, 255, 0.5)' : 'rgba(255, 0, 60, 0.35)'}`,
+                            border: `1px solid ${isInstalled ? '#00ff88' : isHb ? 'rgba(0, 240, 255, 0.5)' : 'var(--red-tint-border)'}`,
                             opacity: item.isAvailable && !isArchived ? 1 : 0.72,
                             padding: '12px',
                             display: 'flex',
@@ -2125,7 +2125,7 @@ const CYBERWARE_MARKETPLACE_MAX_PRICE_EXCLUSIVE = 500;
                                   <div style={{ fontSize: '9.5px', color: 'var(--cyan)', fontWeight: 700, display: 'flex', gap: '6px', flexWrap: 'wrap' }}>
                                     <span>{spec.itemType.toUpperCase()}</span>
                                     {isHb && <span style={{ color: '#ffb700' }}>[HOMEBREW]</span>}
-                                    {!item.isAvailable && <span style={{ color: '#ff4d6d' }}>[DISABLED]</span>}
+                                    {!item.isAvailable && <span style={{ color: 'var(--accent-highlight)' }}>[DISABLED]</span>}
                                     {isArchived && <span style={{ color: '#999' }}>[ARCHIVED]</span>}
                                   </div>
                                   <div style={{ fontSize: '13.5px', fontWeight: 800, color: '#fff' }}>{item.itemName}</div>
@@ -2143,7 +2143,7 @@ const CYBERWARE_MARKETPLACE_MAX_PRICE_EXCLUSIVE = 500;
 
                           <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
                             <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '10.5px', color: 'rgba(255,255,255,0.68)' }}>
-                              <span style={{ color: '#ff6685' }}>HL: -{spec.humanityLoss} ({spec.humanityLossLabel})</span>
+                              <span style={{ color: 'var(--accent-label)' }}>HL: -{spec.humanityLoss} ({spec.humanityLossLabel})</span>
                               {spec.armorSp > 0 && <span style={{ color: 'var(--cyan)' }}>ARMOR SP {spec.armorSp}</span>}
                               {isInstalled && <span style={{ color: '#00ff88', fontWeight: 800 }}>✓ INSTALLED</span>}
                               {!isInstalled && isOwned && <span style={{ color: '#00f0ff', fontWeight: 800 }}>★ OWNED READY</span>}
@@ -2211,7 +2211,7 @@ const CYBERWARE_MARKETPLACE_MAX_PRICE_EXCLUSIVE = 500;
                                 <button
                                   type="button"
                                   onClick={() => void handleDeleteHomebrew(item)}
-                                  style={{ fontSize: '9.5px', padding: '3px 6px', background: 'rgba(255,0,60,0.12)', border: '1px solid rgba(255,0,60,0.4)', color: '#ff6685', cursor: 'pointer' }}
+                                  style={{ fontSize: '9.5px', padding: '3px 6px', background: 'var(--red-tint-sm)', border: '1px solid var(--red-tint-border)', color: 'var(--accent-label)', cursor: 'pointer' }}
                                 >
                                   DEL
                                 </button>

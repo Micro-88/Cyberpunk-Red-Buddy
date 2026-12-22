@@ -57,8 +57,8 @@ export const LockedFeaturePreview: React.FC<LockedFeaturePreviewProps> = ({
         padding: '38px 26px',
         gap: '16px',
         background: 'linear-gradient(145deg, rgba(14, 14, 24, 0.94) 0%, rgba(8, 8, 14, 0.98) 100%)',
-        border: '1.5px dashed rgba(255, 0, 60, 0.5)',
-        boxShadow: 'inset 0 0 30px rgba(255, 0, 60, 0.08)',
+        border: '1.5px dashed var(--red-tint-border-strong)',
+        boxShadow: 'inset 0 0 30px var(--red-tint-sm)',
         clipPath: 'polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 14px 100%, 0 calc(100% - 14px))',
       }}
     >
@@ -170,7 +170,7 @@ export const LockedFeaturePreview: React.FC<LockedFeaturePreviewProps> = ({
           onMouseEnter={onHover}
           style={{
             background: 'linear-gradient(135deg, var(--red-neon) 0%, #990022 100%)',
-            border: '1.5px solid #ff3366',
+            border: '1.5px solid var(--accent-highlight)',
             color: '#ffffff',
             fontFamily: 'var(--font-display)',
             fontSize: '14px',
@@ -178,7 +178,7 @@ export const LockedFeaturePreview: React.FC<LockedFeaturePreviewProps> = ({
             padding: '11px 22px',
             cursor: 'pointer',
             letterSpacing: '1.3px',
-            boxShadow: '0 0 16px rgba(255, 0, 60, 0.45)',
+            boxShadow: '0 0 16px var(--red-tint-border)',
           }}
         >
           + CREATE YOUR CHARACTER &rarr;

@@ -84,7 +84,7 @@ export const NightCityDatabasePage: React.FC<NightCityDatabasePageProps> = ({
           border: '1.5px solid var(--red-border)',
           position: 'relative',
           background: 'rgba(8, 8, 12, 0.96)',
-          boxShadow: '0 0 25px rgba(255, 0, 60, 0.15), inset 0 0 35px rgba(255, 0, 60, 0.04)',
+          boxShadow: '0 0 25px var(--red-tint-md), inset 0 0 35px var(--red-tint-xs)',
           padding: '16px 22px 20px 22px',
         }}
       >
@@ -142,8 +142,8 @@ export const NightCityDatabasePage: React.FC<NightCityDatabasePageProps> = ({
                       color: isSelected ? '#ffffff' : 'var(--red-bright)',
                       background: isSelected
                         ? 'var(--red-neon)'
-                        : 'rgba(255, 0, 60, 0.08)',
-                      border: `1px solid ${isSelected ? '#ff3366' : 'rgba(216, 17, 36, 0.4)'}`,
+                        : 'var(--red-tint-sm)',
+                      border: `1px solid ${isSelected ? 'var(--accent-highlight)' : 'var(--red-tint-border)'}`,
                       clipPath: 'polygon(0 0, calc(100% - 8px) 0, 100% 8px, 100% 100%, 0 100%)',
                     }}
                   >
@@ -200,7 +200,7 @@ export const NightCityDatabasePage: React.FC<NightCityDatabasePageProps> = ({
             <div
               style={{
                 background: 'rgba(10, 10, 16, 0.94)',
-                border: '1.5px solid rgba(255, 0, 60, 0.3)',
+                border: '1.5px solid var(--red-tint-strong)',
                 padding: '20px',
                 display: 'flex',
                 flexDirection: 'column',
@@ -213,7 +213,7 @@ export const NightCityDatabasePage: React.FC<NightCityDatabasePageProps> = ({
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
                   <div
                     style={{
-                      background: 'rgba(255, 0, 60, 0.08)',
+                      background: 'var(--red-tint-sm)',
                       borderLeft: '4px solid var(--red-neon)',
                       padding: '16px 20px',
                     }}
@@ -247,7 +247,7 @@ export const NightCityDatabasePage: React.FC<NightCityDatabasePageProps> = ({
                       }}
                       style={{
                         background: 'var(--red-neon)',
-                        border: '1px solid #ff3366',
+                        border: '1px solid var(--accent-highlight)',
                         color: '#ffffff',
                         fontFamily: 'var(--font-display)',
                         fontSize: '12.5px',
@@ -261,7 +261,7 @@ export const NightCityDatabasePage: React.FC<NightCityDatabasePageProps> = ({
                   </div>
                   <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(230px, 1fr))', gap: '12px' }}>
                     {CHARACTER_CREATION_METHODS.map((m) => (
-                      <div key={m.name} style={{ background: 'rgba(15, 15, 24, 0.9)', border: '1px solid rgba(255, 0, 60, 0.35)', padding: '14px' }}>
+                      <div key={m.name} style={{ background: 'rgba(15, 15, 24, 0.9)', border: '1px solid var(--red-tint-border)', padding: '14px' }}>
                         <span style={{ fontFamily: 'var(--font-mono)', fontSize: '10.5px', color: '#00f0ff' }}>{m.type}</span>
                         <h3 style={{ fontFamily: 'var(--font-display)', fontSize: '16px', color: '#ffffff', margin: '4px 0 6px 0' }}>{m.name}</h3>
                         <p style={{ fontFamily: 'var(--font-body)', fontSize: '14px', color: '#d0d0e4', lineHeight: 1.5, margin: 0 }}>{m.summary}</p>
@@ -290,7 +290,7 @@ export const NightCityDatabasePage: React.FC<NightCityDatabasePageProps> = ({
                   </h2>
                   <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: '10px' }}>
                     {CORE_STATS_GUIDE.map((s) => (
-                      <div key={s.stat} style={{ background: 'rgba(14, 15, 24, 0.92)', border: '1px solid rgba(255, 0, 60, 0.3)', padding: '12px' }}>
+                      <div key={s.stat} style={{ background: 'rgba(14, 15, 24, 0.92)', border: '1px solid var(--red-tint-strong)', padding: '12px' }}>
                         <div style={{ fontFamily: 'var(--font-mono)', fontSize: '14px', fontWeight: 800, color: '#00f0ff' }}>
                           {s.stat} ({s.fullName})
                         </div>
@@ -348,7 +348,7 @@ export const NightCityDatabasePage: React.FC<NightCityDatabasePageProps> = ({
                       { title: 'Weapons & Rate of Fire (ROF)', body: 'Light/Medium Pistols & Melee typically fire at ROF 2 (two attacks per Action), while Heavy Pistols, Rifles, and Shotguns hit harder at ROF 1.' },
                       { title: 'Everyday Survival Gear', body: 'Every Edgerunner relies on an Agent AI smartphone, Cryopump/Medtech supplies, grappling guns, and tech tools bought with Eurodollars (eb).' },
                     ].map((card) => (
-                      <div key={card.title} style={{ background: 'rgba(14, 15, 24, 0.92)', border: '1px solid rgba(255, 0, 60, 0.3)', padding: '14px' }}>
+                      <div key={card.title} style={{ background: 'rgba(14, 15, 24, 0.92)', border: '1px solid var(--red-tint-strong)', padding: '14px' }}>
                         <h3 style={{ fontFamily: 'var(--font-display)', fontSize: '15px', color: '#ffb700', margin: '0 0 6px 0' }}>{card.title}</h3>
                         <p style={{ fontFamily: 'var(--font-body)', fontSize: '14.5px', color: '#d0d0e4', lineHeight: 1.5, margin: 0 }}>{card.body}</p>
                       </div>
@@ -363,7 +363,7 @@ export const NightCityDatabasePage: React.FC<NightCityDatabasePageProps> = ({
                     HUMANITY &amp; CYBERWARE ARCHITECTURE
                   </h2>
                   <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(250px, 1fr))', gap: '12px' }}>
-                    <div style={{ background: 'rgba(255, 0, 60, 0.08)', border: '1px solid rgba(255, 0, 60, 0.4)', padding: '14px' }}>
+                    <div style={{ background: 'var(--red-tint-sm)', border: '1px solid var(--red-tint-border)', padding: '14px' }}>
                       <h3 style={{ fontFamily: 'var(--font-display)', fontSize: '15.5px', color: 'var(--red-bright)', margin: '0 0 6px 0' }}>
                         MAX HUMANITY &amp; EMPATHY LOSS
                       </h3>
@@ -416,7 +416,7 @@ export const NightCityDatabasePage: React.FC<NightCityDatabasePageProps> = ({
                   </div>
                   <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(260px, 1fr))', gap: '10px' }}>
                     {FACTION_MEGACORPS.map((corp) => (
-                      <div key={corp.id} style={{ background: 'rgba(14, 15, 24, 0.92)', border: '1px solid rgba(255, 0, 60, 0.35)', padding: '12px' }}>
+                      <div key={corp.id} style={{ background: 'rgba(14, 15, 24, 0.92)', border: '1px solid var(--red-tint-border)', padding: '12px' }}>
                         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '6px' }}>
                           <strong style={{ fontFamily: 'var(--font-display)', fontSize: '15px', color: '#ffffff' }}>{corp.name}</strong>
                           <span style={{ fontFamily: 'var(--font-mono)', fontSize: '10px', color: '#ffb700' }}>{corp.threatLevel}</span>
@@ -454,10 +454,10 @@ export const NightCityDatabasePage: React.FC<NightCityDatabasePageProps> = ({
                   </div>
                   <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(260px, 1fr))', gap: '10px' }}>
                     {FACTION_GANGS.map((gang) => (
-                      <div key={gang.id} style={{ background: 'rgba(14, 15, 24, 0.92)', border: '1px solid rgba(255, 0, 60, 0.35)', padding: '12px' }}>
+                      <div key={gang.id} style={{ background: 'rgba(14, 15, 24, 0.92)', border: '1px solid var(--red-tint-border)', padding: '12px' }}>
                         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '6px' }}>
                           <strong style={{ fontFamily: 'var(--font-display)', fontSize: '15px', color: '#ffffff' }}>{gang.name}</strong>
-                          <span style={{ fontFamily: 'var(--font-mono)', fontSize: '10px', color: '#ff6685' }}>{gang.threatLevel}</span>
+                          <span style={{ fontFamily: 'var(--font-mono)', fontSize: '10px', color: 'var(--accent-label)' }}>{gang.threatLevel}</span>
                         </div>
                         <div style={{ fontFamily: 'var(--font-mono)', fontSize: '10.5px', color: '#00f0ff', marginTop: '3px' }}>{gang.territory}</div>
                         <p style={{ fontFamily: 'var(--font-body)', fontSize: '13.5px', color: '#c8c8dc', margin: '6px 0 0 0', lineHeight: 1.4 }}>{gang.overview}</p>
@@ -519,7 +519,7 @@ export const NightCityDatabasePage: React.FC<NightCityDatabasePageProps> = ({
                       { name: 'Danger Gal', desc: 'Michiko Sanderson’s high-end detective & private security agency operating across Night City from corporate high-rises to street alleys.' },
                       { name: 'Fixer Night Markets', desc: 'Popup black markets appearing across cargo lots and bombed plazas where rare weapons and high-grade cyberware trade hands.' },
                     ].map((o) => (
-                      <div key={o.name} style={{ background: 'rgba(14, 15, 24, 0.92)', border: '1px solid rgba(255, 0, 60, 0.35)', padding: '14px' }}>
+                      <div key={o.name} style={{ background: 'rgba(14, 15, 24, 0.92)', border: '1px solid var(--red-tint-border)', padding: '14px' }}>
                         <h3 style={{ fontFamily: 'var(--font-display)', fontSize: '16px', color: 'var(--red-bright)', margin: '0 0 6px 0' }}>{o.name}</h3>
                         <p style={{ fontFamily: 'var(--font-body)', fontSize: '14.5px', color: '#d0d0e4', lineHeight: 1.5, margin: 0 }}>{o.desc}</p>
                       </div>
@@ -585,7 +585,7 @@ export const NightCityDatabasePage: React.FC<NightCityDatabasePageProps> = ({
                       { title: 'Housing, Kibble & Lifestyle', body: 'Edgerunners pay monthly rent—from cramped Cargo Containers in Combat Zones (1,000 eb/mo) to Luxury Suites (5,000+ eb/mo)—and pick monthly Lifestyle quality.' },
                       { title: 'The DataKrash & CitiNet', body: 'Rache Bartmoss’s R.A.B.I.D.S. shattered the global Old NET. Modern Netrunners use localized Architecture nodes with Neural Links and Virtuality goggles at short physical range.' },
                     ].map((w) => (
-                      <div key={w.title} style={{ background: 'rgba(14, 15, 24, 0.92)', border: '1px solid rgba(255, 0, 60, 0.35)', padding: '14px' }}>
+                      <div key={w.title} style={{ background: 'rgba(14, 15, 24, 0.92)', border: '1px solid var(--red-tint-border)', padding: '14px' }}>
                         <h3 style={{ fontFamily: 'var(--font-display)', fontSize: '15.5px', color: 'var(--red-bright)', margin: '0 0 6px 0' }}>{w.title}</h3>
                         <p style={{ fontFamily: 'var(--font-body)', fontSize: '14.5px', color: '#d0d0e4', lineHeight: 1.5, margin: 0 }}>{w.body}</p>
                       </div>

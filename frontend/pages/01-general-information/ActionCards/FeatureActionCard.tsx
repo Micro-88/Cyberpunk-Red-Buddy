@@ -24,14 +24,14 @@ export const FeatureActionCard: React.FC<FeatureActionCardProps> = ({
       }}
       onMouseLeave={() => setIsHovered(false)}
       style={{
-        border: `1.5px solid ${isHovered ? 'var(--red-neon)' : 'rgba(216, 17, 36, 0.45)'}`,
+        border: `1.5px solid ${isHovered ? 'var(--red-neon)' : 'var(--red-tint-border)'}`,
         background: 'rgba(10, 10, 16, 0.94)',
         padding: '14px',
         display: 'flex',
         flexDirection: 'column',
         gap: '12px',
         position: 'relative',
-        boxShadow: isHovered ? '0 0 20px rgba(255, 0, 60, 0.4)' : '0 0 12px rgba(255, 0, 60, 0.15)',
+        boxShadow: isHovered ? '0 0 20px var(--red-tint-border)' : '0 0 12px var(--red-tint-md)',
         transition: 'all 0.25s ease',
         transform: isHovered ? 'translateY(-3px)' : 'none',
         clipPath: 'polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 10px 100%, 0 calc(100% - 10px))'
@@ -42,7 +42,7 @@ export const FeatureActionCard: React.FC<FeatureActionCardProps> = ({
           width: '100%',
           height: '135px',
           overflow: 'hidden',
-          border: '1px solid rgba(216, 17, 36, 0.5)',
+          border: '1px solid var(--red-tint-border-strong)',
           position: 'relative'
         }}
       >

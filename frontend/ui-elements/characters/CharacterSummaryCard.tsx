@@ -33,7 +33,7 @@ export const CharacterSummaryCard: React.FC<CharacterSummaryCardProps> = ({
 
   const { characterData } = record;
   const isNpc = record.characterType === 'npc';
-  const accentColor = isNpc ? '#ff3366' : '#00f0ff';
+  const accentColor = isNpc ? 'var(--accent-highlight)' : '#00f0ff';
 
   const dateText = record.updatedAt || record.createdAt;
   const formattedDate = dateText
@@ -64,14 +64,14 @@ export const CharacterSummaryCard: React.FC<CharacterSummaryCardProps> = ({
             : isHovered
             ? accentColor
             : isNpc
-            ? 'rgba(216, 17, 36, 0.5)'
+            ? 'var(--red-tint-border-strong)'
             : 'rgba(0, 240, 255, 0.35)'
         }`,
         boxShadow: isActiveCharacter
           ? '0 0 22px rgba(0, 255, 136, 0.28), inset 0 0 18px rgba(0, 255, 136, 0.08)'
           : isHovered
           ? isNpc
-            ? '0 0 22px rgba(255, 0, 60, 0.25)'
+            ? '0 0 22px var(--red-tint-md)'
             : '0 0 22px rgba(0, 240, 255, 0.2)'
           : '0 0 12px rgba(0, 0, 0, 0.5)',
         clipPath:
@@ -112,11 +112,11 @@ export const CharacterSummaryCard: React.FC<CharacterSummaryCardProps> = ({
             <svg viewBox="0 0 80 100" style={{ width: '48px', height: '64px' }}>
               <path
                 d="M40 18 C30 18 24 25 24 35 C24 45 30 52 40 52 C50 52 56 45 56 35 C56 25 50 18 40 18 Z"
-                fill={isNpc ? 'rgba(255, 0, 60, 0.85)' : 'rgba(0, 240, 255, 0.75)'}
+                fill={isNpc ? 'var(--red-tint-border-strong)' : 'rgba(0, 240, 255, 0.75)'}
               />
               <path
                 d="M16 88 C16 66 26 58 40 58 C54 58 64 66 64 88 Z"
-                fill={isNpc ? 'rgba(255, 0, 60, 0.85)' : 'rgba(0, 240, 255, 0.75)'}
+                fill={isNpc ? 'var(--red-tint-border-strong)' : 'rgba(0, 240, 255, 0.75)'}
               />
             </svg>
           )}
@@ -131,9 +131,9 @@ export const CharacterSummaryCard: React.FC<CharacterSummaryCardProps> = ({
                   fontSize: '10.5px',
                   fontWeight: 800,
                   padding: '2px 8px',
-                  background: isNpc ? 'rgba(255, 0, 60, 0.18)' : 'rgba(0, 240, 255, 0.14)',
+                  background: isNpc ? 'var(--red-tint-md)' : 'rgba(0, 240, 255, 0.14)',
                   border: `1px solid ${accentColor}`,
-                  color: isNpc ? '#ff4d6d' : '#00f0ff',
+                  color: isNpc ? 'var(--accent-highlight)' : '#00f0ff',
                   letterSpacing: '1px',
                 }}
               >
@@ -214,7 +214,7 @@ export const CharacterSummaryCard: React.FC<CharacterSummaryCardProps> = ({
           gridTemplateColumns: 'repeat(4, 1fr)',
           gap: '6px',
           background: 'rgba(5, 5, 9, 0.85)',
-          border: '1px solid rgba(255, 0, 60, 0.2)',
+          border: '1px solid var(--red-tint-md)',
           padding: '8px',
           fontFamily: 'var(--font-mono)',
           textAlign: 'center',
@@ -276,7 +276,7 @@ export const CharacterSummaryCard: React.FC<CharacterSummaryCardProps> = ({
           style={{
             flex: 1,
             background: isNpc
-              ? 'rgba(255, 0, 60, 0.16)'
+              ? 'var(--red-tint-md)'
               : 'rgba(0, 240, 255, 0.14)',
             border: `1.5px solid ${accentColor}`,
             color: '#ffffff',
@@ -372,9 +372,9 @@ export const CharacterSummaryCard: React.FC<CharacterSummaryCardProps> = ({
               onDelete(record);
             }}
             style={{
-              background: 'rgba(255, 0, 60, 0.12)',
-              border: '1.5px solid #ff003c',
-              color: '#ff6685',
+              background: 'var(--red-tint-sm)',
+              border: '1.5px solid var(--red-neon)',
+              color: 'var(--accent-label)',
               fontFamily: 'var(--font-mono)',
               fontSize: '12px',
               fontWeight: 700,

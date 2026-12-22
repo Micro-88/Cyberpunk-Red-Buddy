@@ -23,7 +23,7 @@ export const ClassesModalContent: React.FC<ClassesModalContentProps> = ({ onSele
           gap: '8px',
           overflowX: 'auto',
           paddingBottom: '12px',
-          borderBottom: '1px solid rgba(255, 0, 60, 0.3)',
+          borderBottom: '1px solid var(--red-tint-strong)',
           scrollbarWidth: 'thin'
         }}
       >
@@ -35,8 +35,8 @@ export const ClassesModalContent: React.FC<ClassesModalContentProps> = ({ onSele
               type="button"
               onClick={() => setSelectedRoleId(role.id)}
               style={{
-                background: isSelected ? 'var(--red-neon)' : 'rgba(255, 0, 60, 0.1)',
-                border: '1.5px solid ' + (isSelected ? '#ffffff' : 'rgba(216, 17, 36, 0.45)'),
+                background: isSelected ? 'var(--red-neon)' : 'var(--red-tint-sm)',
+                border: '1.5px solid ' + (isSelected ? '#ffffff' : 'var(--red-tint-border)'),
                 color: isSelected ? '#ffffff' : 'rgba(255, 255, 255, 0.85)',
                 fontFamily: 'var(--font-mono)',
                 fontSize: '15px',
@@ -46,7 +46,7 @@ export const ClassesModalContent: React.FC<ClassesModalContentProps> = ({ onSele
                 whiteSpace: 'nowrap',
                 transition: 'all 0.18s ease',
                 clipPath: 'polygon(0 0, calc(100% - 6px) 0, 100% 6px, 100% 100%, 0 100%)',
-                boxShadow: isSelected ? '0 0 14px rgba(255, 0, 60, 0.6)' : 'none'
+                boxShadow: isSelected ? '0 0 14px var(--red-tint-border-strong)' : 'none'
               }}
             >
               {role.name.toUpperCase()}
@@ -60,9 +60,9 @@ export const ClassesModalContent: React.FC<ClassesModalContentProps> = ({ onSele
         style={{
           background: 'rgba(15, 15, 26, 0.95)',
           borderLeft: `5px solid ${currentRole.badgeColor}`,
-          borderRight: '1px solid rgba(255, 0, 60, 0.3)',
-          borderTop: '1px solid rgba(255, 0, 60, 0.3)',
-          borderBottom: '1px solid rgba(255, 0, 60, 0.3)',
+          borderRight: '1px solid var(--red-tint-strong)',
+          borderTop: '1px solid var(--red-tint-strong)',
+          borderBottom: '1px solid var(--red-tint-strong)',
           padding: '20px 24px',
           display: 'flex',
           flexDirection: 'column',
@@ -85,7 +85,7 @@ export const ClassesModalContent: React.FC<ClassesModalContentProps> = ({ onSele
               fontFamily: 'var(--font-mono)',
               fontSize: '12.5px',
               padding: '5px 12px',
-              background: 'rgba(255, 0, 60, 0.18)',
+              background: 'var(--red-tint-md)',
               border: `1.5px solid ${currentRole.badgeColor}`,
               color: '#ffffff',
               fontWeight: 800,
@@ -102,7 +102,7 @@ export const ClassesModalContent: React.FC<ClassesModalContentProps> = ({ onSele
       </div>
 
       {/* General Description */}
-      <div style={{ background: 'rgba(10, 10, 18, 0.85)', border: '1px solid rgba(255, 0, 60, 0.25)', padding: '18px' }}>
+      <div style={{ background: 'rgba(10, 10, 18, 0.85)', border: '1px solid var(--red-tint-md)', padding: '18px' }}>
         <h4 style={{ fontFamily: 'var(--font-display)', fontSize: '17px', color: 'var(--red-bright)', letterSpacing: '1.2px', margin: '0 0 10px 0', fontWeight: 800 }}>
           OVERVIEW & PHILOSOPHY
         </h4>
@@ -117,7 +117,7 @@ export const ClassesModalContent: React.FC<ClassesModalContentProps> = ({ onSele
           background: 'rgba(8, 8, 14, 0.95)',
           border: '1.5px solid var(--red-border)',
           padding: '20px',
-          boxShadow: 'inset 0 0 20px rgba(255, 0, 60, 0.1)'
+          boxShadow: 'inset 0 0 20px var(--red-tint-sm)'
         }}
       >
         <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '10px' }}>
@@ -140,8 +140,8 @@ export const ClassesModalContent: React.FC<ClassesModalContentProps> = ({ onSele
             <div
               key={idx}
               style={{
-                background: 'rgba(255, 0, 60, 0.06)',
-                border: '1px solid rgba(255, 0, 60, 0.3)',
+                background: 'var(--red-tint-xs)',
+                border: '1px solid var(--red-tint-strong)',
                 padding: '12px 14px',
                 borderRadius: '2px'
               }}
@@ -160,7 +160,7 @@ export const ClassesModalContent: React.FC<ClassesModalContentProps> = ({ onSele
       {/* Key Skills & Role Lifepath Two-Column Grid */}
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(360px, 1fr))', gap: '18px' }}>
         {/* Core Starting Skills */}
-        <div style={{ background: 'rgba(10, 10, 18, 0.85)', border: '1px solid rgba(255, 0, 60, 0.25)', padding: '18px' }}>
+        <div style={{ background: 'rgba(10, 10, 18, 0.85)', border: '1px solid var(--red-tint-md)', padding: '18px' }}>
           <h4 style={{ fontFamily: 'var(--font-display)', fontSize: '15px', color: 'var(--red-bright)', letterSpacing: '1.2px', margin: '0 0 12px 0', fontWeight: 800 }}>
             CORE STARTING SKILLS
           </h4>
@@ -203,7 +203,7 @@ export const ClassesModalContent: React.FC<ClassesModalContentProps> = ({ onSele
         </div>
 
         {/* Role-Based Lifepath Questions */}
-        <div style={{ background: 'rgba(10, 10, 18, 0.85)', border: '1px solid rgba(255, 0, 60, 0.25)', padding: '18px' }}>
+        <div style={{ background: 'rgba(10, 10, 18, 0.85)', border: '1px solid var(--red-tint-md)', padding: '18px' }}>
           <h4 style={{ fontFamily: 'var(--font-display)', fontSize: '15px', color: 'var(--red-bright)', letterSpacing: '1.2px', margin: '0 0 12px 0', fontWeight: 800 }}>
             ROLE-BASED LIFEPATH QUESTIONS
           </h4>
@@ -227,7 +227,7 @@ export const ClassesModalContent: React.FC<ClassesModalContentProps> = ({ onSele
       {/* Direct CTA to Character Creator */}
       <div
         style={{
-          borderTop: '1px solid rgba(255, 0, 60, 0.35)',
+          borderTop: '1px solid var(--red-tint-border)',
           paddingTop: '16px',
           display: 'flex',
           justifyContent: 'space-between',
@@ -247,7 +247,7 @@ export const ClassesModalContent: React.FC<ClassesModalContentProps> = ({ onSele
           }}
           style={{
             background: 'var(--red-neon)',
-            border: '1.5px solid #ff3366',
+            border: '1.5px solid var(--accent-highlight)',
             color: '#ffffff',
             fontFamily: 'var(--font-display)',
             fontSize: '13px',
@@ -256,7 +256,7 @@ export const ClassesModalContent: React.FC<ClassesModalContentProps> = ({ onSele
             padding: '10px 20px',
             cursor: 'pointer',
             clipPath: 'polygon(0 0, calc(100% - 8px) 0, 100% 8px, 100% 100%, 0 100%)',
-            boxShadow: '0 0 18px rgba(255, 0, 60, 0.5)'
+            boxShadow: '0 0 18px var(--red-tint-border-strong)'
           }}
         >
           BUILD {currentRole.name.toUpperCase()} IN CREATOR &#8599;

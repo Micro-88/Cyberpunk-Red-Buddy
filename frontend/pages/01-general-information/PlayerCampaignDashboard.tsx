@@ -53,7 +53,7 @@ export const PlayerCampaignDashboard: React.FC<PlayerCampaignDashboardProps> = (
         data-tour="player-dashboard-hub"
         style={{
           background:
-            'linear-gradient(95deg, rgba(0, 240, 255, 0.1) 0%, rgba(12, 12, 22, 0.96) 60%, rgba(255, 0, 60, 0.14) 100%)',
+            'linear-gradient(95deg, rgba(0, 240, 255, 0.1) 0%, rgba(12, 12, 22, 0.96) 60%, var(--red-tint-sm) 100%)',
           border: '1.5px solid rgba(0, 240, 255, 0.4)',
           padding: '18px 22px',
           display: 'flex',
@@ -127,7 +127,7 @@ export const PlayerCampaignDashboard: React.FC<PlayerCampaignDashboardProps> = (
             onMouseEnter={onHover}
             style={{
               background: 'linear-gradient(135deg, var(--red-neon) 0%, #990022 100%)',
-              border: '1.5px solid #ff3366',
+              border: '1.5px solid var(--accent-highlight)',
               color: '#ffffff',
               fontFamily: 'var(--font-display)',
               fontSize: '12.5px',
@@ -238,9 +238,9 @@ export const PlayerCampaignDashboard: React.FC<PlayerCampaignDashboardProps> = (
                   onNavigate('inventory');
                 }}
                 style={{
-                  background: 'rgba(255, 0, 60, 0.15)',
-                  border: '1px solid rgba(255, 0, 60, 0.5)',
-                  color: '#ff6685',
+                  background: 'var(--red-tint-md)',
+                  border: '1px solid var(--red-tint-border-strong)',
+                  color: 'var(--accent-label)',
                   fontFamily: 'var(--font-mono)',
                   fontSize: '11.5px',
                   fontWeight: 700,
@@ -257,9 +257,9 @@ export const PlayerCampaignDashboard: React.FC<PlayerCampaignDashboardProps> = (
                   onNavigate('cybernetics');
                 }}
                 style={{
-                  background: 'rgba(255, 0, 60, 0.15)',
-                  border: '1px solid rgba(255, 0, 60, 0.5)',
-                  color: '#ff6685',
+                  background: 'var(--red-tint-md)',
+                  border: '1px solid var(--red-tint-border-strong)',
+                  color: 'var(--accent-label)',
                   fontFamily: 'var(--font-mono)',
                   fontSize: '11.5px',
                   fontWeight: 700,
@@ -276,9 +276,9 @@ export const PlayerCampaignDashboard: React.FC<PlayerCampaignDashboardProps> = (
                   onNavigate('weapon-stash');
                 }}
                 style={{
-                  background: 'rgba(255, 0, 60, 0.15)',
-                  border: '1px solid rgba(255, 0, 60, 0.5)',
-                  color: '#ff6685',
+                  background: 'var(--red-tint-md)',
+                  border: '1px solid var(--red-tint-border-strong)',
+                  color: 'var(--accent-label)',
                   fontFamily: 'var(--font-mono)',
                   fontSize: '11.5px',
                   fontWeight: 700,
@@ -373,7 +373,7 @@ export const PlayerCampaignDashboard: React.FC<PlayerCampaignDashboardProps> = (
       <div
         style={{
           background: 'rgba(10, 10, 16, 0.94)',
-          border: '1px solid rgba(255, 0, 60, 0.35)',
+          border: '1px solid var(--red-tint-border)',
           padding: '18px',
           display: 'flex',
           flexDirection: 'column',
@@ -406,7 +406,7 @@ export const PlayerCampaignDashboard: React.FC<PlayerCampaignDashboardProps> = (
                 key={char.id}
                 style={{
                   background: isActive ? 'rgba(0, 255, 136, 0.06)' : 'rgba(14, 15, 24, 0.92)',
-                  border: `1.5px solid ${isActive ? '#00ff88' : 'rgba(255, 0, 60, 0.35)'}`,
+                  border: `1.5px solid ${isActive ? '#00ff88' : 'var(--red-tint-border)'}`,
                   padding: '13px',
                   display: 'flex',
                   flexDirection: 'column',
@@ -508,7 +508,7 @@ export const PlayerCampaignDashboard: React.FC<PlayerCampaignDashboardProps> = (
             onMouseEnter={onHover}
             style={{
               background: 'rgba(12, 12, 20, 0.92)',
-              border: '1px solid rgba(255, 0, 60, 0.3)',
+              border: '1px solid var(--red-tint-strong)',
               padding: '12px 14px',
               textAlign: 'left',
               cursor: 'pointer',

@@ -198,7 +198,7 @@ export const GmGiveItemModal: React.FC<GmGiveItemModalProps> = ({
           background: '#090a10',
           border: '1.5px solid var(--red-neon)',
           padding: '20px',
-          boxShadow: '0 0 32px rgba(255, 0, 60, 0.35)',
+          boxShadow: '0 0 32px var(--red-tint-border)',
           fontFamily: 'var(--font-mono)',
           overflow: 'hidden',
         }}
@@ -266,7 +266,7 @@ export const GmGiveItemModal: React.FC<GmGiveItemModalProps> = ({
               style={{
                 flex: '1 1 240px',
                 background: '#050509',
-                border: '1px solid rgba(255, 0, 60, 0.45)',
+                border: '1px solid var(--red-tint-border)',
                 color: '#ffffff',
                 padding: '7px 10px',
                 fontFamily: 'var(--font-mono)',
@@ -292,7 +292,7 @@ export const GmGiveItemModal: React.FC<GmGiveItemModalProps> = ({
                   onClick={() => setCategoryFilter(tab.id)}
                   style={{
                     background: active ? 'var(--red-neon)' : 'rgba(255, 255, 255, 0.04)',
-                    border: `1px solid ${active ? '#ff4d79' : 'rgba(255, 0, 60, 0.35)'}`,
+                    border: `1px solid ${active ? 'var(--accent-highlight)' : 'var(--red-tint-border)'}`,
                     color: '#ffffff',
                     padding: '6px 13px',
                     fontSize: '11.5px',
@@ -311,7 +311,7 @@ export const GmGiveItemModal: React.FC<GmGiveItemModalProps> = ({
         </div>
 
         {(loadError || submitError) && (
-          <div role="alert" style={{ padding: '8px 10px', border: '1px solid #ff335e', color: '#ff8ea2', fontSize: '12px' }}>
+          <div role="alert" style={{ padding: '8px 10px', border: '1px solid var(--accent-highlight)', color: '#ff8ea2', fontSize: '12px' }}>
             {submitError || loadError}
           </div>
         )}
@@ -399,7 +399,7 @@ export const GmGiveItemModal: React.FC<GmGiveItemModalProps> = ({
                         </div>
                       )}
                       {item.category === 'cyberware' && (
-                        <div style={{ fontSize: '10px', color: '#ff6685' }}>
+                        <div style={{ fontSize: '10px', color: 'var(--accent-label)' }}>
                           {[
                             cyberSlot,
                             hl ? `HL ${hl}` : '',

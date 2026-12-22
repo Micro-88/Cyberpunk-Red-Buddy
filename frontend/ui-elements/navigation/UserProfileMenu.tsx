@@ -41,7 +41,7 @@ export const UserProfileMenu: React.FC<UserProfileMenuProps> = ({
           alignItems: 'center',
           gap: '10px',
           background: 'rgba(10, 10, 16, 0.85)',
-          border: '1px solid rgba(255, 0, 60, 0.4)',
+          border: '1px solid var(--red-tint-border)',
           padding: '4px 10px',
         }}
       >
@@ -71,7 +71,7 @@ export const UserProfileMenu: React.FC<UserProfileMenuProps> = ({
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
-            boxShadow: '0 0 10px rgba(255, 0, 60, 0.5)',
+            boxShadow: '0 0 10px var(--red-tint-border-strong)',
             flexShrink: 0,
           }}
         >
@@ -86,9 +86,9 @@ export const UserProfileMenu: React.FC<UserProfileMenuProps> = ({
         onMouseEnter={onHover}
         title="Disconnect from NC-NET"
         style={{
-          background: 'rgba(255, 0, 60, 0.1)',
-          border: '1px solid rgba(255, 0, 60, 0.45)',
-          color: '#ff6685',
+          background: 'var(--red-tint-sm)',
+          border: '1px solid var(--red-tint-border)',
+          color: 'var(--accent-label)',
           fontFamily: 'var(--font-mono)',
           fontSize: '11.5px',
           fontWeight: 700,

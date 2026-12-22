@@ -28,8 +28,8 @@ export const QuickAccessCard: React.FC<QuickAccessCardProps> = ({
       }}
       onMouseLeave={() => setIsHovered(false)}
       style={{
-        background: isHovered ? 'rgba(255, 0, 60, 0.16)' : 'rgba(14, 14, 22, 0.85)',
-        border: `1.5px solid ${isHovered ? 'var(--red-neon)' : 'rgba(216, 17, 36, 0.45)'}`,
+        background: isHovered ? 'var(--red-tint-md)' : 'rgba(14, 14, 22, 0.85)',
+        border: `1.5px solid ${isHovered ? 'var(--red-neon)' : 'var(--red-tint-border)'}`,
         padding: '14px 16px',
         borderRadius: '2px',
         clipPath: 'polygon(0 0, calc(100% - 8px) 0, 100% 8px, 100% 100%, 8px 100%, 0 calc(100% - 8px))',
@@ -40,7 +40,7 @@ export const QuickAccessCard: React.FC<QuickAccessCardProps> = ({
         flexDirection: 'column',
         gap: '8px',
         transform: isHovered ? 'translateY(-2px)' : 'none',
-        boxShadow: isHovered ? '0 0 16px rgba(255, 0, 60, 0.4)' : 'none'
+        boxShadow: isHovered ? '0 0 16px var(--red-tint-border)' : 'none'
       }}
     >
       <div style={{ width: '28px', height: '28px', marginBottom: '2px', filter: 'drop-shadow(0 0 6px var(--red-glow))' }}>

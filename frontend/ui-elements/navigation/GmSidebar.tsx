@@ -236,9 +236,9 @@ export const GmSidebar: React.FC<GmSidebarProps> = ({
               background:
                 activeId === 'character-creator'
                   ? 'var(--red-neon)'
-                  : 'linear-gradient(135deg, rgba(255, 0, 60, 0.2) 0%, rgba(153, 0, 34, 0.35) 100%)',
-              border: '1px solid #ff3366',
-              color: '#ffffff',
+                  : 'linear-gradient(135deg, var(--red-tint-md) 0%, var(--red-dark) 100%)',
+              border: '1px solid var(--accent-highlight)',
+              color: activeId === 'character-creator' ? 'var(--accent-contrast-text)' : '#ffffff',
               fontFamily: 'var(--font-display)',
               fontSize: '11.5px',
               fontWeight: 800,
@@ -489,7 +489,7 @@ export const GmSidebar: React.FC<GmSidebarProps> = ({
                 style={{
                   padding: '10px 6px',
                   border: `1px solid ${isActiveGroup ? grp.accent : 'rgba(255,255,255,0.16)'}`,
-                  background: isActiveGroup ? 'rgba(255, 0, 60, 0.22)' : 'rgba(10, 10, 18, 0.92)',
+                  background: isActiveGroup ? 'var(--red-tint-md)' : 'rgba(10, 10, 18, 0.92)',
                   color: '#ffffff',
                   fontFamily: 'var(--font-mono)',
                   fontSize: '10px',
@@ -518,7 +518,7 @@ export const GmSidebar: React.FC<GmSidebarProps> = ({
               style={{
                 border: `1px solid ${isActiveGroup ? grp.accent : 'rgba(255, 255, 255, 0.16)'}`,
                 background: 'rgba(8, 8, 14, 0.94)',
-                boxShadow: isActiveGroup ? '0 0 12px rgba(255, 0, 60, 0.14)' : 'none',
+                boxShadow: isActiveGroup ? '0 0 12px var(--red-glow-soft)' : 'none',
               }}
             >
               <button
@@ -541,7 +541,7 @@ export const GmSidebar: React.FC<GmSidebarProps> = ({
                   border: 'none',
                   borderBottom: isOpen ? '1px solid rgba(255, 255, 255, 0.14)' : 'none',
                   background: isActiveGroup
-                    ? 'linear-gradient(90deg, rgba(255, 0, 60, 0.2) 0%, rgba(10, 10, 18, 0.96) 100%)'
+                    ? 'linear-gradient(90deg, var(--red-tint-md) 0%, rgba(10, 10, 18, 0.96) 100%)'
                     : 'rgba(12, 12, 20, 0.96)',
                   color: '#ffffff',
                 }}
@@ -598,19 +598,19 @@ const NavSubButton: React.FC<NavSubButtonProps> = ({
       gap: '8px',
       padding: '7px 10px',
       background: active ? 'var(--red-neon)' : 'rgba(12, 12, 20, 0.85)',
-      border: `1px solid ${active ? '#ff4d79' : 'rgba(255, 255, 255, 0.1)'}`,
-      color: '#ffffff',
+      border: `1px solid ${active ? 'var(--accent-highlight)' : 'rgba(255, 255, 255, 0.1)'}`,
+      color: active ? 'var(--accent-contrast-text)' : '#ffffff',
       fontFamily: 'var(--font-mono)',
       fontSize: '11.5px',
       fontWeight: active ? 800 : 600,
       cursor: 'pointer',
       textAlign: 'left',
-      boxShadow: active ? '0 0 10px rgba(255, 0, 60, 0.42)' : 'none',
+      boxShadow: active ? '0 0 10px var(--red-glow)' : 'none',
     }}
   >
     <span>{label}</span>
     {badge && (
-      <span style={{ fontSize: '9.5px', color: active ? '#ffffff' : '#00f0ff', fontWeight: 800 }}>
+      <span style={{ fontSize: '9.5px', color: active ? 'var(--accent-contrast-text)' : '#00f0ff', fontWeight: 800 }}>
         {badge}
       </span>
     )}

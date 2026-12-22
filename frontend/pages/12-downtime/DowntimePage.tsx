@@ -424,7 +424,7 @@ export const DowntimePage: React.FC<DowntimePageProps> = ({ onNavigate }) => {
             onClick={() => onNavigate(activeRole === 'gm' ? 'gm-roster' : 'player-characters')}
             style={{
               background: 'var(--red-neon)',
-              border: '1.5px solid #ff3366',
+              border: '1.5px solid var(--accent-highlight)',
               color: '#ffffff',
               fontFamily: 'var(--font-display)',
               fontSize: '13px',
@@ -477,8 +477,8 @@ export const DowntimePage: React.FC<DowntimePageProps> = ({ onNavigate }) => {
     }
     return {
       label: `LOCKED • CYCLE #${currentCycle}`,
-      color: '#ff6685',
-      bg: 'rgba(255, 0, 60, 0.14)',
+      color: 'var(--accent-label)',
+      bg: 'var(--red-tint-sm)',
       desc: 'Downtime is locked for this character until the GM unlocks it.',
     };
   };
@@ -602,7 +602,7 @@ export const DowntimePage: React.FC<DowntimePageProps> = ({ onNavigate }) => {
                 disabled={!isAvailable || isBusy}
                 style={{
                   background: isAvailable ? 'var(--red-neon)' : 'rgba(255,255,255,0.1)',
-                  border: '1.5px solid #ff3366',
+                  border: '1.5px solid var(--accent-highlight)',
                   color: '#fff',
                   fontFamily: 'var(--font-display)',
                   fontSize: '13px',
@@ -639,7 +639,7 @@ export const DowntimePage: React.FC<DowntimePageProps> = ({ onNavigate }) => {
                   sub.status === 'approved'
                     ? '#00ff88'
                     : sub.status === 'rejected'
-                    ? '#ff4d6d'
+                    ? 'var(--accent-highlight)'
                     : sub.status === 'changes_requested'
                     ? '#ffb700'
                     : '#00f0ff';
@@ -777,7 +777,7 @@ export const DowntimePage: React.FC<DowntimePageProps> = ({ onNavigate }) => {
       <div
         style={{
           border: '1.5px solid var(--red-border)',
-          background: 'radial-gradient(circle at top right, rgba(255, 0, 60, 0.14), rgba(5, 5, 8, 0.97) 52%)',
+          background: 'radial-gradient(circle at top right, var(--red-tint-sm), rgba(5, 5, 8, 0.97) 52%)',
           boxShadow: '0 0 28px rgba(0, 0, 0, 0.9)',
           position: 'relative',
           padding: '16px 22px 22px 22px',
@@ -826,8 +826,8 @@ export const DowntimePage: React.FC<DowntimePageProps> = ({ onNavigate }) => {
             {feedback && (
               <div
                 style={{
-                  background: feedback.type === 'error' ? 'rgba(255, 0, 60, 0.18)' : 'rgba(0, 255, 136, 0.14)',
-                  border: `1.5px solid ${feedback.type === 'error' ? '#ff003c' : '#00ff88'}`,
+                  background: feedback.type === 'error' ? 'var(--red-tint-md)' : 'rgba(0, 255, 136, 0.14)',
+                  border: `1.5px solid ${feedback.type === 'error' ? 'var(--red-neon)' : '#00ff88'}`,
                   color: feedback.type === 'error' ? '#ff8da1' : '#00ff88',
                   padding: '10px 14px',
                   fontFamily: 'var(--font-mono)',
@@ -841,7 +841,7 @@ export const DowntimePage: React.FC<DowntimePageProps> = ({ onNavigate }) => {
             )}
 
             {bundleError && (
-              <div style={{ background: 'rgba(255, 0, 60, 0.14)', border: '1px solid #ff003c', color: '#ff8da1', padding: '10px 14px', fontFamily: 'var(--font-mono)', fontSize: '12px' }}>
+              <div style={{ background: 'var(--red-tint-sm)', border: '1px solid var(--red-neon)', color: '#ff8da1', padding: '10px 14px', fontFamily: 'var(--font-mono)', fontSize: '12px' }}>
                 ⚠ {bundleError}
               </div>
             )}
@@ -885,7 +885,7 @@ export const DowntimePage: React.FC<DowntimePageProps> = ({ onNavigate }) => {
                     </div>
                     <div style={{ background: 'rgba(0,0,0,0.45)', border: '1px solid rgba(0,240,255,0.35)', padding: '8px 12px', textAlign: 'right' }}>
                       <div style={{ fontSize: '10px', color: '#b8b8cb' }}>HUMANITY / MAX</div>
-                      <strong style={{ color: cyberEffects?.humanitySummary.cyberpsychosisRisk ? '#ff4d6d' : '#00f0ff', fontSize: '15px' }}>
+                      <strong style={{ color: cyberEffects?.humanitySummary.cyberpsychosisRisk ? 'var(--accent-highlight)' : '#00f0ff', fontSize: '15px' }}>
                         {cyberEffects?.humanitySummary.currentHumanity ?? 0} / {cyberEffects?.humanitySummary.effectiveMaxHumanity ?? 0}
                       </strong>
                     </div>
@@ -902,11 +902,11 @@ export const DowntimePage: React.FC<DowntimePageProps> = ({ onNavigate }) => {
                     <div
                       style={{
                         background: isFailed
-                          ? 'rgba(255, 0, 60, 0.14)'
+                          ? 'var(--red-tint-sm)'
                           : execCheck.eligible
                           ? 'rgba(0, 240, 255, 0.08)'
                           : 'rgba(0, 255, 136, 0.08)',
-                        border: `1px solid ${isFailed ? '#ff003c' : execCheck.eligible ? '#00f0ff' : isActiveTt ? '#00ff88' : '#ffb700'}`,
+                        border: `1px solid ${isFailed ? 'var(--red-neon)' : execCheck.eligible ? '#00f0ff' : isActiveTt ? '#00ff88' : '#ffb700'}`,
                         padding: '9px 14px',
                         display: 'flex',
                         justifyContent: 'space-between',
@@ -948,7 +948,7 @@ export const DowntimePage: React.FC<DowntimePageProps> = ({ onNavigate }) => {
                 })()}
 
                 {/* Section Navigation Tabs */}
-                <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', borderBottom: '1px solid rgba(255, 0, 60, 0.35)', paddingBottom: '6px' }}>
+                <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', borderBottom: '1px solid var(--red-tint-border)', paddingBottom: '6px' }}>
                   {[
                     { id: 'hub' as const, label: '◈ ACTIVITY HUB' },
                     { id: 'hustle' as const, label: '💵 HUSTLE' },
@@ -965,7 +965,7 @@ export const DowntimePage: React.FC<DowntimePageProps> = ({ onNavigate }) => {
                       }}
                       style={{
                         background: activeTab === tab.id ? 'var(--red-neon)' : 'rgba(12, 12, 20, 0.9)',
-                        border: `1px solid ${activeTab === tab.id ? '#ff3366' : 'rgba(255,255,255,0.18)'}`,
+                        border: `1px solid ${activeTab === tab.id ? 'var(--accent-highlight)' : 'rgba(255,255,255,0.18)'}`,
                         color: '#fff',
                         fontFamily: 'var(--font-display)',
                         fontSize: '12.5px',
@@ -1157,7 +1157,7 @@ export const DowntimePage: React.FC<DowntimePageProps> = ({ onNavigate }) => {
                     <div
                       style={{
                         background: 'rgba(12, 13, 22, 0.96)',
-                        border: `1.5px solid ${isAvailable ? '#ff6685' : 'rgba(255,255,255,0.15)'}`,
+                        border: `1.5px solid ${isAvailable ? 'var(--accent-label)' : 'rgba(255,255,255,0.15)'}`,
                         padding: '18px',
                         display: 'flex',
                         flexDirection: 'column',
@@ -1180,9 +1180,9 @@ export const DowntimePage: React.FC<DowntimePageProps> = ({ onNavigate }) => {
                         disabled={!isAvailable}
                         onClick={() => setActiveTab('therapy')}
                         style={{
-                          background: isAvailable ? 'rgba(255, 0, 60, 0.16)' : 'rgba(255,255,255,0.08)',
-                          border: `1px solid ${isAvailable ? '#ff3366' : 'rgba(255,255,255,0.2)'}`,
-                          color: isAvailable ? '#ff6685' : '#888',
+                          background: isAvailable ? 'var(--red-tint-md)' : 'rgba(255,255,255,0.08)',
+                          border: `1px solid ${isAvailable ? 'var(--accent-highlight)' : 'rgba(255,255,255,0.2)'}`,
+                          color: isAvailable ? 'var(--accent-label)' : '#888',
                           fontFamily: 'var(--font-mono)',
                           fontSize: '12px',
                           fontWeight: 800,
@@ -1349,8 +1349,8 @@ export const DowntimePage: React.FC<DowntimePageProps> = ({ onNavigate }) => {
 
                   return (
                     <div style={{ display: 'flex', flexDirection: 'column', gap: '14px', fontFamily: 'var(--font-mono)' }}>
-                      <div style={{ background: 'rgba(10, 11, 18, 0.96)', border: '1.5px solid #ff3366', padding: '16px', display: 'flex', flexDirection: 'column', gap: '8px' }}>
-                        <div style={{ fontSize: '10.5px', color: '#ff6685', letterSpacing: '1.5px', fontWeight: 800 }}>
+                      <div style={{ background: 'rgba(10, 11, 18, 0.96)', border: '1.5px solid var(--accent-highlight)', padding: '16px', display: 'flex', flexDirection: 'column', gap: '8px' }}>
+                        <div style={{ fontSize: '10.5px', color: 'var(--accent-label)', letterSpacing: '1.5px', fontWeight: 800 }}>
                           CYBERPUNK RED HUMANITY STABILIZATION CLINIC
                         </div>
                         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(170px, 1fr))', gap: '10px' }}>
@@ -1430,7 +1430,7 @@ export const DowntimePage: React.FC<DowntimePageProps> = ({ onNavigate }) => {
                                 onClick={() => void handlePerformTherapy(opt.id)}
                                 style={{
                                   background: canRun ? 'var(--red-neon)' : 'rgba(255,255,255,0.08)',
-                                  border: `1.5px solid ${canRun ? '#ff3366' : 'rgba(255,255,255,0.2)'}`,
+                                  border: `1.5px solid ${canRun ? 'var(--accent-highlight)' : 'rgba(255,255,255,0.2)'}`,
                                   color: canRun ? '#fff' : '#888',
                                   fontFamily: 'var(--font-display)',
                                   fontSize: '12.5px',

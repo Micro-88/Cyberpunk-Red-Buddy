@@ -22,7 +22,7 @@ export const LifepathsModalContent: React.FC = () => {
           gap: '8px',
           overflowX: 'auto',
           paddingBottom: '12px',
-          borderBottom: '1px solid rgba(255, 0, 60, 0.3)',
+          borderBottom: '1px solid var(--red-tint-strong)',
           scrollbarWidth: 'thin'
         }}
       >
@@ -37,8 +37,8 @@ export const LifepathsModalContent: React.FC = () => {
                 setRolledNumber(null);
               }}
               style={{
-                background: isSelected ? 'var(--red-neon)' : 'rgba(255, 0, 60, 0.1)',
-                border: '1.5px solid ' + (isSelected ? '#ffffff' : 'rgba(216, 17, 36, 0.45)'),
+                background: isSelected ? 'var(--red-neon)' : 'var(--red-tint-sm)',
+                border: '1.5px solid ' + (isSelected ? '#ffffff' : 'var(--red-tint-border)'),
                 color: isSelected ? '#ffffff' : 'rgba(255, 255, 255, 0.85)',
                 fontFamily: 'var(--font-mono)',
                 fontSize: '15px',
@@ -48,7 +48,7 @@ export const LifepathsModalContent: React.FC = () => {
                 whiteSpace: 'nowrap',
                 transition: 'all 0.18s ease',
                 clipPath: 'polygon(0 0, calc(100% - 6px) 0, 100% 6px, 100% 100%, 0 100%)',
-                boxShadow: isSelected ? '0 0 14px rgba(255, 0, 60, 0.6)' : 'none'
+                boxShadow: isSelected ? '0 0 14px var(--red-tint-border-strong)' : 'none'
               }}
             >
               {cat.title.split('.')[1]?.trim().toUpperCase() || cat.title.toUpperCase()}
@@ -62,9 +62,9 @@ export const LifepathsModalContent: React.FC = () => {
         style={{
           background: 'rgba(15, 15, 26, 0.95)',
           borderLeft: '5px solid #00f0ff',
-          borderRight: '1px solid rgba(255, 0, 60, 0.3)',
-          borderTop: '1px solid rgba(255, 0, 60, 0.3)',
-          borderBottom: '1px solid rgba(255, 0, 60, 0.3)',
+          borderRight: '1px solid var(--red-tint-strong)',
+          borderTop: '1px solid var(--red-tint-strong)',
+          borderBottom: '1px solid var(--red-tint-strong)',
           padding: '20px 24px',
           display: 'flex',
           justifyContent: 'space-between',
@@ -132,12 +132,12 @@ export const LifepathsModalContent: React.FC = () => {
             <div
               key={idx}
               style={{
-                background: isHighlighted ? 'rgba(255, 0, 60, 0.22)' : 'rgba(10, 10, 18, 0.85)',
-                border: '1.5px solid ' + (isHighlighted ? 'var(--red-neon)' : 'rgba(255, 0, 60, 0.25)'),
+                background: isHighlighted ? 'var(--red-tint-md)' : 'rgba(10, 10, 18, 0.85)',
+                border: '1.5px solid ' + (isHighlighted ? 'var(--red-neon)' : 'var(--red-tint-md)'),
                 padding: '16px 18px',
                 borderRadius: '2px',
                 transition: 'all 0.2s ease',
-                boxShadow: isHighlighted ? '0 0 18px rgba(255, 0, 60, 0.5)' : 'none',
+                boxShadow: isHighlighted ? '0 0 18px var(--red-tint-border-strong)' : 'none',
                 position: 'relative'
               }}
             >
@@ -149,8 +149,8 @@ export const LifepathsModalContent: React.FC = () => {
                     fontWeight: 900,
                     color: isHighlighted ? '#ffffff' : 'var(--red-bright)',
                     padding: '3px 9px',
-                    background: isHighlighted ? 'var(--red-neon)' : 'rgba(255, 0, 60, 0.12)',
-                    border: '1px solid rgba(255, 0, 60, 0.4)'
+                    background: isHighlighted ? 'var(--red-neon)' : 'var(--red-tint-sm)',
+                    border: '1px solid var(--red-tint-border)'
                   }}
                 >
                   [{entry.roll}]
@@ -170,7 +170,7 @@ export const LifepathsModalContent: React.FC = () => {
       {/* Direct CTA to Character Creator */}
       <div
         style={{
-          borderTop: '1px solid rgba(255, 0, 60, 0.35)',
+          borderTop: '1px solid var(--red-tint-border)',
           paddingTop: '16px',
           display: 'flex',
           justifyContent: 'space-between',
@@ -189,7 +189,7 @@ export const LifepathsModalContent: React.FC = () => {
           }}
           style={{
             background: 'var(--red-neon)',
-            border: '1.5px solid #ff3366',
+            border: '1.5px solid var(--accent-highlight)',
             color: '#ffffff',
             fontFamily: 'var(--font-display)',
             fontSize: '15px',
@@ -198,7 +198,7 @@ export const LifepathsModalContent: React.FC = () => {
             padding: '12px 24px',
             cursor: 'pointer',
             clipPath: 'polygon(0 0, calc(100% - 8px) 0, 100% 8px, 100% 100%, 0 100%)',
-            boxShadow: '0 0 18px rgba(255, 0, 60, 0.5)'
+            boxShadow: '0 0 18px var(--red-tint-border-strong)'
           }}
         >
           OPEN CHARACTER CREATOR LIFEPATH &#8599;

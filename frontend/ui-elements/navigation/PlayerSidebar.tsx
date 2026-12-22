@@ -143,8 +143,8 @@ export const PlayerSidebar: React.FC<PlayerSidebarProps> = ({
     letterSpacing: '1.2px',
     textTransform: 'uppercase',
     cursor: 'pointer',
-    border: '1px solid rgba(216, 17, 36, 0.45)',
-    background: 'linear-gradient(90deg, rgba(255, 0, 60, 0.14) 0%, rgba(10, 10, 16, 0.96) 100%)',
+    border: '1px solid var(--red-border)',
+    background: 'linear-gradient(90deg, var(--red-tint-sm) 0%, rgba(10, 10, 16, 0.96) 100%)',
     color: '#ffffff',
     clipPath: 'polygon(0 0, calc(100% - 8px) 0, 100% 8px, 100% 100%, 0 100%)',
   };
@@ -167,8 +167,8 @@ export const PlayerSidebar: React.FC<PlayerSidebarProps> = ({
             background: isDashboardActive
               ? 'var(--red-neon)'
               : sectionHeaderBtnStyle.background,
-            borderColor: isDashboardActive ? '#ff4d79' : 'rgba(216, 17, 36, 0.45)',
-            boxShadow: isDashboardActive ? '0 0 14px rgba(255, 0, 60, 0.5)' : 'none',
+            borderColor: isDashboardActive ? 'var(--accent-highlight)' : 'var(--red-border)',
+            boxShadow: isDashboardActive ? '0 0 14px var(--red-glow)' : 'none',
           }}
         >
           <span style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
@@ -230,7 +230,7 @@ export const PlayerSidebar: React.FC<PlayerSidebarProps> = ({
       {/* B. NIGHT CITY DATABASE */}
       <div
         style={{
-          border: '1px solid rgba(216, 17, 36, 0.4)',
+          border: '1px solid var(--red-border)',
           background: 'rgba(8, 8, 14, 0.92)',
           display: 'flex',
           flexDirection: 'column',
@@ -247,7 +247,7 @@ export const PlayerSidebar: React.FC<PlayerSidebarProps> = ({
           style={{
             ...sectionHeaderBtnStyle,
             border: 'none',
-            borderBottom: isDatabaseOpen ? '1px solid rgba(255, 0, 60, 0.35)' : 'none',
+            borderBottom: isDatabaseOpen ? '1px solid var(--red-tint-border)' : 'none',
             clipPath: 'none',
           }}
         >
@@ -272,8 +272,8 @@ export const PlayerSidebar: React.FC<PlayerSidebarProps> = ({
                 }}
                 style={{
                   width: '100%',
-                  background: 'rgba(255, 0, 60, 0.08)',
-                  border: '1px solid rgba(255, 0, 60, 0.25)',
+                  background: 'var(--red-tint-sm)',
+                  border: '1px solid var(--red-tint-border)',
                   color: 'var(--red-bright)',
                   fontFamily: 'var(--font-mono)',
                   fontSize: '11px',
@@ -301,7 +301,7 @@ export const PlayerSidebar: React.FC<PlayerSidebarProps> = ({
                           textAlign: 'left',
                           background: isSelected ? 'rgba(0, 240, 255, 0.14)' : 'transparent',
                           border: 'none',
-                          borderLeft: `2px solid ${isSelected ? '#00f0ff' : 'rgba(255, 0, 60, 0.28)'}`,
+                          borderLeft: `2px solid ${isSelected ? '#00f0ff' : 'var(--red-tint-border)'}`,
                           color: isSelected ? '#ffffff' : '#c6c6da',
                           fontFamily: 'var(--font-body)',
                           fontSize: '12.5px',
@@ -327,8 +327,8 @@ export const PlayerSidebar: React.FC<PlayerSidebarProps> = ({
                 }}
                 style={{
                   width: '100%',
-                  background: 'rgba(255, 0, 60, 0.08)',
-                  border: '1px solid rgba(255, 0, 60, 0.25)',
+                  background: 'var(--red-tint-sm)',
+                  border: '1px solid var(--red-tint-border)',
                   color: 'var(--red-bright)',
                   fontFamily: 'var(--font-mono)',
                   fontSize: '11px',
@@ -356,7 +356,7 @@ export const PlayerSidebar: React.FC<PlayerSidebarProps> = ({
                           textAlign: 'left',
                           background: isSelected ? 'rgba(0, 240, 255, 0.14)' : 'transparent',
                           border: 'none',
-                          borderLeft: `2px solid ${isSelected ? '#00f0ff' : 'rgba(255, 0, 60, 0.28)'}`,
+                          borderLeft: `2px solid ${isSelected ? '#00f0ff' : 'var(--red-tint-border)'}`,
                           color: isSelected ? '#ffffff' : '#c6c6da',
                           fontFamily: 'var(--font-body)',
                           fontSize: '12.5px',
@@ -405,8 +405,8 @@ export const PlayerSidebar: React.FC<PlayerSidebarProps> = ({
                 }}
                 style={{
                   width: '100%',
-                  background: 'rgba(255, 0, 60, 0.08)',
-                  border: '1px solid rgba(255, 0, 60, 0.25)',
+                  background: 'var(--red-tint-sm)',
+                  border: '1px solid var(--red-tint-border)',
                   color: 'var(--red-bright)',
                   fontFamily: 'var(--font-mono)',
                   fontSize: '11px',
@@ -434,7 +434,7 @@ export const PlayerSidebar: React.FC<PlayerSidebarProps> = ({
                           textAlign: 'left',
                           background: isSelected ? 'rgba(0, 240, 255, 0.14)' : 'transparent',
                           border: 'none',
-                          borderLeft: `2px solid ${isSelected ? '#00f0ff' : 'rgba(255, 0, 60, 0.28)'}`,
+                          borderLeft: `2px solid ${isSelected ? '#00f0ff' : 'var(--red-tint-border)'}`,
                           color: isSelected ? '#ffffff' : '#c6c6da',
                           fontFamily: 'var(--font-body)',
                           fontSize: '12.5px',
@@ -566,7 +566,7 @@ export const PlayerSidebar: React.FC<PlayerSidebarProps> = ({
               style={{
                 padding: '8px 10px',
                 background: 'rgba(5, 5, 10, 0.85)',
-                border: '1px dashed rgba(255, 0, 60, 0.35)',
+                border: '1px dashed var(--red-tint-border)',
                 fontFamily: 'var(--font-mono)',
                 fontSize: '11px',
                 color: '#b8b8cb',
@@ -678,7 +678,7 @@ export const PlayerSidebar: React.FC<PlayerSidebarProps> = ({
                         ? '#00ff88'
                         : isViewed
                         ? '#00f0ff'
-                        : 'rgba(255, 0, 60, 0.35)'
+                        : 'var(--red-tint-border)'
                     }`,
                     background: isActive
                       ? 'rgba(0, 255, 136, 0.06)'
@@ -716,7 +716,7 @@ export const PlayerSidebar: React.FC<PlayerSidebarProps> = ({
                             height: '30px',
                             objectFit: 'cover',
                             borderRadius: '2px',
-                            border: `1px solid ${isActive ? '#00ff88' : 'rgba(255, 0, 60, 0.5)'}`,
+                            border: `1px solid ${isActive ? '#00ff88' : 'var(--red-tint-border-strong)'}`,
                             flexShrink: 0,
                           }}
                         />
@@ -725,8 +725,8 @@ export const PlayerSidebar: React.FC<PlayerSidebarProps> = ({
                           style={{
                             width: '30px',
                             height: '30px',
-                            background: 'rgba(255, 0, 60, 0.16)',
-                            border: `1px solid ${isActive ? '#00ff88' : 'rgba(255, 0, 60, 0.5)'}`,
+                            background: 'var(--red-tint-sm)',
+                            border: `1px solid ${isActive ? '#00ff88' : 'var(--red-tint-border-strong)'}`,
                             color: '#ffffff',
                             fontFamily: 'var(--font-mono)',
                             fontSize: '11px',
@@ -863,7 +863,7 @@ export const PlayerSidebar: React.FC<PlayerSidebarProps> = ({
                               padding: '5px 7px',
                               background: subActive ? 'rgba(0, 240, 255, 0.14)' : 'transparent',
                               border: 'none',
-                              borderLeft: `2px solid ${subActive ? '#00f0ff' : 'rgba(255, 0, 60, 0.25)'}`,
+                              borderLeft: `2px solid ${subActive ? '#00f0ff' : 'var(--red-tint-border)'}`,
                               color: subActive ? '#ffffff' : '#d0d0e4',
                               fontFamily: 'var(--font-mono)',
                               fontSize: '11px',
@@ -891,8 +891,8 @@ export const PlayerSidebar: React.FC<PlayerSidebarProps> = ({
           onMouseEnter={onHover}
           style={{
             width: '100%',
-            background: 'linear-gradient(135deg, rgba(255, 0, 60, 0.22) 0%, rgba(153, 0, 34, 0.35) 100%)',
-            border: '1.5px solid #ff3366',
+            background: 'linear-gradient(135deg, var(--red-tint-md) 0%, var(--red-dark) 100%)',
+            border: '1.5px solid var(--accent-highlight)',
             color: '#ffffff',
             fontFamily: 'var(--font-display)',
             fontSize: '12px',
@@ -926,7 +926,7 @@ export const PlayerSidebar: React.FC<PlayerSidebarProps> = ({
           ? '#00ff88'
           : dtStatus === 'cybernetics_install'
           ? '#00f0ff'
-          : '#ff6685';
+          : 'var(--accent-label)';
         const isDowntimeActive = activeId === 'downtime';
 
         return (
@@ -943,12 +943,12 @@ export const PlayerSidebar: React.FC<PlayerSidebarProps> = ({
                 ? 'var(--red-neon)'
                 : 'rgba(12, 12, 20, 0.94)',
               borderColor: isDowntimeActive
-                ? '#ff4d79'
+                ? 'var(--accent-highlight)'
                 : dtStatus === 'available' && hasEligibleActivePc
                 ? 'rgba(0, 255, 136, 0.6)'
-                : 'rgba(216, 17, 36, 0.45)',
+                : 'var(--red-border)',
               boxShadow: isDowntimeActive
-                ? '0 0 14px rgba(255, 0, 60, 0.5)'
+                ? '0 0 14px var(--red-glow)'
                 : 'none',
             }}
           >
@@ -987,8 +987,8 @@ export const PlayerSidebar: React.FC<PlayerSidebarProps> = ({
             activeId === 'marketplace'
               ? 'var(--red-neon)'
               : 'rgba(12, 12, 20, 0.94)',
-          borderColor: activeId === 'marketplace' ? '#ff4d79' : 'rgba(255, 183, 0, 0.45)',
-          boxShadow: activeId === 'marketplace' ? '0 0 14px rgba(255, 0, 60, 0.5)' : 'none',
+          borderColor: activeId === 'marketplace' ? 'var(--accent-highlight)' : 'rgba(255, 183, 0, 0.45)',
+          boxShadow: activeId === 'marketplace' ? '0 0 14px var(--red-glow)' : 'none',
         }}
       >
         <span style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
@@ -1018,8 +1018,8 @@ export const PlayerSidebar: React.FC<PlayerSidebarProps> = ({
             activeId === 'map'
               ? 'var(--red-neon)'
               : 'rgba(12, 12, 20, 0.94)',
-          borderColor: activeId === 'map' ? '#ff4d79' : 'rgba(0, 240, 255, 0.4)',
-          boxShadow: activeId === 'map' ? '0 0 14px rgba(255, 0, 60, 0.5)' : 'none',
+          borderColor: activeId === 'map' ? 'var(--accent-highlight)' : 'rgba(0, 240, 255, 0.4)',
+          boxShadow: activeId === 'map' ? '0 0 14px var(--red-glow)' : 'none',
         }}
       >
         <span style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
@@ -1045,15 +1045,15 @@ export const PlayerSidebar: React.FC<PlayerSidebarProps> = ({
             activeId === 'trauma-team'
               ? 'var(--red-neon)'
               : 'rgba(12, 12, 20, 0.94)',
-          borderColor: activeId === 'trauma-team' ? '#ff4d79' : 'rgba(255, 0, 60, 0.4)',
-          boxShadow: activeId === 'trauma-team' ? '0 0 14px rgba(255, 0, 60, 0.5)' : 'none',
+          borderColor: activeId === 'trauma-team' ? 'var(--accent-highlight)' : 'var(--red-tint-border)',
+          boxShadow: activeId === 'trauma-team' ? '0 0 14px var(--red-glow)' : 'none',
         }}
       >
         <span style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
           <span>🚑</span>
           <span>TRAUMA TEAM</span>
         </span>
-        <span style={{ fontFamily: 'var(--font-mono)', fontSize: '9.5px', color: '#ff6685' }}>
+        <span style={{ fontFamily: 'var(--font-mono)', fontSize: '9.5px', color: 'var(--accent-label)' }}>
           MEDEVAC
         </span>
       </button>
@@ -1072,8 +1072,8 @@ export const PlayerSidebar: React.FC<PlayerSidebarProps> = ({
             activeId === 'settings'
               ? 'var(--red-neon)'
               : 'rgba(12, 12, 20, 0.92)',
-          borderColor: activeId === 'settings' ? '#ff4d79' : 'rgba(255, 255, 255, 0.22)',
-          boxShadow: activeId === 'settings' ? '0 0 12px rgba(255, 0, 60, 0.45)' : 'none',
+          borderColor: activeId === 'settings' ? 'var(--accent-highlight)' : 'rgba(255, 255, 255, 0.22)',
+          boxShadow: activeId === 'settings' ? '0 0 12px var(--red-glow)' : 'none',
         }}
       >
         <span style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>

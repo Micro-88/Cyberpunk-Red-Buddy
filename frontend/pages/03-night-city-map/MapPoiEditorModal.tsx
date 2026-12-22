@@ -27,7 +27,7 @@ const inputStyle: React.CSSProperties = {
   width: '100%',
   boxSizing: 'border-box',
   background: '#050509',
-  border: '1px solid rgba(255, 0, 60, 0.45)',
+  border: '1px solid var(--red-tint-border)',
   color: '#ffffff',
   fontFamily: 'var(--font-mono)',
   fontSize: '12px',
@@ -39,7 +39,7 @@ const labelStyle: React.CSSProperties = {
   display: 'block',
   fontFamily: 'var(--font-mono)',
   fontSize: '11px',
-  color: '#ff6685',
+  color: 'var(--accent-label)',
   marginBottom: '4px',
   textTransform: 'uppercase',
   letterSpacing: '0.8px',
@@ -275,7 +275,7 @@ export const MapPoiEditorModal: React.FC<MapPoiEditorModalProps> = ({
           padding: '20px',
           display: 'grid',
           gap: '12px',
-          boxShadow: '0 0 28px rgba(255, 0, 60, 0.35)',
+          boxShadow: '0 0 28px var(--red-tint-border)',
         }}
       >
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
@@ -298,7 +298,7 @@ export const MapPoiEditorModal: React.FC<MapPoiEditorModalProps> = ({
         </div>
 
         {formError && (
-          <div role="alert" style={{ padding: '8px 10px', border: '1px solid #ff335e', color: '#ff8297', fontSize: '12px' }}>
+          <div role="alert" style={{ padding: '8px 10px', border: '1px solid var(--accent-highlight)', color: '#ff8297', fontSize: '12px' }}>
             {formError}
           </div>
         )}
@@ -464,8 +464,8 @@ export const MapPoiEditorModal: React.FC<MapPoiEditorModalProps> = ({
         )}
 
         {category === 'faction_location' && (
-          <div style={{ border: '1px solid rgba(255, 0, 60, 0.4)', padding: '10px', display: 'grid', gap: '10px', background: 'rgba(255, 0, 60, 0.04)' }}>
-            <strong style={{ color: '#ff6685', fontSize: '12px', fontFamily: 'var(--font-mono)' }}>
+          <div style={{ border: '1px solid var(--red-tint-border)', padding: '10px', display: 'grid', gap: '10px', background: 'var(--red-tint-xs)' }}>
+            <strong style={{ color: 'var(--accent-label)', fontSize: '12px', fontFamily: 'var(--font-mono)' }}>
               FACTION TERRITORY / HQ LINKAGE
             </strong>
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '10px' }}>
@@ -558,7 +558,7 @@ export const MapPoiEditorModal: React.FC<MapPoiEditorModalProps> = ({
             disabled={isSubmitting || isUploadingImg}
             style={{
               background: 'var(--red-neon)',
-              border: '1px solid #ff4d79',
+              border: '1px solid var(--accent-highlight)',
               color: '#ffffff',
               padding: '8px 18px',
               fontFamily: 'var(--font-display)',

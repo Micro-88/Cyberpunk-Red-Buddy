@@ -158,10 +158,10 @@ export const CharacterOverviewPage: React.FC<CharacterOverviewPageProps> = ({
           <div
             style={{
               background: toastMsg.startsWith('⚠')
-                ? 'rgba(255, 0, 60, 0.16)'
+                ? 'var(--red-tint-md)'
                 : 'rgba(0, 255, 136, 0.14)',
-              border: `1.5px solid ${toastMsg.startsWith('⚠') ? '#ff003c' : '#00ff88'}`,
-              color: toastMsg.startsWith('⚠') ? '#ff6685' : '#00ff88',
+              border: `1.5px solid ${toastMsg.startsWith('⚠') ? 'var(--red-neon)' : '#00ff88'}`,
+              color: toastMsg.startsWith('⚠') ? 'var(--accent-label)' : '#00ff88',
               fontFamily: 'var(--font-mono)',
               fontSize: '12.5px',
               fontWeight: 700,
@@ -230,7 +230,7 @@ export const CharacterOverviewPage: React.FC<CharacterOverviewPageProps> = ({
           style={{
             background: isViewedActive
               ? 'linear-gradient(120deg, rgba(0, 255, 136, 0.09) 0%, rgba(12, 13, 22, 0.96) 65%)'
-              : 'linear-gradient(120deg, rgba(255, 0, 60, 0.1) 0%, rgba(12, 13, 22, 0.96) 65%)',
+              : 'linear-gradient(120deg, var(--red-tint-sm) 0%, rgba(12, 13, 22, 0.96) 65%)',
             border: `1.5px solid ${isViewedActive ? '#00ff88' : 'rgba(0, 240, 255, 0.4)'}`,
             padding: '20px',
             display: 'flex',
@@ -265,7 +265,7 @@ export const CharacterOverviewPage: React.FC<CharacterOverviewPageProps> = ({
                   style={{
                     width: '82px',
                     height: '82px',
-                    background: 'rgba(255, 0, 60, 0.14)',
+                    background: 'var(--red-tint-sm)',
                     border: `2px solid ${isViewedActive ? '#00ff88' : 'var(--red-neon)'}`,
                     color: '#ffffff',
                     fontFamily: 'var(--font-display)',
@@ -455,7 +455,7 @@ export const CharacterOverviewPage: React.FC<CharacterOverviewPageProps> = ({
               type="button"
               onClick={() => void handleOpenManagementTool('inventory')}
               style={{
-                background: 'rgba(255, 0, 60, 0.14)',
+                background: 'var(--red-tint-sm)',
                 border: '1px solid var(--red-neon)',
                 color: '#ffffff',
                 fontFamily: 'var(--font-mono)',
@@ -471,7 +471,7 @@ export const CharacterOverviewPage: React.FC<CharacterOverviewPageProps> = ({
               type="button"
               onClick={() => void handleOpenManagementTool('cybernetics')}
               style={{
-                background: 'rgba(255, 0, 60, 0.14)',
+                background: 'var(--red-tint-sm)',
                 border: '1px solid var(--red-neon)',
                 color: '#ffffff',
                 fontFamily: 'var(--font-mono)',
@@ -487,7 +487,7 @@ export const CharacterOverviewPage: React.FC<CharacterOverviewPageProps> = ({
               type="button"
               onClick={() => void handleOpenManagementTool('weapon-stash')}
               style={{
-                background: 'rgba(255, 0, 60, 0.14)',
+                background: 'var(--red-tint-sm)',
                 border: '1px solid var(--red-neon)',
                 color: '#ffffff',
                 fontFamily: 'var(--font-mono)',
@@ -521,18 +521,18 @@ export const CharacterOverviewPage: React.FC<CharacterOverviewPageProps> = ({
             </div>
           </div>
 
-          <div style={{ background: 'rgba(12, 13, 22, 0.94)', border: '1px solid rgba(255, 0, 60, 0.35)', padding: '11px' }}>
+          <div style={{ background: 'rgba(12, 13, 22, 0.94)', border: '1px solid var(--red-tint-border)', padding: '11px' }}>
             <div style={{ fontSize: '9.5px', color: '#9b9bb5' }}>HUMANITY</div>
             <div
               style={{
                 fontSize: '18px',
                 fontWeight: 900,
-                color: effects.humanitySummary.cyberpsychosisRisk ? '#ff4d6d' : '#00f0ff',
+                color: effects.humanitySummary.cyberpsychosisRisk ? 'var(--accent-highlight)' : '#00f0ff',
               }}
             >
               {effects.humanitySummary.currentHumanity} / {effects.humanitySummary.effectiveMaxHumanity}
             </div>
-            <div style={{ fontSize: '10px', color: '#ff6685' }}>
+            <div style={{ fontSize: '10px', color: 'var(--accent-label)' }}>
               HL -{effects.humanitySummary.totalHumanityLoss} ({installed.length} installed)
             </div>
           </div>
@@ -574,7 +574,7 @@ export const CharacterOverviewPage: React.FC<CharacterOverviewPageProps> = ({
         <div
           style={{
             background: 'rgba(10, 10, 16, 0.94)',
-            border: '1px solid rgba(255, 0, 60, 0.3)',
+            border: '1px solid var(--red-tint-strong)',
             padding: '14px 16px',
           }}
         >
@@ -603,7 +603,7 @@ export const CharacterOverviewPage: React.FC<CharacterOverviewPageProps> = ({
                   <div style={{ fontSize: '18px', fontWeight: 900, color: '#ffffff', marginTop: '2px' }}>
                     {effVal}
                     {delta !== 0 && (
-                      <span style={{ fontSize: '11px', color: delta > 0 ? '#00ff88' : '#ff6685' }}>
+                      <span style={{ fontSize: '11px', color: delta > 0 ? '#00ff88' : 'var(--accent-label)' }}>
                         {' '}
                         ({delta > 0 ? `+${delta}` : delta})
                       </span>
@@ -624,7 +624,7 @@ export const CharacterOverviewPage: React.FC<CharacterOverviewPageProps> = ({
           }}
         >
           {/* Weapons */}
-          <div style={{ background: 'rgba(10, 10, 16, 0.94)', border: '1px solid rgba(255, 0, 60, 0.3)', padding: '14px' }}>
+          <div style={{ background: 'rgba(10, 10, 16, 0.94)', border: '1px solid var(--red-tint-strong)', padding: '14px' }}>
             <h4 style={{ fontFamily: 'var(--font-display)', fontSize: '14px', color: 'var(--red-bright)', margin: '0 0 8px 0' }}>
               WEAPONS ({weapons.length})
             </h4>
@@ -637,7 +637,7 @@ export const CharacterOverviewPage: React.FC<CharacterOverviewPageProps> = ({
                 {weapons.slice(0, 5).map((w) => (
                   <div key={w.id} style={{ display: 'flex', justifyContent: 'space-between', gap: '8px', borderBottom: '1px solid rgba(255,255,255,0.06)', paddingBottom: '3px' }}>
                     <span style={{ color: '#ffffff' }}>{w.name}</span>
-                    <span style={{ color: '#ff6685', fontWeight: 700 }}>{w.dmg}</span>
+                    <span style={{ color: 'var(--accent-label)', fontWeight: 700 }}>{w.dmg}</span>
                   </div>
                 ))}
               </div>
@@ -658,7 +658,7 @@ export const CharacterOverviewPage: React.FC<CharacterOverviewPageProps> = ({
                 {installed.slice(0, 5).map((imp) => (
                   <div key={imp.slotId} style={{ display: 'flex', justifyContent: 'space-between', gap: '8px', borderBottom: '1px solid rgba(255,255,255,0.06)', paddingBottom: '3px' }}>
                     <span style={{ color: '#ffffff' }}>{imp.name}</span>
-                    <span style={{ color: imp.armorSp > 0 ? '#00f0ff' : '#ff6685' }}>
+                    <span style={{ color: imp.armorSp > 0 ? '#00f0ff' : 'var(--accent-label)' }}>
                       {imp.armorSp > 0 ? `SP${imp.armorSp}` : `-${imp.humanityLoss}HL`}
                     </span>
                   </div>
@@ -714,7 +714,7 @@ export const CharacterOverviewPage: React.FC<CharacterOverviewPageProps> = ({
           border: '1.5px solid var(--red-border)',
           position: 'relative',
           background: 'rgba(8, 8, 12, 0.96)',
-          boxShadow: '0 0 25px rgba(255, 0, 60, 0.15), inset 0 0 35px rgba(255, 0, 60, 0.04)',
+          boxShadow: '0 0 25px var(--red-tint-md), inset 0 0 35px var(--red-tint-xs)',
           padding: '16px 22px 20px 22px',
         }}
       >

@@ -24,7 +24,7 @@ export const AudioToggle: React.FC<AudioToggleProps> = ({ enabled, onToggle, onH
         border: `1px solid ${enabled ? (isHovered ? 'var(--red-neon)' : 'var(--red-border)') : '#444'}`,
         padding: '4px 8px',
         background: enabled 
-          ? (isHovered ? 'rgba(255, 0, 60, 0.25)' : 'rgba(255, 0, 60, 0.08)')
+          ? (isHovered ? 'var(--red-tint-md)' : 'var(--red-tint-sm)')
           : 'rgba(0, 0, 0, 0.3)',
         cursor: 'pointer',
         display: 'flex',

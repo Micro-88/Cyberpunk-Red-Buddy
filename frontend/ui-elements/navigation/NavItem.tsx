@@ -36,10 +36,10 @@ export const NavItem: React.FC<NavItemProps> = ({
         background: isActive 
           ? 'var(--red-neon)' 
           : isHovered 
-            ? 'rgba(255, 0, 60, 0.18)' 
+            ? 'var(--red-tint-md)' 
             : '#09090d',
-        border: `1px solid ${isActive ? '#ff3366' : isHovered ? 'var(--red-neon)' : 'rgba(216, 17, 36, 0.55)'}`,
-        color: isActive || isHovered ? '#ffffff' : 'var(--red-bright)',
+        border: `1px solid ${isActive ? 'var(--accent-highlight)' : isHovered ? 'var(--red-neon)' : 'var(--red-border)'}`,
+        color: isActive ? 'var(--accent-contrast-text)' : isHovered ? '#ffffff' : 'var(--red-bright)',
         fontFamily: 'var(--font-body)',
         fontWeight: 700,
         fontSize: '16.5px',
@@ -51,9 +51,9 @@ export const NavItem: React.FC<NavItemProps> = ({
         transition: 'all 0.2s cubic-bezier(0.2, 0.8, 0.2, 1)',
         transform: !isActive && isHovered ? 'translateX(4px)' : 'none',
         boxShadow: isActive 
-          ? '0 0 16px rgba(255, 0, 60, 0.7)' 
+          ? '0 0 16px var(--red-glow)' 
           : isHovered 
-            ? '0 0 12px rgba(255, 0, 60, 0.35)' 
+            ? '0 0 12px var(--red-glow-soft)' 
             : 'none'
       }}
     >

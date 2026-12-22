@@ -44,7 +44,7 @@ export const HudActionButton: React.FC<{
       padding: size === 'sm' ? '6px 12px' : '9px 16px',
       background:
         variant === 'primary'
-          ? 'linear-gradient(135deg, rgba(255, 0, 60, 0.28), rgba(255, 0, 60, 0.14))'
+          ? 'linear-gradient(135deg, var(--red-tint-strong), var(--red-tint-sm))'
           : 'rgba(18, 20, 32, 0.9)',
       border: `1px solid ${variant === 'primary' ? 'var(--red-bright)' : 'rgba(0, 240, 255, 0.45)'}`,
       color: variant === 'primary' ? '#ffffff' : 'var(--cyan)',
@@ -132,7 +132,7 @@ const modalCardStyle: React.CSSProperties = {
   overflowY: 'auto',
   background: 'rgba(10, 11, 18, 0.98)',
   border: '1.5px solid var(--red-bright)',
-  boxShadow: '0 0 36px rgba(255, 0, 60, 0.25), inset 0 0 24px rgba(0, 240, 255, 0.05)',
+  boxShadow: '0 0 36px var(--red-tint-md), inset 0 0 24px rgba(0, 240, 255, 0.05)',
   padding: '20px 22px',
   position: 'relative',
   color: '#ffffff',
@@ -142,7 +142,7 @@ const modalCardStyle: React.CSSProperties = {
 const selectInputStyle: React.CSSProperties = {
   width: '100%',
   background: '#08090f',
-  border: '1px solid rgba(255, 0, 60, 0.45)',
+  border: '1px solid var(--red-tint-border)',
   color: '#ffffff',
   padding: '8px 10px',
   fontFamily: 'var(--font-mono)',
@@ -228,7 +228,7 @@ export const PurchaseCyberneticModal: React.FC<PurchaseCyberneticModalProps> = (
           </div>
           <div>
             <div style={{ fontSize: '10px', color: 'rgba(255,255,255,0.55)' }}>HUMANITY LOSS</div>
-            <div style={{ color: '#ff6685', fontWeight: 800 }}>-{spec.humanityLoss} ({spec.humanityLossLabel})</div>
+            <div style={{ color: 'var(--accent-label)', fontWeight: 800 }}>-{spec.humanityLoss} ({spec.humanityLossLabel})</div>
           </div>
           <div>
             <div style={{ fontSize: '10px', color: 'rgba(255,255,255,0.55)' }}>REQUIREMENTS</div>
@@ -236,7 +236,7 @@ export const PurchaseCyberneticModal: React.FC<PurchaseCyberneticModalProps> = (
           </div>
           <div>
             <div style={{ fontSize: '10px', color: 'rgba(255,255,255,0.55)' }}>WALLET BALANCE</div>
-            <div style={{ color: canAfford ? '#00ff88' : '#ff4d6d', fontWeight: 800 }}>
+            <div style={{ color: canAfford ? '#00ff88' : 'var(--accent-highlight)', fontWeight: 800 }}>
               {characterCash.toLocaleString()} eb
             </div>
           </div>
@@ -260,7 +260,7 @@ export const PurchaseCyberneticModal: React.FC<PurchaseCyberneticModalProps> = (
         </div>
 
         {!canAfford && (
-          <div style={{ color: '#ff4d6d', fontSize: '12px', marginBottom: '10px', fontWeight: 700 }}>
+          <div style={{ color: 'var(--accent-highlight)', fontSize: '12px', marginBottom: '10px', fontWeight: 700 }}>
             ⚠ INSUFFICIENT EUROBUCKS: Need {spec.price.toLocaleString()} eb, available {characterCash.toLocaleString()} eb.
           </div>
         )}
@@ -528,7 +528,7 @@ export const InstallCyberneticModal: React.FC<InstallCyberneticModalProps> = ({
           <div
             style={{
               background: 'rgba(0, 0, 0, 0.5)',
-              border: `1px solid ${eligibility.ok ? 'rgba(0, 240, 255, 0.35)' : 'rgba(255, 0, 60, 0.55)'}`,
+              border: `1px solid ${eligibility.ok ? 'rgba(0, 240, 255, 0.35)' : 'var(--red-tint-border-strong)'}`,
               padding: '10px 12px',
               marginBottom: '14px',
               fontSize: '11.5px',
@@ -537,7 +537,7 @@ export const InstallCyberneticModal: React.FC<InstallCyberneticModalProps> = ({
             <div style={{ display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap', gap: '8px', marginBottom: '6px' }}>
               <span>
                 HUMANITY:{' '}
-                <strong style={{ color: '#ff6685' }}>
+                <strong style={{ color: 'var(--accent-label)' }}>
                   {currentHumanity.currentHumanity} → {projectedHumanity}
                 </strong>
               </span>
@@ -549,7 +549,7 @@ export const InstallCyberneticModal: React.FC<InstallCyberneticModalProps> = ({
               </span>
             </div>
             {!eligibility.ok ? (
-              <div style={{ color: '#ff4d6d', fontWeight: 700 }}>⛔ {eligibility.reason}</div>
+              <div style={{ color: 'var(--accent-highlight)', fontWeight: 700 }}>⛔ {eligibility.reason}</div>
             ) : (
               <div style={{ color: '#00ff88' }}>✓ Installation requirements satisfied.</div>
             )}
@@ -804,14 +804,14 @@ export const ReplaceCyberneticModal: React.FC<ReplaceCyberneticModalProps> = ({
               }}
             >
               <strong style={{ color: '#ffb700' }}>TOTAL PAYABLE AMOUNT:</strong>
-              <strong style={{ color: canAfford ? '#ffb700' : '#ff4d6d' }}>
+              <strong style={{ color: canAfford ? '#ffb700' : 'var(--accent-highlight)' }}>
                 {replacementCost.toLocaleString()} eb
               </strong>
             </div>
-            {!eligibility.ok && <div style={{ color: '#ff4d6d', fontWeight: 700 }}>⛔ {eligibility.reason}</div>}
-            {swapConflictReason && <div style={{ color: '#ff4d6d', fontWeight: 700 }}>⛔ {swapConflictReason}</div>}
+            {!eligibility.ok && <div style={{ color: 'var(--accent-highlight)', fontWeight: 700 }}>⛔ {eligibility.reason}</div>}
+            {swapConflictReason && <div style={{ color: 'var(--accent-highlight)', fontWeight: 700 }}>⛔ {swapConflictReason}</div>}
             {!canAfford && (
-              <div style={{ color: '#ff4d6d', fontWeight: 700 }}>
+              <div style={{ color: 'var(--accent-highlight)', fontWeight: 700 }}>
                 ⚠ Insufficient funds: Wallet has {walletCash.toLocaleString()} eb.
               </div>
             )}
@@ -886,7 +886,7 @@ export const RemoveCyberneticModal: React.FC<RemoveCyberneticModalProps> = ({
           <div>• Destination: <strong style={{ color: '#00ff88' }}>Stored Cybernetics Inventory</strong> (can be re-equipped or sold for 50% later)</div>
           <div>• Humanity Loss Restored: <strong style={{ color: '#00ff88' }}>+{installed.humanityLoss}</strong></div>
           {installed.armorSp > 0 && (
-            <div>• Cyberware Armor Removed: <strong style={{ color: '#ff6685' }}>SP {installed.armorSp}</strong> (recalculated against worn armor)</div>
+            <div>• Cyberware Armor Removed: <strong style={{ color: 'var(--accent-label)' }}>SP {installed.armorSp}</strong> (recalculated against worn armor)</div>
           )}
           {installed.isFoundationalBase && installed.storageKind !== 'extra_housing' && (
             <div style={{ color: '#ffb700', marginTop: '6px' }}>
@@ -898,14 +898,14 @@ export const RemoveCyberneticModal: React.FC<RemoveCyberneticModalProps> = ({
         {conflictCheck.hasConflict && (
           <div
             style={{
-              background: 'rgba(255, 0, 60, 0.16)',
+              background: 'var(--red-tint-md)',
               border: '1.5px solid var(--red-bright)',
               padding: '10px 12px',
               marginBottom: '14px',
               fontSize: '11.5px',
             }}
           >
-            <div style={{ fontWeight: 800, color: '#ff4d6d', marginBottom: '4px' }}>
+            <div style={{ fontWeight: 800, color: 'var(--accent-highlight)', marginBottom: '4px' }}>
               ⛔ REMOVAL BLOCKED — CAPACITY CONFLICT DETECTED
             </div>
             <div style={{ color: 'rgba(255,255,255,0.85)', marginBottom: '6px' }}>
@@ -1089,14 +1089,14 @@ export const SellCyberneticModal: React.FC<SellCyberneticModalProps> = ({
         {conflictCheck.hasConflict && (
           <div
             style={{
-              background: 'rgba(255, 0, 60, 0.16)',
+              background: 'var(--red-tint-md)',
               border: '1.5px solid var(--red-bright)',
               padding: '10px 12px',
               marginBottom: '14px',
               fontSize: '11.5px',
             }}
           >
-            <div style={{ fontWeight: 800, color: '#ff4d6d', marginBottom: '4px' }}>
+            <div style={{ fontWeight: 800, color: 'var(--accent-highlight)', marginBottom: '4px' }}>
               ⛔ SALE BLOCKED — BORGWARE CAPACITY CONFLICT
             </div>
             <div style={{ color: 'rgba(255,255,255,0.85)' }}>

@@ -57,11 +57,11 @@ export const TabNavigation: React.FC<TabNavigationProps> = ({
               color: isActive ? '#ffffff' : 'var(--red-bright)',
               background: isActive
                 ? 'var(--red-neon)'
-                : 'linear-gradient(180deg, rgba(255, 0, 60, 0.08) 0%, rgba(10, 10, 15, 0.95) 100%)',
-              border: '1px solid ' + (isActive ? '#ff3366' : 'rgba(216, 17, 36, 0.4)'),
+                : 'linear-gradient(180deg, var(--red-tint-sm) 0%, rgba(10, 10, 15, 0.95) 100%)',
+              border: '1px solid ' + (isActive ? 'var(--accent-highlight)' : 'var(--red-tint-border)'),
               borderBottom: 'none',
               clipPath: 'polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 0 100%)',
-              boxShadow: isActive ? '0 0 16px rgba(255, 0, 60, 0.65)' : 'none',
+              boxShadow: isActive ? '0 0 16px var(--red-tint-border-strong)' : 'none',
               transition: 'all 0.2s cubic-bezier(0.2, 0.8, 0.2, 1)',
               outline: 'none',
               whiteSpace: 'nowrap'

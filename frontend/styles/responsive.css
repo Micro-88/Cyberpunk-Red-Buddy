@@ -365,7 +365,7 @@
   height: 44px;
   max-width: min(42vw, 220px);
   object-fit: contain;
-  filter: drop-shadow(0 0 8px rgba(255, 0, 60, 0.5));
+  filter: drop-shadow(0 0 8px var(--red-glow));
 }
 
 .global-nav-actions {
@@ -378,9 +378,9 @@
 }
 
 .global-nav-campaigns-button {
-  background: rgba(255, 0, 60, 0.12);
-  border: 1px solid rgba(255, 0, 60, 0.5);
-  color: #ff6685;
+  background: var(--red-tint-sm);
+  border: 1px solid var(--red-tint-border-strong);
+  color: var(--accent-label);
   font: 700 11px var(--font-mono);
   letter-spacing: 0.8px;
   padding: 8px 10px;
@@ -472,7 +472,7 @@
   grid-template-columns: minmax(100px, 0.7fr) minmax(0, 1.5fr);
   min-width: 0;
   background: rgba(5, 5, 8, 0.75);
-  border: 1px solid rgba(255, 0, 60, 0.28);
+  border: 1px solid var(--red-tint-border);
 }
 
 .vehicles-card-image {
@@ -480,8 +480,8 @@
   align-items: center;
   justify-content: center;
   min-height: 150px;
-  background: radial-gradient(circle, rgba(255, 0, 60, 0.12), #050508 75%);
-  border-right: 1px solid rgba(255, 0, 60, 0.2);
+  background: radial-gradient(circle, var(--red-tint-sm), #050508 75%);
+  border-right: 1px solid var(--red-tint-border);
 }
 
 .vehicles-card-content {
@@ -513,7 +513,7 @@
 }
 
 .vehicles-card-title strong {
-  color: #ff6685;
+  color: var(--accent-label);
   font-size: 10px;
   white-space: nowrap;
 }
@@ -563,7 +563,7 @@
   box-sizing: border-box;
   padding: 9px 10px;
   background: #050508;
-  border: 1px solid rgba(255, 0, 60, 0.35);
+  border: 1px solid var(--red-tint-border);
   color: #fff;
   font: 13px var(--font-mono);
 }
@@ -571,8 +571,8 @@
 .vehicles-save-button {
   padding: 8px 12px;
   background: var(--red-neon);
-  border: 1px solid #ff3366;
-  color: #fff;
+  border: 1px solid var(--accent-highlight);
+  color: var(--accent-contrast-text);
   font: 700 11px var(--font-display);
   cursor: pointer;
 }
@@ -592,13 +592,13 @@
 .vehicles-empty-state {
   color: #a8a8c2;
   background: rgba(5, 5, 8, 0.6);
-  border: 1px dashed rgba(255, 0, 60, 0.3);
+  border: 1px dashed var(--red-tint-border);
 }
 
 .vehicles-error-banner {
-  color: #ff6685;
-  background: rgba(255, 0, 60, 0.14);
-  border: 1px solid #ff003c;
+  color: var(--accent-label);
+  background: var(--red-tint-sm);
+  border: 1px solid var(--red-neon);
   text-align: left;
 }
 
@@ -627,7 +627,7 @@
   .vehicles-card-image {
     min-height: 110px;
     border-right: 0;
-    border-bottom: 1px solid rgba(255, 0, 60, 0.2);
+    border-bottom: 1px solid var(--red-tint-border);
   }
 }
 

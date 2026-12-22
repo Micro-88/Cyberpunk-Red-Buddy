@@ -1,4 +1,4 @@
-import { supabase, isSupabaseConfigured } from '../supabaseClient';
+import { supabase, supabaseUrl, supabaseAnonKey, isSupabaseConfigured } from '../supabaseClient';
 import {
   CampaignMapDrawingRecord,
   CampaignMapGigParticipantRecord,
@@ -309,25 +309,83 @@ export async function triggerMapProcessingJob(
   campaignId: string,
   mapId: string
 ): Promise<{ success: boolean; error?: string }> {
-  if (!supabase) return { success: false, error: 'Supabase client is not configured.' };
-  const { data, error } = await supabase.functions.invoke('process-campaign-map', {
-    body: { campaignId, mapId },
-  });
+  if (!supabase || !supabaseUrl || !supabaseAnonKey) {
+    return { success: false, error: 'Supabase client is not configured.' };
+  }
 
-  if (error) {
+  const { data: sessionData, error: sessionErr } = await supabase.auth.getSession();
+  const accessToken = sessionData.session?.access_token;
+  if (sessionErr || !accessToken) {
     return {
       success: false,
-      error:
-        error.message ||
-        'Failed invoking map processing dispatcher Edge Function (`process-campaign-map`).',
+      error: 'Authentication session expired. Please sign out and sign back in before uploading a map.',
     };
   }
 
-  const resObj = asRecord(data);
-  if (resObj.error) {
-    return { success: false, error: String(resObj.error) };
+  const endpoint = `${supabaseUrl}/functions/v1/process-campaign-map`;
+
+  let statusCode = 0;
+  let parsedBody: Record<string, unknown> = {};
+  let rawText = '';
+
+  try {
+    const res = await fetch(endpoint, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        apikey: supabaseAnonKey,
+        Authorization: `Bearer ${accessToken}`,
+      },
+      body: JSON.stringify({ campaignId, mapId }),
+    });
+    statusCode = res.status;
+    rawText = await res.text();
+    try {
+      parsedBody = asRecord(JSON.parse(rawText));
+    } catch {
+      parsedBody = {};
+    }
+
+    if (!res.ok) {
+      const serverMsg = typeof parsedBody.error === 'string'
+        ? parsedBody.error
+        : typeof parsedBody.message === 'string'
+        ? parsedBody.message
+        : rawText.trim();
+
+      if (statusCode === 404) {
+        return {
+          success: false,
+          error:
+            "Edge Function 'process-campaign-map' is not deployed on your Supabase project yet (HTTP 404). Deploy `supabase/functions/process-campaign-map/index.ts` in Supabase Dashboard -> Edge Functions with exact name `process-campaign-map` and turn OFF 'Enforce JWT Verification' (or deploy with `--no-verify-jwt`).",
+        };
+      }
+      if (statusCode === 401) {
+        return {
+          success: false,
+          error:
+            serverMsg ||
+            "Edge Function rejected authorization (HTTP 401). In Supabase Dashboard -> Edge Functions -> process-campaign-map -> Details, make sure 'Enforce JWT Verification' is turned OFF (the function verifies your GM session internally).",
+        };
+      }
+      return {
+        success: false,
+        error: serverMsg || `Map processing Edge Function failed (HTTP ${statusCode}).`,
+      };
+    }
+
+    if (parsedBody.error) {
+      return { success: false, error: String(parsedBody.error) };
+    }
+    return { success: true };
+  } catch (err) {
+    const errMsg = err instanceof Error ? err.message : String(err);
+    return {
+      success: false,
+      error:
+        `Could not reach Supabase Edge Function \`process-campaign-map\` (${errMsg}). Verify that the \`process-campaign-map\` Edge Function is deployed in Supabase Dashboard with 'Enforce JWT Verification' turned OFF, and that GITHUB_PAT, GITHUB_REPOSITORY, and GITHUB_REF are set in Edge Function Secrets.`,
+    };
   }
-  return { success: true };
 }
 
 export async function uploadAndProcessCustomMap(params: {
@@ -481,8 +539,19 @@ export async function uploadAndProcessCustomMap(params: {
 
   const dispatchRes = await triggerMapProcessingJob(params.campaignId, finalRow.id);
   if (!dispatchRes.success) {
+    await supabase
+      .from('campaign_maps')
+      .update({
+        processing_status: 'FAILED',
+        processing_error: dispatchRes.error || 'Failed dispatching map tiling worker.',
+      })
+      .eq('id', finalRow.id);
     return {
-      map: finalRow,
+      map: {
+        ...finalRow,
+        processingStatus: 'FAILED',
+        processingError: dispatchRes.error || 'Failed dispatching map tiling worker.',
+      },
       dispatchWarning: dispatchRes.error,
     };
   }

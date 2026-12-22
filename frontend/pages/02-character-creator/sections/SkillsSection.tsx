@@ -192,18 +192,18 @@ export const SkillsSection: React.FC<SkillsSectionProps> = ({
                   totalSkillPoints === STARTING_SKILL_BUDGET
                     ? '#00ff88'
                     : totalSkillPoints > STARTING_SKILL_BUDGET
-                    ? '#ff003c'
+                    ? 'var(--red-neon)'
                     : '#ffb700'
                 }`,
                 background:
                   totalSkillPoints === STARTING_SKILL_BUDGET
                     ? 'rgba(0, 255, 136, 0.12)'
-                    : 'rgba(255, 0, 60, 0.12)',
+                    : 'var(--red-tint-sm)',
                 color:
                   totalSkillPoints === STARTING_SKILL_BUDGET
                     ? '#00ff88'
                     : totalSkillPoints > STARTING_SKILL_BUDGET
-                    ? '#ff6685'
+                    ? 'var(--accent-label)'
                     : '#ffb700',
                 fontSize: '12px',
                 fontWeight: 800,
@@ -219,7 +219,7 @@ export const SkillsSection: React.FC<SkillsSectionProps> = ({
                 onClick={() => onRerollSkills('streetrat')}
                 onMouseEnter={onHover}
                 style={{
-                  background: 'rgba(255, 0, 60, 0.14)',
+                  background: 'var(--red-tint-sm)',
                   border: '1px solid var(--red-border)',
                   color: '#ffffff',
                   fontFamily: 'var(--font-mono)',
@@ -292,7 +292,7 @@ export const SkillsSection: React.FC<SkillsSectionProps> = ({
             placeholder="Search skill, stat (REF, INT), or effect..."
             style={{
               background: '#07070c',
-              border: '1px solid rgba(255, 0, 60, 0.4)',
+              border: '1px solid var(--red-tint-border)',
               color: '#ffffff',
               fontFamily: 'var(--font-mono)',
               fontSize: '12.5px',
@@ -398,7 +398,7 @@ export const SkillsSection: React.FC<SkillsSectionProps> = ({
               key={cat}
               style={{
                 background: 'rgba(10, 11, 18, 0.94)',
-                border: `1px solid ${activeCount > 0 ? 'rgba(255, 0, 60, 0.38)' : 'rgba(255, 255, 255, 0.15)'}`,
+                border: `1px solid ${activeCount > 0 ? 'var(--red-tint-border)' : 'rgba(255, 255, 255, 0.15)'}`,
               }}
             >
               {/* Accordion Header */}
@@ -408,9 +408,9 @@ export const SkillsSection: React.FC<SkillsSectionProps> = ({
                 onMouseEnter={onHover}
                 style={{
                   width: '100%',
-                  background: 'rgba(255, 0, 60, 0.1)',
+                  background: 'var(--red-tint-sm)',
                   border: 'none',
-                  borderBottom: isCollapsed ? 'none' : '1px solid rgba(255, 0, 60, 0.3)',
+                  borderBottom: isCollapsed ? 'none' : '1px solid var(--red-tint-strong)',
                   padding: '9px 12px',
                   display: 'flex',
                   justifyContent: 'space-between',
@@ -544,7 +544,7 @@ export const SkillsSection: React.FC<SkillsSectionProps> = ({
           onMouseEnter={onHover}
           style={{
             background: 'var(--red-neon)',
-            border: '1px solid #ff3366',
+            border: '1px solid var(--accent-highlight)',
             color: '#ffffff',
             fontFamily: 'var(--font-display)',
             fontSize: '13px',
@@ -589,7 +589,7 @@ export const SkillsSection: React.FC<SkillsSectionProps> = ({
                 justifyContent: 'space-between',
                 alignItems: 'center',
                 marginBottom: '12px',
-                borderBottom: '1px solid rgba(255, 0, 60, 0.3)',
+                borderBottom: '1px solid var(--red-tint-strong)',
                 paddingBottom: '8px',
               }}
             >
@@ -615,7 +615,7 @@ export const SkillsSection: React.FC<SkillsSectionProps> = ({
                       type="button"
                       onClick={() => setCustomName(preset)}
                       style={{
-                        background: customName === preset ? 'rgba(255, 0, 60, 0.28)' : 'rgba(255,255,255,0.05)',
+                        background: customName === preset ? 'var(--red-tint-strong)' : 'rgba(255,255,255,0.05)',
                         border: `1px solid ${customName === preset ? 'var(--red-neon)' : 'rgba(255,255,255,0.2)'}`,
                         color: '#ffffff',
                         fontSize: '11.5px',
@@ -642,7 +642,7 @@ export const SkillsSection: React.FC<SkillsSectionProps> = ({
                 style={{
                   width: '100%',
                   background: '#060609',
-                  border: '1px solid rgba(255, 0, 60, 0.5)',
+                  border: '1px solid var(--red-tint-border-strong)',
                   color: '#ffffff',
                   padding: '8px',
                   boxSizing: 'border-box',
@@ -658,7 +658,7 @@ export const SkillsSection: React.FC<SkillsSectionProps> = ({
                 <select
                   value={chosenStat}
                   onChange={(e) => setChosenStat(e.target.value as StatKey)}
-                  style={{ width: '100%', background: '#060609', border: '1px solid rgba(255, 0, 60, 0.5)', color: '#ffffff', padding: '7px' }}
+                  style={{ width: '100%', background: '#060609', border: '1px solid var(--red-tint-border-strong)', color: '#ffffff', padding: '7px' }}
                 >
                   {(['INT', 'REF', 'DEX', 'TECH', 'COOL', 'WILL', 'LUCK', 'MOVE', 'BODY', 'EMP'] as StatKey[]).map(
                     (st) => (
@@ -684,7 +684,7 @@ export const SkillsSection: React.FC<SkillsSectionProps> = ({
                     const v = parseInt(e.target.value, 10);
                     setInitialLevel(isNaN(v) ? 0 : Math.max(0, Math.min(maxSub, v)));
                   }}
-                  style={{ width: '100%', background: '#060609', border: '1px solid rgba(255, 0, 60, 0.5)', color: '#ffffff', padding: '7px', textAlign: 'center', boxSizing: 'border-box' }}
+                  style={{ width: '100%', background: '#060609', border: '1px solid var(--red-tint-border-strong)', color: '#ffffff', padding: '7px', textAlign: 'center', boxSizing: 'border-box' }}
                 />
               </div>
             </div>
@@ -702,7 +702,7 @@ export const SkillsSection: React.FC<SkillsSectionProps> = ({
                 disabled={!customName.trim()}
                 onClick={handleConfirmAddSubSkill}
                 style={{
-                  background: customName.trim() ? 'var(--red-neon)' : 'rgba(255, 0, 60, 0.3)',
+                  background: customName.trim() ? 'var(--red-neon)' : 'var(--red-tint-strong)',
                   border: 'none',
                   color: '#fff',
                   padding: '7px 14px',

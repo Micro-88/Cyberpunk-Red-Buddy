@@ -457,7 +457,7 @@ export const OpenSeadragonMapCanvas = forwardRef<
             }}
           >
             {drawings.map((d) => {
-              const color = d.styleData.color || '#ff003c';
+              const color = d.styleData.color || 'var(--red-neon)';
               const strokeW = (d.styleData.strokeWidth || 3) * strokeScale;
               const isSelected = d.id === selectedDrawingId;
               const commonStroke = isSelected ? '#ffffff' : color;
@@ -714,7 +714,7 @@ export const OpenSeadragonMapCanvas = forwardRef<
               style={{
                 background: 'transparent',
                 color: '#ff8297',
-                border: '1px solid #ff335e',
+                border: '1px solid var(--accent-highlight)',
                 padding: '4px 10px',
                 cursor: 'pointer',
               }}
@@ -763,7 +763,7 @@ export const OpenSeadragonMapCanvas = forwardRef<
               }}
               style={{
                 background: '#050509',
-                border: '1px solid rgba(255,0,60,0.5)',
+                border: '1px solid var(--red-tint-border-strong)',
                 color: '#ffffff',
                 padding: '5px 8px',
                 fontSize: '12px',
@@ -993,7 +993,7 @@ export const OpenSeadragonMapCanvas = forwardRef<
                 fontSize: '16px',
                 fontWeight: 700,
                 cursor: 'pointer',
-                boxShadow: '0 0 10px rgba(255, 0, 60, 0.25)',
+                boxShadow: '0 0 10px var(--red-tint-md)',
               }}
             >
               {btn.label}
@@ -1010,7 +1010,7 @@ export const OpenSeadragonMapCanvas = forwardRef<
               left: '14px',
               zIndex: 18,
               background: 'rgba(20, 6, 10, 0.95)',
-              border: '1px solid #ff335e',
+              border: '1px solid var(--accent-highlight)',
               color: '#ff90a4',
               padding: '8px 12px',
               fontFamily: 'var(--font-mono)',

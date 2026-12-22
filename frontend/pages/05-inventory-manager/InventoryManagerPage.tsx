@@ -467,7 +467,7 @@ export const InventoryManagerPage: React.FC<InventoryManagerPageProps> = ({ onNa
           border: '1.5px solid var(--red-border)',
           position: 'relative',
           background: 'rgba(8, 8, 12, 0.95)',
-          boxShadow: '0 0 25px rgba(255, 0, 60, 0.15), inset 0 0 35px rgba(255, 0, 60, 0.04)',
+          boxShadow: '0 0 25px var(--red-tint-md), inset 0 0 35px var(--red-tint-xs)',
           padding: '16px 22px 14px 22px',
         }}
       >
@@ -497,7 +497,7 @@ export const InventoryManagerPage: React.FC<InventoryManagerPageProps> = ({ onNa
                     : isSavedRecently
                     ? '#00cc55'
                     : 'var(--red-neon)',
-                  border: '1px solid ' + (isSavedRecently ? '#00ff66' : '#ff3366'),
+                  border: '1px solid ' + (isSavedRecently ? '#00ff66' : 'var(--accent-highlight)'),
                   color: '#ffffff',
                   padding: '8px 18px',
                   fontFamily: 'var(--font-display)',
@@ -509,7 +509,7 @@ export const InventoryManagerPage: React.FC<InventoryManagerPageProps> = ({ onNa
                   gap: '8px',
                   cursor: isSaving ? 'not-allowed' : 'pointer',
                   clipPath: 'polygon(0 0, calc(100% - 6px) 0, 100% 6px, 100% 100%, 6px 100%, 0 calc(100% - 6px))',
-                  boxShadow: isSaving ? 'none' : '0 0 10px rgba(255, 0, 60, 0.4)',
+                  boxShadow: isSaving ? 'none' : '0 0 10px var(--red-tint-border)',
                   transition: 'all 0.2s ease',
                 }}
               >
@@ -533,10 +533,10 @@ export const InventoryManagerPage: React.FC<InventoryManagerPageProps> = ({ onNa
             {(saveError || activeCharacterError || cyberneticsError) && (
               <div
                 style={{
-                  background: 'rgba(255, 0, 60, 0.14)',
-                  border: '1.5px solid #ff003c',
+                  background: 'var(--red-tint-sm)',
+                  border: '1.5px solid var(--red-neon)',
                   padding: '12px 16px',
-                  color: '#ff6685',
+                  color: 'var(--accent-label)',
                   fontFamily: 'var(--font-mono)',
                   fontSize: '13.5px',
                   display: 'flex',
@@ -550,7 +550,7 @@ export const InventoryManagerPage: React.FC<InventoryManagerPageProps> = ({ onNa
                   <button
                     type="button"
                     onClick={() => setSaveError(null)}
-                    style={{ background: 'none', border: 'none', color: '#ff6685', cursor: 'pointer', fontWeight: 800 }}
+                    style={{ background: 'none', border: 'none', color: 'var(--accent-label)', cursor: 'pointer', fontWeight: 800 }}
                   >
                     ✕
                   </button>
@@ -634,7 +634,7 @@ export const InventoryManagerPage: React.FC<InventoryManagerPageProps> = ({ onNa
                       padding: '36px 24px',
                       gap: '14px',
                       background: 'rgba(10, 10, 16, 0.88)',
-                      border: '1.5px dashed rgba(255, 0, 60, 0.45)',
+                      border: '1.5px dashed var(--red-tint-border)',
                     }}
                   >
                     <div style={{ fontSize: '34px', color: 'var(--red-neon)' }}>🎒</div>
@@ -670,7 +670,7 @@ export const InventoryManagerPage: React.FC<InventoryManagerPageProps> = ({ onNa
                       style={{
                         marginTop: '6px',
                         background: 'linear-gradient(135deg, var(--red-neon) 0%, #990022 100%)',
-                        border: '1.5px solid #ff3366',
+                        border: '1.5px solid var(--accent-highlight)',
                         color: '#ffffff',
                         fontFamily: 'var(--font-display)',
                         fontSize: '14px',
@@ -738,7 +738,7 @@ export const InventoryManagerPage: React.FC<InventoryManagerPageProps> = ({ onNa
                       }}
                       style={{
                         background: 'var(--red-neon)',
-                        border: '1px solid #ff3366',
+                        border: '1px solid var(--accent-highlight)',
                         color: '#ffffff',
                         fontFamily: 'var(--font-display)',
                         fontSize: '12px',
@@ -800,7 +800,7 @@ export const InventoryManagerPage: React.FC<InventoryManagerPageProps> = ({ onNa
                         value={newName}
                         onChange={(e) => setNewName(e.target.value)}
                         placeholder="e.g. Medkit"
-                        style={{ width: '100%', background: '#050508', border: '1px solid rgba(255,0,60,0.4)', color: '#fff', fontFamily: 'var(--font-mono)', fontSize: '12.5px', padding: '6px 8px' }}
+                        style={{ width: '100%', background: '#050508', border: '1px solid var(--red-tint-border)', color: '#fff', fontFamily: 'var(--font-mono)', fontSize: '12.5px', padding: '6px 8px' }}
                       />
                     </div>
                     <div>
@@ -810,7 +810,7 @@ export const InventoryManagerPage: React.FC<InventoryManagerPageProps> = ({ onNa
                       <select
                         value={newCategory}
                         onChange={(e) => setNewCategory(e.target.value as ItemCategory)}
-                        style={{ width: '100%', background: '#050508', border: '1px solid rgba(255,0,60,0.4)', color: '#fff', fontFamily: 'var(--font-mono)', fontSize: '12.5px', padding: '6px 8px' }}
+                        style={{ width: '100%', background: '#050508', border: '1px solid var(--red-tint-border)', color: '#fff', fontFamily: 'var(--font-mono)', fontSize: '12.5px', padding: '6px 8px' }}
                       >
                         <option value="misc">Miscellaneous</option>
                         <option value="weapons">Weapons</option>
@@ -829,7 +829,7 @@ export const InventoryManagerPage: React.FC<InventoryManagerPageProps> = ({ onNa
                         type="text"
                         value={newType}
                         onChange={(e) => setNewType(e.target.value)}
-                        style={{ width: '100%', background: '#050508', border: '1px solid rgba(255,0,60,0.4)', color: '#fff', fontFamily: 'var(--font-mono)', fontSize: '12.5px', padding: '6px 8px' }}
+                        style={{ width: '100%', background: '#050508', border: '1px solid var(--red-tint-border)', color: '#fff', fontFamily: 'var(--font-mono)', fontSize: '12.5px', padding: '6px 8px' }}
                       />
                     </div>
                     <div>
@@ -841,7 +841,7 @@ export const InventoryManagerPage: React.FC<InventoryManagerPageProps> = ({ onNa
                         min="1"
                         value={newQty}
                         onChange={(e) => setNewQty(e.target.value)}
-                        style={{ width: '100%', background: '#050508', border: '1px solid rgba(255,0,60,0.4)', color: '#fff', fontFamily: 'var(--font-mono)', fontSize: '12.5px', padding: '6px 8px' }}
+                        style={{ width: '100%', background: '#050508', border: '1px solid var(--red-tint-border)', color: '#fff', fontFamily: 'var(--font-mono)', fontSize: '12.5px', padding: '6px 8px' }}
                       />
                     </div>
                     <div>
@@ -854,7 +854,7 @@ export const InventoryManagerPage: React.FC<InventoryManagerPageProps> = ({ onNa
                         min="0"
                         value={newWeight}
                         onChange={(e) => setNewWeight(e.target.value)}
-                        style={{ width: '100%', background: '#050508', border: '1px solid rgba(255,0,60,0.4)', color: '#fff', fontFamily: 'var(--font-mono)', fontSize: '12.5px', padding: '6px 8px' }}
+                        style={{ width: '100%', background: '#050508', border: '1px solid var(--red-tint-border)', color: '#fff', fontFamily: 'var(--font-mono)', fontSize: '12.5px', padding: '6px 8px' }}
                       />
                     </div>
                     <div>
@@ -866,7 +866,7 @@ export const InventoryManagerPage: React.FC<InventoryManagerPageProps> = ({ onNa
                         min="0"
                         value={newPrice}
                         onChange={(e) => setNewPrice(e.target.value)}
-                        style={{ width: '100%', background: '#050508', border: '1px solid rgba(255,0,60,0.4)', color: '#ffb700', fontFamily: 'var(--font-mono)', fontSize: '12.5px', padding: '6px 8px' }}
+                        style={{ width: '100%', background: '#050508', border: '1px solid var(--red-tint-border)', color: '#ffb700', fontFamily: 'var(--font-mono)', fontSize: '12.5px', padding: '6px 8px' }}
                       />
                     </div>
                     <div style={{ gridColumn: '1 / -1', display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
@@ -875,14 +875,14 @@ export const InventoryManagerPage: React.FC<InventoryManagerPageProps> = ({ onNa
                         value={newDesc}
                         onChange={(e) => setNewDesc(e.target.value)}
                         placeholder="Item description / notes..."
-                        style={{ flex: 1, minWidth: '200px', background: '#050508', border: '1px solid rgba(255,0,60,0.4)', color: '#fff', fontFamily: 'var(--font-mono)', fontSize: '12.5px', padding: '6px 8px' }}
+                        style={{ flex: 1, minWidth: '200px', background: '#050508', border: '1px solid var(--red-tint-border)', color: '#fff', fontFamily: 'var(--font-mono)', fontSize: '12.5px', padding: '6px 8px' }}
                       />
                       <button
                         type="submit"
                         disabled={isSaving}
                         style={{
                           background: 'var(--red-neon)',
-                          border: '1px solid #ff3366',
+                          border: '1px solid var(--accent-highlight)',
                           color: '#ffffff',
                           fontFamily: 'var(--font-display)',
                           fontSize: '12.5px',
@@ -937,11 +937,11 @@ export const InventoryManagerPage: React.FC<InventoryManagerPageProps> = ({ onNa
                           color: isActive ? '#ffffff' : 'var(--red-bright)',
                           background: isActive
                             ? 'var(--red-neon)'
-                            : 'linear-gradient(180deg, rgba(255, 0, 60, 0.08) 0%, rgba(10, 10, 15, 0.95) 100%)',
-                          border: '1px solid ' + (isActive ? '#ff3366' : 'rgba(216, 17, 36, 0.4)'),
+                            : 'linear-gradient(180deg, var(--red-tint-sm) 0%, rgba(10, 10, 15, 0.95) 100%)',
+                          border: '1px solid ' + (isActive ? 'var(--accent-highlight)' : 'var(--red-tint-border)'),
                           borderBottom: 'none',
                           clipPath: 'polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 0 100%)',
-                          boxShadow: isActive ? '0 0 16px rgba(255, 0, 60, 0.65)' : 'none',
+                          boxShadow: isActive ? '0 0 16px var(--red-tint-border-strong)' : 'none',
                           transition: 'all 0.2s cubic-bezier(0.2, 0.8, 0.2, 1)',
                           outline: 'none',
                           whiteSpace: 'nowrap',
@@ -978,7 +978,7 @@ export const InventoryManagerPage: React.FC<InventoryManagerPageProps> = ({ onNa
                         minWidth: 0,
                       }}
                     >
-                      <div style={{ display: 'flex', alignItems: 'center', gap: '8px', borderBottom: '1px solid rgba(255, 0, 60, 0.25)', paddingBottom: '8px', marginBottom: '4px' }}>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '8px', borderBottom: '1px solid var(--red-tint-md)', paddingBottom: '8px', marginBottom: '4px' }}>
                         <span style={{ color: 'var(--red-neon)', fontSize: '14px' }}>✂</span>
                         <h3 style={{ fontFamily: 'var(--font-display)', fontSize: '14px', color: '#ffffff', letterSpacing: '1px', margin: 0 }}>
                           CATEGORIES
@@ -1002,8 +1002,8 @@ export const InventoryManagerPage: React.FC<InventoryManagerPageProps> = ({ onNa
                                 alignItems: 'center',
                                 justifyContent: 'space-between',
                                 padding: '9px 12px',
-                                background: isSelected ? 'var(--red-neon)' : 'rgba(255, 0, 60, 0.05)',
-                                border: '1px solid ' + (isSelected ? '#ff3366' : 'rgba(255, 0, 60, 0.25)'),
+                                background: isSelected ? 'var(--red-neon)' : 'var(--red-tint-xs)',
+                                border: '1px solid ' + (isSelected ? 'var(--accent-highlight)' : 'var(--red-tint-md)'),
                                 color: isSelected ? '#ffffff' : 'rgba(255, 255, 255, 0.85)',
                                 fontFamily: 'var(--font-mono)',
                                 fontSize: '13px',
@@ -1019,8 +1019,8 @@ export const InventoryManagerPage: React.FC<InventoryManagerPageProps> = ({ onNa
                               </span>
                               <span
                                 style={{
-                                  background: isSelected ? '#ffffff' : 'rgba(255, 0, 60, 0.2)',
-                                  color: isSelected ? '#ff003c' : 'var(--red-bright)',
+                                  background: isSelected ? '#ffffff' : 'var(--red-tint-md)',
+                                  color: isSelected ? 'var(--red-neon)' : 'var(--red-bright)',
                                   padding: '1px 6px',
                                   borderRadius: '2px',
                                   fontSize: '11px',
@@ -1048,7 +1048,7 @@ export const InventoryManagerPage: React.FC<InventoryManagerPageProps> = ({ onNa
                         minWidth: 0,
                       }}
                     >
-                      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', borderBottom: '1px solid rgba(255, 0, 60, 0.25)', paddingBottom: '8px' }}>
+                      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', borderBottom: '1px solid var(--red-tint-md)', paddingBottom: '8px' }}>
                         <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                           <span style={{ color: 'var(--red-neon)', fontSize: '14px' }}>⚔</span>
                           <h3 style={{ fontFamily: 'var(--font-display)', fontSize: '14px', color: '#ffffff', letterSpacing: '1px', margin: 0 }}>
@@ -1067,7 +1067,7 @@ export const InventoryManagerPage: React.FC<InventoryManagerPageProps> = ({ onNa
                             style={{
                               width: '100%',
                               background: '#07070b',
-                              border: '1px solid rgba(255, 0, 60, 0.4)',
+                              border: '1px solid var(--red-tint-border)',
                               color: '#ffffff',
                               fontFamily: 'var(--font-mono)',
                               fontSize: '13px',
@@ -1083,7 +1083,7 @@ export const InventoryManagerPage: React.FC<InventoryManagerPageProps> = ({ onNa
                           onChange={(e) => setSelectedCategory(e.target.value as ItemCategory)}
                           style={{
                             background: '#07070b',
-                            border: '1px solid rgba(255, 0, 60, 0.4)',
+                            border: '1px solid var(--red-tint-border)',
                             color: '#ffffff',
                             fontFamily: 'var(--font-mono)',
                             fontSize: '12px',
@@ -1112,7 +1112,7 @@ export const InventoryManagerPage: React.FC<InventoryManagerPageProps> = ({ onNa
                         className="inventory-item-row"
                         style={{
                           padding: '6px 8px',
-                          background: 'rgba(255, 0, 60, 0.1)',
+                          background: 'var(--red-tint-sm)',
                           fontFamily: 'var(--font-mono)',
                           fontSize: '11px',
                           fontWeight: 700,
@@ -1133,7 +1133,7 @@ export const InventoryManagerPage: React.FC<InventoryManagerPageProps> = ({ onNa
                             style={{
                               padding: '28px 16px',
                               textAlign: 'center',
-                              border: '1px dashed rgba(255, 0, 60, 0.3)',
+                              border: '1px dashed var(--red-tint-strong)',
                               background: 'rgba(5, 5, 8, 0.6)',
                               fontFamily: 'var(--font-mono)',
                               fontSize: '13px',
@@ -1158,14 +1158,14 @@ export const InventoryManagerPage: React.FC<InventoryManagerPageProps> = ({ onNa
                                 onMouseEnter={playHoverSfx}
                                 style={{
                                   padding: '7px 8px',
-                                  background: isSelected ? 'rgba(255, 0, 60, 0.22)' : 'rgba(15, 15, 22, 0.65)',
-                                  border: '1px solid ' + (isSelected ? 'var(--red-neon)' : 'rgba(255, 0, 60, 0.15)'),
+                                  background: isSelected ? 'var(--red-tint-md)' : 'rgba(15, 15, 22, 0.65)',
+                                  border: '1px solid ' + (isSelected ? 'var(--red-neon)' : 'var(--red-tint-md)'),
                                   cursor: 'pointer',
                                   transition: 'all 0.15s ease',
                                 }}
                               >
                                 <div style={{ display: 'flex', alignItems: 'center', gap: '8px', minWidth: 0 }}>
-                                  <div style={{ width: '28px', height: '22px', background: '#050508', border: '1px solid rgba(255, 0, 60, 0.3)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+                                  <div style={{ width: '28px', height: '22px', background: '#050508', border: '1px solid var(--red-tint-strong)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
                                     <ItemGraphic id={item.id} style={{ width: '24px', height: '18px' }} />
                                   </div>
                                   <span style={{ fontFamily: 'var(--font-body)', fontSize: '13px', fontWeight: isSelected ? 700 : 500, color: '#ffffff', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
@@ -1206,7 +1206,7 @@ export const InventoryManagerPage: React.FC<InventoryManagerPageProps> = ({ onNa
                           flexDirection: 'column',
                           gap: '12px',
                           position: 'relative',
-                          boxShadow: '0 0 15px rgba(255, 0, 60, 0.2)',
+                          boxShadow: '0 0 15px var(--red-tint-md)',
                           clipPath: 'polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 0 100%)',
                           minWidth: 0,
                         }}
@@ -1235,8 +1235,8 @@ export const InventoryManagerPage: React.FC<InventoryManagerPageProps> = ({ onNa
                           style={{
                             width: '100%',
                             height: '120px',
-                            background: 'radial-gradient(circle at center, rgba(255, 0, 60, 0.15) 0%, #060609 75%)',
-                            border: '1px solid rgba(255, 0, 60, 0.3)',
+                            background: 'radial-gradient(circle at center, var(--red-tint-md) 0%, #060609 75%)',
+                            border: '1px solid var(--red-tint-strong)',
                             display: 'flex',
                             alignItems: 'center',
                             justifyContent: 'center',
@@ -1254,7 +1254,7 @@ export const InventoryManagerPage: React.FC<InventoryManagerPageProps> = ({ onNa
                             onChange={(e) => handleUpdateSelectedItemField({ name: e.target.value })}
                             style={{
                               background: '#050508',
-                              border: '1px solid rgba(255, 0, 60, 0.35)',
+                              border: '1px solid var(--red-tint-border)',
                               color: 'var(--red-neon)',
                               fontFamily: 'var(--font-display)',
                               fontSize: '18px',
@@ -1267,7 +1267,7 @@ export const InventoryManagerPage: React.FC<InventoryManagerPageProps> = ({ onNa
                               value={selectedItem.category}
                               disabled={selectedItem.source !== 'gear'}
                               onChange={(e) => handleUpdateSelectedItemField({ category: e.target.value as ItemCategory })}
-                              style={{ width: '100%', minWidth: 0, boxSizing: 'border-box', background: '#050508', border: '1px solid rgba(255,0,60,0.25)', color: '#d8d8ec', fontFamily: 'var(--font-mono)', fontSize: '11.5px', padding: '4px 6px' }}
+                              style={{ width: '100%', minWidth: 0, boxSizing: 'border-box', background: '#050508', border: '1px solid var(--red-tint-md)', color: '#d8d8ec', fontFamily: 'var(--font-mono)', fontSize: '11.5px', padding: '4px 6px' }}
                             >
                               <option value="weapons">Weapons</option>
                               <option value="armor">Armor</option>
@@ -1287,7 +1287,7 @@ export const InventoryManagerPage: React.FC<InventoryManagerPageProps> = ({ onNa
                               readOnly={selectedItem.source !== 'gear'}
                               onChange={(e) => handleUpdateSelectedItemField({ type: e.target.value })}
                               placeholder="Type"
-                              style={{ width: '100%', minWidth: 0, boxSizing: 'border-box', background: '#050508', border: '1px solid rgba(255,0,60,0.25)', color: '#d8d8ec', fontFamily: 'var(--font-mono)', fontSize: '11.5px', padding: '4px 6px' }}
+                              style={{ width: '100%', minWidth: 0, boxSizing: 'border-box', background: '#050508', border: '1px solid var(--red-tint-md)', color: '#d8d8ec', fontFamily: 'var(--font-mono)', fontSize: '11.5px', padding: '4px 6px' }}
                             />
                           </div>
                         </div>
@@ -1303,7 +1303,7 @@ export const InventoryManagerPage: React.FC<InventoryManagerPageProps> = ({ onNa
                             minWidth: 0,
                             boxSizing: 'border-box',
                             background: '#050508',
-                            border: '1px solid rgba(255, 0, 60, 0.25)',
+                            border: '1px solid var(--red-tint-md)',
                             color: 'rgba(255, 255, 255, 0.88)',
                             fontFamily: 'var(--font-body)',
                             fontSize: '14px',
@@ -1345,7 +1345,7 @@ export const InventoryManagerPage: React.FC<InventoryManagerPageProps> = ({ onNa
                         )}
 
                         {/* Quantity, Weight, Price */}
-                        <div className="inventory-metric-row" style={{ background: 'rgba(5, 5, 8, 0.6)', padding: '10px', border: '1px solid rgba(255, 0, 60, 0.2)' }}>
+                        <div className="inventory-metric-row" style={{ background: 'rgba(5, 5, 8, 0.6)', padding: '10px', border: '1px solid var(--red-tint-md)' }}>
                           <div style={{ minWidth: 0 }}>
                             <label style={{ display: 'block', fontFamily: 'var(--font-mono)', fontSize: '10px', color: 'var(--red-bright)' }}>QTY</label>
                             <input
@@ -1354,7 +1354,7 @@ export const InventoryManagerPage: React.FC<InventoryManagerPageProps> = ({ onNa
                               value={selectedItem.qty}
                               readOnly={selectedItem.source !== 'gear'}
                               onChange={(e) => handleUpdateSelectedItemField({ qty: Math.max(1, parseInt(e.target.value, 10) || 1) })}
-                              style={{ width: '100%', minWidth: 0, boxSizing: 'border-box', background: '#07070b', border: '1px solid rgba(255,0,60,0.25)', color: '#fff', fontFamily: 'var(--font-mono)', fontSize: '12.5px', padding: '4px 6px' }}
+                              style={{ width: '100%', minWidth: 0, boxSizing: 'border-box', background: '#07070b', border: '1px solid var(--red-tint-md)', color: '#fff', fontFamily: 'var(--font-mono)', fontSize: '12.5px', padding: '4px 6px' }}
                             />
                           </div>
                           <div style={{ minWidth: 0 }}>
@@ -1366,7 +1366,7 @@ export const InventoryManagerPage: React.FC<InventoryManagerPageProps> = ({ onNa
                               value={selectedItem.weightKg}
                               readOnly={selectedItem.source !== 'gear'}
                               onChange={(e) => handleUpdateSelectedItemField({ weightKg: Math.max(0, parseFloat(e.target.value) || 0) })}
-                              style={{ width: '100%', minWidth: 0, boxSizing: 'border-box', background: '#07070b', border: '1px solid rgba(255,0,60,0.25)', color: '#fff', fontFamily: 'var(--font-mono)', fontSize: '12.5px', padding: '4px 6px' }}
+                              style={{ width: '100%', minWidth: 0, boxSizing: 'border-box', background: '#07070b', border: '1px solid var(--red-tint-md)', color: '#fff', fontFamily: 'var(--font-mono)', fontSize: '12.5px', padding: '4px 6px' }}
                             />
                           </div>
                           <div style={{ minWidth: 0 }}>
@@ -1382,7 +1382,7 @@ export const InventoryManagerPage: React.FC<InventoryManagerPageProps> = ({ onNa
                                   price: e.target.value === '' ? undefined : Math.max(0, parseInt(e.target.value, 10) || 0),
                                 })
                               }
-                              style={{ width: '100%', minWidth: 0, boxSizing: 'border-box', background: '#07070b', border: '1px solid rgba(255,0,60,0.25)', color: '#ffb700', fontFamily: 'var(--font-mono)', fontSize: '12.5px', padding: '4px 6px' }}
+                              style={{ width: '100%', minWidth: 0, boxSizing: 'border-box', background: '#07070b', border: '1px solid var(--red-tint-md)', color: '#ffb700', fontFamily: 'var(--font-mono)', fontSize: '12.5px', padding: '4px 6px' }}
                             />
                           </div>
                         </div>
@@ -1415,8 +1415,8 @@ export const InventoryManagerPage: React.FC<InventoryManagerPageProps> = ({ onNa
                                 onClick={() => handleDropItem(selectedItem.id)}
                                 onMouseEnter={playHoverSfx}
                                 style={{
-                                  background: 'rgba(255, 0, 60, 0.1)',
-                                  border: '1px solid rgba(255, 0, 60, 0.35)',
+                                  background: 'var(--red-tint-sm)',
+                                  border: '1px solid var(--red-tint-border)',
                                   color: 'var(--red-bright)',
                                   fontFamily: 'var(--font-display)',
                                   fontSize: '12px',
@@ -1439,7 +1439,7 @@ export const InventoryManagerPage: React.FC<InventoryManagerPageProps> = ({ onNa
                       <div
                         style={{
                           background: 'rgba(10, 10, 16, 0.92)',
-                          border: '1px dashed rgba(255, 0, 60, 0.35)',
+                          border: '1px dashed var(--red-tint-border)',
                           padding: '24px',
                           display: 'flex',
                           alignItems: 'center',
@@ -1488,7 +1488,7 @@ export const InventoryManagerPage: React.FC<InventoryManagerPageProps> = ({ onNa
                             style={{
                               height: '64px',
                               background: '#06060a',
-                              border: '1px solid ' + (item ? 'rgba(255, 0, 60, 0.4)' : 'rgba(255, 0, 60, 0.18)'),
+                              border: '1px solid ' + (item ? 'var(--red-tint-border)' : 'var(--red-tint-md)'),
                               position: 'relative',
                               display: 'flex',
                               flexDirection: 'column',
@@ -1553,7 +1553,7 @@ export const InventoryManagerPage: React.FC<InventoryManagerPageProps> = ({ onNa
                         <span style={{ color: 'rgba(255,255,255,0.7)' }}>💊 Consumables</span>
                         <span style={{ color: '#ffffff', fontWeight: 700 }}>{consumablesCount}</span>
                       </div>
-                      <div style={{ display: 'flex', justifyContent: 'space-between', borderTop: '1px solid rgba(255,0,60,0.2)', paddingTop: '4px' }}>
+                      <div style={{ display: 'flex', justifyContent: 'space-between', borderTop: '1px solid var(--red-tint-md)', paddingTop: '4px' }}>
                         <span style={{ color: 'var(--red-bright)', fontWeight: 700 }}>⚖ Total Weight</span>
                         <span style={{ color: 'var(--red-neon)', fontWeight: 800 }}>{currentWeight} kg</span>
                       </div>

@@ -475,7 +475,7 @@ export const WeaponStashPage: React.FC<WeaponStashPageProps> = ({ onNavigate }) 
           border: '1.5px solid var(--red-border)',
           position: 'relative',
           background: 'rgba(8, 8, 12, 0.95)',
-          boxShadow: '0 0 25px rgba(255, 0, 60, 0.15), inset 0 0 35px rgba(255, 0, 60, 0.04)',
+          boxShadow: '0 0 25px var(--red-tint-md), inset 0 0 35px var(--red-tint-xs)',
           padding: '16px 22px 14px 22px',
         }}
       >
@@ -505,7 +505,7 @@ export const WeaponStashPage: React.FC<WeaponStashPageProps> = ({ onNavigate }) 
                     : isSavedRecently
                     ? '#00cc55'
                     : 'var(--red-neon)',
-                  border: '1px solid ' + (isSavedRecently ? '#00ff66' : '#ff3366'),
+                  border: '1px solid ' + (isSavedRecently ? '#00ff66' : 'var(--accent-highlight)'),
                   color: '#ffffff',
                   padding: '8px 18px',
                   fontFamily: 'var(--font-display)',
@@ -517,7 +517,7 @@ export const WeaponStashPage: React.FC<WeaponStashPageProps> = ({ onNavigate }) 
                   gap: '8px',
                   cursor: isSaving ? 'not-allowed' : 'pointer',
                   clipPath: 'polygon(0 0, calc(100% - 6px) 0, 100% 6px, 100% 100%, 6px 100%, 0 calc(100% - 6px))',
-                  boxShadow: isSaving ? 'none' : '0 0 10px rgba(255, 0, 60, 0.4)',
+                  boxShadow: isSaving ? 'none' : '0 0 10px var(--red-tint-border)',
                   transition: 'all 0.2s ease',
                 }}
               >
@@ -541,10 +541,10 @@ export const WeaponStashPage: React.FC<WeaponStashPageProps> = ({ onNavigate }) 
             {(saveError || activeCharacterError) && (
               <div
                 style={{
-                  background: 'rgba(255, 0, 60, 0.14)',
-                  border: '1.5px solid #ff003c',
+                  background: 'var(--red-tint-sm)',
+                  border: '1.5px solid var(--red-neon)',
                   padding: '12px 16px',
-                  color: '#ff6685',
+                  color: 'var(--accent-label)',
                   fontFamily: 'var(--font-mono)',
                   fontSize: '13.5px',
                   display: 'flex',
@@ -558,7 +558,7 @@ export const WeaponStashPage: React.FC<WeaponStashPageProps> = ({ onNavigate }) 
                   <button
                     type="button"
                     onClick={() => setSaveError(null)}
-                    style={{ background: 'none', border: 'none', color: '#ff6685', cursor: 'pointer', fontWeight: 800 }}
+                    style={{ background: 'none', border: 'none', color: 'var(--accent-label)', cursor: 'pointer', fontWeight: 800 }}
                   >
                     ✕
                   </button>
@@ -626,7 +626,7 @@ export const WeaponStashPage: React.FC<WeaponStashPageProps> = ({ onNavigate }) 
                       padding: '36px 24px',
                       gap: '14px',
                       background: 'rgba(10, 10, 16, 0.88)',
-                      border: '1.5px dashed rgba(255, 0, 60, 0.45)',
+                      border: '1.5px dashed var(--red-tint-border)',
                     }}
                   >
                     <div style={{ fontSize: '34px', color: 'var(--red-neon)' }}>⚔</div>
@@ -662,7 +662,7 @@ export const WeaponStashPage: React.FC<WeaponStashPageProps> = ({ onNavigate }) 
                       style={{
                         marginTop: '6px',
                         background: 'linear-gradient(135deg, var(--red-neon) 0%, #990022 100%)',
-                        border: '1.5px solid #ff3366',
+                        border: '1.5px solid var(--accent-highlight)',
                         color: '#ffffff',
                         fontFamily: 'var(--font-display)',
                         fontSize: '14px',
@@ -707,7 +707,7 @@ export const WeaponStashPage: React.FC<WeaponStashPageProps> = ({ onNavigate }) 
                       }}
                       style={{
                         background: 'var(--red-neon)',
-                        border: '1px solid #ff3366',
+                        border: '1px solid var(--accent-highlight)',
                         color: '#ffffff',
                         fontFamily: 'var(--font-display)',
                         fontSize: '12px',
@@ -762,7 +762,7 @@ export const WeaponStashPage: React.FC<WeaponStashPageProps> = ({ onNavigate }) 
                           onChange={(e) => setSelectedPresetId(e.target.value)}
                           style={{
                             background: '#050508',
-                            border: '1px solid rgba(255, 0, 60, 0.45)',
+                            border: '1px solid var(--red-tint-border)',
                             color: '#ffffff',
                             fontFamily: 'var(--font-mono)',
                             fontSize: '12px',
@@ -814,7 +814,7 @@ export const WeaponStashPage: React.FC<WeaponStashPageProps> = ({ onNavigate }) 
                           value={newWeaponName}
                           onChange={(e) => setNewWeaponName(e.target.value)}
                           placeholder="e.g. Heavy Pistol"
-                          style={{ width: '100%', background: '#050508', border: '1px solid rgba(255,0,60,0.4)', color: '#fff', fontFamily: 'var(--font-mono)', fontSize: '12.5px', padding: '6px 8px' }}
+                          style={{ width: '100%', background: '#050508', border: '1px solid var(--red-tint-border)', color: '#fff', fontFamily: 'var(--font-mono)', fontSize: '12.5px', padding: '6px 8px' }}
                         />
                       </div>
                       <div>
@@ -824,7 +824,7 @@ export const WeaponStashPage: React.FC<WeaponStashPageProps> = ({ onNavigate }) 
                         <select
                           value={newWeaponClass}
                           onChange={(e) => setNewWeaponClass(e.target.value as WeaponClass)}
-                          style={{ width: '100%', background: '#050508', border: '1px solid rgba(255,0,60,0.4)', color: '#fff', fontFamily: 'var(--font-mono)', fontSize: '12.5px', padding: '6px 8px' }}
+                          style={{ width: '100%', background: '#050508', border: '1px solid var(--red-tint-border)', color: '#fff', fontFamily: 'var(--font-mono)', fontSize: '12.5px', padding: '6px 8px' }}
                         >
                           {WEAPON_CLASSES.filter((c) => c.id !== 'all').map((c) => (
                             <option key={c.id} value={c.id}>{c.label}</option>
@@ -839,7 +839,7 @@ export const WeaponStashPage: React.FC<WeaponStashPageProps> = ({ onNavigate }) 
                           type="text"
                           value={newWeaponDmg}
                           onChange={(e) => setNewWeaponDmg(e.target.value)}
-                          style={{ width: '100%', background: '#050508', border: '1px solid rgba(255,0,60,0.4)', color: '#fff', fontFamily: 'var(--font-mono)', fontSize: '12.5px', padding: '6px 8px' }}
+                          style={{ width: '100%', background: '#050508', border: '1px solid var(--red-tint-border)', color: '#fff', fontFamily: 'var(--font-mono)', fontSize: '12.5px', padding: '6px 8px' }}
                         />
                       </div>
                       <div>
@@ -850,7 +850,7 @@ export const WeaponStashPage: React.FC<WeaponStashPageProps> = ({ onNavigate }) 
                           type="text"
                           value={newWeaponAmmo}
                           onChange={(e) => setNewWeaponAmmo(e.target.value)}
-                          style={{ width: '100%', background: '#050508', border: '1px solid rgba(255,0,60,0.4)', color: '#fff', fontFamily: 'var(--font-mono)', fontSize: '12.5px', padding: '6px 8px' }}
+                          style={{ width: '100%', background: '#050508', border: '1px solid var(--red-tint-border)', color: '#fff', fontFamily: 'var(--font-mono)', fontSize: '12.5px', padding: '6px 8px' }}
                         />
                       </div>
                       <div>
@@ -863,7 +863,7 @@ export const WeaponStashPage: React.FC<WeaponStashPageProps> = ({ onNavigate }) 
                           min="0"
                           value={newWeaponWeight}
                           onChange={(e) => setNewWeaponWeight(e.target.value)}
-                          style={{ width: '100%', background: '#050508', border: '1px solid rgba(255,0,60,0.4)', color: '#fff', fontFamily: 'var(--font-mono)', fontSize: '12.5px', padding: '6px 8px' }}
+                          style={{ width: '100%', background: '#050508', border: '1px solid var(--red-tint-border)', color: '#fff', fontFamily: 'var(--font-mono)', fontSize: '12.5px', padding: '6px 8px' }}
                         />
                       </div>
                       <div>
@@ -873,7 +873,7 @@ export const WeaponStashPage: React.FC<WeaponStashPageProps> = ({ onNavigate }) 
                         <select
                           value={newWeaponRarity}
                           onChange={(e) => setNewWeaponRarity(e.target.value as WeaponRarity)}
-                          style={{ width: '100%', background: '#050508', border: '1px solid rgba(255,0,60,0.4)', color: '#fff', fontFamily: 'var(--font-mono)', fontSize: '12.5px', padding: '6px 8px' }}
+                          style={{ width: '100%', background: '#050508', border: '1px solid var(--red-tint-border)', color: '#fff', fontFamily: 'var(--font-mono)', fontSize: '12.5px', padding: '6px 8px' }}
                         >
                           <option value="Common">Common</option>
                           <option value="Standard">Standard</option>
@@ -888,14 +888,14 @@ export const WeaponStashPage: React.FC<WeaponStashPageProps> = ({ onNavigate }) 
                           value={newWeaponNotes}
                           onChange={(e) => setNewWeaponNotes(e.target.value)}
                           placeholder="Notes / description (optional)"
-                          style={{ flex: 1, minWidth: '200px', background: '#050508', border: '1px solid rgba(255,0,60,0.4)', color: '#fff', fontFamily: 'var(--font-mono)', fontSize: '12.5px', padding: '6px 8px' }}
+                          style={{ flex: 1, minWidth: '200px', background: '#050508', border: '1px solid var(--red-tint-border)', color: '#fff', fontFamily: 'var(--font-mono)', fontSize: '12.5px', padding: '6px 8px' }}
                         />
                         <button
                           type="submit"
                           disabled={isSaving}
                           style={{
                             background: 'var(--red-neon)',
-                            border: '1px solid #ff3366',
+                            border: '1px solid var(--accent-highlight)',
                             color: '#ffffff',
                             fontFamily: 'var(--font-display)',
                             fontSize: '12.5px',
@@ -944,11 +944,11 @@ export const WeaponStashPage: React.FC<WeaponStashPageProps> = ({ onNavigate }) 
                           color: isActive ? '#ffffff' : 'var(--red-bright)',
                           background: isActive
                             ? 'var(--red-neon)'
-                            : 'linear-gradient(180deg, rgba(255, 0, 60, 0.08) 0%, rgba(10, 10, 15, 0.95) 100%)',
-                          border: '1px solid ' + (isActive ? '#ff3366' : 'rgba(216, 17, 36, 0.4)'),
+                            : 'linear-gradient(180deg, var(--red-tint-sm) 0%, rgba(10, 10, 15, 0.95) 100%)',
+                          border: '1px solid ' + (isActive ? 'var(--accent-highlight)' : 'var(--red-tint-border)'),
                           borderBottom: 'none',
                           clipPath: 'polygon(0 0, calc(100% - 8px) 0, 100% 8px, 100% 100%, 0 100%)',
-                          boxShadow: isActive ? '0 0 16px rgba(255, 0, 60, 0.65)' : 'none',
+                          boxShadow: isActive ? '0 0 16px var(--red-tint-border-strong)' : 'none',
                           transition: 'all 0.2s cubic-bezier(0.2, 0.8, 0.2, 1)',
                           outline: 'none',
                           whiteSpace: 'nowrap',
@@ -1008,7 +1008,7 @@ export const WeaponStashPage: React.FC<WeaponStashPageProps> = ({ onNavigate }) 
                             gap: '8px',
                             padding: '12px',
                             background: '#07070b',
-                            border: '1px solid rgba(255, 0, 60, 0.28)',
+                            border: '1px solid var(--red-tint-strong)',
                             color: '#d8d8ec',
                             fontFamily: 'var(--font-mono)',
                             fontSize: '11px',
@@ -1031,7 +1031,7 @@ export const WeaponStashPage: React.FC<WeaponStashPageProps> = ({ onNavigate }) 
                             style={{
                               width: '100%',
                               background: '#050508',
-                              border: '1px solid rgba(255, 0, 60, 0.4)',
+                              border: '1px solid var(--red-tint-border)',
                               color: '#fff',
                               padding: '8px',
                               fontFamily: 'var(--font-mono)',
@@ -1083,7 +1083,7 @@ export const WeaponStashPage: React.FC<WeaponStashPageProps> = ({ onNavigate }) 
                           flex: 1,
                           minWidth: '130px',
                           background: '#07070b',
-                          border: '1px solid rgba(255, 0, 60, 0.4)',
+                          border: '1px solid var(--red-tint-border)',
                           color: '#ffffff',
                           fontFamily: 'var(--font-mono)',
                           fontSize: '13px',
@@ -1097,7 +1097,7 @@ export const WeaponStashPage: React.FC<WeaponStashPageProps> = ({ onNavigate }) 
                         onChange={(e) => setActiveClass(e.target.value as WeaponClass)}
                         style={{
                           background: '#07070b',
-                          border: '1px solid rgba(255, 0, 60, 0.4)',
+                          border: '1px solid var(--red-tint-border)',
                           color: '#ffffff',
                           fontFamily: 'var(--font-mono)',
                           fontSize: '12px',
@@ -1121,7 +1121,7 @@ export const WeaponStashPage: React.FC<WeaponStashPageProps> = ({ onNavigate }) 
                         onChange={(e) => setRarityFilter(e.target.value)}
                         style={{
                           background: '#07070b',
-                          border: '1px solid rgba(255, 0, 60, 0.4)',
+                          border: '1px solid var(--red-tint-border)',
                           color: '#ffffff',
                           fontFamily: 'var(--font-mono)',
                           fontSize: '12px',
@@ -1142,7 +1142,7 @@ export const WeaponStashPage: React.FC<WeaponStashPageProps> = ({ onNavigate }) 
                         onChange={(e) => setSortBy(e.target.value)}
                         style={{
                           background: '#07070b',
-                          border: '1px solid rgba(255, 0, 60, 0.4)',
+                          border: '1px solid var(--red-tint-border)',
                           color: '#ffffff',
                           fontFamily: 'var(--font-mono)',
                           fontSize: '12px',
@@ -1164,7 +1164,7 @@ export const WeaponStashPage: React.FC<WeaponStashPageProps> = ({ onNavigate }) 
                         display: 'grid',
                         gridTemplateColumns: '1.4fr 1fr 60px 60px 65px 75px 90px',
                         padding: '6px 8px',
-                        background: 'rgba(255, 0, 60, 0.1)',
+                        background: 'var(--red-tint-sm)',
                         fontFamily: 'var(--font-mono)',
                         fontSize: '11px',
                         fontWeight: 700,
@@ -1188,7 +1188,7 @@ export const WeaponStashPage: React.FC<WeaponStashPageProps> = ({ onNavigate }) 
                           style={{
                             padding: '28px 16px',
                             textAlign: 'center',
-                            border: '1px dashed rgba(255, 0, 60, 0.3)',
+                            border: '1px dashed var(--red-tint-strong)',
                             background: 'rgba(5, 5, 8, 0.6)',
                             fontFamily: 'var(--font-mono)',
                             fontSize: '13px',
@@ -1216,14 +1216,14 @@ export const WeaponStashPage: React.FC<WeaponStashPageProps> = ({ onNavigate }) 
                                 gridTemplateColumns: '1.4fr 1fr 60px 60px 65px 75px 90px',
                                 alignItems: 'center',
                                 padding: '7px 8px',
-                                background: isSelected ? 'rgba(255, 0, 60, 0.22)' : 'rgba(15, 15, 22, 0.65)',
-                                border: '1px solid ' + (isSelected ? 'var(--red-neon)' : 'rgba(255, 0, 60, 0.15)'),
+                                background: isSelected ? 'var(--red-tint-md)' : 'rgba(15, 15, 22, 0.65)',
+                                border: '1px solid ' + (isSelected ? 'var(--red-neon)' : 'var(--red-tint-md)'),
                                 cursor: 'pointer',
                                 transition: 'all 0.15s ease',
                               }}
                             >
                               <div style={{ display: 'flex', alignItems: 'center', gap: '8px', minWidth: 0 }}>
-                                <div style={{ width: '28px', height: '22px', background: '#050508', border: '1px solid rgba(255, 0, 60, 0.3)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+                                <div style={{ width: '28px', height: '22px', background: '#050508', border: '1px solid var(--red-tint-strong)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
                                   <ItemGraphic id={w.id} style={{ width: '24px', height: '18px' }} />
                                 </div>
                                 <span style={{ fontFamily: 'var(--font-body)', fontSize: '13px', fontWeight: isSelected ? 700 : 500, color: '#ffffff', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
@@ -1235,7 +1235,7 @@ export const WeaponStashPage: React.FC<WeaponStashPageProps> = ({ onNavigate }) 
                                 {w.type}
                               </span>
 
-                              <span style={{ fontFamily: 'var(--font-mono)', fontSize: '12.5px', color: '#ff3366', fontWeight: 700, textAlign: 'center' }}>
+                              <span style={{ fontFamily: 'var(--font-mono)', fontSize: '12.5px', color: 'var(--accent-highlight)', fontWeight: 700, textAlign: 'center' }}>
                                 {w.damage}
                               </span>
 
@@ -1266,8 +1266,8 @@ export const WeaponStashPage: React.FC<WeaponStashPageProps> = ({ onNavigate }) 
                                     setSelectedWeaponId(w.id);
                                   }}
                                   style={{
-                                    background: isSelected ? 'var(--red-neon)' : 'rgba(255, 0, 60, 0.1)',
-                                    border: '1px solid rgba(255, 0, 60, 0.4)',
+                                    background: isSelected ? 'var(--red-neon)' : 'var(--red-tint-sm)',
+                                    border: '1px solid var(--red-tint-border)',
                                     color: '#ffffff',
                                     fontFamily: 'var(--font-mono)',
                                     fontSize: '10.5px',
@@ -1287,9 +1287,9 @@ export const WeaponStashPage: React.FC<WeaponStashPageProps> = ({ onNavigate }) 
                                   }}
                                   title="Remove weapon from character"
                                   style={{
-                                    background: 'rgba(255, 0, 60, 0.12)',
-                                    border: '1px solid rgba(255, 0, 60, 0.4)',
-                                    color: '#ff6685',
+                                    background: 'var(--red-tint-sm)',
+                                    border: '1px solid var(--red-tint-border)',
+                                    color: 'var(--accent-label)',
                                     fontFamily: 'var(--font-mono)',
                                     fontSize: '10.5px',
                                     fontWeight: 700,
@@ -1318,11 +1318,11 @@ export const WeaponStashPage: React.FC<WeaponStashPageProps> = ({ onNavigate }) 
                         flexDirection: 'column',
                         gap: '12px',
                         position: 'relative',
-                        boxShadow: '0 0 15px rgba(255, 0, 60, 0.2)',
+                        boxShadow: '0 0 15px var(--red-tint-md)',
                         clipPath: 'polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 0 100%)',
                       }}
                     >
-                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderBottom: '1px solid rgba(255, 0, 60, 0.3)', paddingBottom: '8px' }}>
+                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderBottom: '1px solid var(--red-tint-strong)', paddingBottom: '8px' }}>
                         <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                           <span style={{ color: 'var(--red-neon)', fontSize: '15px' }}>🔧</span>
                           <h2 style={{ fontFamily: 'var(--font-display)', fontSize: '16px', fontWeight: 800, color: '#ffffff', letterSpacing: '1.5px', margin: 0 }}>
@@ -1334,9 +1334,9 @@ export const WeaponStashPage: React.FC<WeaponStashPageProps> = ({ onNavigate }) 
                           disabled={isSaving}
                           onClick={() => handleRemoveWeapon(selectedWeapon.id)}
                           style={{
-                            background: 'rgba(255, 0, 60, 0.12)',
-                            border: '1px solid rgba(255, 0, 60, 0.45)',
-                            color: '#ff6685',
+                            background: 'var(--red-tint-sm)',
+                            border: '1px solid var(--red-tint-border)',
+                            color: 'var(--accent-label)',
                             fontFamily: 'var(--font-mono)',
                             fontSize: '11px',
                             fontWeight: 700,
@@ -1353,8 +1353,8 @@ export const WeaponStashPage: React.FC<WeaponStashPageProps> = ({ onNavigate }) 
                         <div
                           style={{
                             height: '86px',
-                            background: 'radial-gradient(circle at center, rgba(255, 0, 60, 0.2) 0%, #060609 80%)',
-                            border: '1px solid rgba(255, 0, 60, 0.35)',
+                            background: 'radial-gradient(circle at center, var(--red-tint-md) 0%, #060609 80%)',
+                            border: '1px solid var(--red-tint-border)',
                             display: 'flex',
                             alignItems: 'center',
                             justifyContent: 'center',
@@ -1371,7 +1371,7 @@ export const WeaponStashPage: React.FC<WeaponStashPageProps> = ({ onNavigate }) 
                             onChange={(e) => handleUpdateSelectedWeaponField({ name: e.target.value })}
                             style={{
                               background: '#050508',
-                              border: '1px solid rgba(255, 0, 60, 0.35)',
+                              border: '1px solid var(--red-tint-border)',
                               color: 'var(--red-neon)',
                               fontFamily: 'var(--font-display)',
                               fontSize: '17px',
@@ -1385,12 +1385,12 @@ export const WeaponStashPage: React.FC<WeaponStashPageProps> = ({ onNavigate }) 
                               value={selectedWeapon.type}
                               onChange={(e) => handleUpdateSelectedWeaponField({ type: e.target.value })}
                               placeholder="Type"
-                              style={{ background: '#050508', border: '1px solid rgba(255, 0, 60, 0.25)', color: '#d8d8ec', fontFamily: 'var(--font-mono)', fontSize: '11.5px', padding: '4px 6px' }}
+                              style={{ background: '#050508', border: '1px solid var(--red-tint-md)', color: '#d8d8ec', fontFamily: 'var(--font-mono)', fontSize: '11.5px', padding: '4px 6px' }}
                             />
                             <select
                               value={selectedWeapon.rarity}
                               onChange={(e) => handleUpdateSelectedWeaponField({ rarity: e.target.value as WeaponRarity })}
-                              style={{ background: '#050508', border: '1px solid rgba(255, 0, 60, 0.25)', color: '#d8d8ec', fontFamily: 'var(--font-mono)', fontSize: '11.5px', padding: '4px 6px' }}
+                              style={{ background: '#050508', border: '1px solid var(--red-tint-md)', color: '#d8d8ec', fontFamily: 'var(--font-mono)', fontSize: '11.5px', padding: '4px 6px' }}
                             >
                               <option value="Common">Common</option>
                               <option value="Standard">Standard</option>
@@ -1406,7 +1406,7 @@ export const WeaponStashPage: React.FC<WeaponStashPageProps> = ({ onNavigate }) 
                             placeholder="Weapon notes & description..."
                             style={{
                               background: '#050508',
-                              border: '1px solid rgba(255, 0, 60, 0.25)',
+                              border: '1px solid var(--red-tint-md)',
                               color: 'rgba(255, 255, 255, 0.85)',
                               fontFamily: 'var(--font-body)',
                               fontSize: '13px',
@@ -1418,7 +1418,7 @@ export const WeaponStashPage: React.FC<WeaponStashPageProps> = ({ onNavigate }) 
                       </div>
 
                       {/* Editable Specs Grid */}
-                      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '8px', background: 'rgba(5, 5, 8, 0.6)', padding: '10px', border: '1px solid rgba(255, 0, 60, 0.2)' }}>
+                      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '8px', background: 'rgba(5, 5, 8, 0.6)', padding: '10px', border: '1px solid var(--red-tint-md)' }}>
                         <div>
                           <label style={{ display: 'block', fontFamily: 'var(--font-mono)', fontSize: '10px', color: 'var(--red-bright)' }}>DAMAGE</label>
                           <input
@@ -1428,7 +1428,7 @@ export const WeaponStashPage: React.FC<WeaponStashPageProps> = ({ onNavigate }) 
                               damage: e.target.value,
                               specs: { ...selectedWeapon.specs, damage: e.target.value },
                             })}
-                            style={{ width: '100%', background: '#07070b', border: '1px solid rgba(255,0,60,0.25)', color: '#fff', fontFamily: 'var(--font-mono)', fontSize: '12px', padding: '3px 6px' }}
+                            style={{ width: '100%', background: '#07070b', border: '1px solid var(--red-tint-md)', color: '#fff', fontFamily: 'var(--font-mono)', fontSize: '12px', padding: '3px 6px' }}
                           />
                         </div>
                         <div>
@@ -1437,7 +1437,7 @@ export const WeaponStashPage: React.FC<WeaponStashPageProps> = ({ onNavigate }) 
                             type="text"
                             value={selectedWeapon.ammo}
                             onChange={(e) => handleUpdateSelectedWeaponField({ ammo: e.target.value })}
-                            style={{ width: '100%', background: '#07070b', border: '1px solid rgba(255,0,60,0.25)', color: '#fff', fontFamily: 'var(--font-mono)', fontSize: '12px', padding: '3px 6px' }}
+                            style={{ width: '100%', background: '#07070b', border: '1px solid var(--red-tint-md)', color: '#fff', fontFamily: 'var(--font-mono)', fontSize: '12px', padding: '3px 6px' }}
                           />
                         </div>
                         <div>
@@ -1448,13 +1448,13 @@ export const WeaponStashPage: React.FC<WeaponStashPageProps> = ({ onNavigate }) 
                             min="0"
                             value={selectedWeapon.weightKg}
                             onChange={(e) => handleUpdateSelectedWeaponField({ weightKg: Math.max(0, parseFloat(e.target.value) || 0) })}
-                            style={{ width: '100%', background: '#07070b', border: '1px solid rgba(255,0,60,0.25)', color: '#fff', fontFamily: 'var(--font-mono)', fontSize: '12px', padding: '3px 6px' }}
+                            style={{ width: '100%', background: '#07070b', border: '1px solid var(--red-tint-md)', color: '#fff', fontFamily: 'var(--font-mono)', fontSize: '12px', padding: '3px 6px' }}
                           />
                         </div>
                       </div>
 
                       {/* Sub-Tabs */}
-                      <div style={{ display: 'flex', gap: '4px', borderBottom: '1px solid rgba(255, 0, 60, 0.3)', paddingBottom: '4px' }}>
+                      <div style={{ display: 'flex', gap: '4px', borderBottom: '1px solid var(--red-tint-strong)', paddingBottom: '4px' }}>
                         {(['attachments', 'stats', 'mods', 'details'] as const).map((tabKey) => (
                           <button
                             key={tabKey}
@@ -1464,7 +1464,7 @@ export const WeaponStashPage: React.FC<WeaponStashPageProps> = ({ onNavigate }) 
                               setEditingSubTab(tabKey);
                             }}
                             style={{
-                              background: editingSubTab === tabKey ? 'rgba(255, 0, 60, 0.25)' : 'transparent',
+                              background: editingSubTab === tabKey ? 'var(--red-tint-md)' : 'transparent',
                               border: '1px solid ' + (editingSubTab === tabKey ? 'var(--red-neon)' : 'transparent'),
                               color: editingSubTab === tabKey ? '#ffffff' : 'rgba(255, 255, 255, 0.65)',
                               fontFamily: 'var(--font-mono)',
@@ -1538,7 +1538,7 @@ export const WeaponStashPage: React.FC<WeaponStashPageProps> = ({ onNavigate }) 
                                     key={slot}
                                     style={{
                                       background: '#07070b',
-                                      border: `1px solid ${storedAttachment ? 'var(--red-neon)' : 'rgba(255, 0, 60, 0.28)'}`,
+                                      border: `1px solid ${storedAttachment ? 'var(--red-neon)' : 'var(--red-tint-strong)'}`,
                                       padding: '8px 9px',
                                       display: 'flex',
                                       flexDirection: 'column',
@@ -1604,7 +1604,7 @@ export const WeaponStashPage: React.FC<WeaponStashPageProps> = ({ onNavigate }) 
                               })}
                             </div>
                             {selectedWeapon.mods.length > 0 && (
-                              <div style={{ marginTop: '4px', background: 'rgba(5, 5, 8, 0.7)', border: '1px solid rgba(255, 0, 60, 0.2)', padding: '8px' }}>
+                              <div style={{ marginTop: '4px', background: 'rgba(5, 5, 8, 0.7)', border: '1px solid var(--red-tint-md)', padding: '8px' }}>
                                 <span style={{ fontFamily: 'var(--font-display)', fontSize: '10.5px', color: 'var(--red-neon)', letterSpacing: '1px', display: 'block', marginBottom: '6px' }}>
                                   COMPATIBILITY DATA
                                 </span>
@@ -1684,7 +1684,7 @@ export const WeaponStashPage: React.FC<WeaponStashPageProps> = ({ onNavigate }) 
                           onMouseEnter={playHoverSfx}
                           style={{
                             background: appliedFeedback ? '#00cc55' : 'var(--red-neon)',
-                            border: '1px solid ' + (appliedFeedback ? '#00ff66' : '#ff3366'),
+                            border: '1px solid ' + (appliedFeedback ? '#00ff66' : 'var(--accent-highlight)'),
                             color: '#ffffff',
                             fontFamily: 'var(--font-display)',
                             fontSize: '13px',
@@ -1692,7 +1692,7 @@ export const WeaponStashPage: React.FC<WeaponStashPageProps> = ({ onNavigate }) 
                             letterSpacing: '1px',
                             padding: '8px 12px',
                             cursor: isSaving ? 'not-allowed' : 'pointer',
-                            boxShadow: '0 0 10px rgba(255, 0, 60, 0.4)',
+                            boxShadow: '0 0 10px var(--red-tint-border)',
                           }}
                         >
                           {isSaving ? 'SAVING...' : appliedFeedback ? 'CHANGES APPLIED!' : 'APPLY CHANGES'}
@@ -1703,7 +1703,7 @@ export const WeaponStashPage: React.FC<WeaponStashPageProps> = ({ onNavigate }) 
                     <div
                       style={{
                         background: 'rgba(10, 10, 16, 0.92)',
-                        border: '1px dashed rgba(255, 0, 60, 0.35)',
+                        border: '1px dashed var(--red-tint-border)',
                         padding: '24px',
                         display: 'flex',
                         alignItems: 'center',
@@ -1748,7 +1748,7 @@ export const WeaponStashPage: React.FC<WeaponStashPageProps> = ({ onNavigate }) 
                             style={{
                               height: '60px',
                               background: '#06060a',
-                              border: '1px solid ' + (weapon ? 'rgba(255, 0, 60, 0.45)' : 'rgba(255, 0, 60, 0.18)'),
+                              border: '1px solid ' + (weapon ? 'var(--red-tint-border)' : 'var(--red-tint-md)'),
                               position: 'relative',
                               display: 'flex',
                               alignItems: 'center',

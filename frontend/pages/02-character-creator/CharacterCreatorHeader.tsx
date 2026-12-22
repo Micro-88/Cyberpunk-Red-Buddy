@@ -57,7 +57,7 @@ export const CharacterCreatorHeader: React.FC<CharacterCreatorHeaderProps> = ({
             letterSpacing: '2px',
             textTransform: 'uppercase',
             margin: 0,
-            textShadow: '0 0 10px rgba(255, 0, 60, 0.65)'
+            textShadow: '0 0 10px var(--red-tint-border-strong)'
           }}
         >
           CHARACTER CREATOR
@@ -123,7 +123,7 @@ export const CharacterCreatorHeader: React.FC<CharacterCreatorHeaderProps> = ({
               : isSaved
               ? '#00cc55'
               : 'var(--red-neon)',
-            border: '1px solid ' + (isSaved ? '#00ff66' : '#ff3366'),
+            border: '1px solid ' + (isSaved ? '#00ff66' : 'var(--accent-highlight)'),
             color: '#ffffff',
             padding: '8px 18px',
             fontFamily: 'var(--font-display)',
@@ -135,7 +135,7 @@ export const CharacterCreatorHeader: React.FC<CharacterCreatorHeaderProps> = ({
             gap: '6px',
             cursor: isSaving ? 'not-allowed' : 'pointer',
             clipPath: 'polygon(0 0, calc(100% - 6px) 0, 100% 6px, 100% 100%, 6px 100%, 0 calc(100% - 6px))',
-            boxShadow: isSaving ? 'none' : '0 0 10px rgba(255, 0, 60, 0.4)',
+            boxShadow: isSaving ? 'none' : '0 0 10px var(--red-tint-border)',
             transition: 'all 0.2s ease'
           }}
         >
@@ -174,8 +174,8 @@ export const CharacterCreatorHeader: React.FC<CharacterCreatorHeaderProps> = ({
             onMouseEnter={onHover}
             title="Reset Character Creator to blank sheet"
             style={{
-              background: 'rgba(255, 0, 60, 0.12)',
-              border: '1px solid rgba(255, 0, 60, 0.45)',
+              background: 'var(--red-tint-sm)',
+              border: '1px solid var(--red-tint-border)',
               color: 'var(--red-bright)',
               padding: '8px 14px',
               fontFamily: 'var(--font-display)',
@@ -211,7 +211,7 @@ export const CharacterCreatorHeader: React.FC<CharacterCreatorHeaderProps> = ({
             width: '28px',
             height: '28px',
             borderRadius: '50%',
-            background: 'rgba(255, 0, 60, 0.15)',
+            background: 'var(--red-tint-md)',
             border: '1px solid var(--red-neon)',
             display: 'flex',
             alignItems: 'center',

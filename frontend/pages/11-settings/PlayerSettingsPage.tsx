@@ -96,7 +96,7 @@ export const PlayerSettingsPage: React.FC<PlayerSettingsPageProps> = ({
           border: '1.5px solid var(--red-border)',
           position: 'relative',
           background: 'rgba(8, 8, 12, 0.96)',
-          boxShadow: '0 0 25px rgba(255, 0, 60, 0.15), inset 0 0 35px rgba(255, 0, 60, 0.04)',
+          boxShadow: '0 0 25px var(--red-tint-md), inset 0 0 35px var(--red-tint-xs)',
           padding: '16px 22px 20px 22px',
         }}
       >
@@ -159,9 +159,9 @@ export const PlayerSettingsPage: React.FC<PlayerSettingsPageProps> = ({
                   style={{
                     alignSelf: 'flex-start',
                     marginTop: '6px',
-                    background: 'rgba(255, 0, 60, 0.15)',
+                    background: 'var(--red-tint-md)',
                     border: '1px solid var(--red-neon)',
-                    color: '#ff6685',
+                    color: 'var(--accent-label)',
                     fontFamily: 'var(--font-mono)',
                     fontSize: '12px',
                     fontWeight: 800,
@@ -174,7 +174,7 @@ export const PlayerSettingsPage: React.FC<PlayerSettingsPageProps> = ({
               </div>
 
               {/* Campaign Controls */}
-              <div style={{ background: 'rgba(10, 10, 18, 0.94)', border: '1px solid rgba(255, 0, 60, 0.35)', padding: '18px', display: 'flex', flexDirection: 'column', gap: '10px' }}>
+              <div style={{ background: 'rgba(10, 10, 18, 0.94)', border: '1px solid var(--red-tint-border)', padding: '18px', display: 'flex', flexDirection: 'column', gap: '10px' }}>
                 <h2 style={{ fontFamily: 'var(--font-display)', fontSize: '17px', color: 'var(--red-bright)', margin: 0 }}>
                   CAMPAIGN SESSION
                 </h2>
@@ -305,7 +305,7 @@ export const PlayerSettingsPage: React.FC<PlayerSettingsPageProps> = ({
               <div
                 style={{
                   background: 'rgba(10, 10, 18, 0.94)',
-                  border: '1.5px solid rgba(255, 0, 60, 0.45)',
+                  border: '1.5px solid var(--red-tint-border)',
                   padding: '18px',
                   display: 'flex',
                   flexDirection: 'column',
@@ -324,7 +324,7 @@ export const PlayerSettingsPage: React.FC<PlayerSettingsPageProps> = ({
                 {gmError && (
                   <div
                     style={{
-                      background: 'rgba(255, 0, 60, 0.14)',
+                      background: 'var(--red-tint-sm)',
                       border: '1px solid var(--red-neon)',
                       color: '#ff90a8',
                       fontFamily: 'var(--font-mono)',
@@ -346,7 +346,7 @@ export const PlayerSettingsPage: React.FC<PlayerSettingsPageProps> = ({
                       maxLength={80}
                       style={{
                         background: 'rgba(5, 5, 10, 0.95)',
-                        border: '1px solid rgba(255, 0, 60, 0.35)',
+                        border: '1px solid var(--red-tint-border)',
                         color: '#ffffff',
                         fontFamily: 'var(--font-mono)',
                         fontSize: '13px',
@@ -428,7 +428,7 @@ export const PlayerSettingsPage: React.FC<PlayerSettingsPageProps> = ({
                     placeholder="Set campaign premise, house rules, or current arc briefing..."
                     style={{
                       background: 'rgba(5, 5, 10, 0.95)',
-                      border: '1px solid rgba(255, 0, 60, 0.35)',
+                      border: '1px solid var(--red-tint-border)',
                       color: '#ffffff',
                       fontFamily: 'var(--font-body)',
                       fontSize: '14px',
@@ -445,7 +445,7 @@ export const PlayerSettingsPage: React.FC<PlayerSettingsPageProps> = ({
                     onClick={() => void handleSaveCampaignSettings(false)}
                     style={{
                       background: 'var(--red-neon)',
-                      border: '1px solid #ff4d79',
+                      border: '1px solid var(--accent-highlight)',
                       color: '#ffffff',
                       fontFamily: 'var(--font-mono)',
                       fontSize: '12px',
@@ -479,7 +479,7 @@ export const PlayerSettingsPage: React.FC<PlayerSettingsPageProps> = ({
                         fontSize: '10.5px',
                         fontWeight: 800,
                         padding: '3px 8px',
-                        background: activeEdition === 'cyberpunk_edgerunners_2070s' ? 'rgba(252, 238, 9, 0.16)' : 'rgba(255, 0, 60, 0.16)',
+                        background: activeEdition === 'cyberpunk_edgerunners_2070s' ? 'rgba(252, 238, 9, 0.16)' : 'var(--red-tint-md)',
                         border: `1px solid ${CAMPAIGN_EDITION_CONFIG[activeEdition].accentColor}`,
                         color: CAMPAIGN_EDITION_CONFIG[activeEdition].accentColor,
                       }}
@@ -543,9 +543,9 @@ export const PlayerSettingsPage: React.FC<PlayerSettingsPageProps> = ({
                           setPendingEditionSwitch('cyberpunk_red_2040s');
                         }}
                         style={{
-                          background: 'rgba(255, 0, 60, 0.16)',
-                          border: '1.5px solid #ff3366',
-                          color: '#ff6685',
+                          background: 'var(--red-tint-md)',
+                          border: '1.5px solid var(--accent-highlight)',
+                          color: 'var(--accent-label)',
                           fontFamily: 'var(--font-display)',
                           fontSize: '12.5px',
                           fontWeight: 900,
@@ -624,7 +624,7 @@ export const PlayerSettingsPage: React.FC<PlayerSettingsPageProps> = ({
                     ? '#fcee09'
                     : 'var(--red-neon)',
                 border: `1.5px solid ${
-                  pendingEditionSwitch === 'cyberpunk_edgerunners_2070s' ? '#fff36b' : '#ff4d79'
+                  pendingEditionSwitch === 'cyberpunk_edgerunners_2070s' ? '#fff36b' : 'var(--accent-highlight)'
                 }`,
                 color:
                   pendingEditionSwitch === 'cyberpunk_edgerunners_2070s' ? '#070a0e' : '#ffffff',

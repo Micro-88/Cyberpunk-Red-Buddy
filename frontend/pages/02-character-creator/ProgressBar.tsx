@@ -21,8 +21,8 @@ export const ProgressBar: React.FC<ProgressBarProps> = ({ progress, segments = 8
                 width: '12px',
                 height: '14px',
                 transform: 'skewX(-20deg)',
-                background: isActive ? 'var(--red-neon)' : 'rgba(255, 0, 60, 0.12)',
-                border: '1px solid ' + (isActive ? 'var(--red-neon)' : 'rgba(216, 17, 36, 0.35)'),
+                background: isActive ? 'var(--red-neon)' : 'var(--red-tint-sm)',
+                border: '1px solid ' + (isActive ? 'var(--red-neon)' : 'var(--red-tint-border)'),
                 boxShadow: isActive ? '0 0 6px var(--red-neon)' : 'none',
                 transition: 'all 0.3s ease'
               }}

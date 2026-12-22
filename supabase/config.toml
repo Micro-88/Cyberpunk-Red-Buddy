@@ -1,0 +1,7 @@
+# Supabase CLI / Edge Functions configuration
+# Auth and GM campaign-role verification run inside `process-campaign-map/index.ts`
+# via `adminClient.auth.getUser(token)`, so gateway legacy-JWT verification is disabled
+# to ensure compatibility with `sb_publishable_` API keys and asymmetric user JWTs.
+
+[functions.process-campaign-map]
+verify_jwt = false

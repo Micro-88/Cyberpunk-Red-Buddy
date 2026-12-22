@@ -24,7 +24,7 @@ const inputStyle: React.CSSProperties = {
   width: '100%',
   boxSizing: 'border-box',
   background: '#050509',
-  border: '1px solid rgba(255, 0, 60, 0.45)',
+  border: '1px solid var(--red-tint-border)',
   color: '#ffffff',
   fontFamily: 'var(--font-mono)',
   fontSize: '12px',
@@ -129,7 +129,7 @@ export const MapUploadModal: React.FC<MapUploadModalProps> = ({
           padding: '20px',
           display: 'grid',
           gap: '12px',
-          boxShadow: '0 0 28px rgba(255, 0, 60, 0.35)',
+          boxShadow: '0 0 28px var(--red-tint-border)',
         }}
       >
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
@@ -158,13 +158,13 @@ export const MapUploadModal: React.FC<MapUploadModalProps> = ({
         </p>
 
         {(localError || errorMessage) && (
-          <div role="alert" style={{ padding: '8px 10px', border: '1px solid #ff335e', color: '#ff8297', fontSize: '12px' }}>
+          <div role="alert" style={{ padding: '8px 10px', border: '1px solid var(--accent-highlight)', color: 'var(--accent-label)', fontSize: '12px' }}>
             {localError || errorMessage}
           </div>
         )}
 
         <div>
-          <label style={{ display: 'block', color: '#ff6685', fontSize: '11px', marginBottom: '4px', fontFamily: 'var(--font-mono)' }}>
+          <label style={{ display: 'block', color: 'var(--accent-label)', fontSize: '11px', marginBottom: '4px', fontFamily: 'var(--font-mono)' }}>
             MAP NAME *
           </label>
           <input
@@ -177,7 +177,7 @@ export const MapUploadModal: React.FC<MapUploadModalProps> = ({
         </div>
 
         <div>
-          <label style={{ display: 'block', color: '#ff6685', fontSize: '11px', marginBottom: '4px', fontFamily: 'var(--font-mono)' }}>
+          <label style={{ display: 'block', color: 'var(--accent-label)', fontSize: '11px', marginBottom: '4px', fontFamily: 'var(--font-mono)' }}>
             DESCRIPTION (OPTIONAL)
           </label>
           <textarea
@@ -190,7 +190,7 @@ export const MapUploadModal: React.FC<MapUploadModalProps> = ({
         </div>
 
         <div>
-          <label style={{ display: 'block', color: '#ff6685', fontSize: '11px', marginBottom: '4px', fontFamily: 'var(--font-mono)' }}>
+          <label style={{ display: 'block', color: 'var(--accent-label)', fontSize: '11px', marginBottom: '4px', fontFamily: 'var(--font-mono)' }}>
             MAP IMAGE FILE *
           </label>
           <input
@@ -248,8 +248,8 @@ export const MapUploadModal: React.FC<MapUploadModalProps> = ({
             disabled={isSubmitting || !selectedFile}
             style={{
               background: 'var(--red-neon)',
-              border: '1px solid #ff4d79',
-              color: '#ffffff',
+              border: '1px solid var(--accent-highlight)',
+              color: 'var(--accent-contrast-text)',
               padding: '8px 18px',
               fontFamily: 'var(--font-display)',
               fontWeight: 700,

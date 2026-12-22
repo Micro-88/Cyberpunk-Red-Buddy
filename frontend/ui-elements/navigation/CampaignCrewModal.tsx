@@ -76,7 +76,7 @@ export const CampaignCrewModal: React.FC<CampaignCrewModalProps> = ({
             alignItems: 'center',
             flexWrap: 'wrap',
             gap: '10px',
-            borderBottom: '1px solid rgba(255, 0, 60, 0.25)',
+            borderBottom: '1px solid var(--red-tint-md)',
             paddingBottom: '10px',
             fontFamily: 'var(--font-mono)',
             fontSize: '13px',
@@ -91,7 +91,7 @@ export const CampaignCrewModal: React.FC<CampaignCrewModalProps> = ({
             onMouseEnter={onHover}
             style={{
               background: 'transparent',
-              border: '1px solid rgba(255, 0, 60, 0.45)',
+              border: '1px solid var(--red-tint-border)',
               color: '#e0e0f0',
               fontFamily: 'var(--font-mono)',
               fontSize: '12px',
@@ -106,10 +106,10 @@ export const CampaignCrewModal: React.FC<CampaignCrewModalProps> = ({
         {errorMessage && (
           <div
             style={{
-              background: 'rgba(255, 0, 60, 0.14)',
-              border: '1px solid #ff003c',
+              background: 'var(--red-tint-sm)',
+              border: '1px solid var(--red-neon)',
               padding: '12px 14px',
-              color: '#ff6685',
+              color: 'var(--accent-label)',
               fontFamily: 'var(--font-mono)',
               fontSize: '14px',
             }}
@@ -136,7 +136,7 @@ export const CampaignCrewModal: React.FC<CampaignCrewModalProps> = ({
               padding: '28px',
               textAlign: 'center',
               background: 'rgba(12, 12, 20, 0.85)',
-              border: '1px dashed rgba(255, 0, 60, 0.35)',
+              border: '1px dashed var(--red-tint-border)',
               fontFamily: 'var(--font-mono)',
               color: '#9b9bb5',
               fontSize: '14px',
@@ -201,7 +201,7 @@ export const CampaignCrewModal: React.FC<CampaignCrewModalProps> = ({
                     background: 'rgba(12, 12, 20, 0.94)',
                     border: `1px solid ${
                       isGm
-                        ? 'rgba(255, 0, 60, 0.55)'
+                        ? 'var(--red-tint-border-strong)'
                         : memberActiveSummary
                         ? 'rgba(0, 255, 136, 0.5)'
                         : 'rgba(0, 240, 255, 0.35)'
@@ -289,9 +289,9 @@ export const CampaignCrewModal: React.FC<CampaignCrewModalProps> = ({
                           fontSize: '10.5px',
                           fontWeight: 800,
                           padding: '2px 7px',
-                          background: isGm ? 'rgba(255, 0, 60, 0.2)' : 'rgba(0, 240, 255, 0.14)',
+                          background: isGm ? 'var(--red-tint-md)' : 'rgba(0, 240, 255, 0.14)',
                           border: `1px solid ${isGm ? 'var(--red-neon)' : '#00f0ff'}`,
-                          color: isGm ? '#ff4d6d' : '#00f0ff',
+                          color: isGm ? 'var(--accent-highlight)' : '#00f0ff',
                           flexShrink: 0,
                         }}
                       >

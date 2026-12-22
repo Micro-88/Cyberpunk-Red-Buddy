@@ -128,7 +128,7 @@ const inputStyle: React.CSSProperties = {
   width: '100%',
   boxSizing: 'border-box',
   background: '#07080e',
-  border: '1px solid rgba(255, 0, 60, 0.4)',
+  border: '1px solid var(--red-tint-border)',
   color: '#ffffff',
   padding: '6px 8px',
   fontFamily: 'var(--font-mono)',
@@ -400,7 +400,7 @@ export const HomebrewCyberneticModal: React.FC<HomebrewCyberneticModalProps> = (
           overflowY: 'auto',
           background: 'rgba(10, 11, 18, 0.98)',
           border: '1.5px solid var(--red-bright)',
-          boxShadow: '0 0 42px rgba(255, 0, 60, 0.28), inset 0 0 28px rgba(0, 240, 255, 0.05)',
+          boxShadow: '0 0 42px var(--red-tint-strong), inset 0 0 28px rgba(0, 240, 255, 0.05)',
           padding: '18px 22px',
           position: 'relative',
           color: '#ffffff',
@@ -456,7 +456,7 @@ export const HomebrewCyberneticModal: React.FC<HomebrewCyberneticModalProps> = (
           {/* LEFT: SECTIONS A-E */}
           <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
             {/* SECTION A: BASIC INFORMATION */}
-            <div style={{ background: 'rgba(255,255,255,0.025)', border: '1px solid rgba(255,0,60,0.3)', padding: '12px' }}>
+            <div style={{ background: 'rgba(255,255,255,0.025)', border: '1px solid var(--red-tint-strong)', padding: '12px' }}>
               <div style={{ fontSize: '11.5px', fontWeight: 800, color: 'var(--red-bright)', marginBottom: '8px' }}>
                 A. BASIC INFORMATION
               </div>
@@ -763,7 +763,7 @@ export const HomebrewCyberneticModal: React.FC<HomebrewCyberneticModalProps> = (
             {/* SECTION C & D: HUMANITY + ARMOR */}
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px' }}>
               <div style={{ background: 'rgba(255,255,255,0.025)', border: '1px solid rgba(255,255,255,0.16)', padding: '12px' }}>
-                <div style={{ fontSize: '11px', fontWeight: 800, color: '#ff6685', marginBottom: '8px' }}>
+                <div style={{ fontSize: '11px', fontWeight: 800, color: 'var(--accent-label)', marginBottom: '8px' }}>
                   C. HUMANITY CONFIG
                 </div>
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '7px' }}>
@@ -1063,9 +1063,9 @@ export const HomebrewCyberneticModal: React.FC<HomebrewCyberneticModalProps> = (
                             onClick={() => removeEffect(idx)}
                             style={{
                               padding: '5px 7px',
-                              background: 'rgba(255,0,60,0.14)',
+                              background: 'var(--red-tint-sm)',
                               border: '1px solid var(--red-bright)',
-                              color: '#ff6685',
+                              color: 'var(--accent-label)',
                               fontSize: '10px',
                               cursor: 'pointer',
                             }}
@@ -1137,7 +1137,7 @@ export const HomebrewCyberneticModal: React.FC<HomebrewCyberneticModalProps> = (
                 <span>Current Humanity:</span>
                 <strong>
                   {preview.before.humanitySummary.currentHumanity} →{' '}
-                  <span style={{ color: '#ff6685' }}>{preview.after.humanitySummary.currentHumanity}</span>
+                  <span style={{ color: 'var(--accent-label)' }}>{preview.after.humanitySummary.currentHumanity}</span>
                 </strong>
               </div>
               <div style={{ display: 'flex', justifyContent: 'space-between' }}>
@@ -1218,7 +1218,7 @@ export const HomebrewCyberneticModal: React.FC<HomebrewCyberneticModalProps> = (
                 ✓ Definition validated. Ready to publish to campaign Marketplace.
               </div>
             ) : (
-              <div style={{ background: 'rgba(255, 0, 60, 0.14)', border: '1px solid var(--red-bright)', padding: '8px 10px', fontSize: '11px', color: '#ff8da3' }}>
+              <div style={{ background: 'var(--red-tint-sm)', border: '1px solid var(--red-bright)', padding: '8px 10px', fontSize: '11px', color: '#ff8da3' }}>
                 <strong>⛔ FIX VALIDATION ISSUES BEFORE SAVING:</strong>
                 <ul style={{ margin: '5px 0 0 16px', padding: 0 }}>
                   {preview.validation.errors.map((err, i) => (

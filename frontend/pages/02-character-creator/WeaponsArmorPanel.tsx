@@ -49,7 +49,7 @@ export const WeaponsArmorPanel: React.FC<WeaponsArmorPanelProps> = ({
         background: 'rgba(10, 10, 15, 0.92)',
         padding: '14px 16px',
         position: 'relative',
-        boxShadow: '0 0 15px rgba(255, 0, 60, 0.1)',
+        boxShadow: '0 0 15px var(--red-tint-sm)',
         clipPath: 'polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 10px 100%, 0 calc(100% - 10px))'
       }}
     >
@@ -61,7 +61,7 @@ export const WeaponsArmorPanel: React.FC<WeaponsArmorPanelProps> = ({
           alignItems: 'center',
           marginBottom: '12px',
           paddingBottom: '8px',
-          borderBottom: '1px solid rgba(255, 0, 60, 0.25)'
+          borderBottom: '1px solid var(--red-tint-md)'
         }}
       >
         <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
@@ -87,7 +87,7 @@ export const WeaponsArmorPanel: React.FC<WeaponsArmorPanelProps> = ({
             onChange={(e) => setSelectedPreset(e.target.value)}
             style={{
               background: '#07070b',
-              border: '1px solid rgba(255, 0, 60, 0.4)',
+              border: '1px solid var(--red-tint-border)',
               color: '#ffffff',
               fontFamily: 'var(--font-mono)',
               fontSize: '11px',
@@ -105,7 +105,7 @@ export const WeaponsArmorPanel: React.FC<WeaponsArmorPanelProps> = ({
             onClick={handleAddPreset}
             disabled={!selectedPreset}
             style={{
-              background: 'rgba(255, 0, 60, 0.15)',
+              background: 'var(--red-tint-md)',
               border: '1px solid var(--red-border)',
               color: '#ffffff',
               fontFamily: 'var(--font-mono)',
@@ -143,7 +143,7 @@ export const WeaponsArmorPanel: React.FC<WeaponsArmorPanelProps> = ({
               display: 'grid',
               gridTemplateColumns: '1fr 50px 70px 40px 1fr 24px',
               gap: '4px',
-              background: 'rgba(255, 0, 60, 0.15)',
+              background: 'var(--red-tint-md)',
               padding: '4px 6px',
               borderBottom: '1px solid var(--red-border)',
               fontFamily: 'var(--font-mono)',
@@ -169,7 +169,7 @@ export const WeaponsArmorPanel: React.FC<WeaponsArmorPanelProps> = ({
                   fontSize: '11px',
                   padding: '16px 12px',
                   textAlign: 'center',
-                  border: '1px dashed rgba(255, 0, 60, 0.25)',
+                  border: '1px dashed var(--red-tint-md)',
                   background: 'rgba(5, 5, 8, 0.6)'
                 }}
               >
@@ -185,7 +185,7 @@ export const WeaponsArmorPanel: React.FC<WeaponsArmorPanelProps> = ({
                   gap: '4px',
                   alignItems: 'center',
                   background: '#07070b',
-                  border: '1px solid rgba(255, 0, 60, 0.2)',
+                  border: '1px solid var(--red-tint-md)',
                   padding: '4px 6px',
                   fontSize: '11px'
                 }}
@@ -228,7 +228,7 @@ export const WeaponsArmorPanel: React.FC<WeaponsArmorPanelProps> = ({
                   style={{
                     background: 'transparent',
                     border: 'none',
-                    color: '#ff3366',
+                    color: 'var(--accent-highlight)',
                     cursor: 'pointer',
                     fontSize: '12px',
                     padding: 0
@@ -248,7 +248,7 @@ export const WeaponsArmorPanel: React.FC<WeaponsArmorPanelProps> = ({
               display: 'grid',
               gridTemplateColumns: '60px 1fr 40px 50px',
               gap: '6px',
-              background: 'rgba(255, 0, 60, 0.15)',
+              background: 'var(--red-tint-md)',
               padding: '4px 6px',
               borderBottom: '1px solid var(--red-border)',
               fontFamily: 'var(--font-mono)',
@@ -264,7 +264,7 @@ export const WeaponsArmorPanel: React.FC<WeaponsArmorPanelProps> = ({
           </div>
 
           {/* Head Armor */}
-          <div style={{ display: 'grid', gridTemplateColumns: '60px 1fr 40px 50px', gap: '6px', alignItems: 'center', background: '#07070b', border: '1px solid rgba(255,0,60,0.2)', padding: '4px 6px' }}>
+          <div style={{ display: 'grid', gridTemplateColumns: '60px 1fr 40px 50px', gap: '6px', alignItems: 'center', background: '#07070b', border: '1px solid var(--red-tint-md)', padding: '4px 6px' }}>
             <span style={{ fontFamily: 'var(--font-mono)', fontSize: '11px', color: 'var(--red-bright)', fontWeight: 700 }}>Head</span>
             <input
               type="text"
@@ -289,7 +289,7 @@ export const WeaponsArmorPanel: React.FC<WeaponsArmorPanelProps> = ({
           </div>
 
           {/* Body Armor */}
-          <div style={{ display: 'grid', gridTemplateColumns: '60px 1fr 40px 50px', gap: '6px', alignItems: 'center', background: '#07070b', border: '1px solid rgba(255,0,60,0.2)', padding: '4px 6px' }}>
+          <div style={{ display: 'grid', gridTemplateColumns: '60px 1fr 40px 50px', gap: '6px', alignItems: 'center', background: '#07070b', border: '1px solid var(--red-tint-md)', padding: '4px 6px' }}>
             <span style={{ fontFamily: 'var(--font-mono)', fontSize: '11px', color: 'var(--red-bright)', fontWeight: 700 }}>Body</span>
             <input
               type="text"
@@ -314,7 +314,7 @@ export const WeaponsArmorPanel: React.FC<WeaponsArmorPanelProps> = ({
           </div>
 
           {/* Shield */}
-          <div style={{ display: 'grid', gridTemplateColumns: '60px 1fr 40px 50px', gap: '6px', alignItems: 'center', background: '#07070b', border: '1px solid rgba(255,0,60,0.2)', padding: '4px 6px' }}>
+          <div style={{ display: 'grid', gridTemplateColumns: '60px 1fr 40px 50px', gap: '6px', alignItems: 'center', background: '#07070b', border: '1px solid var(--red-tint-md)', padding: '4px 6px' }}>
             <span style={{ fontFamily: 'var(--font-mono)', fontSize: '11px', color: 'var(--red-bright)', fontWeight: 700 }}>Shield</span>
             <input
               type="text"

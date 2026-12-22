@@ -24,7 +24,7 @@ export const QuickAccessPanel: React.FC<QuickAccessPanelProps> = ({
         background: 'rgba(10, 10, 16, 0.94)',
         padding: '16px 20px',
         position: 'relative',
-        boxShadow: '0 0 20px rgba(255, 0, 60, 0.15)',
+        boxShadow: '0 0 20px var(--red-tint-md)',
         clipPath: 'polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 10px 100%, 0 calc(100% - 10px))',
         display: 'flex',
         flexDirection: 'column',
@@ -38,7 +38,7 @@ export const QuickAccessPanel: React.FC<QuickAccessPanelProps> = ({
           gap: '12px',
           marginBottom: '16px',
           paddingBottom: '10px',
-          borderBottom: '1px solid rgba(255, 0, 60, 0.3)'
+          borderBottom: '1px solid var(--red-tint-strong)'
         }}
       >
         <div

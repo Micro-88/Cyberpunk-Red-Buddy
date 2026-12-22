@@ -29,27 +29,27 @@ export const modalDatabase: Record<string, ModalContentData> = {
       <>
         <p>The power brokers of the dark future:</p>
         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px', marginTop: '14px' }}>
-          <div style={{ background: 'rgba(255, 0, 60, 0.05)', border: '1px solid rgba(216, 17, 36, 0.4)', padding: '10px', borderRadius: '3px' }}>
+          <div style={{ background: 'var(--red-tint-xs)', border: '1px solid var(--red-tint-border)', padding: '10px', borderRadius: '3px' }}>
             <strong style={{ color: 'var(--red-bright)', display: 'block', marginBottom: '4px', fontFamily: 'var(--font-body)', fontSize: '15px' }}>ARASAKA CORP</strong>
             Security mega-corporation, masters of stealth &amp; subversion.
           </div>
-          <div style={{ background: 'rgba(255, 0, 60, 0.05)', border: '1px solid rgba(216, 17, 36, 0.4)', padding: '10px', borderRadius: '3px' }}>
+          <div style={{ background: 'var(--red-tint-xs)', border: '1px solid var(--red-tint-border)', padding: '10px', borderRadius: '3px' }}>
             <strong style={{ color: 'var(--red-bright)', display: 'block', marginBottom: '4px', fontFamily: 'var(--font-body)', fontSize: '15px' }}>MILITECH</strong>
             American arms manufacturer &amp; aggressive military contractor.
           </div>
-          <div style={{ background: 'rgba(255, 0, 60, 0.05)', border: '1px solid rgba(216, 17, 36, 0.4)', padding: '10px', borderRadius: '3px' }}>
+          <div style={{ background: 'var(--red-tint-xs)', border: '1px solid var(--red-tint-border)', padding: '10px', borderRadius: '3px' }}>
             <strong style={{ color: 'var(--red-bright)', display: 'block', marginBottom: '4px', fontFamily: 'var(--font-body)', fontSize: '15px' }}>MAELSTROM</strong>
             Cyberpsychotic gang obsessed with extreme body augmentation.
           </div>
-          <div style={{ background: 'rgba(255, 0, 60, 0.05)', border: '1px solid rgba(216, 17, 36, 0.4)', padding: '10px', borderRadius: '3px' }}>
+          <div style={{ background: 'var(--red-tint-xs)', border: '1px solid var(--red-tint-border)', padding: '10px', borderRadius: '3px' }}>
             <strong style={{ color: 'var(--red-bright)', display: 'block', marginBottom: '4px', fontFamily: 'var(--font-body)', fontSize: '15px' }}>VALENTINOS</strong>
             Chicano brotherhood bound by honor, religion &amp; family loyalty.
           </div>
-          <div style={{ background: 'rgba(255, 0, 60, 0.05)', border: '1px solid rgba(216, 17, 36, 0.4)', padding: '10px', borderRadius: '3px' }}>
+          <div style={{ background: 'var(--red-tint-xs)', border: '1px solid var(--red-tint-border)', padding: '10px', borderRadius: '3px' }}>
             <strong style={{ color: 'var(--red-bright)', display: 'block', marginBottom: '4px', fontFamily: 'var(--font-body)', fontSize: '15px' }}>TYGER CLAWS</strong>
             Syndicate ruling Japantown with blades and cyber-bikes.
           </div>
-          <div style={{ background: 'rgba(255, 0, 60, 0.05)', border: '1px solid rgba(216, 17, 36, 0.4)', padding: '10px', borderRadius: '3px' }}>
+          <div style={{ background: 'var(--red-tint-xs)', border: '1px solid var(--red-tint-border)', padding: '10px', borderRadius: '3px' }}>
             <strong style={{ color: 'var(--red-bright)', display: 'block', marginBottom: '4px', fontFamily: 'var(--font-body)', fontSize: '15px' }}>VOODOO BOYS</strong>
             Elite Netrunner cult tearing through the Blackwall.
           </div>
@@ -63,19 +63,19 @@ export const modalDatabase: Record<string, ModalContentData> = {
       <>
         <p>Active Loadout &amp; Systems:</p>
         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px', marginTop: '14px' }}>
-          <div style={{ background: 'rgba(255, 0, 60, 0.05)', border: '1px solid rgba(216, 17, 36, 0.4)', padding: '10px', borderRadius: '3px' }}>
+          <div style={{ background: 'var(--red-tint-xs)', border: '1px solid var(--red-tint-border)', padding: '10px', borderRadius: '3px' }}>
             <strong style={{ color: 'var(--red-bright)', display: 'block', marginBottom: '4px', fontFamily: 'var(--font-body)', fontSize: '15px' }}>NEUROPORT &amp; CHIPS</strong>
             Interface cables, Virtu recorder, encrypted memory shard.
           </div>
-          <div style={{ background: 'rgba(255, 0, 60, 0.05)', border: '1px solid rgba(216, 17, 36, 0.4)', padding: '10px', borderRadius: '3px' }}>
+          <div style={{ background: 'var(--red-tint-xs)', border: '1px solid var(--red-tint-border)', padding: '10px', borderRadius: '3px' }}>
             <strong style={{ color: 'var(--red-bright)', display: 'block', marginBottom: '4px', fontFamily: 'var(--font-body)', fontSize: '15px' }}>ARMOR / GEAR</strong>
             Light Armor Jacket (SP 11), Trauma Team Platinum card, Agent smartphone.
           </div>
-          <div style={{ background: 'rgba(255, 0, 60, 0.05)', border: '1px solid rgba(216, 17, 36, 0.4)', padding: '10px', borderRadius: '3px' }}>
+          <div style={{ background: 'var(--red-tint-xs)', border: '1px solid var(--red-tint-border)', padding: '10px', borderRadius: '3px' }}>
             <strong style={{ color: 'var(--red-bright)', display: 'block', marginBottom: '4px', fontFamily: 'var(--font-body)', fontSize: '15px' }}>CYBERDECK</strong>
             Raven Microcybernetics Kirama (7 slots, equipped with Killer, Sword, Armor ICE).
           </div>
-          <div style={{ background: 'rgba(255, 0, 60, 0.05)', border: '1px solid rgba(216, 17, 36, 0.4)', padding: '10px', borderRadius: '3px' }}>
+          <div style={{ background: 'var(--red-tint-xs)', border: '1px solid var(--red-tint-border)', padding: '10px', borderRadius: '3px' }}>
             <strong style={{ color: 'var(--red-bright)', display: 'block', marginBottom: '4px', fontFamily: 'var(--font-body)', fontSize: '15px' }}>STIM PACKS</strong>
             2x Speedheal injectors, 1x Airhypo with Black Lace.
           </div>
@@ -89,19 +89,19 @@ export const modalDatabase: Record<string, ModalContentData> = {
       <>
         <p>Available Firearms &amp; Melee Weapons:</p>
         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px', marginTop: '14px' }}>
-          <div style={{ background: 'rgba(255, 0, 60, 0.05)', border: '1px solid rgba(216, 17, 36, 0.4)', padding: '10px', borderRadius: '3px' }}>
+          <div style={{ background: 'var(--red-tint-xs)', border: '1px solid var(--red-tint-border)', padding: '10px', borderRadius: '3px' }}>
             <strong style={{ color: 'var(--red-bright)', display: 'block', marginBottom: '4px', fontFamily: 'var(--font-body)', fontSize: '15px' }}>MALORIAN ARMS 3516</strong>
             Heavy Pistol (4D6 Dmg, ROF 1, Mag 8) - Custom hand cannon with explosive kick.
           </div>
-          <div style={{ background: 'rgba(255, 0, 60, 0.05)', border: '1px solid rgba(216, 17, 36, 0.4)', padding: '10px', borderRadius: '3px' }}>
+          <div style={{ background: 'var(--red-tint-xs)', border: '1px solid var(--red-tint-border)', padding: '10px', borderRadius: '3px' }}>
             <strong style={{ color: 'var(--red-bright)', display: 'block', marginBottom: '4px', fontFamily: 'var(--font-body)', fontSize: '15px' }}>MILITECH CRUSHER</strong>
             Shotgun (5D6 Dmg, ROF 1, Mag 12) - Close-quarters point-defense powerhouse.
           </div>
-          <div style={{ background: 'rgba(255, 0, 60, 0.05)', border: '1px solid rgba(216, 17, 36, 0.4)', padding: '10px', borderRadius: '3px' }}>
+          <div style={{ background: 'var(--red-tint-xs)', border: '1px solid var(--red-tint-border)', padding: '10px', borderRadius: '3px' }}>
             <strong style={{ color: 'var(--red-bright)', display: 'block', marginBottom: '4px', fontFamily: 'var(--font-body)', fontSize: '15px' }}>TSUNAMI NUE</strong>
             Medium Pistol (2D6 Dmg, ROF 2, Mag 16) - Precision match-grade operative sidearm.
           </div>
-          <div style={{ background: 'rgba(255, 0, 60, 0.05)', border: '1px solid rgba(216, 17, 36, 0.4)', padding: '10px', borderRadius: '3px' }}>
+          <div style={{ background: 'var(--red-tint-xs)', border: '1px solid var(--red-tint-border)', padding: '10px', borderRadius: '3px' }}>
             <strong style={{ color: 'var(--red-bright)', display: 'block', marginBottom: '4px', fontFamily: 'var(--font-body)', fontSize: '15px' }}>MONO-KATANA</strong>
             Very Heavy Melee (4D6 Dmg, ROF 2) - Monofilament edged blade cutting armor clean.
           </div>
@@ -157,19 +157,19 @@ export const modalDatabase: Record<string, ModalContentData> = {
     title: 'YOUR OPERATIVE ROSTER',
     content: (
       <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px', marginTop: '14px' }}>
-        <div style={{ background: 'rgba(255, 0, 60, 0.05)', border: '1px solid rgba(216, 17, 36, 0.4)', padding: '10px', borderRadius: '3px' }}>
+        <div style={{ background: 'var(--red-tint-xs)', border: '1px solid var(--red-tint-border)', padding: '10px', borderRadius: '3px' }}>
           <strong style={{ color: 'var(--red-bright)', display: 'block', marginBottom: '4px', fontFamily: 'var(--font-body)', fontSize: '15px' }}>VEX // SOLO</strong>
           HP: 45 | REF: 8 | Weapons: Malorian 3516, Mono-Blade | Status: READY
         </div>
-        <div style={{ background: 'rgba(255, 0, 60, 0.05)', border: '1px solid rgba(216, 17, 36, 0.4)', padding: '10px', borderRadius: '3px' }}>
+        <div style={{ background: 'var(--red-tint-xs)', border: '1px solid var(--red-tint-border)', padding: '10px', borderRadius: '3px' }}>
           <strong style={{ color: 'var(--red-bright)', display: 'block', marginBottom: '4px', fontFamily: 'var(--font-body)', fontSize: '15px' }}>CIPHER // NETRUNNER</strong>
           Cyberdeck: Raven Micro 7-slot | Interface: +7 | Status: CONNECTED
         </div>
-        <div style={{ background: 'rgba(255, 0, 60, 0.05)', border: '1px solid rgba(216, 17, 36, 0.4)', padding: '10px', borderRadius: '3px' }}>
+        <div style={{ background: 'var(--red-tint-xs)', border: '1px solid var(--red-tint-border)', padding: '10px', borderRadius: '3px' }}>
           <strong style={{ color: 'var(--red-bright)', display: 'block', marginBottom: '4px', fontFamily: 'var(--font-body)', fontSize: '15px' }}>SPARK // TECH</strong>
           Specialty: Field Upgrades &amp; EMP Jamming | Status: ON-CALL
         </div>
-        <div style={{ background: 'rgba(255, 0, 60, 0.05)', border: '1px solid rgba(216, 17, 36, 0.4)', padding: '10px', borderRadius: '3px' }}>
+        <div style={{ background: 'var(--red-tint-xs)', border: '1px solid var(--red-tint-border)', padding: '10px', borderRadius: '3px' }}>
           <strong style={{ color: 'var(--red-bright)', display: 'block', marginBottom: '4px', fontFamily: 'var(--font-body)', fontSize: '15px' }}>DOC TORO // MEDTECH</strong>
           Specialty: Pharmaceuticals &amp; Field Surgery | Status: BASE CAMP
         </div>

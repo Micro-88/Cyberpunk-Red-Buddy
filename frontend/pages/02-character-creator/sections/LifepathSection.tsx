@@ -198,7 +198,7 @@ export const LifepathSection: React.FC<LifepathSectionProps> = ({
             style={{
               width: '100%',
               background: '#07070c',
-              border: '1px solid rgba(255, 0, 60, 0.35)',
+              border: '1px solid var(--red-tint-border)',
               color: '#ffffff',
               fontFamily: 'var(--font-body)',
               fontSize: '13.5px',
@@ -262,7 +262,7 @@ export const LifepathSection: React.FC<LifepathSectionProps> = ({
           onClick={handleRollAll}
           onMouseEnter={onHover}
           style={{
-            background: 'rgba(255, 0, 60, 0.16)',
+            background: 'var(--red-tint-md)',
             border: '1px solid var(--red-neon)',
             color: '#ffffff',
             fontFamily: 'var(--font-mono)',
@@ -281,7 +281,7 @@ export const LifepathSection: React.FC<LifepathSectionProps> = ({
         <div
           style={{
             background: 'rgba(10, 11, 18, 0.94)',
-            border: '1px solid rgba(255, 0, 60, 0.32)',
+            border: '1px solid var(--red-tint-strong)',
             padding: '14px',
             display: 'flex',
             flexDirection: 'column',
@@ -317,7 +317,7 @@ export const LifepathSection: React.FC<LifepathSectionProps> = ({
         <div
           style={{
             background: 'rgba(10, 11, 18, 0.94)',
-            border: '1px solid rgba(255, 0, 60, 0.32)',
+            border: '1px solid var(--red-tint-strong)',
             padding: '14px',
             display: 'flex',
             flexDirection: 'column',
@@ -355,7 +355,7 @@ export const LifepathSection: React.FC<LifepathSectionProps> = ({
       <div
         style={{
           background: 'rgba(10, 11, 18, 0.94)',
-          border: '1px solid rgba(255, 0, 60, 0.32)',
+          border: '1px solid var(--red-tint-strong)',
           padding: '14px',
           display: 'flex',
           flexDirection: 'column',
@@ -445,7 +445,7 @@ export const LifepathSection: React.FC<LifepathSectionProps> = ({
               <button
                 type="button"
                 onClick={() => onChangeLifepath({ friends: lifepath.friends.filter((_, i) => i !== idx) })}
-                style={{ background: 'none', border: 'none', color: '#ff6685', cursor: 'pointer', fontWeight: 800 }}
+                style={{ background: 'none', border: 'none', color: 'var(--accent-label)', cursor: 'pointer', fontWeight: 800 }}
               >
                 ✕
               </button>
@@ -514,7 +514,7 @@ export const LifepathSection: React.FC<LifepathSectionProps> = ({
                     tragicLoveAffairs: lifepath.tragicLoveAffairs.filter((_, i) => i !== idx),
                   })
                 }
-                style={{ background: 'none', border: 'none', color: '#ff6685', cursor: 'pointer', fontWeight: 800 }}
+                style={{ background: 'none', border: 'none', color: 'var(--accent-label)', cursor: 'pointer', fontWeight: 800 }}
               >
                 ✕
               </button>
@@ -523,9 +523,9 @@ export const LifepathSection: React.FC<LifepathSectionProps> = ({
         </div>
 
         {/* Enemies */}
-        <div style={{ background: 'rgba(10, 11, 18, 0.94)', border: '1px solid rgba(255, 0, 60, 0.35)', padding: '14px', display: 'flex', flexDirection: 'column', gap: '8px' }}>
+        <div style={{ background: 'rgba(10, 11, 18, 0.94)', border: '1px solid var(--red-tint-border)', padding: '14px', display: 'flex', flexDirection: 'column', gap: '8px' }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-            <h3 style={{ margin: 0, fontFamily: 'var(--font-display)', fontSize: '13.5px', color: '#ff6685' }}>
+            <h3 style={{ margin: 0, fontFamily: 'var(--font-display)', fontSize: '13.5px', color: 'var(--accent-label)' }}>
               ENEMIES ({lifepath.enemies.length})
             </h3>
             <div style={{ display: 'flex', gap: '5px' }}>
@@ -537,9 +537,9 @@ export const LifepathSection: React.FC<LifepathSectionProps> = ({
                   onChangeLifepath({ enemies: [...lifepath.enemies, entry] });
                 }}
                 style={{
-                  background: 'rgba(255, 0, 60, 0.14)',
+                  background: 'var(--red-tint-sm)',
                   border: '1px solid var(--red-neon)',
-                  color: '#ff6685',
+                  color: 'var(--accent-label)',
                   fontSize: '10px',
                   fontWeight: 700,
                   padding: '3px 8px',
@@ -577,7 +577,7 @@ export const LifepathSection: React.FC<LifepathSectionProps> = ({
           {lifepath.enemies.map((enemy, idx) => (
             <div
               key={enemy.id || idx}
-              style={{ background: '#07080e', border: '1px solid rgba(255, 0, 60, 0.25)', padding: '8px', display: 'flex', flexDirection: 'column', gap: '4px' }}
+              style={{ background: '#07080e', border: '1px solid var(--red-tint-md)', padding: '8px', display: 'flex', flexDirection: 'column', gap: '4px' }}
             >
               <div style={{ display: 'flex', justifyContent: 'space-between', gap: '6px' }}>
                 <input
@@ -594,7 +594,7 @@ export const LifepathSection: React.FC<LifepathSectionProps> = ({
                 <button
                   type="button"
                   onClick={() => onChangeLifepath({ enemies: lifepath.enemies.filter((_, i) => i !== idx) })}
-                  style={{ background: 'none', border: 'none', color: '#ff6685', cursor: 'pointer', fontWeight: 800 }}
+                  style={{ background: 'none', border: 'none', color: 'var(--accent-label)', cursor: 'pointer', fontWeight: 800 }}
                 >
                   ✕
                 </button>
@@ -630,7 +630,7 @@ export const LifepathSection: React.FC<LifepathSectionProps> = ({
       <div
         style={{
           background: 'rgba(10, 11, 18, 0.94)',
-          border: '1px solid rgba(255, 0, 60, 0.32)',
+          border: '1px solid var(--red-tint-strong)',
           padding: '14px',
           display: 'flex',
           flexDirection: 'column',
@@ -711,7 +711,7 @@ export const LifepathSection: React.FC<LifepathSectionProps> = ({
             value={lifepath.roleSpecificLifepath}
             onChange={(e) => onChangeLifepath({ roleSpecificLifepath: e.target.value })}
             placeholder="Write your role-specific backstory hook..."
-            style={{ width: '100%', background: '#07070c', border: '1px solid rgba(255, 0, 60, 0.35)', color: '#fff', fontFamily: 'var(--font-body)', fontSize: '14px', padding: '7px 9px', boxSizing: 'border-box' }}
+            style={{ width: '100%', background: '#07070c', border: '1px solid var(--red-tint-border)', color: '#fff', fontFamily: 'var(--font-body)', fontSize: '14px', padding: '7px 9px', boxSizing: 'border-box' }}
           />
         </div>
       </div>
@@ -742,7 +742,7 @@ export const LifepathSection: React.FC<LifepathSectionProps> = ({
           onMouseEnter={onHover}
           style={{
             background: 'var(--red-neon)',
-            border: '1px solid #ff3366',
+            border: '1px solid var(--accent-highlight)',
             color: '#ffffff',
             fontFamily: 'var(--font-display)',
             fontSize: '13px',

@@ -23,8 +23,9 @@ export const SidebarNav: React.FC<SidebarNavProps> = ({
   onNavigateRoute,
   onHover
 }) => {
-  const { activeRole } = useCampaign();
+  const { activeRole, activeEdition } = useCampaign();
   const { playClickSfx } = useCyberAudio();
+  const isEdgerunners = activeEdition === 'cyberpunk_edgerunners_2070s';
 
   if (activeRole === 'player' && onNavigateRoute) {
     return (
@@ -75,13 +76,13 @@ export const SidebarNav: React.FC<SidebarNavProps> = ({
           flexDirection: 'column',
           flex: 1,
           minHeight: '400px',
-          boxShadow: 'inset 0 0 25px rgba(0, 0, 0, 0.85), 0 0 14px rgba(255, 0, 60, 0.2)',
+          boxShadow: 'inset 0 0 25px rgba(0, 0, 0, 0.85), 0 0 14px var(--red-glow)',
           clipPath: 'polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 10px 100%, 0 calc(100% - 10px))'
         }}
       >
         <img
-          src={getAssetUrl('/images/skyline.jpg')}
-          alt="Night City Skyline"
+          src={getAssetUrl(isEdgerunners ? '/images/skyline-edgerunners.jpg' : '/images/skyline.jpg')}
+          alt={isEdgerunners ? 'Night City 2077 Skyline' : 'Night City Skyline'}
           style={{
             width: '100%',
             height: '100%',

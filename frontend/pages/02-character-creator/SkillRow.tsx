@@ -32,11 +32,11 @@ export const SkillRow: React.FC<SkillRowProps> = ({
       title={description}
       style={{
         padding: '6px 8px',
-        borderBottom: '1px solid rgba(255, 0, 60, 0.12)',
+        borderBottom: '1px solid var(--red-tint-sm)',
         transition: 'background 0.15s ease'
       }}
       onMouseOver={(e) => {
-        (e.currentTarget as HTMLDivElement).style.background = 'rgba(255, 0, 60, 0.08)';
+        (e.currentTarget as HTMLDivElement).style.background = 'var(--red-tint-sm)';
       }}
       onMouseOut={(e) => {
         (e.currentTarget as HTMLDivElement).style.background = 'transparent';
@@ -79,7 +79,7 @@ export const SkillRow: React.FC<SkillRowProps> = ({
             }}
             title={`Add additional ${skill.name} specialty`}
             style={{
-              background: 'rgba(255, 0, 60, 0.18)',
+              background: 'var(--red-tint-md)',
               border: '1px solid var(--red-neon)',
               color: 'var(--red-neon)',
               fontSize: '11px',
@@ -106,9 +106,9 @@ export const SkillRow: React.FC<SkillRowProps> = ({
             }}
             title="Remove custom skill"
             style={{
-              background: 'rgba(255, 0, 60, 0.12)',
-              border: '1px solid rgba(255, 0, 60, 0.35)',
-              color: '#ff3366',
+              background: 'var(--red-tint-sm)',
+              border: '1px solid var(--red-tint-border)',
+              color: 'var(--accent-highlight)',
               fontSize: '10px',
               fontWeight: 700,
               padding: '0 4px',
@@ -141,7 +141,7 @@ export const SkillRow: React.FC<SkillRowProps> = ({
           style={{
             width: '36px',
             background: '#09090e',
-            border: '1px solid ' + (skill.level > 0 ? 'var(--red-neon)' : 'rgba(255, 0, 60, 0.4)'),
+            border: '1px solid ' + (skill.level > 0 ? 'var(--red-neon)' : 'var(--red-tint-border)'),
             color: '#ffffff',
             fontFamily: 'var(--font-mono)',
             fontSize: '13px',
@@ -175,7 +175,7 @@ export const SkillRow: React.FC<SkillRowProps> = ({
           fontSize: '14px',
           fontWeight: 800,
           color: 'var(--red-neon)',
-          textShadow: '0 0 5px rgba(255, 0, 60, 0.6)'
+          textShadow: '0 0 5px var(--red-tint-border-strong)'
         }}
       >
         {baseValue}

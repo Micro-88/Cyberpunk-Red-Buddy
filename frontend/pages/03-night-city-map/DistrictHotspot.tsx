@@ -35,7 +35,7 @@ export const DistrictHotspot: React.FC<DistrictHotspotProps> = ({
         padding: '6px 12px',
         border: `1px solid ${isHovered ? 'var(--red-neon)' : 'transparent'}`,
         borderRadius: '4px',
-        background: isHovered ? 'rgba(255, 0, 60, 0.25)' : 'transparent',
+        background: isHovered ? 'var(--red-tint-md)' : 'transparent',
         boxShadow: isHovered ? '0 0 12px var(--red-neon)' : 'none',
         transition: 'all 0.2s ease'
       }}

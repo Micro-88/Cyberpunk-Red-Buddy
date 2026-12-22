@@ -62,14 +62,53 @@ Deno.serve(async (req) => {
   const callerId = authData.user.id;
 
   // 2. Verify caller is GM of target campaign
-  const { data: memberRow, error: memberErr } = await adminClient
-    .from('campaign_members')
-    .select('role')
-    .eq('campaign_id', campaignId)
-    .eq('user_id', callerId)
-    .maybeSingle();
+  // Prefer SECURITY DEFINER RPC `_is_user_campaign_gm` so missing direct SELECT grants on `campaign_members`
+  // for `service_role` never cause false 403/42501 rejections.
+  let isGm = false;
+  const { data: rpcIsGm, error: rpcIsGmErr } = await adminClient.rpc('_is_user_campaign_gm', {
+    p_campaign_id: campaignId,
+    p_user_id: callerId,
+  });
 
-  if (memberErr || !memberRow || String(memberRow.role ?? '').trim().toLowerCase() !== 'gm') {
+  if (!rpcIsGmErr && typeof rpcIsGm === 'boolean') {
+    isGm = rpcIsGm;
+  } else {
+    const { data: memberRow, error: memberErr } = await adminClient
+      .from('campaign_members')
+      .select('role')
+      .eq('campaign_id', campaignId)
+      .eq('user_id', callerId)
+      .maybeSingle();
+
+    if (!memberErr && memberRow) {
+      isGm = String(memberRow.role ?? '').trim().toLowerCase() === 'gm';
+    } else {
+      const apiKey = req.headers.get('apikey') ?? serviceRoleKey;
+      const userClient = createClient(supabaseUrl, apiKey, {
+        auth: { persistSession: false, autoRefreshToken: false },
+        global: { headers: { Authorization: `Bearer ${token}` } },
+      });
+
+      const { data: userMemberRow, error: userMemberErr } = await userClient
+        .from('campaign_members')
+        .select('role')
+        .eq('campaign_id', campaignId)
+        .eq('user_id', callerId)
+        .maybeSingle();
+
+      if (userMemberErr) {
+        return jsonResponse(
+          {
+            error: `Failed verifying campaign GM role (${userMemberErr.code || 'DB_ERROR'}): ${userMemberErr.message}`,
+          },
+          500
+        );
+      }
+      isGm = Boolean(userMemberRow && String(userMemberRow.role ?? '').trim().toLowerCase() === 'gm');
+    }
+  }
+
+  if (!isGm) {
     return jsonResponse({ error: 'Only the campaign GM can process campaign maps.' }, 403);
   }
 

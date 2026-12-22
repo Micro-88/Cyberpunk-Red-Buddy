@@ -322,70 +322,86 @@ export async function triggerMapProcessingJob(
     };
   }
 
-  const endpoint = `${supabaseUrl}/functions/v1/process-campaign-map`;
+  // Try canonical slug first, then fall back to Supabase Dashboard's default `hyper-handler` slug
+  // when `process-campaign-map` fails CORS/404 lookup.
+  const candidateSlugs = ['process-campaign-map', 'hyper-handler'];
+  let lastError = 'Failed invoking map processing Edge Function.';
 
-  let statusCode = 0;
-  let parsedBody: Record<string, unknown> = {};
-  let rawText = '';
+  for (let i = 0; i < candidateSlugs.length; i += 1) {
+    const slug = candidateSlugs[i];
+    const hasNext = i < candidateSlugs.length - 1;
+    const endpoint = `${supabaseUrl}/functions/v1/${slug}`;
 
-  try {
-    const res = await fetch(endpoint, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        apikey: supabaseAnonKey,
-        Authorization: `Bearer ${accessToken}`,
-      },
-      body: JSON.stringify({ campaignId, mapId }),
-    });
-    statusCode = res.status;
-    rawText = await res.text();
     try {
-      parsedBody = asRecord(JSON.parse(rawText));
-    } catch {
-      parsedBody = {};
-    }
+      const res = await fetch(endpoint, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          apikey: supabaseAnonKey,
+          Authorization: `Bearer ${accessToken}`,
+        },
+        body: JSON.stringify({ campaignId, mapId }),
+      });
 
-    if (!res.ok) {
-      const serverMsg = typeof parsedBody.error === 'string'
-        ? parsedBody.error
-        : typeof parsedBody.message === 'string'
-        ? parsedBody.message
-        : rawText.trim();
+      const rawText = await res.text();
+      let parsedBody: Record<string, unknown> = {};
+      try {
+        parsedBody = asRecord(JSON.parse(rawText));
+      } catch {
+        parsedBody = {};
+      }
 
-      if (statusCode === 404) {
+      if (res.ok) {
+        if (parsedBody.error) {
+          return { success: false, error: String(parsedBody.error) };
+        }
+        return { success: true };
+      }
+
+      const serverMsg =
+        typeof parsedBody.error === 'string'
+          ? parsedBody.error
+          : typeof parsedBody.message === 'string'
+          ? parsedBody.message
+          : rawText.trim();
+
+      if (res.status === 404 && hasNext) {
+        lastError = serverMsg || `Edge Function '${slug}' returned HTTP 404.`;
+        continue;
+      }
+
+      if (res.status === 404) {
         return {
           success: false,
           error:
-            "Edge Function 'process-campaign-map' is not deployed on your Supabase project yet (HTTP 404). Deploy `supabase/functions/process-campaign-map/index.ts` in Supabase Dashboard -> Edge Functions with exact name `process-campaign-map` and turn OFF 'Enforce JWT Verification' (or deploy with `--no-verify-jwt`).",
+            "Edge Function 'process-campaign-map' (or 'hyper-handler') was not found on your Supabase project (HTTP 404).",
         };
       }
-      if (statusCode === 401) {
+      if (res.status === 401) {
         return {
           success: false,
           error:
             serverMsg ||
-            "Edge Function rejected authorization (HTTP 401). In Supabase Dashboard -> Edge Functions -> process-campaign-map -> Details, make sure 'Enforce JWT Verification' is turned OFF (the function verifies your GM session internally).",
+            `Edge Function '${slug}' rejected authorization (HTTP 401). Make sure 'Enforce JWT Verification' is OFF on the Edge Function.`,
         };
       }
       return {
         success: false,
-        error: serverMsg || `Map processing Edge Function failed (HTTP ${statusCode}).`,
+        error: serverMsg || `Map processing Edge Function '${slug}' failed (HTTP ${res.status}).`,
       };
+    } catch (err) {
+      const errMsg = err instanceof Error ? err.message : String(err);
+      lastError = `Could not reach Edge Function '${slug}' (${errMsg}).`;
+      if (hasNext) {
+        continue;
+      }
     }
-
-    if (parsedBody.error) {
-      return { success: false, error: String(parsedBody.error) };
-    }
-    return { success: true };
-  } catch (err) {
-    const errMsg = err instanceof Error ? err.message : String(err);
-    return {
-      success: false,
-      error:
-        `Could not reach Supabase Edge Function \`process-campaign-map\` (${errMsg}). Verify that the \`process-campaign-map\` Edge Function is deployed in Supabase Dashboard with 'Enforce JWT Verification' turned OFF, and that GITHUB_PAT, GITHUB_REPOSITORY, and GITHUB_REF are set in Edge Function Secrets.`,
-    };
   }
+
+  return {
+    success: false,
+    error: `${lastError} Verify the Edge Function is deployed on Supabase with 'Enforce JWT Verification' OFF and secrets GITHUB_PAT, GITHUB_REPOSITORY, and GITHUB_REF configured.`,
+  };
 }
 
 export async function uploadAndProcessCustomMap(params: {

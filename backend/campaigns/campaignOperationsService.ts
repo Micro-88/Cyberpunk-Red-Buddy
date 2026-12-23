@@ -66,7 +66,7 @@ function formatOpsError(error: { code?: string; message?: string } | null | unde
     return 'Permission denied by campaign security policy (RLS).';
   }
   if (lower.includes('could not find the table') || lower.includes('could not find the function')) {
-    return 'Healing/Currency migration is not installed yet. Run backend/database/downtime_healing_quickchange_currency_migration.sql in Supabase SQL Editor.';
+    return 'Healing/Currency schema is not installed yet. Apply supabase/migrations/20261222000000_baseline.sql in Supabase SQL Editor.';
   }
   return msg;
 }

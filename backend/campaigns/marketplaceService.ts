@@ -85,20 +85,20 @@ function formatMarketplaceError(error: { code?: string; message?: string }): str
     return 'Permission denied by campaign Marketplace security policy (RLS).';
   }
   if (lower.includes('could not find the function') && lower.includes('purchase_marketplace_item')) {
-    return 'Marketplace purchase RPC is not installed on Supabase yet. Please run backend/database/marketplace_and_gm_tools_migration.sql in Supabase SQL Editor.';
+    return 'Marketplace purchase RPC is not installed on Supabase yet. Apply supabase/migrations/20261222000000_baseline.sql in Supabase SQL Editor.';
   }
   if (
     lower.includes('could not find the function') &&
     (lower.includes('gm_give_marketplace_item_to_character') ||
       lower.includes('gm_remove_character_item'))
   ) {
-    return 'GM item management RPCs are not installed on Supabase yet. Please run backend/database/gm_inventory_and_homebrew_migration.sql in Supabase SQL Editor.';
+    return 'GM item management RPCs are not installed on Supabase yet. Apply supabase/migrations/20261222000000_baseline.sql in Supabase SQL Editor.';
   }
   if (
     lower.includes('could not find the function') &&
     lower.includes('seed_campaign_marketplace_catalog')
   ) {
-    return 'Marketplace catalog seeding is not installed on Supabase yet. Please run backend/database/marketplace_catalog_seed_migration.sql in Supabase SQL Editor.';
+    return 'Marketplace catalog seeding is not installed on Supabase yet. Apply supabase/migrations/20261222000000_baseline.sql in Supabase SQL Editor.';
   }
   return msg;
 }

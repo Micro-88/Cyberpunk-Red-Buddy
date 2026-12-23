@@ -7,6 +7,7 @@ import { ActiveCampaignPill } from './ActiveCampaignPill';
 import { CampaignCrewModal } from './CampaignCrewModal';
 import { UserCrewBadge } from './UserCrewBadge';
 import { UserProfileMenu } from './UserProfileMenu';
+import { useMobileNav } from './MobileNavContext';
 
 interface GlobalAuthenticatedNavbarProps {
   onNavigate: (routeId: string) => void;
@@ -18,6 +19,7 @@ export const GlobalAuthenticatedNavbar: React.FC<GlobalAuthenticatedNavbarProps>
   const { user } = useAuth();
   const { activeCampaign, activeEdition } = useCampaign();
   const { playClickSfx, playHoverSfx, playModalSfx } = useCyberAudio();
+  const { isMobileNavOpen, hasCampaignDrawer, toggleMobileNav } = useMobileNav();
   const [isCrewModalOpen, setIsCrewModalOpen] = useState(false);
   const isEdgerunners = Boolean(activeCampaign && activeEdition === 'cyberpunk_edgerunners_2070s');
 
@@ -26,22 +28,39 @@ export const GlobalAuthenticatedNavbar: React.FC<GlobalAuthenticatedNavbarProps>
   return (
     <>
       <header className="global-auth-navbar">
-        <button
-          type="button"
-          className="global-nav-brand"
-          onClick={() => {
-            playClickSfx();
-            onNavigate('home');
-          }}
-          onMouseEnter={playHoverSfx}
-          aria-label="Go to campaign home"
-        >
-          <img
-            src={getAssetUrl(isEdgerunners ? '/images/edgerunners-logo.png' : '/images/logo.png')}
-            alt={isEdgerunners ? 'Cyberpunk Edgerunners Buddy' : 'Cyberpunk RED Buddy'}
-            className={isEdgerunners ? 'global-nav-logo--edgerunners' : ''}
-          />
-        </button>
+        <div className="global-nav-brand-group">
+          {hasCampaignDrawer && (
+            <button
+              type="button"
+              className="mobile-nav-trigger"
+              onClick={() => {
+                playClickSfx();
+                toggleMobileNav();
+              }}
+              aria-expanded={isMobileNavOpen}
+              aria-label="Open campaign navigation menu"
+            >
+              <span style={{ fontSize: '15px', lineHeight: 1 }}>☰</span>
+              <span className="mobile-nav-trigger-label">MENU</span>
+            </button>
+          )}
+          <button
+            type="button"
+            className="global-nav-brand"
+            onClick={() => {
+              playClickSfx();
+              onNavigate('home');
+            }}
+            onMouseEnter={playHoverSfx}
+            aria-label="Go to campaign home"
+          >
+            <img
+              src={getAssetUrl(isEdgerunners ? '/images/edgerunners-logo.png' : '/images/logo.png')}
+              alt={isEdgerunners ? 'Cyberpunk Edgerunners Buddy' : 'Cyberpunk RED Buddy'}
+              className={isEdgerunners ? 'global-nav-logo--edgerunners' : ''}
+            />
+          </button>
+        </div>
         <div className="global-nav-actions">
           {activeCampaign ? (
             <ActiveCampaignPill

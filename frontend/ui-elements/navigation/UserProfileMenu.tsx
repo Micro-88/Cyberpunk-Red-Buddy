@@ -26,6 +26,7 @@ export const UserProfileMenu: React.FC<UserProfileMenuProps> = ({
 
   return (
     <div
+      className="global-nav-profile-menu"
       style={{
         display: 'flex',
         alignItems: 'center',
@@ -36,6 +37,7 @@ export const UserProfileMenu: React.FC<UserProfileMenuProps> = ({
     >
       {/* Static [ Username  PROFILE ICON ] display */}
       <div
+        className="global-nav-profile-chip"
         style={{
           display: 'flex',
           alignItems: 'center',
@@ -51,12 +53,13 @@ export const UserProfileMenu: React.FC<UserProfileMenuProps> = ({
             flexDirection: 'column',
             alignItems: 'flex-end',
             fontFamily: 'var(--font-mono)',
+            minWidth: 0,
           }}
         >
-          <span style={{ fontSize: '9px', color: '#8f8fa8', letterSpacing: '1px' }}>
+          <span className="global-nav-user-role-label" style={{ fontSize: '9px', color: '#8f8fa8', letterSpacing: '1px' }}>
             {user.isGuest ? 'GUEST SESSION' : 'ONLINE OPERATIVE'}
           </span>
-          <span style={{ fontSize: '13px', color: '#00f0ff', fontWeight: 700, letterSpacing: '1px' }}>
+          <span style={{ fontSize: '13px', color: '#00f0ff', fontWeight: 700, letterSpacing: '1px', maxWidth: '140px', overflow: 'hidden', textOverflow: 'ellipsis' }}>
             {displayName.toUpperCase()}
           </span>
         </div>

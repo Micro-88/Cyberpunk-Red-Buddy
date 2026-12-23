@@ -90,8 +90,9 @@ export const PlayerSettingsPage: React.FC<PlayerSettingsPageProps> = ({
   };
 
   return (
-    <div style={{ width: '100%', minHeight: '100vh', margin: 0, padding: '12px 18px', boxSizing: 'border-box', position: 'relative' }}>
+    <div className="cyber-mobile-page-shell" style={{ width: '100%', minHeight: '100vh', margin: 0, padding: '12px 18px', boxSizing: 'border-box', position: 'relative' }}>
       <div
+        className="cyber-mobile-page-frame"
         style={{
           border: '1.5px solid var(--red-border)',
           position: 'relative',
@@ -138,7 +139,7 @@ export const PlayerSettingsPage: React.FC<PlayerSettingsPageProps> = ({
               </div>
             )}
 
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: '14px' }}>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 260px), 1fr))', gap: '14px' }}>
               {/* Profile Card */}
               <div style={{ background: 'rgba(10, 10, 18, 0.94)', border: '1px solid rgba(0, 240, 255, 0.35)', padding: '18px', display: 'flex', flexDirection: 'column', gap: '10px' }}>
                 <h2 style={{ fontFamily: 'var(--font-display)', fontSize: '17px', color: '#00f0ff', margin: 0 }}>

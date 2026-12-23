@@ -177,7 +177,7 @@ export const SkillsPanel: React.FC<SkillsPanelProps> = ({
       <div
         style={{
           display: 'grid',
-          gridTemplateColumns: 'repeat(auto-fit, minmax(290px, 1fr))',
+          gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 290px), 1fr))',
           gap: '12px'
         }}
       >
@@ -259,6 +259,7 @@ export const SkillsPanel: React.FC<SkillsPanelProps> = ({
       {/* Sub-Skill Creation Modal */}
       {subSkillDialog && (
         <div
+          className="cyber-modal-backdrop"
           style={{
             position: 'fixed',
             top: 0,
@@ -275,6 +276,7 @@ export const SkillsPanel: React.FC<SkillsPanelProps> = ({
           onClick={() => setSubSkillDialog(null)}
         >
           <div
+            className="cyber-modal-dialog"
             onClick={(e) => e.stopPropagation()}
             style={{
               background: '#0d0d14',

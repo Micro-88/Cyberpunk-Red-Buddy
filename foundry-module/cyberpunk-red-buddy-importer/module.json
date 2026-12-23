@@ -1,0 +1,28 @@
+{
+  "id": "cyberpunk-red-buddy-importer",
+  "title": "Cyberpunk RED Buddy — Safe JSON Importer",
+  "description": "Optional offline helper for Foundry VTT v12 + cyberpunk-red-core that imports Cyberpunk RED Buddy character JSON snapshots and safely updates existing Actors matched by sourceCharacterId without duplicates or external network calls.",
+  "version": "1.0.0",
+  "compatibility": {
+    "minimum": "12",
+    "verified": "12",
+    "maximum": "12"
+  },
+  "authors": [
+    {
+      "name": "Cyberpunk RED Buddy"
+    }
+  ],
+  "relationships": {
+    "systems": [
+      {
+        "id": "cyberpunk-red-core",
+        "type": "system",
+        "compatibility": {}
+      }
+    ]
+  },
+  "esmodules": [
+    "scripts/importer.mjs"
+  ]
+}

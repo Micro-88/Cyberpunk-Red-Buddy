@@ -693,7 +693,7 @@ export const NightCityInteractiveMap: React.FC<NightCityInteractiveMapProps> = (
         </div>
 
         {/* POI Search & Category Filter */}
-        <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px', alignItems: 'center' }}>
+        <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px', alignItems: 'center', flex: '1 1 260px', minWidth: 0 }}>
           <input
             className="nc-input"
             type="search"
@@ -701,13 +701,14 @@ export const NightCityInteractiveMap: React.FC<NightCityInteractiveMapProps> = (
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Search POIs..."
             aria-label="Search points of interest"
-            style={{ minWidth: '150px' }}
+            style={{ minWidth: '130px', flex: '1 1 140px' }}
           />
           <select
             className="nc-select"
             value={categoryFilter}
             onChange={(e) => setCategoryFilter(e.target.value as MapPoiCategory | 'all')}
             aria-label="Filter POIs by category"
+            style={{ flex: '1 1 140px' }}
           >
             <option value="all">ALL POIS ({pois.length})</option>
             <option value="rp_location">RP LOCATIONS</option>
@@ -970,7 +971,7 @@ export const NightCityInteractiveMap: React.FC<NightCityInteractiveMapProps> = (
                 <>
                   <p style={{ margin: 0, color: '#c4c4d0', fontSize: '12.5px', lineHeight: 1.5 }}>
                     {activeMap.mapType === 'default'
-                      ? 'Night City 2045 Atlas tiles have not been published yet. Run `backend/database/campaign_maps_migration.sql` and execute `pnpm run seed:night-city-map` once to publish the shared tile pyramid.'
+                      ? 'Night City 2045 Atlas tiles have not been published yet. Apply `supabase/migrations/20261222000000_baseline.sql` and run `pnpm run seed:night-city-map` once to publish the shared tile pyramid.'
                       : 'The image pyramid is currently being cut into Deep Zoom WebP tiles and verified. Opening and editing remain locked until processing finishes.'}
                   </p>
                   <div style={{ height: '10px', background: 'rgba(255,255,255,0.1)', overflow: 'hidden' }}>

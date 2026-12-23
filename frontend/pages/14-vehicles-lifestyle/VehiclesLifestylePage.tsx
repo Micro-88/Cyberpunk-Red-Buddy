@@ -81,8 +81,9 @@ export const VehiclesLifestylePage: React.FC<VehiclesLifestylePageProps> = ({ on
   const isLocked = playerAccessState.isFeatureLocked('inventory');
 
   return (
-    <div style={{ width: '100%', minHeight: '100vh', padding: '12px 18px', boxSizing: 'border-box' }}>
+    <div className="cyber-mobile-page-shell" style={{ width: '100%', minHeight: '100vh', padding: '12px 18px', boxSizing: 'border-box' }}>
       <div
+        className="cyber-mobile-page-frame"
         style={{
           border: '1.5px solid var(--red-border)',
           position: 'relative',

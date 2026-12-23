@@ -173,6 +173,7 @@ export const GmGiveItemModal: React.FC<GmGiveItemModalProps> = ({
 
   return (
     <div
+      className="cyber-modal-backdrop"
       style={{
         position: 'fixed',
         inset: 0,
@@ -187,6 +188,7 @@ export const GmGiveItemModal: React.FC<GmGiveItemModalProps> = ({
       onClick={isDistributing ? undefined : onClose}
     >
       <div
+        className="cyber-modal-dialog"
         onClick={(e) => e.stopPropagation()}
         style={{
           width: '100%',
@@ -200,7 +202,7 @@ export const GmGiveItemModal: React.FC<GmGiveItemModalProps> = ({
           padding: '20px',
           boxShadow: '0 0 32px var(--red-tint-border)',
           fontFamily: 'var(--font-mono)',
-          overflow: 'hidden',
+          overflowY: 'auto',
         }}
       >
         {/* Header */}
@@ -317,7 +319,7 @@ export const GmGiveItemModal: React.FC<GmGiveItemModalProps> = ({
         )}
 
         {/* Scrollable Results List + Selected Item Review Split */}
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(290px, 1fr))', gap: '12px', flex: 1, minHeight: 0, overflow: 'hidden' }}>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 290px), 1fr))', gap: '12px', flex: 1, minHeight: 0, overflow: 'hidden' }}>
           {/* Results Grid/List */}
           <div style={{ overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: '7px', paddingRight: '4px', maxHeight: '420px' }}>
             {isLoading ? (

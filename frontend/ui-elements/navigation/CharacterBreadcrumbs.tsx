@@ -16,6 +16,7 @@ const PAGE_LABELS: Record<string, string> = {
   cybernetics: 'Cybernetics',
   marketplace: '24 Hour Market',
   'vehicles-lifestyle': 'Vehicles & Lifestyle',
+  trading: 'Crew Trading',
   downtime: 'Downtime',
   'gm-roster': 'Crew Roster',
   'player-characters': 'Player Characters',

@@ -93,7 +93,7 @@ export const CombatModalContent: React.FC = () => {
           </div>
 
           {/* Aimed Shots & Cover */}
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '14px' }}>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 280px), 1fr))', gap: '14px' }}>
             <div style={{ background: 'rgba(12, 12, 20, 0.9)', border: '1px solid var(--red-tint-strong)', padding: '14px 16px' }}>
               <strong style={{ fontFamily: 'var(--font-display)', fontSize: '15px', color: '#ffb700' }}>
                 🎯 AIMED SHOTS (-8 PENALTY)
@@ -221,7 +221,7 @@ export const CombatModalContent: React.FC = () => {
             <span style={{ fontFamily: 'var(--font-display)', fontSize: '14px', color: 'var(--red-bright)', letterSpacing: '1px', display: 'block', marginBottom: '8px' }}>
               COMMON ARMOR STOPPING POWER (SP) TIERS
             </span>
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: '8px' }}>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 260px), 1fr))', gap: '8px' }}>
               {ARMOR_TIERS_TABLE.map(a => (
                 <div key={a.type} style={{ background: 'rgba(12, 12, 18, 0.9)', border: '1px solid var(--red-tint-md)', padding: '10px 12px' }}>
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>

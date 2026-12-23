@@ -85,6 +85,7 @@ export const MarketplaceCatalogSeedModal: React.FC<
 
   return (
     <div
+      className="cyber-modal-backdrop"
       role="presentation"
       onMouseDown={(event) => {
         if (event.target === event.currentTarget && !isImporting) onClose();
@@ -102,6 +103,7 @@ export const MarketplaceCatalogSeedModal: React.FC<
       }}
     >
       <section
+        className="cyber-modal-dialog"
         role="dialog"
         aria-modal="true"
         aria-labelledby="marketplace-seed-title"

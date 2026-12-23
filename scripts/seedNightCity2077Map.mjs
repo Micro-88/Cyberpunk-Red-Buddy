@@ -7,7 +7,7 @@ import {
   generateAndUploadDziTiles,
 } from './lib/mapTileGenerator.mjs';
 
-const DEFAULT_2077_MAP_PATH = path.resolve(process.cwd(), 'Design Inspire/2077 map.png');
+const DEFAULT_2077_MAP_PATH = path.resolve(process.cwd(), 'docs/reference/maps/night-city-2077-map.png');
 
 function parseCliFileArg() {
   const idx = process.argv.indexOf('--file');
@@ -33,7 +33,7 @@ async function main() {
 
   if (fetchErr || !defRow) {
     throw new Error(
-      `default_maps row "night-city-2077" missing. Run backend/database/campaign_editions_migration.sql first. (${fetchErr?.message || ''})`
+      `default_maps row "night-city-2077" missing. Apply supabase/migrations/20261222000000_baseline.sql first. (${fetchErr?.message || ''})`
     );
   }
 

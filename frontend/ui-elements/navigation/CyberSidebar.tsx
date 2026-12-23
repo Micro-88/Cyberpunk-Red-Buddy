@@ -24,28 +24,33 @@ export const CyberSidebar: React.FC<CyberSidebarProps> = ({
 
   if (activeRole === 'player') {
     return (
-      <PlayerSidebar
-        activeId={activeId}
-        onNavigate={onNavigate}
-        onHover={onHover}
-        onClickSfx={playClickSfx}
-      />
+      <div className="cyber-desktop-sidebar-slot">
+        <PlayerSidebar
+          activeId={activeId}
+          onNavigate={onNavigate}
+          onHover={onHover}
+          onClickSfx={playClickSfx}
+        />
+      </div>
     );
   }
 
   if (activeRole === 'gm') {
     return (
-      <GmSidebar
-        activeId={activeId}
-        onNavigate={onNavigate}
-        onHover={onHover}
-        onClickSfx={playClickSfx}
-      />
+      <div className="cyber-desktop-sidebar-slot">
+        <GmSidebar
+          activeId={activeId}
+          onNavigate={onNavigate}
+          onHover={onHover}
+          onClickSfx={playClickSfx}
+        />
+      </div>
     );
   }
 
   const roleNavItems = getNavigationItemsForRole(activeRole);
   return (
+    <div className="cyber-desktop-sidebar-slot">
     <aside className="cyber-sidebar-scroll" style={{ gap: '14px' }}>
       {/* Nav Menu */}
       <nav style={{ display: 'flex', flexDirection: 'column', gap: '9px' }}>
@@ -112,5 +117,6 @@ export const CyberSidebar: React.FC<CyberSidebarProps> = ({
         </div>
       </div>
     </aside>
+    </div>
   );
 };

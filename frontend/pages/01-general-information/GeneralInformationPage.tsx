@@ -201,7 +201,7 @@ export const GeneralInformationPage: React.FC<GeneralInformationPageProps> = ({
             </span>
           </div>
 
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '14px' }}>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 280px), 1fr))', gap: '14px' }}>
             {/* Feature 1: 12-Table Cyberware Architecture */}
             <div style={{ background: 'rgba(12, 12, 20, 0.9)', border: '1px solid rgba(0, 240, 255, 0.35)', padding: '16px', borderLeft: '3px solid #00f0ff' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '8px' }}>
@@ -344,7 +344,7 @@ export const GeneralInformationPage: React.FC<GeneralInformationPageProps> = ({
           </span>
         </div>
 
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '14px' }}>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 280px), 1fr))', gap: '14px' }}>
           {/* Feature 1: Supabase Backend */}
           <div style={{ background: 'rgba(12, 12, 20, 0.9)', border: '1px solid rgba(0, 240, 255, 0.35)', padding: '16px', borderLeft: '3px solid #00f0ff' }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '8px' }}>

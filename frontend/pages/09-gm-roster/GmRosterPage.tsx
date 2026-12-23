@@ -533,8 +533,9 @@ export const GmRosterPage: React.FC<GmRosterPageProps> = ({ onNavigate }) => {
   };
 
   return (
-    <div style={{ width: '100%', minHeight: '100vh', margin: 0, padding: '12px 18px', boxSizing: 'border-box', position: 'relative' }}>
+    <div className="cyber-mobile-page-shell" style={{ width: '100%', minHeight: '100vh', margin: 0, padding: '12px 18px', boxSizing: 'border-box', position: 'relative' }}>
       <div
+        className="cyber-mobile-page-frame"
         style={{
           border: '1.5px solid var(--red-border)',
           position: 'relative',
@@ -1807,6 +1808,7 @@ export const GmRosterPage: React.FC<GmRosterPageProps> = ({ onNavigate }) => {
       {/* Give NPC to Player Modal */}
       {giveModalNpc && (
         <div
+          className="cyber-modal-backdrop"
           style={{
             position: 'fixed',
             inset: 0,
@@ -1819,8 +1821,10 @@ export const GmRosterPage: React.FC<GmRosterPageProps> = ({ onNavigate }) => {
           }}
         >
           <div
+            className="cyber-modal-dialog"
             style={{
               width: 'min(100%, 480px)',
+              overflowY: 'auto',
               background: '#0a0a10',
               border: '1.5px solid #00f0ff',
               boxShadow: '0 0 30px rgba(0, 240, 255, 0.25)',
@@ -1970,6 +1974,7 @@ export const GmRosterPage: React.FC<GmRosterPageProps> = ({ onNavigate }) => {
       {/* Take Player Character from Player Confirmation Modal */}
       {takeModalPc && (
         <div
+          className="cyber-modal-backdrop"
           style={{
             position: 'fixed',
             inset: 0,
@@ -1982,8 +1987,10 @@ export const GmRosterPage: React.FC<GmRosterPageProps> = ({ onNavigate }) => {
           }}
         >
           <div
+            className="cyber-modal-dialog"
             style={{
               width: 'min(100%, 480px)',
+              overflowY: 'auto',
               background: '#0a0a10',
               border: '1.5px solid var(--red-neon)',
               boxShadow: '0 0 30px var(--red-tint-strong)',
@@ -2097,6 +2104,7 @@ export const GmRosterPage: React.FC<GmRosterPageProps> = ({ onNavigate }) => {
       {/* Modal: Confirm Delete Character (PC or NPC) */}
       {confirmDeleteChar && (
         <div
+          className="cyber-modal-backdrop"
           style={{
             position: 'fixed',
             inset: 0,
@@ -2109,8 +2117,10 @@ export const GmRosterPage: React.FC<GmRosterPageProps> = ({ onNavigate }) => {
           }}
         >
           <div
+            className="cyber-modal-dialog"
             style={{
               width: 'min(100%, 480px)',
+              overflowY: 'auto',
               background: '#0a0a10',
               border: '1.5px solid var(--red-neon)',
               boxShadow: '0 0 32px var(--red-tint-strong)',

@@ -127,6 +127,7 @@ export const CyberwareQuickchangeModal: React.FC<CyberwareQuickchangeModalProps>
 
   return (
     <div
+      className="cyber-modal-backdrop"
       style={{
         position: 'fixed',
         inset: 0,
@@ -141,6 +142,7 @@ export const CyberwareQuickchangeModal: React.FC<CyberwareQuickchangeModalProps>
       onClick={isBusy ? undefined : onClose}
     >
       <div
+        className="cyber-modal-dialog"
         onClick={(e) => e.stopPropagation()}
         style={{
           width: '100%',
@@ -231,7 +233,7 @@ export const CyberwareQuickchangeModal: React.FC<CyberwareQuickchangeModalProps>
           </div>
         )}
 
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(310px, 1fr))', gap: '14px' }}>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 310px), 1fr))', gap: '14px' }}>
           {/* Column 1: Currently Installed Compatible Modules */}
           <div style={{ border: '1px solid rgba(0, 255, 136, 0.35)', padding: '12px', display: 'grid', gap: '8px', alignContent: 'start' }}>
             <strong style={{ color: '#00ff88', fontSize: '12px' }}>

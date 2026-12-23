@@ -105,6 +105,7 @@ export const MapUploadModal: React.FC<MapUploadModalProps> = ({
 
   return (
     <div
+      className="cyber-modal-backdrop"
       style={{
         position: 'fixed',
         inset: 0,
@@ -119,11 +120,13 @@ export const MapUploadModal: React.FC<MapUploadModalProps> = ({
       onClick={isSubmitting ? undefined : onClose}
     >
       <form
+        className="cyber-modal-dialog"
         onSubmit={(e) => void handleSubmit(e)}
         onClick={(e) => e.stopPropagation()}
         style={{
           width: '100%',
           maxWidth: '520px',
+          overflowY: 'auto',
           background: '#0a0a10',
           border: '1.5px solid var(--red-neon)',
           padding: '20px',

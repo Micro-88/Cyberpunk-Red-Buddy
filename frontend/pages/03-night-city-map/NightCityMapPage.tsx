@@ -42,8 +42,9 @@ export const NightCityMapPage: React.FC<NightCityMapPageProps> = ({
   };
 
   return (
-    <div style={{ width: '100%', minHeight: '100vh', margin: 0, padding: '12px 18px', boxSizing: 'border-box', position: 'relative' }}>
+    <div className="cyber-mobile-page-shell" style={{ width: '100%', minHeight: '100vh', margin: 0, padding: '12px 18px', boxSizing: 'border-box', position: 'relative' }}>
       <div
+        className="cyber-mobile-page-frame"
         style={{
           border: '1.5px solid var(--red-border)',
           position: 'relative',
@@ -140,7 +141,8 @@ export const NightCityMapPage: React.FC<NightCityMapPageProps> = ({
 
         {/* 2-Column Layout */}
         <main className="cyber-page-layout">
-          {/* Left Sidebar */}
+          {/* Left Sidebar (hidden under <=880px where MobileNavDrawer takes over) */}
+          <div className="cyber-desktop-sidebar-slot">
           {activeRole === 'player' ? (
             <PlayerSidebar
               activeId="map"
@@ -266,6 +268,7 @@ export const NightCityMapPage: React.FC<NightCityMapPageProps> = ({
               </div>
             </aside>
           )}
+          </div>
 
           {/* Right Main Map Area */}
           <section

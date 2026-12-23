@@ -31,7 +31,7 @@ function formatDowntimeError(error: { code?: string; message?: string }): string
     lower.includes('could not find the table') ||
     lower.includes('could not find the function')
   ) {
-    return 'Downtime Supabase tables/RPCs are not installed yet. Run backend/database/downtime_system_migration.sql in Supabase SQL Editor.';
+    return 'Downtime Supabase tables/RPCs are not installed yet. Apply supabase/migrations/20261222000000_baseline.sql in Supabase SQL Editor.';
   }
   return msg;
 }

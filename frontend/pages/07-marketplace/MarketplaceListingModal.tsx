@@ -357,6 +357,7 @@ export const MarketplaceListingModal: React.FC<MarketplaceListingModalProps> = (
 
   return (
     <div
+      className="cyber-modal-backdrop"
       style={{
         position: 'fixed',
         inset: 0,
@@ -370,6 +371,7 @@ export const MarketplaceListingModal: React.FC<MarketplaceListingModalProps> = (
       }}
     >
       <form
+        className="cyber-modal-dialog"
         onSubmit={handleSubmit}
         style={{
           width: 'min(100%, 720px)',

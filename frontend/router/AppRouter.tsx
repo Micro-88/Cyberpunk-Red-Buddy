@@ -5,6 +5,9 @@ import { Scanlines } from '../ui-elements/cyber-decorations/Scanlines';
 import { Vignette } from '../ui-elements/cyber-decorations/Vignette';
 import { GlobalAuthenticatedNavbar } from '../ui-elements/navigation/GlobalAuthenticatedNavbar';
 import { CharacterBreadcrumbs } from '../ui-elements/navigation/CharacterBreadcrumbs';
+import { MobileNavProvider } from '../ui-elements/navigation/MobileNavContext';
+import { MobileNavDrawer } from '../ui-elements/navigation/MobileNavDrawer';
+import { MobileQuickBar } from '../ui-elements/navigation/MobileQuickBar';
 import { CampaignTourOverlay } from '../ui-elements/tour/CampaignTourOverlay';
 
 const LandingPage = React.lazy(() =>
@@ -104,6 +107,11 @@ const VehiclesLifestylePage = React.lazy(() =>
     default: module.VehiclesLifestylePage,
   }))
 );
+const PlayerTradingPage = React.lazy(() =>
+  import('../pages/15-player-trading/PlayerTradingPage').then((module) => ({
+    default: module.PlayerTradingPage,
+  }))
+);
 
 const RouteLoadingFallback: React.FC = () => (
   <div
@@ -144,6 +152,7 @@ export type PageRoute =
   | 'downtime'
   | 'trauma-team'
   | 'vehicles-lifestyle'
+  | 'trading'
   | 'settings';
 
 export const AppRouter: React.FC = () => {
@@ -182,6 +191,7 @@ export const AppRouter: React.FC = () => {
     if (window.location.hash === '#downtime') return 'downtime';
     if (window.location.hash === '#trauma-team') return 'trauma-team';
     if (window.location.hash === '#vehicles-lifestyle') return 'vehicles-lifestyle';
+    if (window.location.hash === '#trading') return 'trading';
     if (window.location.hash === '#settings') return 'settings';
     return 'home';
   });
@@ -232,6 +242,8 @@ export const AppRouter: React.FC = () => {
         setCurrentPage('trauma-team');
       } else if (window.location.hash === '#vehicles-lifestyle') {
         setCurrentPage('vehicles-lifestyle');
+      } else if (window.location.hash === '#trading') {
+        setCurrentPage('trading');
       } else if (window.location.hash === '#settings') {
         setCurrentPage('settings');
       } else {
@@ -313,6 +325,8 @@ export const AppRouter: React.FC = () => {
       navigateTo('trauma-team');
     } else if (targetId === 'vehicles-lifestyle' || targetId === 'vehicles') {
       navigateTo('vehicles-lifestyle');
+    } else if (targetId === 'trading' || targetId === 'player-trading') {
+      navigateTo('trading');
     } else if (targetId === 'settings') {
       navigateTo('settings');
     } else {
@@ -373,18 +387,19 @@ export const AppRouter: React.FC = () => {
 
   // Once a campaign is entered, render the existing campaign workspace pages
   return (
-    <div className="app-container" data-campaign-edition={activeEdition}>
-      {/* CRT Scanlines & Vignette Cyberpunk Atmosphere */}
-      <Scanlines />
-      <Vignette />
-      <GlobalAuthenticatedNavbar onNavigate={handleGenericNavigate} />
-      <CharacterBreadcrumbs
-        currentPage={currentPage}
-        onNavigate={handleGenericNavigate}
-      />
+    <MobileNavProvider currentPage={currentPage} hasCampaignDrawer>
+      <div className="app-container" data-campaign-edition={activeEdition}>
+        {/* CRT Scanlines & Vignette Cyberpunk Atmosphere */}
+        <Scanlines />
+        <Vignette />
+        <GlobalAuthenticatedNavbar onNavigate={handleGenericNavigate} />
+        <CharacterBreadcrumbs
+          currentPage={currentPage}
+          onNavigate={handleGenericNavigate}
+        />
 
-      {/* Page Routing */}
-      <React.Suspense fallback={<RouteLoadingFallback />}>
+        {/* Page Routing */}
+        <React.Suspense fallback={<RouteLoadingFallback />}>
         {currentPage === 'factions' ? (
           <FactionsPage onNavigate={handleGenericNavigate} />
         ) : currentPage === 'night-city-db' ? (
@@ -427,6 +442,8 @@ export const AppRouter: React.FC = () => {
           <TraumaTeamPage onNavigate={handleGenericNavigate} />
         ) : currentPage === 'vehicles-lifestyle' ? (
           <VehiclesLifestylePage onNavigate={handleGenericNavigate} />
+        ) : currentPage === 'trading' ? (
+          <PlayerTradingPage onNavigate={handleGenericNavigate} />
         ) : currentPage === 'player-characters' && activeRole === 'player' ? (
           <PlayerCharactersPage onNavigate={handleGenericNavigate} />
         ) : currentPage === 'gm-roster' && activeRole === 'gm' ? (
@@ -448,10 +465,19 @@ export const AppRouter: React.FC = () => {
           />
         )}
       </React.Suspense>
+      <MobileNavDrawer
+        currentPage={currentPage}
+        onNavigate={handleGenericNavigate}
+      />
+      <MobileQuickBar
+        currentPage={currentPage}
+        onNavigate={handleGenericNavigate}
+      />
       <CampaignTourOverlay
         currentPage={currentPage}
         onNavigate={handleGenericNavigate}
       />
     </div>
+    </MobileNavProvider>
   );
 };

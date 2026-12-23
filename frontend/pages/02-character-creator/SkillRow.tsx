@@ -5,6 +5,7 @@ interface SkillRowProps {
   skill: SkillEntry;
   statValue: number;
   maxAllowedLevel?: number;
+  allowUncapped?: boolean;
   description?: string;
   readOnly?: boolean;
   onLevelChange: (newLevel: number) => void;
@@ -17,6 +18,7 @@ export const SkillRow: React.FC<SkillRowProps> = ({
   skill,
   statValue,
   maxAllowedLevel,
+  allowUncapped = false,
   description,
   readOnly = false,
   onLevelChange,
@@ -129,17 +131,22 @@ export const SkillRow: React.FC<SkillRowProps> = ({
         <input
           type="number"
           min={0}
-          max={maxAllowedLevel !== undefined ? maxAllowedLevel : 10}
+          max={maxAllowedLevel !== undefined ? maxAllowedLevel : allowUncapped ? undefined : 10}
           value={skill.level}
           readOnly={readOnly}
           onChange={(e) => {
             const val = parseInt(e.target.value, 10);
             const targetVal = isNaN(val) ? 0 : val;
-            const capped = maxAllowedLevel !== undefined ? Math.min(maxAllowedLevel, targetVal) : targetVal;
-            onLevelChange(Math.max(0, Math.min(10, capped)));
+            const capped =
+              maxAllowedLevel !== undefined
+                ? Math.min(maxAllowedLevel, targetVal)
+                : allowUncapped
+                ? targetVal
+                : Math.min(10, targetVal);
+            onLevelChange(Math.max(0, capped));
           }}
           style={{
-            width: '36px',
+            width: allowUncapped ? '44px' : '36px',
             background: '#09090e',
             border: '1px solid ' + (skill.level > 0 ? 'var(--red-neon)' : 'var(--red-tint-border)'),
             color: '#ffffff',

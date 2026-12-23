@@ -12,7 +12,7 @@ function formatTraumaError(error: { code?: string; message?: string }): string {
   const msg = error.message || 'Trauma Team operation failed.';
   const lower = msg.toLowerCase();
   if (lower.includes('could not find the table') || lower.includes('could not find the function')) {
-    return 'Trauma Team database tables/RPCs are not installed yet. Run backend/database/weekly_update_migration.sql in Supabase SQL Editor.';
+    return 'Trauma Team database tables/RPCs are not installed yet. Apply supabase/migrations/20261222000000_baseline.sql in Supabase SQL Editor.';
   }
   return msg;
 }

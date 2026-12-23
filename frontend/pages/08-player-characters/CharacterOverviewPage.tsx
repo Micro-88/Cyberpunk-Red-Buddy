@@ -9,6 +9,7 @@ import { UserProfileMenu } from '../../ui-elements/navigation/UserProfileMenu';
 import { CampaignCrewModal } from '../../ui-elements/navigation/CampaignCrewModal';
 import { LockedFeaturePreview } from '../../ui-elements/characters/LockedFeaturePreview';
 import { CharacterHealthHealingPanel } from '../../ui-elements/characters/CharacterHealthHealingPanel';
+import { FoundryExportModal } from '../../ui-elements/modals/FoundryExportModal';
 import { evaluateCharacterCyberneticEffects } from '../../utils/cyberneticEffectProcessor';
 import { StatKey } from '../../types/character';
 
@@ -34,11 +35,14 @@ export const CharacterOverviewPage: React.FC<CharacterOverviewPageProps> = ({
 }) => {
   const {
     activeCampaign,
+    activeEdition,
     activeRole,
     playerCharacters,
+    isLoadingPlayerCharacters,
     viewedCharacterId,
     setViewedCharacterId,
     activeCharacter,
+    isLoadingActiveCharacter,
     setActiveCharacterById,
     isUpdatingActiveCharacter,
     refreshActiveCharacter,
@@ -48,6 +52,7 @@ export const CharacterOverviewPage: React.FC<CharacterOverviewPageProps> = ({
   } = useCampaign();
   const { playClickSfx, playHoverSfx, playModalSfx } = useCyberAudio();
   const [isCrewModalOpen, setIsCrewModalOpen] = useState(false);
+  const [isFoundryExportOpen, setIsFoundryExportOpen] = useState(false);
   const [toastMsg, setToastMsg] = useState<string | null>(null);
 
   const viewedChar =
@@ -438,6 +443,33 @@ export const CharacterOverviewPage: React.FC<CharacterOverviewPageProps> = ({
               >
                 📄 VIEW CHARACTER SHEET
               </button>
+
+              <button
+                type="button"
+                disabled={isLoadingPlayerCharacters || isLoadingActiveCharacter || !viewedChar}
+                onClick={() => {
+                  playModalSfx();
+                  setIsFoundryExportOpen(true);
+                }}
+                onMouseEnter={playHoverSfx}
+                style={{
+                  background: 'var(--red-tint-sm)',
+                  border: '1.5px solid var(--red-neon)',
+                  color: 'var(--red-bright)',
+                  fontFamily: 'var(--font-mono)',
+                  fontSize: '12px',
+                  fontWeight: 800,
+                  padding: '9px 14px',
+                  cursor:
+                    isLoadingPlayerCharacters || isLoadingActiveCharacter || !viewedChar
+                      ? 'wait'
+                      : 'pointer',
+                }}
+              >
+                {isLoadingPlayerCharacters || isLoadingActiveCharacter
+                  ? 'LOADING CHARACTER...'
+                  : '⬇ FOUNDRY VTT EXPORT'}
+              </button>
             </div>
           </div>
 
@@ -708,8 +740,9 @@ export const CharacterOverviewPage: React.FC<CharacterOverviewPageProps> = ({
   };
 
   return (
-    <div style={{ width: '100%', minHeight: '100vh', margin: 0, padding: '12px 18px', boxSizing: 'border-box', position: 'relative' }}>
+    <div className="cyber-mobile-page-shell" style={{ width: '100%', minHeight: '100vh', margin: 0, padding: '12px 18px', boxSizing: 'border-box', position: 'relative' }}>
       <div
+        className="cyber-mobile-page-frame"
         style={{
           border: '1.5px solid var(--red-border)',
           position: 'relative',
@@ -793,6 +826,21 @@ export const CharacterOverviewPage: React.FC<CharacterOverviewPageProps> = ({
         onClose={() => setIsCrewModalOpen(false)}
         onHover={playHoverSfx}
       />
+
+      {activeCampaign && (
+        <FoundryExportModal
+          isOpen={isFoundryExportOpen}
+          campaignId={activeCampaign.id}
+          campaignName={activeCampaign.name}
+          campaignEdition={activeEdition}
+          characterId={viewedChar?.id ?? null}
+          characterName={viewedChar?.characterName ?? ''}
+          isParentLoading={isLoadingPlayerCharacters || isLoadingActiveCharacter}
+          onClose={() => setIsFoundryExportOpen(false)}
+          onHover={playHoverSfx}
+          onClickSfx={playClickSfx}
+        />
+      )}
     </div>
   );
 };

@@ -249,6 +249,7 @@ export const MapPoiEditorModal: React.FC<MapPoiEditorModalProps> = ({
 
   return (
     <div
+      className="cyber-modal-backdrop"
       style={{
         position: 'fixed',
         inset: 0,
@@ -263,6 +264,7 @@ export const MapPoiEditorModal: React.FC<MapPoiEditorModalProps> = ({
       onClick={onClose}
     >
       <form
+        className="cyber-modal-dialog"
         onSubmit={(e) => void handleSubmit(e)}
         onClick={(e) => e.stopPropagation()}
         style={{

@@ -135,7 +135,7 @@ export const ClassesModalContent: React.FC<ClassesModalContentProps> = ({ onSele
         </p>
 
         {/* Mechanics Sub-items */}
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '12px' }}>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 280px), 1fr))', gap: '12px' }}>
           {currentRole.roleAbilityMechanics.map((mech, idx) => (
             <div
               key={idx}
@@ -158,7 +158,7 @@ export const ClassesModalContent: React.FC<ClassesModalContentProps> = ({ onSele
       </div>
 
       {/* Key Skills & Role Lifepath Two-Column Grid */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(360px, 1fr))', gap: '18px' }}>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 340px), 1fr))', gap: '18px' }}>
         {/* Core Starting Skills */}
         <div style={{ background: 'rgba(10, 10, 18, 0.85)', border: '1px solid var(--red-tint-md)', padding: '18px' }}>
           <h4 style={{ fontFamily: 'var(--font-display)', fontSize: '15px', color: 'var(--red-bright)', letterSpacing: '1.2px', margin: '0 0 12px 0', fontWeight: 800 }}>

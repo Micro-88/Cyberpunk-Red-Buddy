@@ -694,8 +694,9 @@ export const MarketplacePage: React.FC<MarketplacePageProps> = ({ onNavigate }) 
   };
 
   return (
-    <div style={{ width: '100%', minHeight: '100vh', margin: 0, padding: '12px 18px', boxSizing: 'border-box', position: 'relative' }}>
+    <div className="cyber-mobile-page-shell" style={{ width: '100%', minHeight: '100vh', margin: 0, padding: '12px 18px', boxSizing: 'border-box', position: 'relative' }}>
       <div
+        className="cyber-mobile-page-frame"
         style={{
           border: '1.5px solid var(--red-border)',
           position: 'relative',
@@ -1926,6 +1927,7 @@ export const MarketplacePage: React.FC<MarketplacePageProps> = ({ onNavigate }) 
       {/* GM Override Confirmation Dialog */}
       {isGm && gmOverrideModalOpen && selectedItem && purchasingCharacter && (
         <div
+          className="cyber-modal-backdrop"
           style={{
             position: 'fixed',
             inset: 0,
@@ -1938,6 +1940,7 @@ export const MarketplacePage: React.FC<MarketplacePageProps> = ({ onNavigate }) 
           }}
         >
           <div
+            className="cyber-modal-dialog"
             style={{
               width: 'min(100%, 500px)',
               background: '#0a0a10',

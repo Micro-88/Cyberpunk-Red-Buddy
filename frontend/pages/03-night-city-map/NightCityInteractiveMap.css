@@ -144,7 +144,8 @@
   }
 
   .nc-map-viewport {
-    height: clamp(360px, 60vh, 560px);
+    height: clamp(320px, 56dvh, 520px);
+    min-height: 300px;
   }
 
   .nc-map-drawer {
@@ -152,5 +153,42 @@
     max-height: none;
     border-left: none;
     border-top: 1.5px solid var(--red-border);
+  }
+}
+
+@media (max-width: 767px) {
+  .nc-map-toolbar {
+    padding: 8px 10px;
+    gap: 8px;
+  }
+
+  .nc-map-gm-drawbar {
+    padding: 8px 10px;
+    gap: 6px;
+    overflow-x: auto;
+    flex-wrap: nowrap;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .nc-btn {
+    min-height: 40px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .nc-select,
+  .nc-input {
+    min-height: 40px;
+    max-width: 100%;
+  }
+
+  .nc-map-hud {
+    bottom: 8px;
+    left: 8px;
+    padding: 5px 9px;
+    font-size: 11px;
+    max-width: calc(100% - 16px);
   }
 }

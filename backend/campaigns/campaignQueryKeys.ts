@@ -30,6 +30,10 @@ export const campaignQueryKeys = {
     ['campaign', campaignId, 'maps'] as const,
   gmDowntimeBundle: (campaignId: string) =>
     ['campaign', campaignId, 'gm-downtime-bundle'] as const,
+  playerTrades: (campaignId: string, userId: string) =>
+    ['campaign', campaignId, 'player-trades', userId] as const,
+  tradeRecipients: (campaignId: string) =>
+    ['campaign', campaignId, 'trade-recipients'] as const,
   campaignTour: (campaignId: string, userId: string, role: string) =>
     ['campaign', campaignId, 'tour', userId, role] as const,
 };

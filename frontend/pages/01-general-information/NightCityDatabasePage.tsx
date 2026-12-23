@@ -78,8 +78,9 @@ export const NightCityDatabasePage: React.FC<NightCityDatabasePageProps> = ({
   };
 
   return (
-    <div style={{ width: '100%', minHeight: '100vh', margin: 0, padding: '12px 18px', boxSizing: 'border-box', position: 'relative' }}>
+    <div className="cyber-mobile-page-shell" style={{ width: '100%', minHeight: '100vh', margin: 0, padding: '12px 18px', boxSizing: 'border-box', position: 'relative' }}>
       <div
+        className="cyber-mobile-page-frame"
         style={{
           border: '1.5px solid var(--red-border)',
           position: 'relative',
@@ -414,7 +415,7 @@ export const NightCityDatabasePage: React.FC<NightCityDatabasePageProps> = ({
                       OPEN FULL FACTIONS ARCHIVE &rarr;
                     </button>
                   </div>
-                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(260px, 1fr))', gap: '10px' }}>
+                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%, 260px), 1fr))', gap: '10px' }}>
                     {FACTION_MEGACORPS.map((corp) => (
                       <div key={corp.id} style={{ background: 'rgba(14, 15, 24, 0.92)', border: '1px solid var(--red-tint-border)', padding: '12px' }}>
                         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '6px' }}>
@@ -452,7 +453,7 @@ export const NightCityDatabasePage: React.FC<NightCityDatabasePageProps> = ({
                       OPEN FULL FACTIONS ARCHIVE &rarr;
                     </button>
                   </div>
-                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(260px, 1fr))', gap: '10px' }}>
+                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%, 260px), 1fr))', gap: '10px' }}>
                     {FACTION_GANGS.map((gang) => (
                       <div key={gang.id} style={{ background: 'rgba(14, 15, 24, 0.92)', border: '1px solid var(--red-tint-border)', padding: '12px' }}>
                         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '6px' }}>

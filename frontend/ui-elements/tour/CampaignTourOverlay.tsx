@@ -183,9 +183,11 @@ export const CampaignTourOverlay: React.FC<CampaignTourOverlayProps> = ({
       return {
         position: 'fixed',
         left: '50%',
-        bottom: isNarrow ? '16px' : '50%',
+        bottom: isNarrow ? 'calc(70px + var(--safe-bottom, 0px))' : '50%',
         transform: isNarrow ? 'translateX(-50%)' : 'translate(-50%, 50%)',
-        width: 'min(440px, calc(100vw - 24px))',
+        width: 'min(440px, calc(100vw - 20px))',
+        maxHeight: 'calc(100dvh - 100px)',
+        overflowY: 'auto',
       };
     }
 

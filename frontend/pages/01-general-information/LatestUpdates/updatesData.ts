@@ -2,6 +2,23 @@ import { UpdateItemData } from '../../../types/cyberpunk';
 
 export const updatesItems: UpdateItemData[] = [
   {
+    id: 'patch-v2.2',
+    date: '2026-12-23',
+    title: 'Uncapped GM Boss / NPC Creation & Crew Player-to-Player Trading',
+    summary:
+      '• Uncapped GM Boss / NPC Architect: Removed Role Ability Rank, Core Attribute (2–10 / 62 pt), Skill Rank (86 pt / Rank 10), and starting Eurobuck caps whenever a GM creates or edits an NPC, while keeping standard creation rules intact for Player Characters.\n' +
+      '• Player-to-Player Crew Trading (Outside Downtime): Added 24/7 Crew Trading Exchange accessible anytime outside Downtime with live Supabase Realtime sync, supporting Items ↔ Items, Items ↔ EB, EB ↔ EB, and direct one-way Gifts across weapons, gear, armor, ammo, and uninstalled cyberware.'
+  },
+  {
+    id: 'patch-v2.1',
+    date: '2026-12-22',
+    title: 'Foundry VTT v12 Export, Mobile UI Overhaul & Production Repository Cleanup',
+    summary:
+      '• Foundry VTT v12 Manual Character Export: Added one-way Supabase → Foundry VTT (cyberpunk-red-core) Actor JSON export with snapshot versioning, schema validation report, Character Creator/Overview export buttons, and optional cyberpunk-red-buddy-importer module.\n' +
+      '• Mobile UI/UX Overhaul: Replaced stacked mobile sidebars with a slide-over Mobile Navigation Drawer and one-hand thumb quick bar (<=880px), added safe-area & iOS zoom-safe responsive rules across pages, responsive Weapon Stash/Creator/Map layouts, and dvh-bounded scrollable modals.\n' +
+      '• Repository Cleanup & Baseline Migration: Consolidated all 21 historical migrations and core campaign/character/marketplace DDL into a single fresh-install baseline (supabase/migrations/20261222000000_baseline.sql), organized reference assets under docs/reference/, removed unused legacy files, and published full README & docs/ guides.'
+  },
+  {
     id: 'patch-v2.0',
     date: '2026-12-16',
     title: 'Edgerunners (2070s) Campaign Edition, Self-Hosted 4K Map, Healing, Quickchange & Tour',

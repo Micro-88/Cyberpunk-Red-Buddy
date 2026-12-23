@@ -935,8 +935,8 @@ export const TwentyFourHourMarketPage: React.FC<TwentyFourHourMarketPageProps> =
   const displayedRolls = isGm ? market?.rolls ?? [] : [];
 
   return (
-    <div className="market24h-page" style={{ width: '100%', minHeight: '100vh', padding: '12px 18px', boxSizing: 'border-box' }}>
-      <div style={{
+    <div className="market24h-page cyber-mobile-page-shell" style={{ width: '100%', minHeight: '100vh', padding: '12px 18px', boxSizing: 'border-box' }}>
+      <div className="cyber-mobile-page-frame" style={{
         border: '1.5px solid var(--red-border)',
         position: 'relative',
         background: 'rgba(8, 8, 12, 0.95)',

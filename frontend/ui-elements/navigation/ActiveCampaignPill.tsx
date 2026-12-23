@@ -23,6 +23,7 @@ export const ActiveCampaignPill: React.FC<ActiveCampaignPillProps> = ({
   if (compact) {
     return (
       <div
+        className="global-nav-campaign-pill"
         style={{
           display: 'flex',
           alignItems: 'center',
@@ -31,9 +32,10 @@ export const ActiveCampaignPill: React.FC<ActiveCampaignPillProps> = ({
           border: `1px solid ${isGm ? 'var(--red-tint-border-strong)' : 'rgba(0, 240, 255, 0.45)'}`,
           padding: '4px 10px',
           fontFamily: 'var(--font-mono)',
+          minWidth: 0,
         }}
       >
-        <div style={{ display: 'flex', flexDirection: 'column', maxWidth: '170px' }}>
+        <div style={{ display: 'flex', flexDirection: 'column', maxWidth: '170px', minWidth: 0 }}>
           <span
             style={{
               fontSize: '9px',

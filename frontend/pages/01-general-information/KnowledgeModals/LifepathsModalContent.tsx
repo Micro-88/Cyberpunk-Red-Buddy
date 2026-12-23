@@ -125,7 +125,7 @@ export const LifepathsModalContent: React.FC = () => {
       </div>
 
       {/* Lifepath Table Entries */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', gap: '14px' }}>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 300px), 1fr))', gap: '14px' }}>
         {currentCategory.entries.map((entry, idx) => {
           const isHighlighted = rolledNumber !== null && entry.roll === rolledNumber;
           return (

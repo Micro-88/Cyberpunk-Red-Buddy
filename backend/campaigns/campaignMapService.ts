@@ -27,7 +27,7 @@ function formatMapError(error: { code?: string; message?: string } | null | unde
     return 'Permission denied by campaign map security policy (RLS).';
   }
   if (lower.includes('could not find the table') || lower.includes('could not find the function')) {
-    return 'Campaign map database tables are not installed yet. Run backend/database/campaign_maps_migration.sql in Supabase SQL Editor.';
+    return 'Campaign map database tables are not installed yet. Apply supabase/migrations/20261222000000_baseline.sql in Supabase SQL Editor.';
   }
   return msg;
 }

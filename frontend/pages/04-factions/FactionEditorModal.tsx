@@ -208,6 +208,7 @@ export const FactionEditorModal: React.FC<FactionEditorModalProps> = ({
 
   return (
     <div
+      className="cyber-modal-backdrop"
       style={{
         position: 'fixed',
         inset: 0,
@@ -221,6 +222,7 @@ export const FactionEditorModal: React.FC<FactionEditorModalProps> = ({
       }}
     >
       <div
+        className="cyber-modal-dialog"
         style={{
           width: 'min(920px, 100%)',
           maxHeight: '90vh',
@@ -343,7 +345,7 @@ export const FactionEditorModal: React.FC<FactionEditorModalProps> = ({
             <textarea rows={3} value={overview} onChange={(e) => setOverview(e.target.value)} style={inputStyle} />
           </label>
 
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: '10px' }}>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 260px), 1fr))', gap: '10px' }}>
             <label style={labelStyle}>
               LEADERSHIP (comma or newline separated)
               <textarea rows={2} value={leadersText} onChange={(e) => setLeadersText(e.target.value)} style={inputStyle} />

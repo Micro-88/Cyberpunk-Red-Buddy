@@ -980,17 +980,18 @@ export const OpenSeadragonMapCanvas = forwardRef<
             <button
               key={btn.title}
               type="button"
+              className="nc-map-zoom-btn"
               title={btn.title}
               aria-label={btn.title}
               onClick={btn.action}
               style={{
-                width: '34px',
-                height: '34px',
+                width: '40px',
+                height: '40px',
                 background: 'rgba(8, 8, 14, 0.94)',
                 border: '1px solid var(--red-border)',
                 color: '#ffffff',
                 fontFamily: 'var(--font-mono)',
-                fontSize: '16px',
+                fontSize: '18px',
                 fontWeight: 700,
                 cursor: 'pointer',
                 boxShadow: '0 0 10px var(--red-tint-md)',

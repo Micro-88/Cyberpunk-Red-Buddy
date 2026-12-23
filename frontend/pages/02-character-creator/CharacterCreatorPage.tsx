@@ -3,6 +3,7 @@ import { CyberCorner } from '../../ui-elements/cyber-decorations/CyberCorner';
 import { UserCrewBadge } from '../../ui-elements/navigation/UserCrewBadge';
 import { UserProfileMenu } from '../../ui-elements/navigation/UserProfileMenu';
 import { CampaignCrewModal } from '../../ui-elements/navigation/CampaignCrewModal';
+import { FoundryExportModal } from '../../ui-elements/modals/FoundryExportModal';
 import { ProgressBar } from './ProgressBar';
 import { MethodSelectionScreen } from './MethodSelectionScreen';
 import { CreatorNavigationPanel } from './CreatorNavigationPanel';
@@ -85,6 +86,7 @@ export const CharacterCreatorPage: React.FC<CharacterCreatorPageProps> = ({
   const { user } = useAuth();
   const {
     activeCampaign,
+    activeEdition,
     activeRole,
     editingCharacter,
     setEditingCharacter,
@@ -102,6 +104,7 @@ export const CharacterCreatorPage: React.FC<CharacterCreatorPageProps> = ({
   const isEditingNpc = Boolean(isEditingExisting && editingCharacter?.characterType === 'npc');
   const isEditingPc = Boolean(isEditingExisting && editingCharacter?.characterType === 'pc');
   const isGmNpcCreate = !isEditingExisting && activeRole === 'gm';
+  const isUncappedNpc = isGmNpcCreate || isEditingNpc;
 
   const draftKey =
     activeCampaign && user
@@ -153,6 +156,16 @@ export const CharacterCreatorPage: React.FC<CharacterCreatorPageProps> = ({
   const [isSaving, setIsSaving] = useState(false);
   const [saveError, setSaveError] = useState<string | null>(null);
   const [saveSuccessMsg, setSaveSuccessMsg] = useState<string | null>(null);
+  const [savedCharacterIdForExport, setSavedCharacterIdForExport] = useState<string | null>(
+    isEditingExisting && editingCharacter ? editingCharacter.id : null
+  );
+  const [lastSavedSnapshotJson, setLastSavedSnapshotJson] = useState<string>(() =>
+    isEditingExisting && editingCharacter
+      ? JSON.stringify(editingCharacter.characterData)
+      : ''
+  );
+  const [isFoundryExportOpen, setIsFoundryExportOpen] = useState(false);
+  const redirectTimeoutRef = useRef<number | null>(null);
 
   const showToast = (msg: string) => {
     setToastMsg(msg);
@@ -163,17 +176,25 @@ export const CharacterCreatorPage: React.FC<CharacterCreatorPageProps> = ({
   useEffect(() => {
     setSaveError(null);
     setSaveSuccessMsg(null);
+    if (redirectTimeoutRef.current !== null) {
+      window.clearTimeout(redirectTimeoutRef.current);
+      redirectTimeoutRef.current = null;
+    }
     if (editingCharacter && editingCharacter.campaignId === activeCampaign?.id) {
       setCharacter(JSON.parse(JSON.stringify(editingCharacter.characterData)));
       setCreationMethod('manual');
       setHasChosenMethod(true);
       setActiveSection('identity_role');
       setSavedDraftInfo(null);
+      setSavedCharacterIdForExport(editingCharacter.id);
+      setLastSavedSnapshotJson(JSON.stringify(editingCharacter.characterData));
     } else {
       setCharacter(JSON.parse(JSON.stringify(DEFAULT_CHARACTER)));
       setHasChosenMethod(false);
       setActiveSection('identity_role');
       setSavedDraftInfo(readSavedDraft());
+      setSavedCharacterIdForExport(null);
+      setLastSavedSnapshotJson('');
     }
   }, [editingCharacter?.id, activeCampaign?.id]);
 
@@ -441,9 +462,11 @@ export const CharacterCreatorPage: React.FC<CharacterCreatorPageProps> = ({
           setViewedCharacterId(res.character.id);
         }
         playModalSfx();
+        setSavedCharacterIdForExport(res.character?.id || editingCharacter.id);
+        setLastSavedSnapshotJson(JSON.stringify(normalizedChar));
         const typeLabel = editingCharacter.characterType === 'npc' ? 'NPC' : 'Player Character';
         setSaveSuccessMsg(`${typeLabel} "${normalizedChar.profile.name.trim()}" updated successfully.`);
-        setTimeout(() => {
+        redirectTimeoutRef.current = window.setTimeout(() => {
           setEditingCharacter(null);
           onNavigateTab?.(activeRole === 'player' ? 'character-overview' : returnTargetRoute);
         }, 700);
@@ -459,8 +482,12 @@ export const CharacterCreatorPage: React.FC<CharacterCreatorPageProps> = ({
         }
         setCreationIdempotencyKey(generateNewSubmissionKey());
         await refreshPlayerCharacters();
-        if (res.characterId && activeRole === 'player') {
-          setViewedCharacterId(res.characterId);
+        if (res.characterId) {
+          setSavedCharacterIdForExport(res.characterId);
+          setLastSavedSnapshotJson(JSON.stringify(normalizedChar));
+          if (activeRole === 'player') {
+            setViewedCharacterId(res.characterId);
+          }
         }
         if (draftKey) {
           localStorage.removeItem(draftKey);
@@ -472,7 +499,7 @@ export const CharacterCreatorPage: React.FC<CharacterCreatorPageProps> = ({
             ? `NPC "${normalizedChar.profile.name.trim()}" created in ${activeCampaign.name}.`
             : `Player Character "${normalizedChar.profile.name.trim()}" created in ${activeCampaign.name}.`
         );
-        setTimeout(() => {
+        redirectTimeoutRef.current = window.setTimeout(() => {
           setEditingCharacter(null);
           onNavigateTab?.(activeRole === 'player' ? 'character-overview' : returnTargetRoute);
         }, 700);
@@ -488,8 +515,9 @@ export const CharacterCreatorPage: React.FC<CharacterCreatorPageProps> = ({
   const targetTypeLabel = isEditingNpc || isGmNpcCreate ? 'NPC' : 'Player Character';
 
   return (
-    <div style={{ width: '100%', minHeight: '100vh', margin: 0, padding: '12px 18px', boxSizing: 'border-box', position: 'relative' }}>
+    <div className="cyber-mobile-page-shell" style={{ width: '100%', minHeight: '100vh', margin: 0, padding: '12px 18px', boxSizing: 'border-box', position: 'relative' }}>
       <div
+        className="cyber-mobile-page-frame"
         style={{
           border: '1.5px solid var(--red-border)',
           position: 'relative',
@@ -544,11 +572,11 @@ export const CharacterCreatorPage: React.FC<CharacterCreatorPageProps> = ({
               }}
             >
               {isEditingNpc && editingCharacter
-                ? `EDITING NPC // ${editingCharacter.characterName.toUpperCase()}`
+                ? `EDITING NPC (UNCAPPED) // ${editingCharacter.characterName.toUpperCase()}`
                 : isEditingPc && editingCharacter
                 ? `${activeRole === 'gm' ? 'GM EDITING PC' : 'EDITING PLAYER CHARACTER'} // ${editingCharacter.characterName.toUpperCase()}`
                 : isGmNpcCreate
-                ? `GM NPC ARCHITECT // ${activeCampaign?.name.toUpperCase() || 'NO CAMPAIGN'}`
+                ? `GM NPC ARCHITECT (UNCAPPED BOSS MODE) // ${activeCampaign?.name.toUpperCase() || 'NO CAMPAIGN'}`
                 : `HYBRID GUIDED CREATOR // ${activeCampaign?.name.toUpperCase() || 'NO CAMPAIGN'}`}
             </span>
           </div>
@@ -607,6 +635,37 @@ export const CharacterCreatorPage: React.FC<CharacterCreatorPageProps> = ({
               }}
             >
               &larr; MAIN TERMINAL
+            </button>
+
+            <button
+              type="button"
+              disabled={!savedCharacterIdForExport || isSaving}
+              onClick={() => {
+                if (redirectTimeoutRef.current !== null) {
+                  window.clearTimeout(redirectTimeoutRef.current);
+                  redirectTimeoutRef.current = null;
+                }
+                playModalSfx();
+                setIsFoundryExportOpen(true);
+              }}
+              onMouseEnter={playHoverSfx}
+              title={
+                savedCharacterIdForExport
+                  ? 'Export saved character to Foundry VTT v12 (JSON)'
+                  : 'Save character to Supabase first to enable Foundry VTT Export'
+              }
+              style={{
+                background: savedCharacterIdForExport ? 'var(--red-tint-sm)' : 'rgba(255, 255, 255, 0.04)',
+                border: `1px solid ${savedCharacterIdForExport ? 'var(--red-neon)' : 'rgba(255, 255, 255, 0.2)'}`,
+                color: savedCharacterIdForExport ? 'var(--red-bright)' : '#8d8da0',
+                fontFamily: 'var(--font-mono)',
+                fontSize: '11.5px',
+                fontWeight: 700,
+                padding: '7px 12px',
+                cursor: !savedCharacterIdForExport || isSaving ? 'not-allowed' : 'pointer',
+              }}
+            >
+              {savedCharacterIdForExport ? '⬇ FOUNDRY VTT EXPORT' : '⬇ FOUNDRY EXPORT (SAVE FIRST)'}
             </button>
 
             <UserCrewBadge
@@ -804,8 +863,16 @@ export const CharacterCreatorPage: React.FC<CharacterCreatorPageProps> = ({
                   isRoleAbilityRankLocked={
                     isEditingPc || (!isEditingExisting && activeRole === 'player')
                   }
+                  isUncappedNpc={isUncappedNpc}
+                  startingCash={character.inventory.cash}
                   onChangeProfile={(up) =>
                     setCharacter((prev) => ({ ...prev, profile: { ...prev.profile, ...up } }))
+                  }
+                  onChangeStartingCash={(cash) =>
+                    setCharacter((prev) => ({
+                      ...prev,
+                      inventory: { ...prev.inventory, cash },
+                    }))
                   }
                   onSyncRoleBuild={handleSyncRoleBuild}
                   onContinue={() => {
@@ -822,6 +889,7 @@ export const CharacterCreatorPage: React.FC<CharacterCreatorPageProps> = ({
                   roleName={character.profile.role}
                   creationMethod={creationMethod}
                   isEditingExisting={isEditingExisting}
+                  isUncappedNpc={isUncappedNpc}
                   lastStatRoll={lastStatRoll}
                   onChangeStat={handleStatChange}
                   onApplyRecommendedStats={handleApplyRecommendedStats}
@@ -846,6 +914,7 @@ export const CharacterCreatorPage: React.FC<CharacterCreatorPageProps> = ({
                   creationMethod={creationMethod}
                   isEditingExisting={isEditingExisting}
                   isProgressionLocked={isEditingPc}
+                  isUncappedNpc={isUncappedNpc}
                   onSkillChange={handleSkillChange}
                   onSkillAdd={handleSkillAdd}
                   onSkillDelete={handleSkillDelete}
@@ -895,6 +964,7 @@ export const CharacterCreatorPage: React.FC<CharacterCreatorPageProps> = ({
                   campaignName={activeCampaign?.name || 'Current Campaign'}
                   targetTypeLabel={targetTypeLabel}
                   isEditingExisting={isEditingExisting}
+                  isUncappedNpc={isUncappedNpc}
                   isSaving={isSaving}
                   onJumpSection={(sec) => {
                     playClickSfx();
@@ -932,6 +1002,26 @@ export const CharacterCreatorPage: React.FC<CharacterCreatorPageProps> = ({
         onClose={() => setIsCrewModalOpen(false)}
         onHover={playHoverSfx}
       />
+
+      {activeCampaign && (
+        <FoundryExportModal
+          isOpen={isFoundryExportOpen}
+          campaignId={activeCampaign.id}
+          campaignName={activeCampaign.name}
+          campaignEdition={activeEdition}
+          characterId={savedCharacterIdForExport}
+          characterName={character.profile.name || editingCharacter?.characterName || 'Character'}
+          hasUnsavedChanges={Boolean(
+            savedCharacterIdForExport &&
+              lastSavedSnapshotJson &&
+              JSON.stringify(character) !== lastSavedSnapshotJson
+          )}
+          isParentLoading={isSaving}
+          onClose={() => setIsFoundryExportOpen(false)}
+          onHover={playHoverSfx}
+          onClickSfx={playClickSfx}
+        />
+      )}
     </div>
   );
 };

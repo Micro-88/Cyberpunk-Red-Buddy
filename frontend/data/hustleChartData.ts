@@ -36,7 +36,7 @@ export interface HustleRoleTable {
 }
 
 export const HUSTLE_WORKBOOK_SOURCE =
-  'Design Inspire/Exel files for tables/Cyberpunk Red Hustles Chart.xlsx';
+  'docs/reference/tables/Cyberpunk-Red-Hustles-Chart.xlsx';
 
 export const HUSTLE_ROLE_TABLES: Record<HustleRoleKey, HustleRoleTable> = {
   rockerboy: {

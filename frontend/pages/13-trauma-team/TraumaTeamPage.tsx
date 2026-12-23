@@ -201,8 +201,9 @@ export const TraumaTeamPage: React.FC<TraumaTeamPageProps> = ({ onNavigate }) =>
     : DOWNTIME_PERIODS_PER_MONTH;
 
   return (
-    <div style={{ width: '100%', minHeight: '100vh', margin: 0, padding: '12px 18px', boxSizing: 'border-box', position: 'relative' }}>
+    <div className="cyber-mobile-page-shell" style={{ width: '100%', minHeight: '100vh', margin: 0, padding: '12px 18px', boxSizing: 'border-box', position: 'relative' }}>
       <div
+        className="cyber-mobile-page-frame"
         style={{
           border: '1.5px solid var(--red-border)',
           position: 'relative',
@@ -291,7 +292,7 @@ export const TraumaTeamPage: React.FC<TraumaTeamPageProps> = ({ onNavigate }) =>
                 }}
               >
                 ⚠ Trauma Team SQL migration has not been applied on Supabase yet. Run{' '}
-                <strong>backend/database/weekly_update_migration.sql</strong> in Supabase SQL Editor to enable persistent Trauma Team subscriptions and 4-Downtime recurring billing.
+                <strong>supabase/migrations/20261222000000_baseline.sql</strong> in Supabase SQL Editor to enable persistent Trauma Team subscriptions and 4-Downtime recurring billing.
               </div>
             )}
 
@@ -494,7 +495,7 @@ export const TraumaTeamPage: React.FC<TraumaTeamPageProps> = ({ onNavigate }) =>
                     )}
                   </div>
 
-                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: '12px' }}>
+                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 260px), 1fr))', gap: '12px' }}>
                     {plans.filter((p) => p.isActive || isGm).map((plan) => {
                       const isCurrentPlan =
                         (execSponsorship.eligible && execSponsorship.planKey === plan.planKey) ||
@@ -642,6 +643,7 @@ export const TraumaTeamPage: React.FC<TraumaTeamPageProps> = ({ onNavigate }) =>
       {/* GM Plan Configuration Modal */}
       {isGm && editingPlan && (
         <div
+          className="cyber-modal-backdrop"
           style={{
             position: 'fixed',
             inset: 0,
@@ -654,9 +656,11 @@ export const TraumaTeamPage: React.FC<TraumaTeamPageProps> = ({ onNavigate }) =>
           }}
         >
           <form
+            className="cyber-modal-dialog"
             onSubmit={(e) => void handleSavePlan(e)}
             style={{
               width: 'min(100%, 540px)',
+              overflowY: 'auto',
               background: '#0a0a12',
               border: '1.5px solid #00f0ff',
               padding: '20px',

@@ -461,8 +461,9 @@ export const InventoryManagerPage: React.FC<InventoryManagerPageProps> = ({ onNa
   const manageRosterLabel = activeRole === 'gm' ? 'NPCs & PLAYERS' : 'PLAYER CHARACTERS';
 
   return (
-    <div style={{ width: '100%', minHeight: '100vh', margin: 0, padding: '12px 18px', boxSizing: 'border-box', position: 'relative' }}>
+    <div className="cyber-mobile-page-shell" style={{ width: '100%', minHeight: '100vh', margin: 0, padding: '12px 18px', boxSizing: 'border-box', position: 'relative' }}>
       <div
+        className="cyber-mobile-page-frame"
         style={{
           border: '1.5px solid var(--red-border)',
           position: 'relative',
@@ -708,6 +709,26 @@ export const InventoryManagerPage: React.FC<InventoryManagerPageProps> = ({ onNa
                   </div>
 
                   <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        playClickSfx();
+                        onNavigate('trading');
+                      }}
+                      style={{
+                        background: 'rgba(0, 240, 255, 0.14)',
+                        border: '1px solid #00f0ff',
+                        color: '#00f0ff',
+                        fontFamily: 'var(--font-display)',
+                        fontSize: '12px',
+                        fontWeight: 800,
+                        padding: '6px 12px',
+                        cursor: 'pointer',
+                        letterSpacing: '1px',
+                      }}
+                    >
+                      ⇄ TRADE WITH CREW
+                    </button>
                     {isGm && (
                       <button
                         type="button"

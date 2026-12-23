@@ -11,6 +11,8 @@
 
 html {
   font-size: 16px;
+  overflow-x: clip;
+  -webkit-text-size-adjust: 100%;
 }
 
 body {
@@ -19,13 +21,40 @@ body {
   font-family: var(--font-body);
   font-size: 16px;
   line-height: 1.55;
-  min-height: 100vh;
+  min-height: 100dvh;
   overflow-x: clip;
+  overscroll-behavior-x: none;
   position: relative;
   background-image: 
     radial-gradient(circle at 50% 15%, var(--red-tint-sm) 0%, transparent 65%),
     radial-gradient(circle at 10% 85%, var(--red-tint-xs) 0%, transparent 55%),
     linear-gradient(rgba(10, 10, 15, 0.96), rgba(6, 6, 9, 0.98));
+}
+
+body.cyber-modal-open {
+  overflow: hidden !important;
+}
+
+button,
+a,
+[role='button'],
+input,
+select,
+textarea {
+  touch-action: manipulation;
+}
+
+input,
+textarea {
+  user-select: text;
+}
+
+@media (max-width: 767px) {
+  input,
+  select,
+  textarea {
+    font-size: max(16px, 1em);
+  }
 }
 
 /* Scrollbar */

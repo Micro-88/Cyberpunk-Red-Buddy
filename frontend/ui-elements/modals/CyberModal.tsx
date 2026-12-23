@@ -25,14 +25,23 @@ export const CyberModal: React.FC<CyberModalProps> = ({
         onClose();
       }
     };
+    if (isOpen && typeof document !== 'undefined') {
+      document.body.classList.add('cyber-modal-open');
+    }
     window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
+    return () => {
+      if (typeof document !== 'undefined') {
+        document.body.classList.remove('cyber-modal-open');
+      }
+      window.removeEventListener('keydown', handleKeyDown);
+    };
   }, [isOpen, onClose]);
 
   if (!isOpen) return null;
 
   return (
     <div
+      className="cyber-modal-backdrop"
       onClick={(e) => {
         if (e.target === e.currentTarget) {
           onClose();
@@ -55,6 +64,9 @@ export const CyberModal: React.FC<CyberModalProps> = ({
       }}
     >
       <div
+        className="cyber-modal-dialog"
+        role="dialog"
+        aria-modal="true"
         style={{
           width: maxWidth || 'min(94vw, 1350px)',
           maxWidth: '1350px',
@@ -72,40 +84,47 @@ export const CyberModal: React.FC<CyberModalProps> = ({
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'space-between',
+            flexWrap: 'wrap',
+            gap: '10px',
             borderBottom: '1.5px solid var(--red-neon)',
             paddingBottom: '14px',
-            marginBottom: '18px'
+            marginBottom: '18px',
+            flexShrink: 0,
           }}
         >
           <h3
             style={{
               fontFamily: 'var(--font-display)',
-              fontSize: '22px',
+              fontSize: 'clamp(16px, 2.5vw, 22px)',
               fontWeight: 800,
-              letterSpacing: '2px',
+              letterSpacing: '1.5px',
               color: 'var(--text-white)',
               textTransform: 'uppercase',
               display: 'flex',
               alignItems: 'center',
-              gap: '12px'
+              gap: '10px',
+              margin: 0,
+              minWidth: 0,
+              flex: '1 1 auto',
             }}
           >
-            <CyberIcon name="diamond" size={24} color="var(--red-neon)" />
-            <span>{title}</span>
+            <CyberIcon name="diamond" size={22} color="var(--red-neon)" />
+            <span style={{ overflowWrap: 'anywhere' }}>{title}</span>
           </h3>
-          <CyberButton onClick={onClose} onMouseEnter={onHover} variant="chamfer">
+          <CyberButton className="cyber-modal-close-btn" onClick={onClose} onMouseEnter={onHover} variant="chamfer">
             [X] CLOSE
           </CyberButton>
         </div>
 
         <div
+          className="cyber-modal-scroll-body"
           style={{
-            fontSize: '17px',
+            fontSize: 'clamp(15px, 2vw, 17px)',
             lineHeight: 1.65,
             color: '#e4e4f6',
             maxHeight: '78vh',
             overflowY: 'auto',
-            paddingRight: '12px'
+            paddingRight: '6px'
           }}
         >
           {children}

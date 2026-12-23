@@ -103,3 +103,23 @@ export async function invalidateDowntimeCaches(campaignId: string): Promise<void
     campaignQueryClient.invalidateQueries({ queryKey: ['campaign', campaignId, 'downtime-state'] }),
   ]);
 }
+
+export async function invalidatePlayerTradeCaches(
+  campaignId: string,
+  initiatorCharacterId?: string | null,
+  recipientCharacterId?: string | null
+): Promise<void> {
+  if (!campaignId) return;
+  await Promise.all([
+    invalidateCachedDomain(campaignId, 'player-trades'),
+    invalidateCachedDomain(campaignId, 'trade-recipients'),
+    invalidateInventoryCaches(campaignId, initiatorCharacterId),
+    recipientCharacterId && recipientCharacterId !== initiatorCharacterId
+      ? invalidateInventoryCaches(campaignId, recipientCharacterId)
+      : Promise.resolve(),
+  ]);
+  await Promise.all([
+    campaignQueryClient.invalidateQueries({ queryKey: ['campaign', campaignId, 'player-trades'] }),
+    campaignQueryClient.invalidateQueries({ queryKey: campaignQueryKeys.tradeRecipients(campaignId) }),
+  ]);
+}

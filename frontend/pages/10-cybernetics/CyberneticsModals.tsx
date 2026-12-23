@@ -122,18 +122,18 @@ const modalBackdropStyle: React.CSSProperties = {
   display: 'flex',
   alignItems: 'center',
   justifyContent: 'center',
-  padding: '18px',
+  padding: 'max(8px, var(--safe-top, 0px)) max(8px, var(--safe-right, 0px)) max(8px, var(--safe-bottom, 0px)) max(8px, var(--safe-left, 0px))',
 };
 
 const modalCardStyle: React.CSSProperties = {
   width: '100%',
   maxWidth: '640px',
-  maxHeight: '90vh',
+  maxHeight: 'calc(100dvh - 18px - var(--safe-top, 0px) - var(--safe-bottom, 0px))',
   overflowY: 'auto',
   background: 'rgba(10, 11, 18, 0.98)',
   border: '1.5px solid var(--red-bright)',
   boxShadow: '0 0 36px var(--red-tint-md), inset 0 0 24px rgba(0, 240, 255, 0.05)',
-  padding: '20px 22px',
+  padding: 'clamp(14px, 3vw, 22px)',
   position: 'relative',
   color: '#ffffff',
   fontFamily: 'var(--font-mono)',

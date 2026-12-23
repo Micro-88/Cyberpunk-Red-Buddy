@@ -135,14 +135,12 @@ export const WeaponsArmorPanel: React.FC<WeaponsArmorPanelProps> = ({
       </div>
 
       {/* Two Column Layout: Weapons Table on Left, Armor Table on Right */}
-      <div style={{ display: 'grid', gridTemplateColumns: '1.5fr 1fr', gap: '16px' }}>
+      <div className="cyber-fixer-market-split">
         {/* Weapons List */}
         <div>
           <div
+            className="cyber-creator-weapon-row"
             style={{
-              display: 'grid',
-              gridTemplateColumns: '1fr 50px 70px 40px 1fr 24px',
-              gap: '4px',
               background: 'var(--red-tint-md)',
               padding: '4px 6px',
               borderBottom: '1px solid var(--red-border)',
@@ -179,11 +177,8 @@ export const WeaponsArmorPanel: React.FC<WeaponsArmorPanelProps> = ({
             {weapons.map((w) => (
               <div
                 key={w.id}
+                className="cyber-creator-weapon-row"
                 style={{
-                  display: 'grid',
-                  gridTemplateColumns: '1fr 50px 70px 40px 1fr 24px',
-                  gap: '4px',
-                  alignItems: 'center',
                   background: '#07070b',
                   border: '1px solid var(--red-tint-md)',
                   padding: '4px 6px',
@@ -244,10 +239,8 @@ export const WeaponsArmorPanel: React.FC<WeaponsArmorPanelProps> = ({
         {/* Armor Table */}
         <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
           <div
+            className="cyber-creator-armor-row"
             style={{
-              display: 'grid',
-              gridTemplateColumns: '60px 1fr 40px 50px',
-              gap: '6px',
               background: 'var(--red-tint-md)',
               padding: '4px 6px',
               borderBottom: '1px solid var(--red-border)',
@@ -264,7 +257,7 @@ export const WeaponsArmorPanel: React.FC<WeaponsArmorPanelProps> = ({
           </div>
 
           {/* Head Armor */}
-          <div style={{ display: 'grid', gridTemplateColumns: '60px 1fr 40px 50px', gap: '6px', alignItems: 'center', background: '#07070b', border: '1px solid var(--red-tint-md)', padding: '4px 6px' }}>
+          <div className="cyber-creator-armor-row" style={{ background: '#07070b', border: '1px solid var(--red-tint-md)', padding: '4px 6px' }}>
             <span style={{ fontFamily: 'var(--font-mono)', fontSize: '11px', color: 'var(--red-bright)', fontWeight: 700 }}>Head</span>
             <input
               type="text"
@@ -289,7 +282,7 @@ export const WeaponsArmorPanel: React.FC<WeaponsArmorPanelProps> = ({
           </div>
 
           {/* Body Armor */}
-          <div style={{ display: 'grid', gridTemplateColumns: '60px 1fr 40px 50px', gap: '6px', alignItems: 'center', background: '#07070b', border: '1px solid var(--red-tint-md)', padding: '4px 6px' }}>
+          <div className="cyber-creator-armor-row" style={{ background: '#07070b', border: '1px solid var(--red-tint-md)', padding: '4px 6px' }}>
             <span style={{ fontFamily: 'var(--font-mono)', fontSize: '11px', color: 'var(--red-bright)', fontWeight: 700 }}>Body</span>
             <input
               type="text"
@@ -314,7 +307,7 @@ export const WeaponsArmorPanel: React.FC<WeaponsArmorPanelProps> = ({
           </div>
 
           {/* Shield */}
-          <div style={{ display: 'grid', gridTemplateColumns: '60px 1fr 40px 50px', gap: '6px', alignItems: 'center', background: '#07070b', border: '1px solid var(--red-tint-md)', padding: '4px 6px' }}>
+          <div className="cyber-creator-armor-row" style={{ background: '#07070b', border: '1px solid var(--red-tint-md)', padding: '4px 6px' }}>
             <span style={{ fontFamily: 'var(--font-mono)', fontSize: '11px', color: 'var(--red-bright)', fontWeight: 700 }}>Shield</span>
             <input
               type="text"

@@ -1,5 +1,5 @@
 /**
- * Reads "Design Inspire/Exel files for tables/Cyberpunk Red Hustles Chart.xlsx"
+ * Reads "docs/reference/tables/Cyberpunk-Red-Hustles-Chart.xlsx"
  * and generates structured data at frontend/data/hustleChartData.ts without
  * altering role spellings, descriptions, or EB payout values.
  *
@@ -14,9 +14,10 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const projectRoot = path.resolve(__dirname, '..');
 const excelPath = path.join(
   projectRoot,
-  'Design Inspire',
-  'Exel files for tables',
-  'Cyberpunk Red Hustles Chart.xlsx'
+  'docs',
+  'reference',
+  'tables',
+  'Cyberpunk-Red-Hustles-Chart.xlsx'
 );
 const outputTsPath = path.join(projectRoot, 'frontend', 'data', 'hustleChartData.ts');
 
@@ -182,7 +183,7 @@ export interface HustleRoleTable {
 }
 
 export const HUSTLE_WORKBOOK_SOURCE =
-  'Design Inspire/Exel files for tables/Cyberpunk Red Hustles Chart.xlsx';
+  'docs/reference/tables/Cyberpunk-Red-Hustles-Chart.xlsx';
 
 export const HUSTLE_ROLE_TABLES: Record<HustleRoleKey, HustleRoleTable> = {
 ${tables

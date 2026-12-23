@@ -24,7 +24,7 @@ function formatFactionsError(error: { code?: string; message?: string }): string
     lower.includes('could not find the table') ||
     lower.includes('could not find the function')
   ) {
-    return 'Hybrid Factions tables are not installed yet. Run backend/database/hybrid_factions_and_gm_settings_migration.sql in Supabase SQL Editor.';
+    return 'Hybrid Factions tables are not installed yet. Apply supabase/migrations/20261222000000_baseline.sql in Supabase SQL Editor.';
   }
   return msg;
 }

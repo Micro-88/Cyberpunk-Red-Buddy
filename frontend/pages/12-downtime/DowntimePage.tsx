@@ -773,8 +773,9 @@ export const DowntimePage: React.FC<DowntimePageProps> = ({ onNavigate }) => {
   };
 
   return (
-    <div style={{ width: '100%', minHeight: '100vh', margin: 0, padding: '12px 18px', boxSizing: 'border-box' }}>
+    <div className="cyber-mobile-page-shell" style={{ width: '100%', minHeight: '100vh', margin: 0, padding: '12px 18px', boxSizing: 'border-box' }}>
       <div
+        className="cyber-mobile-page-frame"
         style={{
           border: '1.5px solid var(--red-border)',
           background: 'radial-gradient(circle at top right, var(--red-tint-sm), rgba(5, 5, 8, 0.97) 52%)',
@@ -981,7 +982,7 @@ export const DowntimePage: React.FC<DowntimePageProps> = ({ onNavigate }) => {
 
                 {/* HUB: 4 Main Activity Cards */}
                 {activeTab === 'hub' && (
-                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: '14px' }}>
+                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 260px), 1fr))', gap: '14px' }}>
                     {/* 1. Hustle */}
                     <div
                       style={{
@@ -1306,11 +1307,8 @@ export const DowntimePage: React.FC<DowntimePageProps> = ({ onNavigate }) => {
                             return (
                               <div
                                 key={o.roll}
+                                className="cyber-downtime-hustle-row"
                                 style={{
-                                  display: 'grid',
-                                  gridTemplateColumns: '48px 1fr 90px 90px 90px',
-                                  gap: '8px',
-                                  alignItems: 'center',
                                   padding: '7px 10px',
                                   background: isRolled ? 'rgba(0, 255, 136, 0.14)' : 'rgba(255,255,255,0.02)',
                                   border: `1px solid ${isRolled ? '#00ff88' : 'rgba(255,255,255,0.08)'}`,
@@ -1393,7 +1391,7 @@ export const DowntimePage: React.FC<DowntimePageProps> = ({ onNavigate }) => {
                         </div>
                       )}
 
-                      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '14px' }}>
+                      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 280px), 1fr))', gap: '14px' }}>
                         {(['standard', 'extreme'] as const).map((key) => {
                           const opt = THERAPY_OPTIONS[key];
                           const canAfford = currentCash >= opt.costEb;

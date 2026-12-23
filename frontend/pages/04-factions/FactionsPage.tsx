@@ -319,8 +319,9 @@ export const FactionsPage: React.FC<FactionsPageProps> = ({ onNavigate }) => {
   };
 
   return (
-    <div style={{ width: '100%', minHeight: '100vh', margin: 0, padding: '12px 18px', boxSizing: 'border-box', position: 'relative' }}>
+    <div className="cyber-mobile-page-shell" style={{ width: '100%', minHeight: '100vh', margin: 0, padding: '12px 18px', boxSizing: 'border-box', position: 'relative' }}>
       <div
+        className="cyber-mobile-page-frame"
         style={{
           border: '1.5px solid var(--red-border)',
           position: 'relative',
@@ -364,7 +365,7 @@ export const FactionsPage: React.FC<FactionsPageProps> = ({ onNavigate }) => {
                 }}
               >
                 ⚠ Hybrid Factions SQL migration has not been applied on Supabase yet — showing read-only catalog defaults. Run{' '}
-                <strong>backend/database/hybrid_factions_and_gm_settings_migration.sql</strong> to enable campaign edits and custom organizations.
+                <strong>supabase/migrations/20261222000000_baseline.sql</strong> to enable campaign edits and custom organizations.
               </div>
             )}
 
@@ -587,7 +588,7 @@ export const FactionsPage: React.FC<FactionsPageProps> = ({ onNavigate }) => {
                 No factions or organizations match your current filters.
               </div>
             ) : (
-              <div style={{ display: 'grid', gridTemplateColumns: 'minmax(270px, 340px) minmax(0, 1fr)', gap: '14px', alignItems: 'start' }}>
+              <div className="cyber-faction-split">
                 {/* Left Faction Cards List */}
                 <div
                   style={{
@@ -974,6 +975,7 @@ export const FactionsPage: React.FC<FactionsPageProps> = ({ onNavigate }) => {
       {/* Confirmation Dialog for Restore / Delete */}
       {confirmAction && (
         <div
+          className="cyber-modal-backdrop"
           style={{
             position: 'fixed',
             inset: 0,
@@ -986,6 +988,7 @@ export const FactionsPage: React.FC<FactionsPageProps> = ({ onNavigate }) => {
           }}
         >
           <div
+            className="cyber-modal-dialog"
             style={{
               width: 'min(460px, 100%)',
               background: '#0b0b12',

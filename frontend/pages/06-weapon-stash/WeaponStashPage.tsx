@@ -469,8 +469,9 @@ export const WeaponStashPage: React.FC<WeaponStashPageProps> = ({ onNavigate }) 
   const manageRosterLabel = activeRole === 'gm' ? 'NPCs & PLAYERS' : 'PLAYER CHARACTERS';
 
   return (
-    <div style={{ width: '100%', minHeight: '100vh', margin: 0, padding: '12px 18px', boxSizing: 'border-box', position: 'relative' }}>
+    <div className="cyber-mobile-page-shell" style={{ width: '100%', minHeight: '100vh', margin: 0, padding: '12px 18px', boxSizing: 'border-box', position: 'relative' }}>
       <div
+        className="cyber-mobile-page-frame"
         style={{
           border: '1.5px solid var(--red-border)',
           position: 'relative',
@@ -1160,9 +1161,8 @@ export const WeaponStashPage: React.FC<WeaponStashPageProps> = ({ onNavigate }) 
 
                     {/* Stash Table Header */}
                     <div
+                      className="cyber-weapon-row-grid"
                       style={{
-                        display: 'grid',
-                        gridTemplateColumns: '1.4fr 1fr 60px 60px 65px 75px 90px',
                         padding: '6px 8px',
                         background: 'var(--red-tint-sm)',
                         fontFamily: 'var(--font-mono)',
@@ -1173,11 +1173,11 @@ export const WeaponStashPage: React.FC<WeaponStashPageProps> = ({ onNavigate }) 
                       }}
                     >
                       <span>NAME</span>
-                      <span>TYPE</span>
-                      <span style={{ textAlign: 'center' }}>DAMAGE</span>
-                      <span style={{ textAlign: 'center' }}>AMMO</span>
-                      <span style={{ textAlign: 'right' }}>WEIGHT</span>
-                      <span style={{ textAlign: 'center' }}>STATUS</span>
+                      <span className="weapon-col-desktop-only">TYPE</span>
+                      <span className="weapon-col-desktop-only" style={{ textAlign: 'center' }}>DAMAGE</span>
+                      <span className="weapon-col-desktop-only" style={{ textAlign: 'center' }}>AMMO</span>
+                      <span className="weapon-col-desktop-only" style={{ textAlign: 'right' }}>WEIGHT</span>
+                      <span className="weapon-col-desktop-only" style={{ textAlign: 'center' }}>STATUS</span>
                       <span style={{ textAlign: 'center' }}>ACTION</span>
                     </div>
 
@@ -1206,15 +1206,13 @@ export const WeaponStashPage: React.FC<WeaponStashPageProps> = ({ onNavigate }) 
                           return (
                             <div
                               key={w.id}
+                              className="cyber-weapon-row-grid"
                               onClick={() => {
                                 playClickSfx();
                                 setSelectedWeaponId(w.id);
                               }}
                               onMouseEnter={playHoverSfx}
                               style={{
-                                display: 'grid',
-                                gridTemplateColumns: '1.4fr 1fr 60px 60px 65px 75px 90px',
-                                alignItems: 'center',
                                 padding: '7px 8px',
                                 background: isSelected ? 'var(--red-tint-md)' : 'rgba(15, 15, 22, 0.65)',
                                 border: '1px solid ' + (isSelected ? 'var(--red-neon)' : 'var(--red-tint-md)'),
@@ -1226,28 +1224,38 @@ export const WeaponStashPage: React.FC<WeaponStashPageProps> = ({ onNavigate }) 
                                 <div style={{ width: '28px', height: '22px', background: '#050508', border: '1px solid var(--red-tint-strong)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
                                   <ItemGraphic id={w.id} style={{ width: '24px', height: '18px' }} />
                                 </div>
-                                <span style={{ fontFamily: 'var(--font-body)', fontSize: '13px', fontWeight: isSelected ? 700 : 500, color: '#ffffff', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-                                  {w.name}
-                                </span>
+                                <div style={{ minWidth: 0, flex: 1 }}>
+                                  <span style={{ display: 'block', fontFamily: 'var(--font-body)', fontSize: '13px', fontWeight: isSelected ? 700 : 500, color: '#ffffff', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                                    {w.name}
+                                  </span>
+                                  <div className="weapon-col-mobile-subline">
+                                    <span>{w.type}</span>
+                                    <span style={{ color: 'var(--accent-highlight)', fontWeight: 700 }}>{w.damage}</span>
+                                    <span>{w.ammo}</span>
+                                    <span style={{ color: isEquipped ? '#00ff66' : '#8f8fa8' }}>
+                                      {isEquipped ? 'Equipped' : 'Stashed'}
+                                    </span>
+                                  </div>
+                                </div>
                               </div>
 
-                              <span style={{ fontFamily: 'var(--font-mono)', fontSize: '12px', color: 'rgba(255, 255, 255, 0.7)' }}>
+                              <span className="weapon-col-desktop-only" style={{ fontFamily: 'var(--font-mono)', fontSize: '12px', color: 'rgba(255, 255, 255, 0.7)' }}>
                                 {w.type}
                               </span>
 
-                              <span style={{ fontFamily: 'var(--font-mono)', fontSize: '12.5px', color: 'var(--accent-highlight)', fontWeight: 700, textAlign: 'center' }}>
+                              <span className="weapon-col-desktop-only" style={{ fontFamily: 'var(--font-mono)', fontSize: '12.5px', color: 'var(--accent-highlight)', fontWeight: 700, textAlign: 'center' }}>
                                 {w.damage}
                               </span>
 
-                              <span style={{ fontFamily: 'var(--font-mono)', fontSize: '12px', color: '#ffffff', textAlign: 'center' }}>
+                              <span className="weapon-col-desktop-only" style={{ fontFamily: 'var(--font-mono)', fontSize: '12px', color: '#ffffff', textAlign: 'center' }}>
                                 {w.ammo}
                               </span>
 
-                              <span style={{ fontFamily: 'var(--font-mono)', fontSize: '12px', color: 'var(--red-bright)', textAlign: 'right' }}>
+                              <span className="weapon-col-desktop-only" style={{ fontFamily: 'var(--font-mono)', fontSize: '12px', color: 'var(--red-bright)', textAlign: 'right' }}>
                                 {w.weightKg} kg
                               </span>
 
-                              <div style={{ textAlign: 'center' }}>
+                              <div className="weapon-col-desktop-only" style={{ textAlign: 'center' }}>
                                 {isEquipped ? (
                                   <span style={{ background: 'rgba(0, 204, 85, 0.2)', border: '1px solid #00cc55', color: '#00ff66', fontSize: '10px', fontWeight: 700, padding: '2px 6px', borderRadius: '2px' }}>
                                     Equipped
@@ -1349,7 +1357,7 @@ export const WeaponStashPage: React.FC<WeaponStashPageProps> = ({ onNavigate }) 
                       </div>
 
                       {/* Weapon Preview & Editable Identity */}
-                      <div style={{ display: 'grid', gridTemplateColumns: '100px 1fr', gap: '12px', alignItems: 'start' }}>
+                      <div className="cyber-weapon-detail-split">
                         <div
                           style={{
                             height: '86px',
@@ -1418,7 +1426,7 @@ export const WeaponStashPage: React.FC<WeaponStashPageProps> = ({ onNavigate }) 
                       </div>
 
                       {/* Editable Specs Grid */}
-                      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '8px', background: 'rgba(5, 5, 8, 0.6)', padding: '10px', border: '1px solid var(--red-tint-md)' }}>
+                      <div className="cyber-weapon-stat-trio" style={{ background: 'rgba(5, 5, 8, 0.6)', padding: '10px', border: '1px solid var(--red-tint-md)' }}>
                         <div>
                           <label style={{ display: 'block', fontFamily: 'var(--font-mono)', fontSize: '10px', color: 'var(--red-bright)' }}>DAMAGE</label>
                           <input

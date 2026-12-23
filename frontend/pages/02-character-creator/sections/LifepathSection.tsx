@@ -277,7 +277,7 @@ export const LifepathSection: React.FC<LifepathSectionProps> = ({
       </div>
 
       {/* Group 1 & 2: Origins + Personal Values */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: '14px' }}>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 300px), 1fr))', gap: '14px' }}>
         <div
           style={{
             background: 'rgba(10, 11, 18, 0.94)',
@@ -383,7 +383,7 @@ export const LifepathSection: React.FC<LifepathSectionProps> = ({
           </button>
         </div>
 
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: '12px' }}>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 260px), 1fr))', gap: '12px' }}>
           {renderField('familyBackground')}
           {renderField('childhoodEnvironment')}
           {renderField('familyCrisis')}
@@ -392,7 +392,7 @@ export const LifepathSection: React.FC<LifepathSectionProps> = ({
       </div>
 
       {/* Group 4: Friends, Romance, Enemies */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(270px, 1fr))', gap: '14px' }}>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 270px), 1fr))', gap: '14px' }}>
         {/* Friends */}
         <div style={{ background: 'rgba(10, 11, 18, 0.94)', border: '1px solid rgba(0, 255, 136, 0.28)', padding: '14px', display: 'flex', flexDirection: 'column', gap: '8px' }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>

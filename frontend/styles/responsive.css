@@ -711,3 +711,442 @@
     gap: 16px;
   }
 }
+
+/* ============================================================
+   MOBILE NAVIGATION DRAWER & ONE-HAND THUMB CONTROLS (<= 880px)
+   ============================================================ */
+.mobile-nav-trigger {
+  display: none;
+}
+
+.mobile-quick-bar {
+  display: none;
+}
+
+.mobile-nav-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1200;
+  background: rgba(3, 3, 7, 0.82);
+  backdrop-filter: blur(4px);
+  display: flex;
+  justify-content: flex-start;
+}
+
+.mobile-nav-drawer {
+  width: min(88vw, 340px);
+  max-width: 100%;
+  height: 100dvh;
+  max-height: 100dvh;
+  background: rgba(8, 8, 14, 0.99);
+  border-right: 1.5px solid var(--red-border);
+  box-shadow: 12px 0 38px rgba(0, 0, 0, 0.85), 0 0 24px var(--red-glow-soft);
+  display: flex;
+  flex-direction: column;
+  padding-top: var(--safe-top);
+  padding-bottom: var(--safe-bottom);
+  box-sizing: border-box;
+  overflow: hidden;
+  animation: cyberDrawerSlideIn 0.2s ease-out;
+}
+
+@keyframes cyberDrawerSlideIn {
+  from {
+    transform: translateX(-18px);
+    opacity: 0.65;
+  }
+  to {
+    transform: translateX(0);
+    opacity: 1;
+  }
+}
+
+.mobile-nav-drawer-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px 14px;
+  background: rgba(12, 12, 20, 0.98);
+  border-bottom: 1px solid var(--red-tint-border-strong);
+  flex-shrink: 0;
+}
+
+.mobile-nav-drawer-close {
+  min-width: var(--mobile-touch-min);
+  min-height: var(--mobile-touch-min);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--red-tint-sm);
+  border: 1px solid var(--red-tint-border-strong);
+  color: #ffffff;
+  font-family: var(--font-mono);
+  font-size: 16px;
+  font-weight: 800;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.mobile-nav-drawer-body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 12px;
+}
+
+/* Override sticky/height constraints of desktop sidebars inside the mobile drawer */
+.mobile-nav-drawer-body .cyber-sidebar-scroll {
+  position: static !important;
+  max-height: none !important;
+  overflow: visible !important;
+  padding-right: 0 !important;
+  width: 100% !important;
+}
+
+.mobile-nav-drawer-body .cyber-sidebar-scroll button,
+.mobile-nav-drawer-body .cyber-sidebar-scroll a {
+  min-height: 40px;
+}
+
+/* Desktop sidebar wrapper inside .cyber-page-layout or .dashboard-main-grid */
+.cyber-desktop-sidebar-slot {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.global-nav-brand-group {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+/* ============================================================
+   RESPONSIVE MODAL & TABLE SYSTEM
+   ============================================================ */
+.cyber-table-scroll {
+  width: 100%;
+  max-width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.cyber-modal-backdrop {
+  padding: max(16px, var(--safe-top)) max(16px, var(--safe-right)) max(16px, var(--safe-bottom)) max(16px, var(--safe-left)) !important;
+}
+
+.cyber-modal-dialog {
+  max-height: calc(100dvh - 32px - var(--safe-top) - var(--safe-bottom)) !important;
+  display: flex;
+  flex-direction: column;
+}
+
+.cyber-modal-scroll-body {
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+/* Universal responsive grids for inline page patterns */
+.cyber-skill-row-grid {
+  display: grid;
+  grid-template-columns: minmax(180px, 1.4fr) minmax(150px, 1fr) auto auto auto;
+  gap: 10px;
+  align-items: center;
+}
+
+.cyber-skill-item-grid {
+  display: grid;
+  grid-template-columns: 1fr 50px 48px 52px;
+  gap: 6px;
+  align-items: center;
+}
+
+.cyber-weapon-row-grid {
+  display: grid;
+  grid-template-columns: 1.4fr 1fr 60px 60px 65px 75px 90px;
+  gap: 8px;
+  align-items: center;
+}
+
+.cyber-weapon-detail-split {
+  display: grid;
+  grid-template-columns: 100px minmax(0, 1fr);
+  gap: 12px;
+  align-items: start;
+}
+
+.cyber-weapon-stat-trio {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.cyber-creator-weapon-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 50px 70px 40px minmax(0, 1fr) 28px;
+  gap: 6px;
+  align-items: center;
+}
+
+.cyber-creator-armor-row {
+  display: grid;
+  grid-template-columns: 60px minmax(0, 1fr) 40px 50px;
+  gap: 6px;
+  align-items: center;
+}
+
+.cyber-creator-cyber-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1.55fr) 46px 56px;
+  gap: 6px;
+  align-items: center;
+}
+
+.cyber-creator-identity-split {
+  display: grid;
+  grid-template-columns: minmax(125px, 145px) minmax(0, 1fr);
+  gap: 14px;
+  align-items: start;
+}
+
+.cyber-downtime-hustle-row {
+  display: grid;
+  grid-template-columns: 48px minmax(0, 1fr) 90px 90px 90px;
+  gap: 8px;
+  align-items: center;
+}
+
+.cyber-faction-split {
+  display: grid;
+  grid-template-columns: minmax(260px, 340px) minmax(0, 1fr);
+  gap: 14px;
+  align-items: start;
+}
+
+.cyber-fixer-market-split {
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(280px, 1fr);
+  gap: 14px;
+  align-items: start;
+}
+
+.cyber-marketplace-detail-top {
+  display: grid;
+  grid-template-columns: 96px minmax(0, 1fr);
+  gap: 14px;
+  align-items: start;
+}
+
+.cyber-landing-topbar {
+  min-height: 40px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 14px;
+  padding: 6px 18px;
+}
+
+/* ============================================================
+   TABLET & MOBILE BREAKPOINTS (<= 880px, <= 767px, <= 479px)
+   ============================================================ */
+@media (max-width: 880px) {
+  .cyber-desktop-sidebar-slot {
+    display: none !important;
+  }
+
+  .mobile-nav-trigger {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    min-width: var(--mobile-touch-min);
+    min-height: var(--mobile-touch-min);
+    padding: 0 11px;
+    background: var(--red-tint-sm);
+    border: 1px solid var(--red-tint-border-strong);
+    color: #ffffff;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.9px;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+
+  .mobile-quick-bar {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 950;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    min-height: calc(var(--mobile-bottom-bar-height) + var(--safe-bottom));
+    padding: 8px max(12px, var(--safe-right)) calc(8px + var(--safe-bottom)) max(12px, var(--safe-left));
+    background: rgba(6, 6, 11, 0.97);
+    border-top: 1.5px solid var(--red-border);
+    box-shadow: 0 -6px 24px rgba(0, 0, 0, 0.72), 0 -1px 12px var(--red-glow-soft);
+    backdrop-filter: blur(8px);
+  }
+
+  /* Leave room above sticky bottom bar across all routed pages */
+  .app-container {
+    padding-bottom: calc(var(--mobile-bottom-bar-height) + var(--safe-bottom) + 12px);
+  }
+
+  .cyber-faction-split,
+  .cyber-fixer-market-split {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  /* Compress outer page chrome padding cleanly on phones/tablets */
+  .cyber-mobile-page-shell {
+    padding: 8px 10px !important;
+  }
+
+  .cyber-mobile-page-frame {
+    padding: 12px 12px 16px 12px !important;
+    clip-path: none !important;
+  }
+}
+
+.weapon-col-mobile-subline {
+  display: none;
+}
+
+@media (max-width: 767px) {
+  .global-auth-navbar {
+    padding: 8px 10px;
+    gap: 8px;
+  }
+
+  .global-nav-brand img {
+    height: 36px;
+    max-width: min(44vw, 175px);
+  }
+
+  .weapon-col-mobile-subline {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 3px;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: #b8b8cb;
+  }
+
+  .cyber-weapon-row-grid {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 6px;
+  }
+
+  .cyber-weapon-row-grid .weapon-col-desktop-only {
+    display: none;
+  }
+
+  .cyber-downtime-hustle-row {
+    grid-template-columns: 44px minmax(0, 1fr);
+  }
+
+  .cyber-skill-row-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+  }
+}
+
+@media (max-width: 640px) {
+  .cyber-modal-backdrop {
+    padding: max(8px, var(--safe-top)) max(8px, var(--safe-right)) max(8px, var(--safe-bottom)) max(8px, var(--safe-left)) !important;
+    align-items: flex-end !important;
+  }
+
+  .cyber-modal-dialog {
+    width: 100% !important;
+    max-width: 100% !important;
+    max-height: calc(100dvh - 14px - var(--safe-top) - var(--safe-bottom)) !important;
+    clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 0 100%) !important;
+    padding: 16px 14px !important;
+  }
+
+  .cyber-modal-close-btn {
+    min-width: var(--mobile-touch-min) !important;
+    min-height: var(--mobile-touch-min) !important;
+    padding: 0 12px !important;
+  }
+
+  .cyber-weapon-detail-split,
+  .cyber-marketplace-detail-top,
+  .cyber-creator-identity-split {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .cyber-creator-weapon-row,
+  .cyber-creator-armor-row,
+  .cyber-creator-cyber-row {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .landing-auth-grid {
+    width: 100%;
+    margin-top: 8px;
+    gap: 12px;
+  }
+
+  .cyber-landing-topbar {
+    position: static !important;
+    height: auto !important;
+    padding: 8px 10px !important;
+    font-size: 11px !important;
+  }
+}
+
+@media (max-width: 479px) {
+  .mobile-nav-trigger-label,
+  .global-nav-user-role-label {
+    display: none;
+  }
+
+  .global-nav-actions {
+    gap: 6px;
+  }
+
+  .global-nav-campaign-pill {
+    max-width: 100%;
+    flex: 1 1 auto;
+  }
+
+  .global-nav-profile-chip {
+    padding: 4px 7px !important;
+    gap: 6px !important;
+  }
+
+  .cyber-mobile-page-shell {
+    padding: 6px 6px !important;
+  }
+
+  .cyber-mobile-page-frame {
+    padding: 10px 8px 14px 8px !important;
+  }
+
+  .cyber-weapon-stat-trio {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .cyber-skill-item-grid {
+    grid-template-columns: minmax(0, 1fr) 44px 42px 46px;
+    gap: 4px;
+  }
+
+  .character-breadcrumbs {
+    padding: 6px 10px;
+    font-size: 10.5px;
+    gap: 5px;
+  }
+}

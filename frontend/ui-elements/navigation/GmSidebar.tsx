@@ -31,6 +31,7 @@ function resolveGroupForRoute(
     activeId === 'cybernetics' ||
     activeId === 'marketplace' ||
     activeId === 'vehicles-lifestyle' ||
+    activeId === 'trading' ||
     activeId === 'trauma-team' ||
     activeId === 'downtime' ||
     (activeId === 'gm-roster' && gmRosterInitialTab === 'downtime')
@@ -324,6 +325,15 @@ export const GmSidebar: React.FC<GmSidebarProps> = ({
             onClick={() => {
               onClickSfx?.();
               onNavigate('vehicles-lifestyle');
+            }}
+            onHover={onHover}
+          />
+          <NavSubButton
+            label="⇄ Player Trading & Logs"
+            active={activeId === 'trading'}
+            onClick={() => {
+              onClickSfx?.();
+              onNavigate('trading');
             }}
             onHover={onHover}
           />

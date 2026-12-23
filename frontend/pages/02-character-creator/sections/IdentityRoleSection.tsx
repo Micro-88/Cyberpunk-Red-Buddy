@@ -9,7 +9,10 @@ interface IdentityRoleSectionProps {
   isEditingExisting: boolean;
   isProgressionLocked?: boolean;
   isRoleAbilityRankLocked?: boolean;
+  isUncappedNpc?: boolean;
+  startingCash?: number;
   onChangeProfile: (updated: Partial<CharacterProfile>) => void;
+  onChangeStartingCash?: (cash: number) => void;
   onSyncRoleBuild?: (roleName: string) => void;
   onContinue: () => void;
   onHover?: () => void;
@@ -34,7 +37,10 @@ export const IdentityRoleSection: React.FC<IdentityRoleSectionProps> = ({
   isEditingExisting,
   isProgressionLocked = false,
   isRoleAbilityRankLocked = false,
+  isUncappedNpc = false,
+  startingCash,
   onChangeProfile,
+  onChangeStartingCash,
   onSyncRoleBuild,
   onContinue,
   onHover,
@@ -98,14 +104,11 @@ export const IdentityRoleSection: React.FC<IdentityRoleSectionProps> = ({
 
       {/* Identity Block */}
       <div
+        className="cyber-creator-identity-split"
         style={{
           background: 'rgba(10, 11, 18, 0.94)',
           border: '1px solid var(--red-tint-border)',
           padding: '16px',
-          display: 'grid',
-          gridTemplateColumns: 'minmax(125px, 145px) 1fr',
-          gap: '16px',
-          alignItems: 'start',
         }}
       >
         {/* Portrait Column */}
@@ -379,13 +382,13 @@ export const IdentityRoleSection: React.FC<IdentityRoleSectionProps> = ({
             </div>
           </div>
 
-          <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
             <span style={{ fontSize: '11.5px', color: 'var(--red-bright)', fontWeight: 700 }}>
               ABILITY RANK:
             </span>
             <button
               type="button"
-              disabled={isProgressionLocked}
+              disabled={roleRankLocked}
               onClick={() =>
                 onChangeProfile({ roleAbilityRank: Math.max(0, (profile.roleAbilityRank || 0) - 1) })
               }
@@ -395,7 +398,7 @@ export const IdentityRoleSection: React.FC<IdentityRoleSectionProps> = ({
                 background: 'var(--red-tint-sm)',
                 border: '1px solid var(--red-border)',
                 color: '#ffffff',
-                cursor: isProgressionLocked ? 'not-allowed' : 'pointer',
+                cursor: roleRankLocked ? 'not-allowed' : 'pointer',
                 fontWeight: 800,
               }}
             >
@@ -404,16 +407,19 @@ export const IdentityRoleSection: React.FC<IdentityRoleSectionProps> = ({
             <input
               type="number"
               min={0}
-              max={10}
+              max={isUncappedNpc ? undefined : 10}
               value={isRoleAbilityRankLocked && !isProgressionLocked ? 4 : profile.roleAbilityRank}
               readOnly={roleRankLocked}
-              onChange={(e) =>
+              onChange={(e) => {
+                const parsed = parseInt(e.target.value, 10) || 0;
                 onChangeProfile({
-                  roleAbilityRank: Math.max(0, Math.min(10, parseInt(e.target.value, 10) || 0)),
-                })
-              }
+                  roleAbilityRank: isUncappedNpc
+                    ? Math.max(0, parsed)
+                    : Math.max(0, Math.min(10, parsed)),
+                });
+              }}
               style={{
-                width: '54px',
+                width: isUncappedNpc ? '64px' : '54px',
                 background: '#0b0c14',
                 border: '1px solid #00f0ff',
                 color: '#ffffff',
@@ -429,7 +435,11 @@ export const IdentityRoleSection: React.FC<IdentityRoleSectionProps> = ({
               type="button"
               disabled={roleRankLocked}
               onClick={() =>
-                onChangeProfile({ roleAbilityRank: Math.min(10, (profile.roleAbilityRank || 0) + 1) })
+                onChangeProfile({
+                  roleAbilityRank: isUncappedNpc
+                    ? (profile.roleAbilityRank || 0) + 1
+                    : Math.min(10, (profile.roleAbilityRank || 0) + 1),
+                })
               }
               style={{
                 width: '28px',
@@ -443,8 +453,38 @@ export const IdentityRoleSection: React.FC<IdentityRoleSectionProps> = ({
             >
               +
             </button>
-            <span style={{ fontSize: '10.5px', color: 'rgba(255,255,255,0.5)' }}>(Std Start: 4)</span>
+            <span style={{ fontSize: '10.5px', color: isUncappedNpc ? '#00f0ff' : 'rgba(255,255,255,0.5)' }}>
+              {isUncappedNpc ? '(NPC / Boss Uncapped)' : '(Std Start: 4)'}
+            </span>
           </div>
+
+          {isUncappedNpc && onChangeStartingCash && (
+            <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+              <span style={{ fontSize: '11.5px', color: '#ffb700', fontWeight: 700 }}>
+                NPC / BOSS EUROBUCKS (EB):
+              </span>
+              <input
+                type="number"
+                min={0}
+                value={startingCash ?? 0}
+                onChange={(e) => {
+                  const parsed = parseInt(e.target.value, 10);
+                  onChangeStartingCash(isNaN(parsed) ? 0 : Math.max(0, parsed));
+                }}
+                style={{
+                  width: '110px',
+                  background: '#0b0c14',
+                  border: '1px solid #ffb700',
+                  color: '#ffb700',
+                  fontFamily: 'var(--font-mono)',
+                  fontSize: '14px',
+                  fontWeight: 800,
+                  textAlign: 'center',
+                  padding: '4px 6px',
+                }}
+              />
+            </div>
+          )}
         </div>
       </div>
 

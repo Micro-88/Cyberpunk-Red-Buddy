@@ -1004,6 +1004,33 @@ export const PlayerSidebar: React.FC<PlayerSidebarProps> = ({
         </span>
       </button>
 
+      {/* E2. PLAYER TRADING (Always available outside Downtime) */}
+      <button
+        type="button"
+        onClick={() => {
+          onClickSfx?.();
+          onNavigate('trading');
+        }}
+        onMouseEnter={onHover}
+        style={{
+          ...sectionHeaderBtnStyle,
+          background:
+            activeId === 'trading'
+              ? 'var(--red-neon)'
+              : 'rgba(12, 12, 20, 0.94)',
+          borderColor: activeId === 'trading' ? 'var(--accent-highlight)' : 'rgba(0, 240, 255, 0.45)',
+          boxShadow: activeId === 'trading' ? '0 0 14px var(--red-glow)' : 'none',
+        }}
+      >
+        <span style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+          <span>⇄</span>
+          <span>PLAYER TRADING</span>
+        </span>
+        <span style={{ fontFamily: 'var(--font-mono)', fontSize: '9.5px', color: '#00ff88' }}>
+          OPEN
+        </span>
+      </button>
+
       {/* F. NIGHT CITY MAP (Immediately below Marketplace) */}
       <button
         type="button"

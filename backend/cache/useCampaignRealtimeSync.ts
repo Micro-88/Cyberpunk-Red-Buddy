@@ -7,6 +7,7 @@ import {
   invalidateFactionCaches,
   invalidateMapCaches,
   invalidateMarketplaceCaches,
+  invalidatePlayerTradeCaches,
 } from './cacheInvalidation';
 
 /**
@@ -94,6 +95,20 @@ export function useCampaignRealtimeSync(
           const rec = (payload.new || {}) as Record<string, unknown>;
           const charId = typeof rec.character_id === 'string' ? rec.character_id : undefined;
           scheduleDomain(`heal-${charId || 'all'}`, () => invalidateCharacterCaches(campaignId, charId));
+        }
+      )
+      .on(
+        'postgres_changes',
+        { event: '*', schema: 'public', table: 'campaign_player_trades', filter },
+        (payload) => {
+          const rec = (payload.new || payload.old || {}) as Record<string, unknown>;
+          const initId =
+            typeof rec.initiator_character_id === 'string' ? rec.initiator_character_id : undefined;
+          const recId =
+            typeof rec.recipient_character_id === 'string' ? rec.recipient_character_id : undefined;
+          scheduleDomain('player-trades', () =>
+            invalidatePlayerTradeCaches(campaignId, initId, recId)
+          );
         }
       )
       .subscribe();

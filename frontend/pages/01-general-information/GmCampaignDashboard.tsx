@@ -542,7 +542,7 @@ export const GmCampaignDashboard: React.FC<GmCampaignDashboardProps> = ({
       </div>
 
       {/* Zone 3: Player Crew Overview + Recent Activity */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(310px, 1fr))', gap: '14px' }}>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 310px), 1fr))', gap: '14px' }}>
         <div
           style={{
             background: 'rgba(10, 10, 18, 0.94)',

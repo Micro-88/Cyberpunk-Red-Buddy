@@ -456,14 +456,7 @@ export const FixerMarketplacePanel: React.FC<FixerMarketplacePanelProps> = ({
       )}
 
       {/* Main Split: Catalog Grid + Sourcing Cart */}
-      <div
-        style={{
-          display: 'grid',
-          gridTemplateColumns: 'minmax(0, 1.5fr) minmax(300px, 1fr)',
-          gap: '14px',
-          alignItems: 'start',
-        }}
-      >
+      <div className="cyber-fixer-market-split">
         {/* Left: Eligible Catalog */}
         <div
           style={{

@@ -25,7 +25,7 @@ function formatCyberneticsError(error: { code?: string; message?: string }): str
     return 'Permission denied by campaign cybernetics security policy (RLS).';
   }
   if (lower.includes('could not find the table') || lower.includes('could not find the function')) {
-    return 'Cybernetics Supabase tables/RPCs are not installed yet. Run backend/database/cybernetics_system_migration.sql in Supabase SQL Editor.';
+    return 'Cybernetics Supabase tables/RPCs are not installed yet. Apply supabase/migrations/20261222000000_baseline.sql in Supabase SQL Editor.';
   }
   return msg;
 }

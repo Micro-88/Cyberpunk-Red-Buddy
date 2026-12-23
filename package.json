@@ -6,10 +6,13 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc && vite build",
+    "typecheck": "tsc --noEmit",
     "preview": "vite preview",
     "seed:night-city-map": "node scripts/seedNightCity2045Map.mjs",
     "seed:night-city-2077-map": "node scripts/seedNightCity2077Map.mjs",
-    "map:process": "node scripts/processCampaignMapJob.mjs"
+    "map:process": "node scripts/processCampaignMapJob.mjs",
+    "sync:hustle-chart": "node scripts/syncHustleChartFromExcel.mjs",
+    "test:foundry": "node scripts/testFoundryExport.mjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.119.2",

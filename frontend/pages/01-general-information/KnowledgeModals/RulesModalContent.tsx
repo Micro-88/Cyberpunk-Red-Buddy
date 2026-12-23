@@ -119,7 +119,7 @@ export const RulesModalContent: React.FC = () => {
           </div>
 
           {/* Exploding Crits & Fumbles */}
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '14px' }}>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 280px), 1fr))', gap: '14px' }}>
             <div style={{ background: 'rgba(0, 240, 255, 0.08)', border: '1.5px solid rgba(0, 240, 255, 0.4)', padding: '14px 16px' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '8px' }}>
                 <span style={{ color: '#00f0ff', fontSize: '18px' }}>💥</span>
@@ -210,7 +210,7 @@ export const RulesModalContent: React.FC = () => {
             <span style={{ fontFamily: 'var(--font-display)', fontSize: '14px', color: 'var(--red-bright)', letterSpacing: '1px', display: 'block', marginBottom: '8px' }}>
               OFFICIAL DIFFICULTY VALUES (DV) CHART
             </span>
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '8px' }}>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 280px), 1fr))', gap: '8px' }}>
               {DIFFICULTY_VALUES_TABLE.map(item => (
                 <div key={item.dv} style={{ background: 'rgba(12, 12, 18, 0.9)', border: '1px solid var(--red-tint-md)', padding: '8px 12px' }}>
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '4px' }}>

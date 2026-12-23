@@ -88,7 +88,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onAuthenticated }) => 
   return (
     <div
       style={{
-        minHeight: '100vh',
+        minHeight: '100dvh',
         width: '100%',
         backgroundColor: '#07070a',
         backgroundImage: `
@@ -99,9 +99,10 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onAuthenticated }) => 
         `,
         backgroundSize: '100% 100%, 100% 100%, 40px 40px, 40px 40px',
         display: 'flex',
+        flexDirection: 'column',
         alignItems: 'center',
         justifyContent: 'center',
-        padding: '24px 16px',
+        padding: '0 10px 24px 10px',
         position: 'relative',
         boxSizing: 'border-box',
         overflowY: 'auto'
@@ -109,25 +110,21 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onAuthenticated }) => 
     >
       {/* Top Telemetry / Status Bar */}
       <div
+        className="cyber-landing-topbar"
         style={{
           position: 'absolute',
           top: 0,
           left: 0,
           right: 0,
-          height: '40px',
           background: 'rgba(10, 10, 15, 0.95)',
           borderBottom: '1px solid rgba(255, 0, 60, 0.4)',
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-          padding: '0 20px',
           fontFamily: 'var(--font-mono)',
           fontSize: '13px',
           color: '#a0a0b8',
           zIndex: 10
         }}
       >
-        <div style={{ display: 'flex', alignItems: 'center', gap: '14px' }}>
+        <div style={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: '8px 12px' }}>
           <span style={{ color: 'var(--red-bright)', fontWeight: 800 }}>
             NETWATCH // GATEWAY-405
           </span>
@@ -181,7 +178,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onAuthenticated }) => 
         {/* Hazard header accent */}
         <HazardStripes count={8} />
 
-        <div style={{ padding: '32px 28px 28px 28px' }}>
+        <div className="cyber-mobile-page-frame" style={{ padding: '26px 22px 24px 22px' }}>
           {/* Logo & Terminal Brand */}
           <div style={{ textAlign: 'center', marginBottom: '24px' }}>
             <img
@@ -611,7 +608,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onAuthenticated }) => 
             <h3 style={{ fontFamily: 'var(--font-display)', fontSize: '18px', color: '#ffffff', margin: 0 }}>
               {selectedUpdate.title}
             </h3>
-            <p style={{ fontFamily: 'var(--font-body)', fontSize: '15px', lineHeight: 1.6, color: '#d6d6ea', margin: 0 }}>
+            <p style={{ fontFamily: 'var(--font-body)', fontSize: '15px', lineHeight: 1.6, color: '#d6d6ea', margin: 0, whiteSpace: 'pre-line' }}>
               {selectedUpdate.summary}
             </p>
           </div>

@@ -9,7 +9,7 @@ import {
 
 const DEFAULT_ATLAS_PATH = path.resolve(
   process.cwd(),
-  'Design Inspire/Night-City-2045-Atlas-Maps-1.01/Night City 2045 Atlas Maps/Night City 2045 Atlas w District Names.jpg'
+  'docs/reference/maps/night-city-2045-atlas-district-names.jpg'
 );
 
 function parseCliFileArg() {
@@ -36,7 +36,7 @@ async function main() {
 
   if (fetchErr || !defRow) {
     throw new Error(
-      `default_maps row "night-city-2045" missing. Run backend/database/campaign_maps_migration.sql first. (${fetchErr?.message || ''})`
+      `default_maps row "night-city-2045" missing. Apply supabase/migrations/20261222000000_baseline.sql first. (${fetchErr?.message || ''})`
     );
   }
 

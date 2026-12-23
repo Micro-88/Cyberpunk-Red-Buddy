@@ -455,8 +455,13 @@ export function evaluateCreatorValidation(
     blockingErrors.push(msg);
     sectionIssues.identity_role.push(msg);
   }
-  if (character.profile.roleAbilityRank < 0 || character.profile.roleAbilityRank > 10) {
-    const msg = 'Role Ability Rank must be between 0 and 10.';
+  if (
+    character.profile.roleAbilityRank < 0 ||
+    (!isGmNpcBuild && character.profile.roleAbilityRank > 10)
+  ) {
+    const msg = isGmNpcBuild
+      ? 'Role Ability Rank must be 0 or higher.'
+      : 'Role Ability Rank must be between 0 and 10.';
     blockingErrors.push(msg);
     sectionIssues.identity_role.push(msg);
   }
@@ -465,24 +470,28 @@ export function evaluateCreatorValidation(
   const statPointsSpent = computeStatPointsSpent(character.stats);
   const outOfRangeStats = CORE_STAT_ORDER.filter((key) => {
     const v = Number(character.stats[key]) || 0;
-    return v < 2 || v > 10;
+    return isGmNpcBuild ? v < 0 : v < 2 || v > 10;
   });
 
   if (outOfRangeStats.length > 0 && !isEditingExisting) {
-    const msg = `All 10 Core Statistics must be between 2 and 10 (Unset/Invalid: ${outOfRangeStats.join(', ')}).`;
+    const msg = isGmNpcBuild
+      ? `Core Statistics cannot be negative (Invalid: ${outOfRangeStats.join(', ')}).`
+      : `All 10 Core Statistics must be between 2 and 10 (Unset/Invalid: ${outOfRangeStats.join(', ')}).`;
     blockingErrors.push(msg);
     sectionIssues.core_stats.push(msg);
   } else if (outOfRangeStats.length > 0 && isEditingExisting) {
-    const msg = `Some stats are outside 2–10 baseline (${outOfRangeStats.join(', ')}).`;
+    const msg = isGmNpcBuild
+      ? `Some stats are negative (${outOfRangeStats.join(', ')}).`
+      : `Some stats are outside 2–10 baseline (${outOfRangeStats.join(', ')}).`;
     warnings.push(msg);
     sectionIssues.core_stats.push(msg);
   }
 
-  if (method === 'manual' && !isEditingExisting && !isGmNpcBuild && statPointsSpent > MANUAL_STAT_BUDGET) {
+  if (!isGmNpcBuild && method === 'manual' && !isEditingExisting && statPointsSpent > MANUAL_STAT_BUDGET) {
     const msg = `Manual stat allocation exceeds ${MANUAL_STAT_BUDGET} points (${statPointsSpent} / ${MANUAL_STAT_BUDGET}).`;
     blockingErrors.push(msg);
     sectionIssues.core_stats.push(msg);
-  } else if (method === 'manual' && !isEditingExisting && statPointsSpent < MANUAL_STAT_BUDGET && outOfRangeStats.length === 0) {
+  } else if (!isGmNpcBuild && method === 'manual' && !isEditingExisting && statPointsSpent < MANUAL_STAT_BUDGET && outOfRangeStats.length === 0) {
     const msg = `${MANUAL_STAT_BUDGET - statPointsSpent} stat points remain unallocated (${statPointsSpent} / ${MANUAL_STAT_BUDGET}).`;
     warnings.push(msg);
     sectionIssues.core_stats.push(msg);
@@ -490,15 +499,17 @@ export function evaluateCreatorValidation(
 
   // 3. Skills
   const skillPointsSpent = computeSkillPointsSpent(character.skills);
-  if (method === 'manual' && !isEditingExisting && !isGmNpcBuild && skillPointsSpent > STARTING_SKILL_BUDGET) {
+  if (!isGmNpcBuild && method === 'manual' && !isEditingExisting && skillPointsSpent > STARTING_SKILL_BUDGET) {
     const msg = `Skill points exceed ${STARTING_SKILL_BUDGET} budget (${skillPointsSpent} / ${STARTING_SKILL_BUDGET}).`;
     blockingErrors.push(msg);
     sectionIssues.skills.push(msg);
   } else if (skillPointsSpent === 0) {
-    const msg = 'No skill points allocated yet (0 / 86).';
+    const msg = isGmNpcBuild
+      ? 'No skill points allocated yet (uncapped NPC build).'
+      : 'No skill points allocated yet (0 / 86).';
     warnings.push(msg);
     sectionIssues.skills.push(msg);
-  } else if (method === 'manual' && !isEditingExisting && skillPointsSpent < STARTING_SKILL_BUDGET) {
+  } else if (!isGmNpcBuild && method === 'manual' && !isEditingExisting && skillPointsSpent < STARTING_SKILL_BUDGET) {
     const msg = `${STARTING_SKILL_BUDGET - skillPointsSpent} skill points remain unspent (${skillPointsSpent} / ${STARTING_SKILL_BUDGET}).`;
     warnings.push(msg);
     sectionIssues.skills.push(msg);
@@ -533,18 +544,18 @@ export function evaluateCreatorValidation(
       ? statPointsSpent === 0
         ? 'incomplete'
         : 'attention'
-      : method === 'manual' && !isEditingExisting && !isGmNpcBuild && statPointsSpent > MANUAL_STAT_BUDGET
+      : !isGmNpcBuild && method === 'manual' && !isEditingExisting && statPointsSpent > MANUAL_STAT_BUDGET
       ? 'attention'
-      : method === 'manual' && !isEditingExisting && statPointsSpent < MANUAL_STAT_BUDGET
+      : !isGmNpcBuild && method === 'manual' && !isEditingExisting && statPointsSpent < MANUAL_STAT_BUDGET
       ? 'attention'
       : 'complete';
 
   const skillsStatus: SectionStatusKind =
     skillPointsSpent === 0
       ? 'incomplete'
-      : !isEditingExisting && !isGmNpcBuild && skillPointsSpent > STARTING_SKILL_BUDGET
+      : !isGmNpcBuild && !isEditingExisting && skillPointsSpent > STARTING_SKILL_BUDGET
       ? 'attention'
-      : !isEditingExisting && skillPointsSpent < STARTING_SKILL_BUDGET
+      : !isGmNpcBuild && !isEditingExisting && skillPointsSpent < STARTING_SKILL_BUDGET
       ? 'attention'
       : 'complete';
 
@@ -564,7 +575,7 @@ export function evaluateCreatorValidation(
   if (character.profile.role.trim()) progress += 15;
   if (outOfRangeStats.length === 0) progress += 25;
   else if (statPointsSpent > 0) progress += 12;
-  if (skillPointsSpent >= STARTING_SKILL_BUDGET) progress += 25;
+  if (isGmNpcBuild ? skillPointsSpent > 0 : skillPointsSpent >= STARTING_SKILL_BUDGET) progress += 25;
   else if (skillPointsSpent > 0) progress += Math.round((skillPointsSpent / STARTING_SKILL_BUDGET) * 20);
   progress += Math.round((lifepathFilledCount / lifepathTotalCount) * 20);
 

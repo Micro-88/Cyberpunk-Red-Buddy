@@ -1,4 +1,38 @@
-node_modules
+# Dependencies
+node_modules/
+.pnpm-store/
+
+# Build output
+dist/
+dist-ssr/
+*.local
+*.tsbuildinfo
+
+# Local environment secrets (never commit!)
 .env
 .env.local
 .env.*.local
+
+# Supabase CLI & local temp artifacts
+.supabase/
+supabase/.temp/
+supabase/.branches/
+
+# Logs & caches
+logs/
+*.log
+npm-debug.log*
+yarn-debug.log*
+pnpm-debug.log*
+.eslintcache
+coverage/
+
+# Editor & OS metadata
+.DS_Store
+Thumbs.db
+Desktop.ini
+.vscode/*
+!.vscode/extensions.json
+.idea/
+*.swp
+*.swo

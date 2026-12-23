@@ -1,17 +1,10 @@
-# Cyberpunk RED Companion // Backend Architecture
+# Cyberpunk RED Buddy // Backend Architecture
 
-This directory contains everything related to backend, authentication, and database services.
+This directory contains Supabase client setup, service modules, client cache utilities, and archived historical database scripts.
 
-## Directory Structure
-- `supabaseClient.ts`: Initializes and exports the Supabase client using credentials from `.env`.
-- `auth/AuthContext.tsx`: React Context providing user login, sign-up, session state, and guest bypass.
-- `database/supabase_schema.sql`: Ready-to-run PostgreSQL schema script for Supabase SQL Editor.
-
-## How to Set Up the Database
-1. Go to your [Supabase Dashboard](https://supabase.com/dashboard).
-2. Click **SQL Editor** on the left menu.
-3. Click **New query**, paste the contents of `database/supabase_schema.sql`, and click **Run**.
-4. This creates:
-   - `public.profiles`: Stores player operative handles.
-   - `public.characters`: Stores saved character sheets, roles, stats, and skills.
-   - An automatic trigger that creates a profile whenever a new user signs up.
+## Structure
+- `supabaseClient.ts`: Initializes and exports the Supabase browser client using `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY`.
+- `auth/AuthContext.tsx`: React Context managing Supabase Auth sessions, sign-up/sign-in, profile loading, and guest simulation mode.
+- `cache/`: LocalStorage + IndexedDB stale-while-revalidate caching, invalidation, and Realtime sync hooks.
+- `campaigns/`: Typed service modules and `CampaignContext` wrapping campaign RPCs and RLS-protected queries.
+- `database/archive/`: Historical incremental SQL migrations preserved for auditing and existing production reference. For **all fresh installations**, use [`supabase/migrations/20261222000000_baseline.sql`](../supabase/migrations/20261222000000_baseline.sql).

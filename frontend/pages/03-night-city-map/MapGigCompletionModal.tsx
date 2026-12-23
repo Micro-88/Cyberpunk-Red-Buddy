@@ -69,6 +69,7 @@ export const MapGigCompletionModal: React.FC<MapGigCompletionModalProps> = ({
 
   return (
     <div
+      className="cyber-modal-backdrop"
       style={{
         position: 'fixed',
         inset: 0,
@@ -83,6 +84,7 @@ export const MapGigCompletionModal: React.FC<MapGigCompletionModalProps> = ({
       onClick={isSubmitting ? undefined : onClose}
     >
       <form
+        className="cyber-modal-dialog"
         onSubmit={(e) => void handleSubmit(e)}
         onClick={(e) => e.stopPropagation()}
         style={{

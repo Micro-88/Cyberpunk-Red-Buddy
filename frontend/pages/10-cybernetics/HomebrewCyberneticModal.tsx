@@ -378,6 +378,7 @@ export const HomebrewCyberneticModal: React.FC<HomebrewCyberneticModalProps> = (
 
   return (
     <div
+      className="cyber-modal-backdrop"
       style={{
         position: 'fixed',
         inset: 0,
@@ -392,6 +393,7 @@ export const HomebrewCyberneticModal: React.FC<HomebrewCyberneticModalProps> = (
       onClick={onClose}
     >
       <div
+        className="cyber-modal-dialog"
         onClick={(e) => e.stopPropagation()}
         style={{
           width: '100%',
@@ -452,7 +454,7 @@ export const HomebrewCyberneticModal: React.FC<HomebrewCyberneticModalProps> = (
         </div>
 
         {/* 2-Column Body: Form + Live Preview */}
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(340px, 1fr))', gap: '16px', alignItems: 'start' }}>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 340px), 1fr))', gap: '16px', alignItems: 'start' }}>
           {/* LEFT: SECTIONS A-E */}
           <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
             {/* SECTION A: BASIC INFORMATION */}

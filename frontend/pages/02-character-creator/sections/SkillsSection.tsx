@@ -16,6 +16,7 @@ interface SkillsSectionProps {
   creationMethod: CreationMethod;
   isEditingExisting: boolean;
   isProgressionLocked?: boolean;
+  isUncappedNpc?: boolean;
   onSkillChange: (skillId: string, newLevel: number) => void;
   onSkillAdd: (newSkill: SkillEntry) => void;
   onSkillDelete: (skillId: string) => void;
@@ -33,6 +34,7 @@ export const SkillsSection: React.FC<SkillsSectionProps> = ({
   creationMethod,
   isEditingExisting,
   isProgressionLocked = false,
+  isUncappedNpc = false,
   onSkillChange,
   onSkillAdd,
   onSkillDelete,
@@ -93,6 +95,11 @@ export const SkillsSection: React.FC<SkillsSectionProps> = ({
     const targetSkill = skills.find((s) => s.id === skillId);
     if (!targetSkill) return;
 
+    if (isUncappedNpc) {
+      onSkillChange(skillId, Math.max(0, requestedLevel));
+      return;
+    }
+
     const multiplier = targetSkill.isDoubleCost ? 2 : 1;
     const pointsWithout = totalSkillPoints - targetSkill.level * multiplier;
     const maxAllowed = Math.min(
@@ -107,6 +114,10 @@ export const SkillsSection: React.FC<SkillsSectionProps> = ({
     setSubSkillDialog(baseSkill);
     setChosenStat(baseSkill.stat);
     setCustomName('');
+    if (isUncappedNpc) {
+      setInitialLevel(2);
+      return;
+    }
     const multiplier = baseSkill.isDoubleCost ? 2 : 1;
     const maxInitial = Math.min(10, Math.max(0, Math.floor(remainingPoints / multiplier)));
     setInitialLevel(Math.min(2, maxInitial));
@@ -133,7 +144,9 @@ export const SkillsSection: React.FC<SkillsSectionProps> = ({
     }
 
     const multiplier = subSkillDialog.isDoubleCost ? 2 : 1;
-    const maxAllowed = Math.min(10, Math.max(0, Math.floor(remainingPoints / multiplier)));
+    const maxAllowed = isUncappedNpc
+      ? Number.MAX_SAFE_INTEGER
+      : Math.min(10, Math.max(0, Math.floor(remainingPoints / multiplier)));
     const safeLevel = Math.max(0, Math.min(maxAllowed, initialLevel));
 
     onSkillAdd({
@@ -180,38 +193,57 @@ export const SkillsSection: React.FC<SkillsSectionProps> = ({
             <p style={{ margin: 0, fontFamily: 'var(--font-body)', fontSize: '14.5px', color: 'rgba(255,255,255,0.72)' }}>
               {isProgressionLocked
                 ? 'Skill ranks are managed in Character Progression for saved Player Characters.'
+                : isUncappedNpc
+                ? 'GM Boss / NPC Uncapped Mode: assign any skill rank with no 86-point budget or Rank 10 limit.'
                 : <>Allocate starting skill ranks (86-point budget; skills marked <strong style={{ color: '#ffcc00' }}>x2</strong> cost 2 points per rank).</>}
             </p>
           </div>
 
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
-            {!isProgressionLocked && <div
-              style={{
-                padding: '6px 12px',
-                border: `1px solid ${
-                  totalSkillPoints === STARTING_SKILL_BUDGET
-                    ? '#00ff88'
-                    : totalSkillPoints > STARTING_SKILL_BUDGET
-                    ? 'var(--red-neon)'
-                    : '#ffb700'
-                }`,
-                background:
-                  totalSkillPoints === STARTING_SKILL_BUDGET
-                    ? 'rgba(0, 255, 136, 0.12)'
-                    : 'var(--red-tint-sm)',
-                color:
-                  totalSkillPoints === STARTING_SKILL_BUDGET
-                    ? '#00ff88'
-                    : totalSkillPoints > STARTING_SKILL_BUDGET
-                    ? 'var(--accent-label)'
-                    : '#ffb700',
-                fontSize: '12px',
-                fontWeight: 800,
-              }}
-            >
-              PTS: {totalSkillPoints} / {STARTING_SKILL_BUDGET} (
-              {remainingPoints >= 0 ? `${remainingPoints} LEFT` : `${Math.abs(remainingPoints)} OVER`})
-            </div>}
+            {!isProgressionLocked && (
+              isUncappedNpc ? (
+                <div
+                  style={{
+                    padding: '6px 12px',
+                    border: '1px solid #00f0ff',
+                    background: 'rgba(0, 240, 255, 0.1)',
+                    color: '#00f0ff',
+                    fontSize: '12px',
+                    fontWeight: 800,
+                  }}
+                >
+                  ★ UNCAPPED NPC SKILLS: {totalSkillPoints} PTS SPENT
+                </div>
+              ) : (
+                <div
+                  style={{
+                    padding: '6px 12px',
+                    border: `1px solid ${
+                      totalSkillPoints === STARTING_SKILL_BUDGET
+                        ? '#00ff88'
+                        : totalSkillPoints > STARTING_SKILL_BUDGET
+                        ? 'var(--red-neon)'
+                        : '#ffb700'
+                    }`,
+                    background:
+                      totalSkillPoints === STARTING_SKILL_BUDGET
+                        ? 'rgba(0, 255, 136, 0.12)'
+                        : 'var(--red-tint-sm)',
+                    color:
+                      totalSkillPoints === STARTING_SKILL_BUDGET
+                        ? '#00ff88'
+                        : totalSkillPoints > STARTING_SKILL_BUDGET
+                        ? 'var(--accent-label)'
+                        : '#ffb700',
+                    fontSize: '12px',
+                    fontWeight: 800,
+                  }}
+                >
+                  PTS: {totalSkillPoints} / {STARTING_SKILL_BUDGET} (
+                  {remainingPoints >= 0 ? `${remainingPoints} LEFT` : `${Math.abs(remainingPoints)} OVER`})
+                </div>
+              )
+            )}
 
             {!isProgressionLocked && !isEditingExisting && creationMethod === 'streetrat' && onRerollSkills && (
               <button
@@ -276,11 +308,8 @@ export const SkillsSection: React.FC<SkillsSectionProps> = ({
 
         {/* Search & Filter Toolbar */}
         <div
+          className="cyber-skill-row-grid"
           style={{
-            display: 'grid',
-            gridTemplateColumns: 'minmax(180px, 1.4fr) minmax(150px, 1fr) auto auto auto',
-            gap: '8px',
-            alignItems: 'center',
             paddingTop: '10px',
             borderTop: '1px solid rgba(255,255,255,0.08)',
           }}
@@ -454,9 +483,8 @@ export const SkillsSection: React.FC<SkillsSectionProps> = ({
               {!isCollapsed && (
                 <div style={{ padding: '4px 8px 8px' }}>
                   <div
+                    className="cyber-skill-item-grid"
                     style={{
-                      display: 'grid',
-                      gridTemplateColumns: '1fr 50px 48px 52px',
                       padding: '4px 8px',
                       fontSize: '10.5px',
                       color: 'var(--red-bright)',
@@ -473,10 +501,12 @@ export const SkillsSection: React.FC<SkillsSectionProps> = ({
                   {catSkills.map((skill) => {
                     const multiplier = skill.isDoubleCost ? 2 : 1;
                     const pointsWithout = totalSkillPoints - skill.level * multiplier;
-                    const maxAllowed = Math.min(
-                      10,
-                      Math.max(0, Math.floor((STARTING_SKILL_BUDGET - pointsWithout) / multiplier))
-                    );
+                    const maxAllowed = isUncappedNpc
+                      ? undefined
+                      : Math.min(
+                          10,
+                          Math.max(0, Math.floor((STARTING_SKILL_BUDGET - pointsWithout) / multiplier))
+                        );
 
                     return (
                       <SkillRow
@@ -484,6 +514,7 @@ export const SkillsSection: React.FC<SkillsSectionProps> = ({
                         skill={skill}
                         statValue={stats[skill.stat] || 0}
                         maxAllowedLevel={maxAllowed}
+                        allowUncapped={isUncappedNpc}
                         description={
                           SKILL_DESCRIPTIONS[skill.id] ||
                           (skill.isCustom ? 'Custom character specialty skill.' : undefined)
@@ -561,6 +592,7 @@ export const SkillsSection: React.FC<SkillsSectionProps> = ({
       {/* Add Sub-Skill Specialty Modal */}
       {subSkillDialog && (
         <div
+          className="cyber-modal-backdrop"
           style={{
             position: 'fixed',
             inset: 0,
@@ -574,6 +606,7 @@ export const SkillsSection: React.FC<SkillsSectionProps> = ({
           onClick={() => setSubSkillDialog(null)}
         >
           <div
+            className="cyber-modal-dialog"
             onClick={(e) => e.stopPropagation()}
             style={{
               background: '#0d0d14',
@@ -676,12 +709,16 @@ export const SkillsSection: React.FC<SkillsSectionProps> = ({
                 <input
                   type="number"
                   min={0}
-                  max={10}
+                  max={isUncappedNpc ? undefined : 10}
                   value={initialLevel}
                   onChange={(e) => {
+                    const v = parseInt(e.target.value, 10);
+                    if (isUncappedNpc) {
+                      setInitialLevel(isNaN(v) ? 0 : Math.max(0, v));
+                      return;
+                    }
                     const mult = subSkillDialog.isDoubleCost ? 2 : 1;
                     const maxSub = Math.min(10, Math.max(0, Math.floor(remainingPoints / mult)));
-                    const v = parseInt(e.target.value, 10);
                     setInitialLevel(isNaN(v) ? 0 : Math.max(0, Math.min(maxSub, v)));
                   }}
                   style={{ width: '100%', background: '#060609', border: '1px solid var(--red-tint-border-strong)', color: '#ffffff', padding: '7px', textAlign: 'center', boxSizing: 'border-box' }}

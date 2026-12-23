@@ -15,6 +15,7 @@ interface ReviewSaveSectionProps {
   campaignName: string;
   targetTypeLabel: string;
   isEditingExisting: boolean;
+  isUncappedNpc?: boolean;
   isSaving: boolean;
   onJumpSection: (section: CreatorSectionId) => void;
   onConfirmSave: () => Promise<void>;
@@ -29,6 +30,7 @@ export const ReviewSaveSection: React.FC<ReviewSaveSectionProps> = ({
   campaignName,
   targetTypeLabel,
   isEditingExisting,
+  isUncappedNpc = false,
   isSaving,
   onJumpSection,
   onConfirmSave,
@@ -114,7 +116,7 @@ export const ReviewSaveSection: React.FC<ReviewSaveSectionProps> = ({
       )}
 
       {/* 1. Identity & Role + 3. Role Ability */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '14px' }}>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 280px), 1fr))', gap: '14px' }}>
         <div style={{ background: 'rgba(10, 11, 18, 0.94)', border: '1px solid var(--red-tint-strong)', padding: '14px' }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
             <h3 style={{ margin: 0, fontFamily: 'var(--font-display)', fontSize: '14px', color: '#ffffff' }}>
@@ -214,7 +216,9 @@ export const ReviewSaveSection: React.FC<ReviewSaveSectionProps> = ({
       <div style={{ background: 'rgba(10, 11, 18, 0.94)', border: '1px solid var(--red-tint-strong)', padding: '14px' }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '10px' }}>
           <h3 style={{ margin: 0, fontFamily: 'var(--font-display)', fontSize: '14px', color: '#ffffff' }}>
-            4. TRAINED SKILLS ({validation.skillPointsSpent} / {STARTING_SKILL_BUDGET} PTS · {trainedSkills.length} SKILLS)
+            {isUncappedNpc
+              ? `4. TRAINED SKILLS (${validation.skillPointsSpent} PTS · UNCAPPED NPC · ${trainedSkills.length} SKILLS)`
+              : `4. TRAINED SKILLS (${validation.skillPointsSpent} / ${STARTING_SKILL_BUDGET} PTS · ${trainedSkills.length} SKILLS)`}
           </h3>
           <button
             type="button"

@@ -14,6 +14,7 @@ interface CoreStatsSectionProps {
   roleName: string;
   creationMethod: CreationMethod;
   isEditingExisting: boolean;
+  isUncappedNpc?: boolean;
   lastStatRoll?: number | null;
   onChangeStat: (key: StatKey, value: number) => void;
   onApplyRecommendedStats: () => void;
@@ -28,6 +29,7 @@ export const CoreStatsSection: React.FC<CoreStatsSectionProps> = ({
   roleName,
   creationMethod,
   isEditingExisting,
+  isUncappedNpc = false,
   lastStatRoll,
   onChangeStat,
   onApplyRecommendedStats,
@@ -38,7 +40,7 @@ export const CoreStatsSection: React.FC<CoreStatsSectionProps> = ({
 }) => {
   const totalSpent = computeStatPointsSpent(stats);
   const remaining = MANUAL_STAT_BUDGET - totalSpent;
-  const isManualNew = creationMethod === 'manual' && !isEditingExisting;
+  const isManualNew = creationMethod === 'manual' && !isEditingExisting && !isUncappedNpc;
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '16px', fontFamily: 'var(--font-mono)' }}>
@@ -71,16 +73,24 @@ export const CoreStatsSection: React.FC<CoreStatsSectionProps> = ({
             CORE STATISTICS
           </h2>
           <p style={{ margin: 0, fontFamily: 'var(--font-body)', fontSize: '14.5px', color: 'rgba(255,255,255,0.72)' }}>
-            Configure all ten Cyberpunk RED attributes (valid range 2–10). Derived combat vitals recalculate immediately.
+            {isUncappedNpc
+              ? 'GM Boss / NPC Uncapped Mode: set any attribute value freely (no 62-point cap or 2–10 limit). Derived combat vitals scale automatically.'
+              : 'Configure all ten Cyberpunk RED attributes (valid range 2–10). Derived combat vitals recalculate immediately.'}
           </p>
         </div>
 
         <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
           <div
             style={{
-              background: isManualNew && totalSpent > MANUAL_STAT_BUDGET ? 'var(--red-tint-md)' : 'rgba(255, 255, 255, 0.05)',
+              background: isUncappedNpc
+                ? 'rgba(0, 240, 255, 0.1)'
+                : isManualNew && totalSpent > MANUAL_STAT_BUDGET
+                ? 'var(--red-tint-md)'
+                : 'rgba(255, 255, 255, 0.05)',
               border: `1px solid ${
-                totalSpent === MANUAL_STAT_BUDGET
+                isUncappedNpc
+                  ? '#00f0ff'
+                  : totalSpent === MANUAL_STAT_BUDGET
                   ? '#00ff88'
                   : isManualNew && totalSpent > MANUAL_STAT_BUDGET
                   ? 'var(--red-neon)'
@@ -90,17 +100,16 @@ export const CoreStatsSection: React.FC<CoreStatsSectionProps> = ({
               fontSize: '12px',
               fontWeight: 800,
               color:
-                totalSpent === MANUAL_STAT_BUDGET
+                isUncappedNpc
+                  ? '#00f0ff'
+                  : totalSpent === MANUAL_STAT_BUDGET
                   ? '#00ff88'
                   : isManualNew && totalSpent > MANUAL_STAT_BUDGET
                   ? 'var(--accent-label)'
                   : '#ffb700',
             }}
           >
-            ALLOCATED: {totalSpent}
-            {isManualNew
-              ? ` / ${MANUAL_STAT_BUDGET} (${remaining >= 0 ? `${remaining} LEFT` : `${Math.abs(remaining)} OVER`})`
-              : ' PTS'}
+            {isUncappedNpc ? `★ UNCAPPED NPC: ${totalSpent} PTS` : `ALLOCATED: ${totalSpent}${isManualNew ? ` / ${MANUAL_STAT_BUDGET} (${remaining >= 0 ? `${remaining} LEFT` : `${Math.abs(remaining)} OVER`})` : ' PTS'}`}
           </div>
 
           {!isEditingExisting && (creationMethod === 'streetrat' || creationMethod === 'edgerunner') && onRerollStatsTable && (
@@ -154,7 +163,9 @@ export const CoreStatsSection: React.FC<CoreStatsSectionProps> = ({
         {CORE_STAT_ORDER.map((statKey) => {
           const meta = STAT_METADATA[statKey];
           const val = Number(stats[statKey]) || 0;
-          const isValid = val >= meta.min && val <= meta.max;
+          const minBound = isUncappedNpc ? 0 : meta.min;
+          const maxBound = isUncappedNpc ? undefined : meta.max;
+          const isValid = isUncappedNpc ? val >= 0 : val >= meta.min && val <= meta.max;
 
           return (
             <div
@@ -175,8 +186,8 @@ export const CoreStatsSection: React.FC<CoreStatsSectionProps> = ({
                   <span style={{ fontFamily: 'var(--font-display)', fontSize: '16px', fontWeight: 900, color: 'var(--red-bright)' }}>
                     {statKey}
                   </span>
-                  <span style={{ fontSize: '10px', color: 'rgba(255,255,255,0.5)' }}>
-                    RANGE {meta.min}–{meta.max}
+                  <span style={{ fontSize: '10px', color: isUncappedNpc ? '#00f0ff' : 'rgba(255,255,255,0.5)' }}>
+                    {isUncappedNpc ? 'UNCAPPED' : `RANGE ${meta.min}–${meta.max}`}
                   </span>
                 </div>
                 <div style={{ fontSize: '12px', fontWeight: 700, color: '#ffffff', marginTop: '1px' }}>
@@ -190,16 +201,16 @@ export const CoreStatsSection: React.FC<CoreStatsSectionProps> = ({
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px', paddingTop: '6px', borderTop: '1px solid rgba(255,255,255,0.08)' }}>
                 <button
                   type="button"
-                  disabled={val <= meta.min}
-                  onClick={() => onChangeStat(statKey, Math.max(meta.min, val - 1))}
+                  disabled={val <= minBound}
+                  onClick={() => onChangeStat(statKey, Math.max(minBound, val - 1))}
                   style={{
                     width: '30px',
                     height: '30px',
                     background: 'var(--red-tint-sm)',
                     border: '1px solid var(--red-border)',
-                    color: val <= meta.min ? 'rgba(255,255,255,0.25)' : '#ffffff',
+                    color: val <= minBound ? 'rgba(255,255,255,0.25)' : '#ffffff',
                     fontWeight: 800,
-                    cursor: val <= meta.min ? 'not-allowed' : 'pointer',
+                    cursor: val <= minBound ? 'not-allowed' : 'pointer',
                   }}
                 >
                   -
@@ -207,16 +218,20 @@ export const CoreStatsSection: React.FC<CoreStatsSectionProps> = ({
 
                 <input
                   type="number"
-                  min={meta.min}
-                  max={meta.max}
+                  min={minBound}
+                  max={maxBound}
                   value={val}
                   onChange={(e) => {
                     const parsed = parseInt(e.target.value, 10);
                     if (isNaN(parsed)) return;
-                    onChangeStat(statKey, Math.max(meta.min, Math.min(meta.max, parsed)));
+                    const clamped =
+                      maxBound !== undefined
+                        ? Math.max(minBound, Math.min(maxBound, parsed))
+                        : Math.max(minBound, parsed);
+                    onChangeStat(statKey, clamped);
                   }}
                   style={{
-                    width: '54px',
+                    width: isUncappedNpc ? '64px' : '54px',
                     background: '#06070b',
                     border: `1px solid ${isValid ? 'rgba(255, 255, 255, 0.25)' : '#ffb700'}`,
                     color: isValid ? '#ffffff' : '#ffb700',
@@ -230,16 +245,19 @@ export const CoreStatsSection: React.FC<CoreStatsSectionProps> = ({
 
                 <button
                   type="button"
-                  disabled={val >= meta.max}
-                  onClick={() => onChangeStat(statKey, Math.min(meta.max, Math.max(meta.min, val + 1)))}
+                  disabled={maxBound !== undefined && val >= maxBound}
+                  onClick={() => {
+                    const nextVal = Math.max(minBound, val + 1);
+                    onChangeStat(statKey, maxBound !== undefined ? Math.min(maxBound, nextVal) : nextVal);
+                  }}
                   style={{
                     width: '30px',
                     height: '30px',
                     background: 'var(--red-tint-sm)',
                     border: '1px solid var(--red-border)',
-                    color: val >= meta.max ? 'rgba(255,255,255,0.25)' : '#ffffff',
+                    color: maxBound !== undefined && val >= maxBound ? 'rgba(255,255,255,0.25)' : '#ffffff',
                     fontWeight: 800,
-                    cursor: val >= meta.max ? 'not-allowed' : 'pointer',
+                    cursor: maxBound !== undefined && val >= maxBound ? 'not-allowed' : 'pointer',
                   }}
                 >
                   +

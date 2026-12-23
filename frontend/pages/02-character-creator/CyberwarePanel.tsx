@@ -164,10 +164,8 @@ const CyberwareTableCard: React.FC<CyberwareTableCardProps> = ({
       {items.length > 0 ? (
         <div style={{ display: 'flex', flexDirection: 'column', gap: '3px' }}>
           <div
+            className="cyber-creator-cyber-row"
             style={{
-              display: 'grid',
-              gridTemplateColumns: '1.2fr 1.8fr 45px 24px',
-              gap: '4px',
               background: 'var(--red-tint-sm)',
               padding: '3px 6px',
               fontFamily: 'var(--font-mono)',
@@ -186,11 +184,8 @@ const CyberwareTableCard: React.FC<CyberwareTableCardProps> = ({
           {items.map((slot) => (
             <div
               key={slot.id}
+              className="cyber-creator-cyber-row"
               style={{
-                display: 'grid',
-                gridTemplateColumns: '1.2fr 1.8fr 45px 24px',
-                gap: '4px',
-                alignItems: 'center',
                 background: 'rgba(20, 20, 28, 0.85)',
                 border: '1px solid var(--red-tint-md)',
                 padding: '4px 6px',
@@ -288,12 +283,9 @@ const CyberwareTableCard: React.FC<CyberwareTableCardProps> = ({
 
       {/* Add New Cyberware Row */}
       <form
+        className="cyber-creator-cyber-row"
         onSubmit={handleAdd}
         style={{
-          display: 'grid',
-          gridTemplateColumns: 'minmax(0, 1.15fr) minmax(0, 1.55fr) 46px 56px',
-          gap: '4px',
-          alignItems: 'center',
           width: '100%',
           boxSizing: 'border-box',
           marginTop: '2px',
@@ -682,7 +674,7 @@ export const CyberwarePanel: React.FC<CyberwarePanelProps> = ({
               <span>SENSORY &amp; NEURAL HARDWARE (CHECKBOX REQUIRED FOR OPTIONS)</span>
             </div>
 
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', gap: '12px' }}>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 320px), 1fr))', gap: '12px' }}>
               {/* 1. Cyberaudio suite */}
               <CyberwareTableCard
                 title="Cyberaudio suite"
@@ -768,7 +760,7 @@ export const CyberwarePanel: React.FC<CyberwarePanelProps> = ({
               <span>CYBERNETIC LIMBS (ARMS &amp; LEGS)</span>
             </div>
 
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', gap: '12px' }}>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 320px), 1fr))', gap: '12px' }}>
               {/* 5. Right Cyberarm */}
               <CyberwareTableCard
                 title="Right Cyberarm"
@@ -854,7 +846,7 @@ export const CyberwarePanel: React.FC<CyberwarePanelProps> = ({
               <span>BODY IMPLANTS, EXTERNAL PLATING &amp; MODS</span>
             </div>
 
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', gap: '12px' }}>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 320px), 1fr))', gap: '12px' }}>
               {/* 9. Internal Cyberware */}
               <CyberwareTableCard
                 title="Internal Cyberware"

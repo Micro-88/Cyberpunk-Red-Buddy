@@ -29,26 +29,31 @@ export const SidebarNav: React.FC<SidebarNavProps> = ({
 
   if (activeRole === 'player' && onNavigateRoute) {
     return (
-      <PlayerSidebar
-        activeId={activeId}
-        onNavigate={onNavigateRoute}
-        onHover={onHover}
-        onClickSfx={playClickSfx}
-      />
+      <div className="cyber-desktop-sidebar-slot">
+        <PlayerSidebar
+          activeId={activeId}
+          onNavigate={onNavigateRoute}
+          onHover={onHover}
+          onClickSfx={playClickSfx}
+        />
+      </div>
     );
   }
 
   if (activeRole === 'gm' && onNavigateRoute) {
     return (
-      <GmSidebar
-        activeId={activeId}
-        onNavigate={onNavigateRoute}
-        onHover={onHover}
-        onClickSfx={playClickSfx}
-      />
+      <div className="cyber-desktop-sidebar-slot">
+        <GmSidebar
+          activeId={activeId}
+          onNavigate={onNavigateRoute}
+          onHover={onHover}
+          onClickSfx={playClickSfx}
+        />
+      </div>
     );
   }
   return (
+    <div className="cyber-desktop-sidebar-slot">
     <aside className="cyber-sidebar-scroll" style={{ gap: '16px' }}>
       <nav style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
         {items.map(item => (
@@ -95,5 +100,6 @@ export const SidebarNav: React.FC<SidebarNavProps> = ({
         />
       </div>
     </aside>
+    </div>
   );
 };
